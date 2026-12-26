@@ -1,0 +1,1001 @@
+{
+  "schema_version": "1.0",
+  "world_id": "earth_prime",
+  "seed": 42,
+  "world_viability": "VIABLE_LIFE",
+  "module0_fallback_active": false,
+  "planetary_globals": {
+    "gravity_g": 1.0,
+    "escape_velocity_factor": 1.0,
+    "base_surface_pressure_atm": 1.0,
+    "magnetosphere_strength": 1.0,
+    "radiative_eq_temp_K": 255.0,
+    "axial_tilt_deg": 23.4,
+    "rotation_hours": 24.0,
+    "orbital_au": 1.0
+  },
+  "biomes": [
+    {
+      "biome_id": "earth_prime_b01_deep_trench_basin",
+      "relief_archetype": "DEEP_TRENCH_BASIN",
+      "coordinates": {
+        "lat_deg": -16.4179,
+        "lon_deg": 170.7219,
+        "elevation_m": -3860.36
+      },
+      "microclimate": {
+        "local_pressure_atm": 1.57484995,
+        "day_length_hours": 11.5336,
+        "night_length_hours": 12.4664,
+        "temp_day_peak_K": 308.6377,
+        "temp_night_min_K": 286.7632,
+        "temp_seasonal_swing_K": 10.2818,
+        "mountain_shadow_factor": 0.622287,
+        "uv_shielding_factor": 0.7457,
+        "cloud_condensation_index": 0.036479
+      },
+      "cycle_driver": {
+        "dominant_mechanism": "TIDAL",
+        "tidal_amplitude": 0.45,
+        "thermal_swing_amplitude": 0.115881,
+        "geothermal_pulse": 0.358875,
+        "em_pulse_flux": 0.139798,
+        "cycle_frequency_hz_norm": 0.706775,
+        "energy_ceiling": 0.411189,
+        "stability_index": 0.905572
+      },
+      "terrain_physics": {
+        "erosion_rate": 0.291651,
+        "wind_shear": 0.028448,
+        "dominant_surface_fluid_density": 1.0,
+        "spire_formation_index": 0.09794
+      },
+      "solvent_pools": [
+        {
+          "element_id": "C",
+          "phase_window": "CONTINUOUS",
+          "raw_phase": "SOLID",
+          "state_primitive_id": "SOLID_CRYSTAL",
+          "pool_abundance": 0.124,
+          "special_flags": [],
+          "visual_baseline_ref": "CRYSTAL_BED"
+        },
+        {
+          "element_id": "CO2",
+          "phase_window": "CONTINUOUS",
+          "raw_phase": "GAS",
+          "state_primitive_id": "GAS_AEROSOL",
+          "pool_abundance": 0.024,
+          "special_flags": [
+            "sublimation_at_1atm"
+          ],
+          "visual_baseline_ref": "CLOUD_VAPOR"
+        },
+        {
+          "element_id": "H",
+          "phase_window": "CONTINUOUS",
+          "raw_phase": "GAS",
+          "state_primitive_id": "GAS_AEROSOL",
+          "pool_abundance": 0.42,
+          "special_flags": [],
+          "visual_baseline_ref": "CLOUD_VAPOR"
+        },
+        {
+          "element_id": "H2O",
+          "phase_window": "CONTINUOUS",
+          "raw_phase": "LIQUID",
+          "state_primitive_id": "LIQUID_POLAR",
+          "pool_abundance": 0.78,
+          "special_flags": [
+            "hydrogen_bond_network"
+          ],
+          "visual_baseline_ref": "OCEAN_BASIN"
+        },
+        {
+          "element_id": "N",
+          "phase_window": "CONTINUOUS",
+          "raw_phase": "GAS",
+          "state_primitive_id": "GAS_AEROSOL",
+          "pool_abundance": 0.24,
+          "special_flags": [],
+          "visual_baseline_ref": "CLOUD_VAPOR"
+        },
+        {
+          "element_id": "O",
+          "phase_window": "CONTINUOUS",
+          "raw_phase": "GAS",
+          "state_primitive_id": "GAS_AEROSOL",
+          "pool_abundance": 0.36,
+          "special_flags": [],
+          "visual_baseline_ref": "CLOUD_VAPOR"
+        }
+      ],
+      "common_exotic_pools": [
+        {
+          "pool_id": "earth_prime_b01_deep_trench_basin_ex_liquid",
+          "realm_level": "LIQUID",
+          "energy_leak_flux": 0.197663,
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        },
+        {
+          "pool_id": "earth_prime_b01_deep_trench_basin_ex_air",
+          "realm_level": "AIR",
+          "energy_leak_flux": 0.04994,
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        },
+        {
+          "pool_id": "earth_prime_b01_deep_trench_basin_ex_solid",
+          "realm_level": "SOLID",
+          "energy_leak_flux": 0.071775,
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        },
+        {
+          "pool_id": "earth_prime_b01_deep_trench_basin_ex_compound",
+          "realm_level": "COMPOUND",
+          "energy_leak_flux": 0.143916,
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        }
+      ],
+      "chemical_viability_precheck": {
+        "viable_backbone_count": 2,
+        "top_backbone_hint": "POLYPEPTIDE"
+      },
+      "emergent_params": {
+        "basin_trapping_factor": 1.0,
+        "pool_count": 6
+      }
+    },
+    {
+      "biome_id": "earth_prime_b02_lowland_coast",
+      "relief_archetype": "LOWLAND_COAST",
+      "coordinates": {
+        "lat_deg": 13.9033,
+        "lon_deg": -126.8765,
+        "elevation_m": 19.67
+      },
+      "microclimate": {
+        "local_pressure_atm": 0.99768856,
+        "day_length_hours": 12.3918,
+        "night_length_hours": 11.6082,
+        "temp_day_peak_K": 299.2437,
+        "temp_night_min_K": 264.6532,
+        "temp_seasonal_swing_K": 10.4038,
+        "mountain_shadow_factor": 0.326977,
+        "uv_shielding_factor": 0.548397,
+        "cloud_condensation_index": 0.083742
+      },
+      "cycle_driver": {
+        "dominant_mechanism": "TIDAL",
+        "tidal_amplitude": 0.45,
+        "thermal_swing_amplitude": 0.179214,
+        "geothermal_pulse": 0.27225,
+        "em_pulse_flux": 0.165516,
+        "cycle_frequency_hz_norm": 0.68945,
+        "energy_ceiling": 0.405366,
+        "stability_index": 0.831744
+      },
+      "terrain_physics": {
+        "erosion_rate": 0.314995,
+        "wind_shear": 0.137126,
+        "dominant_surface_fluid_density": 1.0,
+        "spire_formation_index": 0.160231
+      },
+      "solvent_pools": [
+        {
+          "element_id": "C",
+          "phase_window": "CONTINUOUS",
+          "raw_phase": "SOLID",
+          "state_primitive_id": "SOLID_CRYSTAL",
+          "pool_abundance": 0.0998,
+          "special_flags": [],
+          "visual_baseline_ref": "CRYSTAL_BED"
+        },
+        {
+          "element_id": "CO2",
+          "phase_window": "CONTINUOUS",
+          "raw_phase": "GAS",
+          "state_primitive_id": "GAS_AEROSOL",
+          "pool_abundance": 0.0218,
+          "special_flags": [
+            "sublimation_at_1atm"
+          ],
+          "visual_baseline_ref": "CLOUD_VAPOR"
+        },
+        {
+          "element_id": "H",
+          "phase_window": "CONTINUOUS",
+          "raw_phase": "GAS",
+          "state_primitive_id": "GAS_AEROSOL",
+          "pool_abundance": 0.3815,
+          "special_flags": [],
+          "visual_baseline_ref": "CLOUD_VAPOR"
+        },
+        {
+          "element_id": "H2O",
+          "phase_window": "DAY_PEAK",
+          "raw_phase": "LIQUID",
+          "state_primitive_id": "LIQUID_POLAR",
+          "pool_abundance": 0.7085,
+          "special_flags": [
+            "hydrogen_bond_network"
+          ],
+          "visual_baseline_ref": "OCEAN_BASIN"
+        },
+        {
+          "element_id": "H2O",
+          "phase_window": "NIGHT_MIN",
+          "raw_phase": "SOLID",
+          "state_primitive_id": "SOLID_CRYSTAL",
+          "pool_abundance": 0.7085,
+          "special_flags": [
+            "hydrogen_bond_network"
+          ],
+          "visual_baseline_ref": "CRYSTAL_BED"
+        },
+        {
+          "element_id": "N",
+          "phase_window": "CONTINUOUS",
+          "raw_phase": "GAS",
+          "state_primitive_id": "GAS_AEROSOL",
+          "pool_abundance": 0.218,
+          "special_flags": [],
+          "visual_baseline_ref": "CLOUD_VAPOR"
+        },
+        {
+          "element_id": "O",
+          "phase_window": "CONTINUOUS",
+          "raw_phase": "GAS",
+          "state_primitive_id": "GAS_AEROSOL",
+          "pool_abundance": 0.327,
+          "special_flags": [],
+          "visual_baseline_ref": "CLOUD_VAPOR"
+        }
+      ],
+      "common_exotic_pools": [
+        {
+          "pool_id": "earth_prime_b02_lowland_coast_ex_liquid",
+          "realm_level": "LIQUID",
+          "energy_leak_flux": 0.171675,
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        },
+        {
+          "pool_id": "earth_prime_b02_lowland_coast_ex_air",
+          "realm_level": "AIR",
+          "energy_leak_flux": 0.069631,
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        },
+        {
+          "pool_id": "earth_prime_b02_lowland_coast_ex_solid",
+          "realm_level": "SOLID",
+          "energy_leak_flux": 0.05445,
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        },
+        {
+          "pool_id": "earth_prime_b02_lowland_coast_ex_compound",
+          "realm_level": "COMPOUND",
+          "energy_leak_flux": 0.141878,
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        }
+      ],
+      "chemical_viability_precheck": {
+        "viable_backbone_count": 2,
+        "top_backbone_hint": "POLYPEPTIDE"
+      },
+      "emergent_params": {
+        "basin_trapping_factor": 0.45,
+        "pool_count": 7
+      }
+    },
+    {
+      "biome_id": "earth_prime_b03_mid_plateau",
+      "relief_archetype": "MID_PLATEAU",
+      "coordinates": {
+        "lat_deg": 35.0785,
+        "lon_deg": -64.2263,
+        "elevation_m": 2119.9
+      },
+      "microclimate": {
+        "local_pressure_atm": 0.7792682,
+        "day_length_hours": 13.115,
+        "night_length_hours": 10.885,
+        "temp_day_peak_K": 293.619,
+        "temp_night_min_K": 247.579,
+        "temp_seasonal_swing_K": 13.7669,
+        "mountain_shadow_factor": 0.107059,
+        "uv_shielding_factor": 0.406628,
+        "cloud_condensation_index": 0.273346
+      },
+      "cycle_driver": {
+        "dominant_mechanism": "TIDAL",
+        "tidal_amplitude": 0.45,
+        "thermal_swing_amplitude": 0.242966,
+        "geothermal_pulse": 0.160875,
+        "em_pulse_flux": 0.183996,
+        "cycle_frequency_hz_norm": 0.667175,
+        "energy_ceiling": 0.39346,
+        "stability_index": 0.776765
+      },
+      "terrain_physics": {
+        "erosion_rate": 0.328861,
+        "wind_shear": 0.204086,
+        "dominant_surface_fluid_density": 1.0,
+        "spire_formation_index": 0.237775
+      },
+      "solvent_pools": [
+        {
+          "element_id": "C",
+          "phase_window": "CONTINUOUS",
+          "raw_phase": "SOLID",
+          "state_primitive_id": "SOLID_CRYSTAL",
+          "pool_abundance": 0.0844,
+          "special_flags": [],
+          "visual_baseline_ref": "CRYSTAL_BED"
+        },
+        {
+          "element_id": "CO2",
+          "phase_window": "CONTINUOUS",
+          "raw_phase": "GAS",
+          "state_primitive_id": "GAS_AEROSOL",
+          "pool_abundance": 0.0204,
+          "special_flags": [
+            "sublimation_at_1atm"
+          ],
+          "visual_baseline_ref": "CLOUD_VAPOR"
+        },
+        {
+          "element_id": "H",
+          "phase_window": "CONTINUOUS",
+          "raw_phase": "GAS",
+          "state_primitive_id": "GAS_AEROSOL",
+          "pool_abundance": 0.357,
+          "special_flags": [],
+          "visual_baseline_ref": "CLOUD_VAPOR"
+        },
+        {
+          "element_id": "H2O",
+          "phase_window": "DAY_PEAK",
+          "raw_phase": "LIQUID",
+          "state_primitive_id": "LIQUID_POLAR",
+          "pool_abundance": 0.663,
+          "special_flags": [
+            "hydrogen_bond_network"
+          ],
+          "visual_baseline_ref": "OCEAN_BASIN"
+        },
+        {
+          "element_id": "H2O",
+          "phase_window": "NIGHT_MIN",
+          "raw_phase": "SOLID",
+          "state_primitive_id": "SOLID_CRYSTAL",
+          "pool_abundance": 0.663,
+          "special_flags": [
+            "hydrogen_bond_network"
+          ],
+          "visual_baseline_ref": "CRYSTAL_BED"
+        },
+        {
+          "element_id": "N",
+          "phase_window": "CONTINUOUS",
+          "raw_phase": "GAS",
+          "state_primitive_id": "GAS_AEROSOL",
+          "pool_abundance": 0.204,
+          "special_flags": [],
+          "visual_baseline_ref": "CLOUD_VAPOR"
+        },
+        {
+          "element_id": "O",
+          "phase_window": "CONTINUOUS",
+          "raw_phase": "GAS",
+          "state_primitive_id": "GAS_AEROSOL",
+          "pool_abundance": 0.306,
+          "special_flags": [],
+          "visual_baseline_ref": "CLOUD_VAPOR"
+        }
+      ],
+      "common_exotic_pools": [
+        {
+          "pool_id": "earth_prime_b03_mid_plateau_ex_liquid",
+          "realm_level": "LIQUID",
+          "energy_leak_flux": 0.138263,
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        },
+        {
+          "pool_id": "earth_prime_b03_mid_plateau_ex_air",
+          "realm_level": "AIR",
+          "energy_leak_flux": 0.088341,
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        },
+        {
+          "pool_id": "earth_prime_b03_mid_plateau_ex_solid",
+          "realm_level": "SOLID",
+          "energy_leak_flux": 0.032175,
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        },
+        {
+          "pool_id": "earth_prime_b03_mid_plateau_ex_compound",
+          "realm_level": "COMPOUND",
+          "energy_leak_flux": 0.137711,
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        }
+      ],
+      "chemical_viability_precheck": {
+        "viable_backbone_count": 2,
+        "top_backbone_hint": "POLYPEPTIDE"
+      },
+      "emergent_params": {
+        "basin_trapping_factor": 0.1,
+        "pool_count": 7
+      }
+    },
+    {
+      "biome_id": "earth_prime_b04_mountain_ridge",
+      "relief_archetype": "MOUNTAIN_RIDGE",
+      "coordinates": {
+        "lat_deg": 34.1893,
+        "lon_deg": -9.2544,
+        "elevation_m": 4292.43
+      },
+      "microclimate": {
+        "local_pressure_atm": 0.60351055,
+        "day_length_hours": 13.0783,
+        "night_length_hours": 10.9217,
+        "temp_day_peak_K": 291.1572,
+        "temp_night_min_K": 235.8037,
+        "temp_seasonal_swing_K": 14.0686,
+        "mountain_shadow_factor": 0.037918,
+        "uv_shielding_factor": 0.346365,
+        "cloud_condensation_index": 0.461941
+      },
+      "cycle_driver": {
+        "dominant_mechanism": "TIDAL",
+        "tidal_amplitude": 0.45,
+        "thermal_swing_amplitude": 0.290321,
+        "geothermal_pulse": 0.160875,
+        "em_pulse_flux": 0.191851,
+        "cycle_frequency_hz_norm": 0.667175,
+        "energy_ceiling": 0.405299,
+        "stability_index": 0.759479
+      },
+      "terrain_physics": {
+        "erosion_rate": 0.348984,
+        "wind_shear": 0.248803,
+        "dominant_surface_fluid_density": 1.0,
+        "spire_formation_index": 0.321494
+      },
+      "solvent_pools": [
+        {
+          "element_id": "C",
+          "phase_window": "CONTINUOUS",
+          "raw_phase": "SOLID",
+          "state_primitive_id": "SOLID_CRYSTAL",
+          "pool_abundance": 0.0844,
+          "special_flags": [],
+          "visual_baseline_ref": "CRYSTAL_BED"
+        },
+        {
+          "element_id": "CO2",
+          "phase_window": "CONTINUOUS",
+          "raw_phase": "GAS",
+          "state_primitive_id": "GAS_AEROSOL",
+          "pool_abundance": 0.0204,
+          "special_flags": [
+            "sublimation_at_1atm"
+          ],
+          "visual_baseline_ref": "CLOUD_VAPOR"
+        },
+        {
+          "element_id": "H",
+          "phase_window": "CONTINUOUS",
+          "raw_phase": "GAS",
+          "state_primitive_id": "GAS_AEROSOL",
+          "pool_abundance": 0.357,
+          "special_flags": [],
+          "visual_baseline_ref": "CLOUD_VAPOR"
+        },
+        {
+          "element_id": "H2O",
+          "phase_window": "DAY_PEAK",
+          "raw_phase": "LIQUID",
+          "state_primitive_id": "LIQUID_POLAR",
+          "pool_abundance": 0.663,
+          "special_flags": [
+            "hydrogen_bond_network"
+          ],
+          "visual_baseline_ref": "OCEAN_BASIN"
+        },
+        {
+          "element_id": "H2O",
+          "phase_window": "NIGHT_MIN",
+          "raw_phase": "SOLID",
+          "state_primitive_id": "SOLID_CRYSTAL",
+          "pool_abundance": 0.663,
+          "special_flags": [
+            "hydrogen_bond_network"
+          ],
+          "visual_baseline_ref": "CRYSTAL_BED"
+        },
+        {
+          "element_id": "N",
+          "phase_window": "CONTINUOUS",
+          "raw_phase": "GAS",
+          "state_primitive_id": "GAS_AEROSOL",
+          "pool_abundance": 0.204,
+          "special_flags": [],
+          "visual_baseline_ref": "CLOUD_VAPOR"
+        },
+        {
+          "element_id": "O",
+          "phase_window": "CONTINUOUS",
+          "raw_phase": "GAS",
+          "state_primitive_id": "GAS_AEROSOL",
+          "pool_abundance": 0.306,
+          "special_flags": [],
+          "visual_baseline_ref": "CLOUD_VAPOR"
+        }
+      ],
+      "common_exotic_pools": [
+        {
+          "pool_id": "earth_prime_b04_mountain_ridge_ex_liquid",
+          "realm_level": "LIQUID",
+          "energy_leak_flux": 0.138263,
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        },
+        {
+          "pool_id": "earth_prime_b04_mountain_ridge_ex_air",
+          "realm_level": "AIR",
+          "energy_leak_flux": 0.101358,
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        },
+        {
+          "pool_id": "earth_prime_b04_mountain_ridge_ex_solid",
+          "realm_level": "SOLID",
+          "energy_leak_flux": 0.032175,
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        },
+        {
+          "pool_id": "earth_prime_b04_mountain_ridge_ex_compound",
+          "realm_level": "COMPOUND",
+          "energy_leak_flux": 0.141855,
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        }
+      ],
+      "chemical_viability_precheck": {
+        "viable_backbone_count": 2,
+        "top_backbone_hint": "POLYPEPTIDE"
+      },
+      "emergent_params": {
+        "basin_trapping_factor": 0.1,
+        "pool_count": 7
+      }
+    },
+    {
+      "biome_id": "earth_prime_b05_alpine_peak",
+      "relief_archetype": "ALPINE_PEAK",
+      "coordinates": {
+        "lat_deg": 59.4009,
+        "lon_deg": 43.3231,
+        "elevation_m": 8426.01
+      },
+      "microclimate": {
+        "local_pressure_atm": 0.3710957,
+        "day_length_hours": 14.7331,
+        "night_length_hours": 9.2669,
+        "temp_day_peak_K": 273.0767,
+        "temp_night_min_K": 201.6971,
+        "temp_seasonal_swing_K": 18.9644,
+        "mountain_shadow_factor": 0.015221,
+        "uv_shielding_factor": 0.292121,
+        "cloud_condensation_index": 0.742641
+      },
+      "cycle_driver": {
+        "dominant_mechanism": "TIDAL",
+        "tidal_amplitude": 0.45,
+        "thermal_swing_amplitude": 0.40067,
+        "geothermal_pulse": 0.160875,
+        "em_pulse_flux": 0.198922,
+        "cycle_frequency_hz_norm": 0.667175,
+        "energy_ceiling": 0.432886,
+        "stability_index": 0.753805
+      },
+      "terrain_physics": {
+        "erosion_rate": 0.364637,
+        "wind_shear": 0.283587,
+        "dominant_surface_fluid_density": 1.0,
+        "spire_formation_index": 0.471664
+      },
+      "solvent_pools": [
+        {
+          "element_id": "C",
+          "phase_window": "CONTINUOUS",
+          "raw_phase": "SOLID",
+          "state_primitive_id": "SOLID_CRYSTAL",
+          "pool_abundance": 0.0844,
+          "special_flags": [],
+          "visual_baseline_ref": "CRYSTAL_BED"
+        },
+        {
+          "element_id": "CO2",
+          "phase_window": "CONTINUOUS",
+          "raw_phase": "GAS",
+          "state_primitive_id": "GAS_AEROSOL",
+          "pool_abundance": 0.0204,
+          "special_flags": [
+            "sublimation_at_1atm"
+          ],
+          "visual_baseline_ref": "CLOUD_VAPOR"
+        },
+        {
+          "element_id": "H",
+          "phase_window": "CONTINUOUS",
+          "raw_phase": "GAS",
+          "state_primitive_id": "GAS_AEROSOL",
+          "pool_abundance": 0.357,
+          "special_flags": [],
+          "visual_baseline_ref": "CLOUD_VAPOR"
+        },
+        {
+          "element_id": "H2O",
+          "phase_window": "DAY_PEAK",
+          "raw_phase": "LIQUID",
+          "state_primitive_id": "LIQUID_POLAR",
+          "pool_abundance": 0.663,
+          "special_flags": [
+            "hydrogen_bond_network"
+          ],
+          "visual_baseline_ref": "OCEAN_BASIN"
+        },
+        {
+          "element_id": "H2O",
+          "phase_window": "NIGHT_MIN",
+          "raw_phase": "SOLID",
+          "state_primitive_id": "SOLID_CRYSTAL",
+          "pool_abundance": 0.663,
+          "special_flags": [
+            "hydrogen_bond_network"
+          ],
+          "visual_baseline_ref": "CRYSTAL_BED"
+        },
+        {
+          "element_id": "N",
+          "phase_window": "CONTINUOUS",
+          "raw_phase": "GAS",
+          "state_primitive_id": "GAS_AEROSOL",
+          "pool_abundance": 0.204,
+          "special_flags": [],
+          "visual_baseline_ref": "CLOUD_VAPOR"
+        },
+        {
+          "element_id": "O",
+          "phase_window": "CONTINUOUS",
+          "raw_phase": "GAS",
+          "state_primitive_id": "GAS_AEROSOL",
+          "pool_abundance": 0.306,
+          "special_flags": [],
+          "visual_baseline_ref": "CLOUD_VAPOR"
+        }
+      ],
+      "common_exotic_pools": [
+        {
+          "pool_id": "earth_prime_b05_alpine_peak_ex_liquid",
+          "realm_level": "LIQUID",
+          "energy_leak_flux": 0.138263,
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        },
+        {
+          "pool_id": "earth_prime_b05_alpine_peak_ex_air",
+          "realm_level": "AIR",
+          "energy_leak_flux": 0.130006,
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        },
+        {
+          "pool_id": "earth_prime_b05_alpine_peak_ex_solid",
+          "realm_level": "SOLID",
+          "energy_leak_flux": 0.032175,
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        },
+        {
+          "pool_id": "earth_prime_b05_alpine_peak_ex_compound",
+          "realm_level": "COMPOUND",
+          "energy_leak_flux": 0.15151,
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        }
+      ],
+      "chemical_viability_precheck": {
+        "viable_backbone_count": 2,
+        "top_backbone_hint": "POLYPEPTIDE"
+      },
+      "emergent_params": {
+        "basin_trapping_factor": 0.1,
+        "pool_count": 7
+      }
+    },
+    {
+      "biome_id": "earth_prime_b06_upper_atm_canopy",
+      "relief_archetype": "UPPER_ATM_CANOPY",
+      "coordinates": {
+        "lat_deg": 1.5069,
+        "lon_deg": 108.5969,
+        "elevation_m": 16210.55
+      },
+      "microclimate": {
+        "local_pressure_atm": 0.14850695,
+        "day_length_hours": 12.0416,
+        "night_length_hours": 11.9584,
+        "temp_day_peak_K": 276.9227,
+        "temp_night_min_K": 176.6502,
+        "temp_seasonal_swing_K": 10.8355,
+        "mountain_shadow_factor": 0.0,
+        "uv_shielding_factor": 0.219441,
+        "cloud_condensation_index": 0.603241
+      },
+      "cycle_driver": {
+        "dominant_mechanism": "THERMAL",
+        "tidal_amplitude": 0.45,
+        "thermal_swing_amplitude": 0.526498,
+        "geothermal_pulse": 0.160875,
+        "em_pulse_flux": 0.333433,
+        "cycle_frequency_hz_norm": 0.690124,
+        "energy_ceiling": 0.494943,
+        "stability_index": 0.75
+      },
+      "terrain_physics": {
+        "erosion_rate": 0.340072,
+        "wind_shear": 0.228998,
+        "dominant_surface_fluid_density": 1.0,
+        "spire_formation_index": 0.514184
+      },
+      "solvent_pools": [
+        {
+          "element_id": "C",
+          "phase_window": "CONTINUOUS",
+          "raw_phase": "SOLID",
+          "state_primitive_id": "SOLID_CRYSTAL",
+          "pool_abundance": 0.0844,
+          "special_flags": [],
+          "visual_baseline_ref": "CRYSTAL_BED"
+        },
+        {
+          "element_id": "CO2",
+          "phase_window": "DAY_PEAK",
+          "raw_phase": "GAS",
+          "state_primitive_id": "GAS_AEROSOL",
+          "pool_abundance": 0.0204,
+          "special_flags": [
+            "sublimation_at_1atm"
+          ],
+          "visual_baseline_ref": "CLOUD_VAPOR"
+        },
+        {
+          "element_id": "CO2",
+          "phase_window": "NIGHT_MIN",
+          "raw_phase": "SOLID",
+          "state_primitive_id": "SOLID_CRYSTAL",
+          "pool_abundance": 0.0204,
+          "special_flags": [
+            "sublimation_at_1atm"
+          ],
+          "visual_baseline_ref": "CRYSTAL_BED"
+        },
+        {
+          "element_id": "H",
+          "phase_window": "CONTINUOUS",
+          "raw_phase": "GAS",
+          "state_primitive_id": "GAS_AEROSOL",
+          "pool_abundance": 0.357,
+          "special_flags": [],
+          "visual_baseline_ref": "CLOUD_VAPOR"
+        },
+        {
+          "element_id": "H2O",
+          "phase_window": "DAY_PEAK",
+          "raw_phase": "LIQUID",
+          "state_primitive_id": "LIQUID_POLAR",
+          "pool_abundance": 0.663,
+          "special_flags": [
+            "hydrogen_bond_network"
+          ],
+          "visual_baseline_ref": "OCEAN_BASIN"
+        },
+        {
+          "element_id": "H2O",
+          "phase_window": "NIGHT_MIN",
+          "raw_phase": "SOLID",
+          "state_primitive_id": "SOLID_CRYSTAL",
+          "pool_abundance": 0.663,
+          "special_flags": [
+            "hydrogen_bond_network"
+          ],
+          "visual_baseline_ref": "CRYSTAL_BED"
+        },
+        {
+          "element_id": "N",
+          "phase_window": "CONTINUOUS",
+          "raw_phase": "GAS",
+          "state_primitive_id": "GAS_AEROSOL",
+          "pool_abundance": 0.204,
+          "special_flags": [],
+          "visual_baseline_ref": "CLOUD_VAPOR"
+        },
+        {
+          "element_id": "O",
+          "phase_window": "CONTINUOUS",
+          "raw_phase": "GAS",
+          "state_primitive_id": "GAS_AEROSOL",
+          "pool_abundance": 0.306,
+          "special_flags": [],
+          "visual_baseline_ref": "CLOUD_VAPOR"
+        }
+      ],
+      "common_exotic_pools": [
+        {
+          "pool_id": "earth_prime_b06_upper_atm_canopy_ex_liquid",
+          "realm_level": "LIQUID",
+          "energy_leak_flux": 0.138263,
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        },
+        {
+          "pool_id": "earth_prime_b06_upper_atm_canopy_ex_plasma",
+          "realm_level": "PLASMA",
+          "energy_leak_flux": 0.20006,
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        },
+        {
+          "pool_id": "earth_prime_b06_upper_atm_canopy_ex_air",
+          "realm_level": "AIR",
+          "energy_leak_flux": 0.18164,
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        },
+        {
+          "pool_id": "earth_prime_b06_upper_atm_canopy_ex_solid",
+          "realm_level": "SOLID",
+          "energy_leak_flux": 0.032175,
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        },
+        {
+          "pool_id": "earth_prime_b06_upper_atm_canopy_ex_compound",
+          "realm_level": "COMPOUND",
+          "energy_leak_flux": 0.17323,
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        }
+      ],
+      "chemical_viability_precheck": {
+        "viable_backbone_count": 2,
+        "top_backbone_hint": "POLYPEPTIDE"
+      },
+      "emergent_params": {
+        "basin_trapping_factor": 0.1,
+        "pool_count": 8
+      }
+    }
+  ],
+  "emergent_params": {
+    "nudge_iterations": 0,
+    "nudge_cap_reached": false,
+    "biome_count": 6
+  }
+}

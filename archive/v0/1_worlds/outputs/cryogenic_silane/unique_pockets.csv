@@ -1,0 +1,5 @@
+world_id,pocket_id,biome_id,realm_level_hint,local_temp_K,local_pressure_atm,em_flux,trace_elements_pipe,habitat_geometry_hint,isolation_shield_score
+cryogenic_silane,cryogenic_silane_pocket_001,cryogenic_silane_b01_deep_trench_basin,LIQUID,149.7332,1.01184054,0.111871,CH4|Fe|H|NH3,SHIELDED_BASIN_CAVE,0.773068
+cryogenic_silane,cryogenic_silane_pocket_002,cryogenic_silane_b02_lowland_coast,COMPOUND,144.4647,0.56281153,0.160361,CH4|Fe|H|NH3,TIDAL_GEODE_POOL,0.394386
+cryogenic_silane,cryogenic_silane_pocket_003,cryogenic_silane_b03_mid_plateau,SOLID,131.4524,0.36146399,0.193763,CH4|Fe|H|NH3,SUBSURFACE_GEODE,0.159941
+cryogenic_silane,cryogenic_silane_pocket_004,cryogenic_silane_b04_mountain_ridge,SOLID,152.9691,0.27310343,0.205524,CH4|Fe|H|NH3,MAGNETIC_VENT,0.15

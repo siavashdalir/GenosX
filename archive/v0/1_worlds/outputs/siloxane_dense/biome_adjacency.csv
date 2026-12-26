@@ -1,0 +1,15 @@
+world_id,from_biome_id,to_biome_id,elevation_delta_m,temp_delta_K,pressure_delta_atm,barrier_difficulty_norm,migration_corridor_type
+siloxane_dense,siloxane_dense_b01_deep_trench_basin,siloxane_dense_b02_lowland_coast,4067.76,-39.9955,-8.13500774,0.266074,STEEP_OROGENIC_PASS
+siloxane_dense,siloxane_dense_b02_lowland_coast,siloxane_dense_b01_deep_trench_basin,-4067.76,39.9955,8.13500774,0.266074,STEEP_OROGENIC_PASS
+siloxane_dense,siloxane_dense_b02_lowland_coast,siloxane_dense_b03_mid_plateau,1504.72,-16.124,-1.83331341,0.101526,COASTAL_GRADIENT
+siloxane_dense,siloxane_dense_b03_mid_plateau,siloxane_dense_b02_lowland_coast,-1504.72,16.124,1.83331341,0.101526,COASTAL_GRADIENT
+siloxane_dense,siloxane_dense_b03_mid_plateau,siloxane_dense_b04_mountain_ridge,3953.78,-42.5088,-3.0654001,0.267098,STEEP_OROGENIC_PASS
+siloxane_dense,siloxane_dense_b04_mountain_ridge,siloxane_dense_b03_mid_plateau,-3953.78,42.5088,3.0654001,0.267098,STEEP_OROGENIC_PASS
+siloxane_dense,siloxane_dense_b04_mountain_ridge,siloxane_dense_b05_alpine_peak,3300.01,-40.4843,-1.36515856,0.234609,COASTAL_GRADIENT
+siloxane_dense,siloxane_dense_b05_alpine_peak,siloxane_dense_b04_mountain_ridge,-3300.01,40.4843,1.36515856,0.234609,COASTAL_GRADIENT
+siloxane_dense,siloxane_dense_b05_alpine_peak,siloxane_dense_b06_upper_atm_canopy,6020.42,-34.7088,-1.15437584,0.336665,AERIAL_UPDRAFT
+siloxane_dense,siloxane_dense_b06_upper_atm_canopy,siloxane_dense_b05_alpine_peak,-6020.42,34.7088,1.15437584,0.336665,AERIAL_UPDRAFT
+siloxane_dense,siloxane_dense_b01_deep_trench_basin,siloxane_dense_b03_mid_plateau,5572.48,-56.1195,-9.96832115,0.3676,STEEP_OROGENIC_PASS
+siloxane_dense,siloxane_dense_b03_mid_plateau,siloxane_dense_b01_deep_trench_basin,-5572.48,56.1195,9.96832115,0.3676,STEEP_OROGENIC_PASS
+siloxane_dense,siloxane_dense_b04_mountain_ridge,siloxane_dense_b06_upper_atm_canopy,9320.43,-75.1931,-2.5195344,0.571274,AERIAL_UPDRAFT
+siloxane_dense,siloxane_dense_b06_upper_atm_canopy,siloxane_dense_b04_mountain_ridge,-9320.43,75.1931,2.5195344,0.571274,AERIAL_UPDRAFT

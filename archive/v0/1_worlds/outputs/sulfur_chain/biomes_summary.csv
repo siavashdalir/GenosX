@@ -1,0 +1,7 @@
+world_id,biome_id,relief_archetype,lat_deg,lon_deg,elevation_m,local_pressure_atm,temp_night_min_K,temp_day_peak_K,day_length_hours,mountain_shadow_factor,dominant_cycle_mechanism,cycle_frequency_hz_norm,energy_ceiling,stability_index,viable_backbone_count
+sulfur_chain,sulfur_chain_b01_deep_trench_basin,DEEP_TRENCH_BASIN,-22.4056,179.1899,-5010.92,7.32300585,382.5483,397.4998,15.1062,0.634395,GEOTHERMAL,0.660106,0.471357,0.908599,1
+sulfur_chain,sulfur_chain_b02_lowland_coast,LOWLAND_COAST,12.4941,-135.131,11.01,3.49432725,332.6246,351.7876,16.4799,0.316583,GEOTHERMAL,0.591288,0.387796,0.829146,1
+sulfur_chain,sulfur_chain_b03_mid_plateau,MID_PLATEAU,35.1925,-73.1003,1321.54,2.88077895,312.9456,336.7471,17.5327,0.110709,TIDAL,0.527155,0.312209,0.777677,1
+sulfur_chain,sulfur_chain_b04_mountain_ridge,MOUNTAIN_RIDGE,37.9644,-13.7864,5130.65,1.64356105,271.9138,306.4298,17.6972,0.040734,TIDAL,0.527155,0.327726,0.760184,1
+sulfur_chain,sulfur_chain_b05_alpine_peak,ALPINE_PEAK,51.5307,61.3213,8813.52,0.95529862,224.3034,273.0118,18.7585,0.017664,THERMAL,0.509945,0.255623,0.754416,0
+sulfur_chain,sulfur_chain_b06_upper_atm_canopy,UPPER_ATM_CANOPY,8.5394,100.0155,15482.83,0.35760742,160.7674,244.0161,16.3252,0.0,THERMAL,0.576305,0.399402,0.75,0

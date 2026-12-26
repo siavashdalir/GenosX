@@ -1,0 +1,280 @@
+{
+  "schema_version": "1.0",
+  "world_id": "nyx_sterile",
+  "seed": 999,
+  "world_viability": "STERILE_WORLD",
+  "biome_chemistries": [
+    {
+      "biome_id": "nyx_sterile_b01_deep_trench_basin",
+      "viable_backbones": [],
+      "emergent_params": {
+        "basin_trapping_factor": 1.0,
+        "pool_count": 1,
+        "sterile_gate_active": true
+      }
+    },
+    {
+      "biome_id": "nyx_sterile_b02_lowland_coast",
+      "viable_backbones": [],
+      "emergent_params": {
+        "basin_trapping_factor": 0.45,
+        "pool_count": 1,
+        "sterile_gate_active": true
+      }
+    },
+    {
+      "biome_id": "nyx_sterile_b03_mid_plateau",
+      "viable_backbones": [],
+      "emergent_params": {
+        "basin_trapping_factor": 0.1,
+        "pool_count": 1,
+        "sterile_gate_active": true
+      }
+    },
+    {
+      "biome_id": "nyx_sterile_b04_mountain_ridge",
+      "viable_backbones": [],
+      "emergent_params": {
+        "basin_trapping_factor": 0.1,
+        "pool_count": 1,
+        "sterile_gate_active": true
+      }
+    },
+    {
+      "biome_id": "nyx_sterile_b05_alpine_peak",
+      "viable_backbones": [],
+      "emergent_params": {
+        "basin_trapping_factor": 0.1,
+        "pool_count": 1,
+        "sterile_gate_active": true
+      }
+    },
+    {
+      "biome_id": "nyx_sterile_b06_upper_atm_canopy",
+      "viable_backbones": [],
+      "emergent_params": {
+        "basin_trapping_factor": 0.1,
+        "pool_count": 1,
+        "sterile_gate_active": true
+      }
+    }
+  ],
+  "migration_chemistry_deltas": [],
+  "realm_layers": {
+    "AIR": {
+      "cohesion_mode": "FIELD_MEMORY",
+      "coupling_to_physical": 0.03425,
+      "cross_level_bleed": 0.059,
+      "energy_leak_budget": 1.950253,
+      "available_state_primitives": [
+        "GAS_AEROSOL"
+      ],
+      "allowed_exotic_primitive_ids": [],
+      "common_pools": []
+    },
+    "LIQUID": {
+      "cohesion_mode": "FLUID_RESONANCE",
+      "coupling_to_physical": 0.0455,
+      "cross_level_bleed": 0.0695,
+      "energy_leak_budget": 0.812054,
+      "available_state_primitives": [
+        "LIQUID_METALLIC",
+        "LIQUID_NONPOLAR",
+        "LIQUID_POLAR"
+      ],
+      "allowed_exotic_primitive_ids": [],
+      "common_pools": [
+        {
+          "biome_id": "nyx_sterile_b01_deep_trench_basin",
+          "energy_leak_flux": 0.0,
+          "pool_id": "nyx_sterile_b01_deep_trench_basin_ex_liquid",
+          "realm_level": "LIQUID",
+          "trace_catalysts": [
+            "He",
+            "Ne"
+          ]
+        }
+      ]
+    },
+    "SOLID": {
+      "cohesion_mode": "LATTICE_IMPRINT",
+      "coupling_to_physical": 0.03875,
+      "cross_level_bleed": 0.052,
+      "energy_leak_budget": 0.3,
+      "available_state_primitives": [
+        "SOLID_CRYSTAL"
+      ],
+      "allowed_exotic_primitive_ids": [],
+      "common_pools": [
+        {
+          "biome_id": "nyx_sterile_b01_deep_trench_basin",
+          "energy_leak_flux": 0.0,
+          "pool_id": "nyx_sterile_b01_deep_trench_basin_ex_solid",
+          "realm_level": "SOLID",
+          "trace_catalysts": [
+            "He",
+            "Ne"
+          ]
+        },
+        {
+          "biome_id": "nyx_sterile_b02_lowland_coast",
+          "energy_leak_flux": 0.0,
+          "pool_id": "nyx_sterile_b02_lowland_coast_ex_solid",
+          "realm_level": "SOLID",
+          "trace_catalysts": [
+            "He",
+            "Ne"
+          ]
+        },
+        {
+          "biome_id": "nyx_sterile_b03_mid_plateau",
+          "energy_leak_flux": 0.0,
+          "pool_id": "nyx_sterile_b03_mid_plateau_ex_solid",
+          "realm_level": "SOLID",
+          "trace_catalysts": [
+            "He",
+            "Ne"
+          ]
+        },
+        {
+          "biome_id": "nyx_sterile_b04_mountain_ridge",
+          "energy_leak_flux": 0.0,
+          "pool_id": "nyx_sterile_b04_mountain_ridge_ex_solid",
+          "realm_level": "SOLID",
+          "trace_catalysts": [
+            "He",
+            "Ne"
+          ]
+        },
+        {
+          "biome_id": "nyx_sterile_b05_alpine_peak",
+          "energy_leak_flux": 0.0,
+          "pool_id": "nyx_sterile_b05_alpine_peak_ex_solid",
+          "realm_level": "SOLID",
+          "trace_catalysts": [
+            "He",
+            "Ne"
+          ]
+        },
+        {
+          "biome_id": "nyx_sterile_b06_upper_atm_canopy",
+          "energy_leak_flux": 0.0,
+          "pool_id": "nyx_sterile_b06_upper_atm_canopy_ex_solid",
+          "realm_level": "SOLID",
+          "trace_catalysts": [
+            "He",
+            "Ne"
+          ]
+        }
+      ]
+    },
+    "PLASMA": {
+      "cohesion_mode": "IONIC_FILAMENT",
+      "coupling_to_physical": 0.05,
+      "cross_level_bleed": 0.08,
+      "energy_leak_budget": 12.241214,
+      "available_state_primitives": [
+        "FIELD_PLASMA_CONDENSATE"
+      ],
+      "allowed_exotic_primitive_ids": [],
+      "common_pools": [
+        {
+          "biome_id": "nyx_sterile_b01_deep_trench_basin",
+          "energy_leak_flux": 1.8,
+          "pool_id": "nyx_sterile_b01_deep_trench_basin_ex_plasma",
+          "realm_level": "PLASMA",
+          "trace_catalysts": [
+            "He",
+            "Ne"
+          ]
+        },
+        {
+          "biome_id": "nyx_sterile_b02_lowland_coast",
+          "energy_leak_flux": 1.8,
+          "pool_id": "nyx_sterile_b02_lowland_coast_ex_plasma",
+          "realm_level": "PLASMA",
+          "trace_catalysts": [
+            "He",
+            "Ne"
+          ]
+        },
+        {
+          "biome_id": "nyx_sterile_b03_mid_plateau",
+          "energy_leak_flux": 1.8,
+          "pool_id": "nyx_sterile_b03_mid_plateau_ex_plasma",
+          "realm_level": "PLASMA",
+          "trace_catalysts": [
+            "He",
+            "Ne"
+          ]
+        },
+        {
+          "biome_id": "nyx_sterile_b04_mountain_ridge",
+          "energy_leak_flux": 1.8,
+          "pool_id": "nyx_sterile_b04_mountain_ridge_ex_plasma",
+          "realm_level": "PLASMA",
+          "trace_catalysts": [
+            "He",
+            "Ne"
+          ]
+        },
+        {
+          "biome_id": "nyx_sterile_b05_alpine_peak",
+          "energy_leak_flux": 1.8,
+          "pool_id": "nyx_sterile_b05_alpine_peak_ex_plasma",
+          "realm_level": "PLASMA",
+          "trace_catalysts": [
+            "He",
+            "Ne"
+          ]
+        },
+        {
+          "biome_id": "nyx_sterile_b06_upper_atm_canopy",
+          "energy_leak_flux": 1.8,
+          "pool_id": "nyx_sterile_b06_upper_atm_canopy_ex_plasma",
+          "realm_level": "PLASMA",
+          "trace_catalysts": [
+            "He",
+            "Ne"
+          ]
+        }
+      ]
+    },
+    "SUPERCRITICAL": {
+      "cohesion_mode": "PHASE_SUPERPOSITION",
+      "coupling_to_physical": 0.04775,
+      "cross_level_bleed": 0.08,
+      "energy_leak_budget": 0.525,
+      "available_state_primitives": [
+        "SUPERCRITICAL"
+      ],
+      "allowed_exotic_primitive_ids": [],
+      "common_pools": []
+    },
+    "COMPOUND": {
+      "cohesion_mode": "HYBRID_GEL_COUPLING",
+      "coupling_to_physical": 0.05,
+      "cross_level_bleed": 0.08,
+      "energy_leak_budget": 1.609987,
+      "available_state_primitives": [
+        "AEROSOL_GAS_PLASMA",
+        "COLLOID_SOLID_LIQUID",
+        "CRYSTAL_SOLVENT_GEL",
+        "MAGNETIC_FERROFLUID"
+      ],
+      "allowed_exotic_primitive_ids": [],
+      "common_pools": []
+    }
+  },
+  "emergent_params": {
+    "biome_count": 6,
+    "distinct_polymers": [],
+    "distinct_solvents": [],
+    "module0_fallback_active": false,
+    "nudge_cap_reached": false,
+    "nudge_iterations": 0,
+    "sterile_world_passthrough": true,
+    "total_viable_backbone_pairs": 0,
+    "unique_pocket_recipe_count": 2
+  }
+}

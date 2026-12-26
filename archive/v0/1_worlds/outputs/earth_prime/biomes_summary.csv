@@ -1,0 +1,7 @@
+world_id,biome_id,relief_archetype,lat_deg,lon_deg,elevation_m,local_pressure_atm,temp_night_min_K,temp_day_peak_K,day_length_hours,mountain_shadow_factor,dominant_cycle_mechanism,cycle_frequency_hz_norm,energy_ceiling,stability_index,viable_backbone_count
+earth_prime,earth_prime_b01_deep_trench_basin,DEEP_TRENCH_BASIN,-16.4179,170.7219,-3860.36,1.57484995,286.7632,308.6377,11.5336,0.622287,TIDAL,0.706775,0.411189,0.905572,2
+earth_prime,earth_prime_b02_lowland_coast,LOWLAND_COAST,13.9033,-126.8765,19.67,0.99768856,264.6532,299.2437,12.3918,0.326977,TIDAL,0.68945,0.405366,0.831744,2
+earth_prime,earth_prime_b03_mid_plateau,MID_PLATEAU,35.0785,-64.2263,2119.9,0.7792682,247.579,293.619,13.115,0.107059,TIDAL,0.667175,0.39346,0.776765,2
+earth_prime,earth_prime_b04_mountain_ridge,MOUNTAIN_RIDGE,34.1893,-9.2544,4292.43,0.60351055,235.8037,291.1572,13.0783,0.037918,TIDAL,0.667175,0.405299,0.759479,2
+earth_prime,earth_prime_b05_alpine_peak,ALPINE_PEAK,59.4009,43.3231,8426.01,0.3710957,201.6971,273.0767,14.7331,0.015221,TIDAL,0.667175,0.432886,0.753805,2
+earth_prime,earth_prime_b06_upper_atm_canopy,UPPER_ATM_CANOPY,1.5069,108.5969,16210.55,0.14850695,176.6502,276.9227,12.0416,0.0,THERMAL,0.690124,0.494943,0.75,2

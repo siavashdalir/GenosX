@@ -1,0 +1,728 @@
+{
+  "schema_version": "1.0",
+  "world_id": "sulfur_chain",
+  "seed": 141421,
+  "world_viability": "VIABLE_LIFE",
+  "biome_chemistries": [
+    {
+      "biome_id": "sulfur_chain_b01_deep_trench_basin",
+      "viable_backbones": [
+        {
+          "rank": 1,
+          "polymer_id": "SULFUR_CHAIN_CHALCOGENIDE",
+          "solvent_id": "H2SO4",
+          "solvent_state_primitive_id": "LIQUID_POLAR",
+          "phase_window": "CONTINUOUS",
+          "viability_score": 0.68745,
+          "cycle_modulated_score": 0.753749,
+          "physical_chemistry_vector": {
+            "bond_flexibility": 0.612275,
+            "structural_tensile": 0.160663,
+            "metabolic_rate": 0.475162,
+            "mass_density_g_cm3": 1.5815,
+            "conductivity": 0.58,
+            "nerve_signal_velocity_m_s": 39.5447,
+            "em_shielding_index": 0.1982,
+            "em_sensing_index": 0.0979,
+            "metabolic_drag_coeff": 0.35,
+            "joint_rigidity_index": 0.5965,
+            "thermal_tolerance_min_K": 273.039,
+            "thermal_tolerance_max_K": 726.587,
+            "cohesion_mode": "ELASTIC_POLYMER"
+          },
+          "emergent_params": {
+            "backbone_elements": [],
+            "cryogenic_tunneling_metabolism": false,
+            "liquid_metal_solvent": false,
+            "magnetoreception_native": false,
+            "phase_window_specialist": false,
+            "radiation_hardened_polymer": false,
+            "self_reforming_fluid_skeleton": false
+          }
+        }
+      ],
+      "emergent_params": {
+        "basin_trapping_factor": 1.0,
+        "dominant_cycle_mechanism": "GEOTHERMAL",
+        "multi_backbone_expanded": false,
+        "pool_count": 9,
+        "top_polymer_id": "SULFUR_CHAIN_CHALCOGENIDE",
+        "top_solvent_id": "H2SO4",
+        "viable_pair_count": 1
+      }
+    },
+    {
+      "biome_id": "sulfur_chain_b02_lowland_coast",
+      "viable_backbones": [
+        {
+          "rank": 1,
+          "polymer_id": "SULFUR_CHAIN_CHALCOGENIDE",
+          "solvent_id": "H2SO4",
+          "solvent_state_primitive_id": "LIQUID_POLAR",
+          "phase_window": "CONTINUOUS",
+          "viability_score": 0.6115,
+          "cycle_modulated_score": 0.652542,
+          "physical_chemistry_vector": {
+            "bond_flexibility": 0.612275,
+            "structural_tensile": 0.160663,
+            "metabolic_rate": 0.475162,
+            "mass_density_g_cm3": 1.5815,
+            "conductivity": 0.58,
+            "nerve_signal_velocity_m_s": 38.4565,
+            "em_shielding_index": 0.1982,
+            "em_sensing_index": 0.0979,
+            "metabolic_drag_coeff": 0.35,
+            "joint_rigidity_index": 0.5965,
+            "thermal_tolerance_min_K": 271.338,
+            "thermal_tolerance_max_K": 692.552,
+            "cohesion_mode": "ELASTIC_POLYMER"
+          },
+          "emergent_params": {
+            "backbone_elements": [],
+            "cryogenic_tunneling_metabolism": false,
+            "liquid_metal_solvent": false,
+            "magnetoreception_native": false,
+            "phase_window_specialist": false,
+            "radiation_hardened_polymer": false,
+            "self_reforming_fluid_skeleton": false
+          }
+        }
+      ],
+      "emergent_params": {
+        "basin_trapping_factor": 0.45,
+        "dominant_cycle_mechanism": "GEOTHERMAL",
+        "multi_backbone_expanded": false,
+        "pool_count": 8,
+        "top_polymer_id": "SULFUR_CHAIN_CHALCOGENIDE",
+        "top_solvent_id": "H2SO4",
+        "viable_pair_count": 1
+      }
+    },
+    {
+      "biome_id": "sulfur_chain_b03_mid_plateau",
+      "viable_backbones": [
+        {
+          "rank": 1,
+          "polymer_id": "SULFUR_CHAIN_CHALCOGENIDE",
+          "solvent_id": "H2SO4",
+          "solvent_state_primitive_id": "LIQUID_POLAR",
+          "phase_window": "CONTINUOUS",
+          "viability_score": 0.5724,
+          "cycle_modulated_score": 0.603239,
+          "physical_chemistry_vector": {
+            "bond_flexibility": 0.612275,
+            "structural_tensile": 0.160663,
+            "metabolic_rate": 0.475162,
+            "mass_density_g_cm3": 1.5815,
+            "conductivity": 0.58,
+            "nerve_signal_velocity_m_s": 38.0428,
+            "em_shielding_index": 0.1982,
+            "em_sensing_index": 0.0979,
+            "metabolic_drag_coeff": 0.35,
+            "joint_rigidity_index": 0.5965,
+            "thermal_tolerance_min_K": 270.894,
+            "thermal_tolerance_max_K": 683.671,
+            "cohesion_mode": "ELASTIC_POLYMER"
+          },
+          "emergent_params": {
+            "backbone_elements": [],
+            "cryogenic_tunneling_metabolism": false,
+            "liquid_metal_solvent": false,
+            "magnetoreception_native": false,
+            "phase_window_specialist": false,
+            "radiation_hardened_polymer": false,
+            "self_reforming_fluid_skeleton": false
+          }
+        }
+      ],
+      "emergent_params": {
+        "basin_trapping_factor": 0.1,
+        "dominant_cycle_mechanism": "TIDAL",
+        "multi_backbone_expanded": false,
+        "pool_count": 8,
+        "top_polymer_id": "SULFUR_CHAIN_CHALCOGENIDE",
+        "top_solvent_id": "H2SO4",
+        "viable_pair_count": 1
+      }
+    },
+    {
+      "biome_id": "sulfur_chain_b04_mountain_ridge",
+      "viable_backbones": [
+        {
+          "rank": 1,
+          "polymer_id": "SULFUR_CHAIN_CHALCOGENIDE",
+          "solvent_id": "H2SO4",
+          "solvent_state_primitive_id": "LIQUID_POLAR",
+          "phase_window": "DAY_PEAK",
+          "viability_score": 0.6208,
+          "cycle_modulated_score": 0.576687,
+          "physical_chemistry_vector": {
+            "bond_flexibility": 0.612275,
+            "structural_tensile": 0.160663,
+            "metabolic_rate": 0.475162,
+            "mass_density_g_cm3": 1.5815,
+            "conductivity": 0.58,
+            "nerve_signal_velocity_m_s": 37.5916,
+            "em_shielding_index": 0.1982,
+            "em_sensing_index": 0.0979,
+            "metabolic_drag_coeff": 0.35,
+            "joint_rigidity_index": 0.5965,
+            "thermal_tolerance_min_K": 269.603,
+            "thermal_tolerance_max_K": 657.856,
+            "cohesion_mode": "ELASTIC_POLYMER"
+          },
+          "emergent_params": {
+            "backbone_elements": [],
+            "cryogenic_tunneling_metabolism": false,
+            "liquid_metal_solvent": false,
+            "magnetoreception_native": false,
+            "phase_window_specialist": true,
+            "radiation_hardened_polymer": false,
+            "self_reforming_fluid_skeleton": false
+          }
+        }
+      ],
+      "emergent_params": {
+        "basin_trapping_factor": 0.1,
+        "dominant_cycle_mechanism": "TIDAL",
+        "multi_backbone_expanded": false,
+        "pool_count": 9,
+        "top_polymer_id": "SULFUR_CHAIN_CHALCOGENIDE",
+        "top_solvent_id": "H2SO4",
+        "viable_pair_count": 1
+      }
+    },
+    {
+      "biome_id": "sulfur_chain_b05_alpine_peak",
+      "viable_backbones": [],
+      "emergent_params": {
+        "abiotic_biome_downgrade": true,
+        "basin_trapping_factor": 0.1,
+        "pool_count": 8,
+        "precheck_hint": "NONE",
+        "sterile_graceful_downgrade": true
+      }
+    },
+    {
+      "biome_id": "sulfur_chain_b06_upper_atm_canopy",
+      "viable_backbones": [],
+      "emergent_params": {
+        "abiotic_biome_downgrade": true,
+        "basin_trapping_factor": 0.1,
+        "pool_count": 10,
+        "precheck_hint": "NONE",
+        "sterile_graceful_downgrade": true
+      }
+    }
+  ],
+  "migration_chemistry_deltas": [
+    {
+      "from_biome_id": "sulfur_chain_b01_deep_trench_basin",
+      "to_biome_id": "sulfur_chain_b02_lowland_coast",
+      "shared_solvent": true,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 47.8179,
+      "pressure_adaptation_ratio": 0.477171,
+      "chemical_barrier_difficulty": 0.111955
+    },
+    {
+      "from_biome_id": "sulfur_chain_b02_lowland_coast",
+      "to_biome_id": "sulfur_chain_b01_deep_trench_basin",
+      "shared_solvent": true,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 47.8179,
+      "pressure_adaptation_ratio": 2.095684,
+      "chemical_barrier_difficulty": 0.111955
+    },
+    {
+      "from_biome_id": "sulfur_chain_b02_lowland_coast",
+      "to_biome_id": "sulfur_chain_b03_mid_plateau",
+      "shared_solvent": true,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 17.3597,
+      "pressure_adaptation_ratio": 0.824416,
+      "chemical_barrier_difficulty": 0.036863
+    },
+    {
+      "from_biome_id": "sulfur_chain_b03_mid_plateau",
+      "to_biome_id": "sulfur_chain_b02_lowland_coast",
+      "shared_solvent": true,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 17.3597,
+      "pressure_adaptation_ratio": 1.21298,
+      "chemical_barrier_difficulty": 0.036863
+    },
+    {
+      "from_biome_id": "sulfur_chain_b03_mid_plateau",
+      "to_biome_id": "sulfur_chain_b04_mountain_ridge",
+      "shared_solvent": true,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 35.6746,
+      "pressure_adaptation_ratio": 0.570527,
+      "chemical_barrier_difficulty": 0.083985
+    },
+    {
+      "from_biome_id": "sulfur_chain_b04_mountain_ridge",
+      "to_biome_id": "sulfur_chain_b03_mid_plateau",
+      "shared_solvent": true,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 35.6746,
+      "pressure_adaptation_ratio": 1.752767,
+      "chemical_barrier_difficulty": 0.083985
+    },
+    {
+      "from_biome_id": "sulfur_chain_b04_mountain_ridge",
+      "to_biome_id": "sulfur_chain_b05_alpine_peak",
+      "shared_solvent": false,
+      "shared_polymer": false,
+      "thermal_adaptation_gap_K": 40.5142,
+      "pressure_adaptation_ratio": 0.581237,
+      "chemical_barrier_difficulty": 1.0
+    },
+    {
+      "from_biome_id": "sulfur_chain_b05_alpine_peak",
+      "to_biome_id": "sulfur_chain_b04_mountain_ridge",
+      "shared_solvent": false,
+      "shared_polymer": false,
+      "thermal_adaptation_gap_K": 40.5142,
+      "pressure_adaptation_ratio": 1.720468,
+      "chemical_barrier_difficulty": 1.0
+    },
+    {
+      "from_biome_id": "sulfur_chain_b05_alpine_peak",
+      "to_biome_id": "sulfur_chain_b06_upper_atm_canopy",
+      "shared_solvent": false,
+      "shared_polymer": false,
+      "thermal_adaptation_gap_K": 46.2658,
+      "pressure_adaptation_ratio": 0.374341,
+      "chemical_barrier_difficulty": 1.0
+    },
+    {
+      "from_biome_id": "sulfur_chain_b06_upper_atm_canopy",
+      "to_biome_id": "sulfur_chain_b05_alpine_peak",
+      "shared_solvent": false,
+      "shared_polymer": false,
+      "thermal_adaptation_gap_K": 46.2658,
+      "pressure_adaptation_ratio": 2.671361,
+      "chemical_barrier_difficulty": 1.0
+    },
+    {
+      "from_biome_id": "sulfur_chain_b01_deep_trench_basin",
+      "to_biome_id": "sulfur_chain_b03_mid_plateau",
+      "shared_solvent": true,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 65.1777,
+      "pressure_adaptation_ratio": 0.393387,
+      "chemical_barrier_difficulty": 0.148819
+    },
+    {
+      "from_biome_id": "sulfur_chain_b03_mid_plateau",
+      "to_biome_id": "sulfur_chain_b01_deep_trench_basin",
+      "shared_solvent": true,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 65.1777,
+      "pressure_adaptation_ratio": 2.542023,
+      "chemical_barrier_difficulty": 0.148819
+    },
+    {
+      "from_biome_id": "sulfur_chain_b04_mountain_ridge",
+      "to_biome_id": "sulfur_chain_b06_upper_atm_canopy",
+      "shared_solvent": false,
+      "shared_polymer": false,
+      "thermal_adaptation_gap_K": 86.78,
+      "pressure_adaptation_ratio": 0.217581,
+      "chemical_barrier_difficulty": 1.0
+    },
+    {
+      "from_biome_id": "sulfur_chain_b06_upper_atm_canopy",
+      "to_biome_id": "sulfur_chain_b04_mountain_ridge",
+      "shared_solvent": false,
+      "shared_polymer": false,
+      "thermal_adaptation_gap_K": 86.78,
+      "pressure_adaptation_ratio": 4.595993,
+      "chemical_barrier_difficulty": 1.0
+    }
+  ],
+  "realm_layers": {
+    "AIR": {
+      "cohesion_mode": "FIELD_MEMORY",
+      "coupling_to_physical": 0.015582,
+      "cross_level_bleed": 0.027726,
+      "energy_leak_budget": 0.88329,
+      "available_state_primitives": [
+        "GAS_AEROSOL"
+      ],
+      "allowed_exotic_primitive_ids": [],
+      "common_pools": [
+        {
+          "biome_id": "sulfur_chain_b01_deep_trench_basin",
+          "energy_leak_flux": 0.040245,
+          "pool_id": "sulfur_chain_b01_deep_trench_basin_ex_air",
+          "realm_level": "AIR",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        },
+        {
+          "biome_id": "sulfur_chain_b02_lowland_coast",
+          "energy_leak_flux": 0.05026,
+          "pool_id": "sulfur_chain_b02_lowland_coast_ex_air",
+          "realm_level": "AIR",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        },
+        {
+          "biome_id": "sulfur_chain_b03_mid_plateau",
+          "energy_leak_flux": 0.059896,
+          "pool_id": "sulfur_chain_b03_mid_plateau_ex_air",
+          "realm_level": "AIR",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        },
+        {
+          "biome_id": "sulfur_chain_b04_mountain_ridge",
+          "energy_leak_flux": 0.076873,
+          "pool_id": "sulfur_chain_b04_mountain_ridge_ex_air",
+          "realm_level": "AIR",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        },
+        {
+          "biome_id": "sulfur_chain_b05_alpine_peak",
+          "energy_leak_flux": 0.10308,
+          "pool_id": "sulfur_chain_b05_alpine_peak_ex_air",
+          "realm_level": "AIR",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        },
+        {
+          "biome_id": "sulfur_chain_b06_upper_atm_canopy",
+          "energy_leak_flux": 0.181854,
+          "pool_id": "sulfur_chain_b06_upper_atm_canopy_ex_air",
+          "realm_level": "AIR",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        }
+      ]
+    },
+    "LIQUID": {
+      "cohesion_mode": "FLUID_RESONANCE",
+      "coupling_to_physical": 0.019794,
+      "cross_level_bleed": 0.031735,
+      "energy_leak_budget": 1.017902,
+      "available_state_primitives": [
+        "LIQUID_METALLIC",
+        "LIQUID_NONPOLAR",
+        "LIQUID_POLAR"
+      ],
+      "allowed_exotic_primitive_ids": [],
+      "common_pools": [
+        {
+          "biome_id": "sulfur_chain_b01_deep_trench_basin",
+          "energy_leak_flux": 0.238419,
+          "pool_id": "sulfur_chain_b01_deep_trench_basin_ex_liquid",
+          "realm_level": "LIQUID",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        },
+        {
+          "biome_id": "sulfur_chain_b02_lowland_coast",
+          "energy_leak_flux": 0.197128,
+          "pool_id": "sulfur_chain_b02_lowland_coast_ex_liquid",
+          "realm_level": "LIQUID",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        },
+        {
+          "biome_id": "sulfur_chain_b03_mid_plateau",
+          "energy_leak_flux": 0.144039,
+          "pool_id": "sulfur_chain_b03_mid_plateau_ex_liquid",
+          "realm_level": "LIQUID",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        },
+        {
+          "biome_id": "sulfur_chain_b04_mountain_ridge",
+          "energy_leak_flux": 0.144039,
+          "pool_id": "sulfur_chain_b04_mountain_ridge_ex_liquid",
+          "realm_level": "LIQUID",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        }
+      ]
+    },
+    "SOLID": {
+      "cohesion_mode": "LATTICE_IMPRINT",
+      "coupling_to_physical": 0.017149,
+      "cross_level_bleed": 0.025119,
+      "energy_leak_budget": 0.759936,
+      "available_state_primitives": [
+        "SOLID_CRYSTAL"
+      ],
+      "allowed_exotic_primitive_ids": [],
+      "common_pools": [
+        {
+          "biome_id": "sulfur_chain_b01_deep_trench_basin",
+          "energy_leak_flux": 0.114043,
+          "pool_id": "sulfur_chain_b01_deep_trench_basin_ex_solid",
+          "realm_level": "SOLID",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        },
+        {
+          "biome_id": "sulfur_chain_b02_lowland_coast",
+          "energy_leak_flux": 0.086515,
+          "pool_id": "sulfur_chain_b02_lowland_coast_ex_solid",
+          "realm_level": "SOLID",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        },
+        {
+          "biome_id": "sulfur_chain_b03_mid_plateau",
+          "energy_leak_flux": 0.051123,
+          "pool_id": "sulfur_chain_b03_mid_plateau_ex_solid",
+          "realm_level": "SOLID",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        },
+        {
+          "biome_id": "sulfur_chain_b04_mountain_ridge",
+          "energy_leak_flux": 0.051123,
+          "pool_id": "sulfur_chain_b04_mountain_ridge_ex_solid",
+          "realm_level": "SOLID",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        },
+        {
+          "biome_id": "sulfur_chain_b05_alpine_peak",
+          "energy_leak_flux": 0.051123,
+          "pool_id": "sulfur_chain_b05_alpine_peak_ex_solid",
+          "realm_level": "SOLID",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        },
+        {
+          "biome_id": "sulfur_chain_b06_upper_atm_canopy",
+          "energy_leak_flux": 0.051123,
+          "pool_id": "sulfur_chain_b06_upper_atm_canopy_ex_solid",
+          "realm_level": "SOLID",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        }
+      ]
+    },
+    "PLASMA": {
+      "cohesion_mode": "IONIC_FILAMENT",
+      "coupling_to_physical": 0.021065,
+      "cross_level_bleed": 0.03624,
+      "energy_leak_budget": 0.458708,
+      "available_state_primitives": [
+        "FIELD_PLASMA_CONDENSATE"
+      ],
+      "allowed_exotic_primitive_ids": [],
+      "common_pools": [
+        {
+          "biome_id": "sulfur_chain_b06_upper_atm_canopy",
+          "energy_leak_flux": 0.226805,
+          "pool_id": "sulfur_chain_b06_upper_atm_canopy_ex_plasma",
+          "realm_level": "PLASMA",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        }
+      ]
+    },
+    "SUPERCRITICAL": {
+      "cohesion_mode": "PHASE_SUPERPOSITION",
+      "coupling_to_physical": 0.020482,
+      "cross_level_bleed": 0.03535,
+      "energy_leak_budget": 0.66689,
+      "available_state_primitives": [
+        "SUPERCRITICAL"
+      ],
+      "allowed_exotic_primitive_ids": [],
+      "common_pools": [
+        {
+          "biome_id": "sulfur_chain_b01_deep_trench_basin",
+          "energy_leak_flux": 0.535106,
+          "pool_id": "sulfur_chain_b01_deep_trench_basin_ex_sc",
+          "realm_level": "SUPERCRITICAL",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        }
+      ]
+    },
+    "COMPOUND": {
+      "cohesion_mode": "HYBRID_GEL_COUPLING",
+      "coupling_to_physical": 0.022284,
+      "cross_level_bleed": 0.038166,
+      "energy_leak_budget": 1.050246,
+      "available_state_primitives": [
+        "AEROSOL_GAS_PLASMA",
+        "COLLOID_SOLID_LIQUID",
+        "CRYSTAL_SOLVENT_GEL",
+        "MAGNETIC_FERROFLUID"
+      ],
+      "allowed_exotic_primitive_ids": [],
+      "common_pools": [
+        {
+          "biome_id": "sulfur_chain_b01_deep_trench_basin",
+          "energy_leak_flux": 0.164975,
+          "pool_id": "sulfur_chain_b01_deep_trench_basin_ex_compound",
+          "realm_level": "COMPOUND",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        },
+        {
+          "biome_id": "sulfur_chain_b02_lowland_coast",
+          "energy_leak_flux": 0.135729,
+          "pool_id": "sulfur_chain_b02_lowland_coast_ex_compound",
+          "realm_level": "COMPOUND",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        },
+        {
+          "biome_id": "sulfur_chain_b03_mid_plateau",
+          "energy_leak_flux": 0.109273,
+          "pool_id": "sulfur_chain_b03_mid_plateau_ex_compound",
+          "realm_level": "COMPOUND",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        },
+        {
+          "biome_id": "sulfur_chain_b04_mountain_ridge",
+          "energy_leak_flux": 0.114704,
+          "pool_id": "sulfur_chain_b04_mountain_ridge_ex_compound",
+          "realm_level": "COMPOUND",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        },
+        {
+          "biome_id": "sulfur_chain_b05_alpine_peak",
+          "energy_leak_flux": 0.089468,
+          "pool_id": "sulfur_chain_b05_alpine_peak_ex_compound",
+          "realm_level": "COMPOUND",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        },
+        {
+          "biome_id": "sulfur_chain_b06_upper_atm_canopy",
+          "energy_leak_flux": 0.139791,
+          "pool_id": "sulfur_chain_b06_upper_atm_canopy_ex_compound",
+          "realm_level": "COMPOUND",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        }
+      ]
+    }
+  },
+  "emergent_params": {
+    "biome_count": 6,
+    "distinct_polymers": [
+      "SULFUR_CHAIN_CHALCOGENIDE"
+    ],
+    "distinct_solvents": [
+      "H2SO4"
+    ],
+    "module0_fallback_active": false,
+    "nudge_cap_reached": false,
+    "nudge_iterations": 0,
+    "sterile_world_passthrough": false,
+    "total_viable_backbone_pairs": 4,
+    "unique_pocket_recipe_count": 4
+  }
+}

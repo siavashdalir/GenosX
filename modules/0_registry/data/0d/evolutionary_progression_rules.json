@@ -1,0 +1,368 @@
+{
+  "schema_version": "0D.3.0",
+  "ability_layers": [
+    {
+      "layer": 1,
+      "id": "SURVIVAL_BASELINE",
+      "min_abilities": 4,
+      "max_abilities": 12,
+      "open_ended": true,
+      "description": "Foundational passive and active survival traits scaling 4..12+ with habitat stress.",
+      "scales_with_biome_stress": true
+    },
+    {
+      "layer": 2,
+      "id": "ECOLOGICAL",
+      "min_abilities": 3,
+      "max_abilities": 6,
+      "open_ended": false,
+      "description": "Trophic harvesting, substrate anchorage, and symbiotic niche specializations.",
+      "scales_with_biome_stress": true
+    },
+    {
+      "layer": 3,
+      "id": "MIGRATION",
+      "min_abilities": 2,
+      "max_abilities": 5,
+      "open_ended": false,
+      "description": "Corridor traversal, buoyancy/flight adaptation, and seasonal migration traits.",
+      "scales_with_biome_stress": false
+    },
+    {
+      "layer": 4,
+      "id": "CONFLICT",
+      "min_abilities": 2,
+      "max_abilities": 4,
+      "open_ended": false,
+      "description": "Predatory ambush, defensive deterrence, and ecological dominance tools.",
+      "scales_with_biome_stress": false
+    },
+    {
+      "layer": 5,
+      "id": "ELITE_SPECIALIZATION",
+      "min_abilities": 1,
+      "max_abilities": 3,
+      "open_ended": false,
+      "description": "High-purity tactical synergies and multi-organ physiological amplifiers.",
+      "scales_with_biome_stress": false
+    },
+    {
+      "layer": 6,
+      "id": "PINNACLE_SIGNATURE",
+      "min_abilities": 1,
+      "max_abilities": 3,
+      "open_ended": false,
+      "description": "Apex evolutionary or exotic signature capabilities (1-3 max).",
+      "scales_with_biome_stress": false
+    }
+  ],
+  "scaling_weights": {
+    "biome_stress": 0.6,
+    "habitat_complexity": 0.4
+  },
+  "organ_multiplexing": {
+    "max_consolidated_organs": 24,
+    "slot_capacity": {
+      "CORE_CHASSIS": 2,
+      "LOCOMOTION_APPENDAGE": 8,
+      "SENSORY_CLUSTER": 4,
+      "HARVESTER_MANIPULATOR": 4,
+      "METABOLIC_ENGINE": 3,
+      "EXOTIC_CONDUIT": 3
+    },
+    "primitives_per_organ": 2,
+    "mechanism_category_slots": {
+      "LOCOMOTION": "LOCOMOTION_APPENDAGE",
+      "LOCOMOTION_UTILITY": "LOCOMOTION_APPENDAGE",
+      "STRUCTURAL": "CORE_CHASSIS",
+      "CAMOUFLAGE": "CORE_CHASSIS",
+      "DEFENSE": "CORE_CHASSIS",
+      "OFFENSE_DEFENSE": "HARVESTER_MANIPULATOR",
+      "SENSORY": "SENSORY_CLUSTER",
+      "SENSORY_OFFENSE": "SENSORY_CLUSTER",
+      "COMMUNICATION": "SENSORY_CLUSTER",
+      "SURVIVAL": "METABOLIC_ENGINE",
+      "TERRAFORMING": "EXOTIC_CONDUIT"
+    },
+    "exotic_slot": "EXOTIC_CONDUIT",
+    "role_to_organ_slot": {
+      "STRUCTURAL_SHELL_MATRIX": "CORE_CHASSIS",
+      "STRUCTURAL_ANCHORAGE": "CORE_CHASSIS",
+      "KINETIC_ARMOR_SHELL": "CORE_CHASSIS",
+      "THERMOSTABLE_ELASTOMER_CHASSIS": "CORE_CHASSIS",
+      "RADIATION_ARMORED_LATTICE": "CORE_CHASSIS",
+      "LOCOMOTION_PROPULSION": "LOCOMOTION_APPENDAGE",
+      "LOCOMOTION_GLIDE": "LOCOMOTION_APPENDAGE",
+      "HYDRO_JET_LOCOMOTION": "LOCOMOTION_APPENDAGE",
+      "SURFACE_ADHESION": "LOCOMOTION_APPENDAGE",
+      "SENSORY_ECHOLOCATION": "SENSORY_CLUSTER",
+      "MAGNETIC_NAVIGATION": "SENSORY_CLUSTER",
+      "STEALTH_CONCEALMENT": "SENSORY_CLUSTER",
+      "SOCIAL_SIGNALING": "SENSORY_CLUSTER",
+      "INFORMATIONAL_NEURAL_ARCHIVE": "SENSORY_CLUSTER",
+      "CHEMICAL_DEFENSE_OFFENSE": "HARVESTER_MANIPULATOR",
+      "BIOELECTRIC_STRIKE": "HARVESTER_MANIPULATOR",
+      "CATALYTIC_METABOLIC_ENGINE": "METABOLIC_ENGINE",
+      "THERMAL_HOMEOSTASIS": "METABOLIC_ENGINE",
+      "OSMOTIC_MEMBRANE_BARRIER": "METABOLIC_ENGINE",
+      "PHASE_TERRAFORMING": "EXOTIC_CONDUIT",
+      "EXOTIC_DISPLACEMENT": "EXOTIC_CONDUIT",
+      "EXOTIC_REFRACTIVE_CLOAK": "EXOTIC_CONDUIT",
+      "EXOTIC_BUOYANCY_INVERSION": "EXOTIC_CONDUIT",
+      "EXOTIC_STRUCTURAL_REPAIR": "EXOTIC_CONDUIT",
+      "EXOTIC_THERMAL_HARVEST": "EXOTIC_CONDUIT",
+      "EXOTIC_MOLECULAR_SNARE": "EXOTIC_CONDUIT",
+      "EXOTIC_ACOUSTIC_PROJECTION": "EXOTIC_CONDUIT",
+      "EXOTIC_MAGNETIC_SHIELDING": "EXOTIC_CONDUIT",
+      "EXOTIC_SWARM_RESONANCE": "EXOTIC_CONDUIT",
+      "EXOTIC_DIAGNOSTIC_SCAN": "EXOTIC_CONDUIT",
+      "EXOTIC_STATE_TERRAFORMING": "EXOTIC_CONDUIT"
+    }
+  },
+  "companion_progression_tree": {
+    "level_1": {
+      "unlocked_layers": [
+        1
+      ],
+      "required_bond_fraction": 0,
+      "stat_expression_scale": 0.55,
+      "xp_threshold": 0,
+      "unlocked_ability_layer": 1,
+      "stat_multiplier": 1.0,
+      "organ_slot_bonus": 0,
+      "unlock_descriptor": "Base survival instincts & passive acclimatization"
+    },
+    "level_2": {
+      "unlocked_layers": [
+        1,
+        2
+      ],
+      "required_bond_fraction": 0.15,
+      "stat_expression_scale": 0.65,
+      "xp_threshold": 150,
+      "unlocked_ability_layer": 2,
+      "stat_multiplier": 1.08,
+      "organ_slot_bonus": 2,
+      "unlock_descriptor": "Ecological foraging & symbiotic synergy"
+    },
+    "level_3": {
+      "unlocked_layers": [
+        1,
+        2,
+        3
+      ],
+      "required_bond_fraction": 0.3,
+      "stat_expression_scale": 0.75,
+      "xp_threshold": 400,
+      "unlocked_ability_layer": 3,
+      "stat_multiplier": 1.16,
+      "organ_slot_bonus": 4,
+      "unlock_descriptor": "Corridor traversal & tactical mobility"
+    },
+    "level_4": {
+      "unlocked_layers": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "required_bond_fraction": 0.5,
+      "stat_expression_scale": 0.85,
+      "xp_threshold": 800,
+      "unlocked_ability_layer": 4,
+      "stat_multiplier": 1.25,
+      "organ_slot_bonus": 6,
+      "unlock_descriptor": "Combat specialization & vulnerability exploitation"
+    },
+    "level_5": {
+      "unlocked_layers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "required_bond_fraction": 0.7,
+      "stat_expression_scale": 0.93,
+      "xp_threshold": 1400,
+      "unlocked_ability_layer": 5,
+      "stat_multiplier": 1.35,
+      "organ_slot_bonus": 8,
+      "unlock_descriptor": "Elite multi-organ resonance & pet fusion readiness"
+    },
+    "level_6": {
+      "unlocked_layers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "required_bond_fraction": 0.9,
+      "stat_expression_scale": 1.0,
+      "xp_threshold": 2200,
+      "unlocked_ability_layer": 6,
+      "stat_multiplier": 1.48,
+      "organ_slot_bonus": 10,
+      "unlock_descriptor": "Pinnacle signature mastery & co-evolutionary bond"
+    }
+  },
+  "neural_profile": {
+    "reference_stats": {
+      "intelligence": 85,
+      "perception": 64,
+      "neuromuscular_coordination": 72,
+      "tech_potential": 82,
+      "charisma_social": 78
+    },
+    "iq_stat_weights": {
+      "intelligence": 0.4,
+      "tech_potential": 0.2,
+      "perception": 0.15,
+      "neuromuscular_coordination": 0.15,
+      "charisma_social": 0.1
+    },
+    "eq_stat_weights": {
+      "charisma_social": 0.55,
+      "perception": 0.3,
+      "intelligence": 0.15
+    },
+    "reference_nerve_velocity_m_s": 57.0,
+    "velocity_exponent": 0.25,
+    "reference_metabolic_drag": 0.114,
+    "drag_sensitivity": 1.5,
+    "compensation_strengths": {
+      "ganglia_clustering": 0.55,
+      "em_ionic_relay": 0.6,
+      "endosymbiotic_neural_hub": 0.5
+    },
+    "tech_gate": {
+      "min_iq_equivalent": 100.0,
+      "min_coordination_norm": 0.25,
+      "min_tech_potential_norm": 0.25
+    },
+    "gemini_reference_calibration": {
+      "iq_baseline": 55.0,
+      "tech_capable_iq_threshold": 100.0,
+      "tech_potential_min_for_tools": 45.0,
+      "reference_nerve_velocity_m_s": 70.0,
+      "ganglia_clustering_drag_mitigation": 0.45,
+      "em_ionic_relay_velocity_gain": 1.8,
+      "endosymbiotic_neural_hub_gain": 0.35
+    }
+  },
+  "flora_strata": {
+    "MICROBIAL_MAT_BIOFILM": {
+      "max_organs": 6,
+      "min_layer1_abilities": 4,
+      "min_layer1_defense_abilities": 2,
+      "max_fractal_depth": 2,
+      "max_specular_cap": 0.12,
+      "max_triangles_lod0": 500,
+      "lod_billboard_distance_m": 25,
+      "name": "Chemogenic Microbial Mat & Biofilm Crust",
+      "primary_functional_nodes": [
+        "CORE_CHASSIS",
+        "METABOLIC_ENGINE"
+      ],
+      "emergent_params": {
+        "primary_producer_base": true,
+        "matte_enforced": true
+      }
+    },
+    "SAPROTROPHIC_MYCELIAL_LITHIC": {
+      "max_organs": 10,
+      "min_layer1_abilities": 4,
+      "min_layer1_defense_abilities": 3,
+      "max_fractal_depth": 3,
+      "max_specular_cap": 0.1,
+      "max_triangles_lod0": 2500,
+      "lod_billboard_distance_m": 45,
+      "name": "Saprotrophic Mycelial & Lithic Dissolver Network",
+      "primary_functional_nodes": [
+        "CORE_CHASSIS",
+        "HARVESTER_MANIPULATOR",
+        "METABOLIC_ENGINE"
+      ],
+      "emergent_params": {
+        "nutrient_recycling_flux": 0.85
+      }
+    },
+    "STRUCTURAL_CANOPY_THALLUS": {
+      "max_organs": 14,
+      "min_layer1_abilities": 4,
+      "min_layer1_defense_abilities": 3,
+      "max_fractal_depth": 4,
+      "max_specular_cap": 0.18,
+      "max_triangles_lod0": 12000,
+      "lod_billboard_distance_m": 65,
+      "name": "Structural Canopy & Photosynthetic/Chemotrophic Thallus",
+      "primary_functional_nodes": [
+        "CORE_CHASSIS",
+        "METABOLIC_ENGINE",
+        "SENSORY_CLUSTER"
+      ],
+      "emergent_params": {
+        "provides_vertical_habitat": true
+      }
+    },
+    "ACTIVE_DEFENSE_CARNIVOROUS": {
+      "max_organs": 18,
+      "min_layer1_abilities": 5,
+      "min_layer1_defense_abilities": 4,
+      "max_fractal_depth": 3,
+      "max_specular_cap": 0.22,
+      "max_triangles_lod0": 8000,
+      "lod_billboard_distance_m": 55,
+      "name": "Active-Defense & Carnivorous Trap Flora",
+      "primary_functional_nodes": [
+        "CORE_CHASSIS",
+        "HARVESTER_MANIPULATOR",
+        "SENSORY_CLUSTER",
+        "METABOLIC_ENGINE"
+      ],
+      "emergent_params": {
+        "snap_trigger_reflex": true,
+        "requires_layer1_defense_min_4": true
+      }
+    },
+    "SYMBIOTIC_NURSE_FLORA": {
+      "max_organs": 16,
+      "min_layer1_abilities": 4,
+      "min_layer1_defense_abilities": 3,
+      "max_fractal_depth": 3,
+      "max_specular_cap": 0.18,
+      "max_triangles_lod0": 6000,
+      "lod_billboard_distance_m": 55,
+      "name": "Symbiotic Nurse-Host & Shelter Flora",
+      "primary_functional_nodes": [
+        "CORE_CHASSIS",
+        "METABOLIC_ENGINE",
+        "SENSORY_CLUSTER"
+      ],
+      "emergent_params": {
+        "mutualistic_refugia_bonus": 0.3
+      }
+    },
+    "REALM_REACTIVE_FLORA": {
+      "max_organs": 20,
+      "min_layer1_abilities": 4,
+      "min_layer1_defense_abilities": 4,
+      "max_fractal_depth": 3,
+      "max_specular_cap": 0.26,
+      "max_triangles_lod0": 7000,
+      "lod_billboard_distance_m": 50,
+      "name": "Exotic Realm-Reactive & Field-Anchor Flora",
+      "primary_functional_nodes": [
+        "CORE_CHASSIS",
+        "EXOTIC_CONDUIT",
+        "SENSORY_CLUSTER",
+        "METABOLIC_ENGINE"
+      ],
+      "emergent_params": {
+        "stabilizes_local_realm_bleed": true
+      }
+    }
+  }
+}

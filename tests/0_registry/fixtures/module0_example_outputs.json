@@ -1,0 +1,906 @@
+{
+  "metadata": {
+    "generated_from": "Extracted module0_v3_final_hybrid.zip",
+    "registry_state": "ready_immutable",
+    "cross_ref_warnings": [],
+    "any_fallback": false,
+    "determinism": "The examples below were generated with fixed explicit inputs and seed=42 where the evaluator accepts a seed. They are illustrative outputs, not default values for all worlds.",
+    "sample_scenarios": {
+      "0A": "293.15 K, 1.0 atm; default element abundances; min_viability=0.25.",
+      "0B": "THERMAL_SHIFT, severity=0.6, normalized depth=0.8 (buffered), has_refugia=true.",
+      "0C": "240 K, 2.5 atm, LIQUID, metabolic_rate=0.65, role_intent=DEFENSIVE, realm_bleed=0.15; sampler seed=42, k=4, active realm LIQUID.",
+      "0D": "Environment profile explicitly recorded; stat vector starts from registry base scales with selected cognitive/social/metabolic values overridden; polymer POLYPEPTIDE; solvent H2O; compensation factors 0.75/0.65/0.70; biome stress=0.68; complexity=0.72; companion bond=0.72 / XP=12000.",
+      "0E": "RELATABLE_ALIEN, Avian hero archetype, each of five purity axes=0.65, normalized neuromuscular coordination=0.78.",
+      "0F": "BIO_HIDE; Avian-compatible COLLAR_LAPEL and FOOTWEAR_DIGITIGRADE_WRAP; PUFFED grooming."
+    }
+  },
+  "registry_snapshot": {
+    "state": "ready_immutable",
+    "any_fallback": false,
+    "cross_ref_warnings": [],
+    "schema_versions": {
+      "0A": "0A.3.0",
+      "0B": "0B.3.0",
+      "0C": "0C.3.0",
+      "0D": "0D.1.0",
+      "0E": "0E.3.0",
+      "0F": "0F.1.0"
+    },
+    "inventory_counts": {
+      "elements": 26,
+      "polymers": 12,
+      "state_primitives": 11,
+      "perturbations": 8,
+      "eon_slots": 4,
+      "canonical_eon_archetypes": 4,
+      "physical_primitives": 14,
+      "exotic_primitives": 11,
+      "backlash_families": 10,
+      "affinity_vectors": 25,
+      "stats": 19,
+      "complexity_tiers": 5,
+      "macro_traits": 5,
+      "vulnerability_axes": 6,
+      "purity_axes": 5,
+      "ecological_rules": 6,
+      "capture_templates": 18,
+      "passive_domains": 16,
+      "ability_layers": 6,
+      "companion_levels": 6,
+      "flora_strata": 6,
+      "universal_functional_nodes": 6,
+      "hero_archetypes": 5,
+      "bias_profiles": 3,
+      "materials": 6,
+      "components": 9,
+      "fur_grooming_states": 2
+    }
+  },
+  "0A_chemical_viability_top_3": [
+    {
+      "polymer_id": "SILOXANE_POLYMER",
+      "solvent_id": "H2O",
+      "backbone_element_ids": [
+        "Si",
+        "O",
+        "C",
+        "H"
+      ],
+      "solvent_phase": "LIQUID",
+      "effective_melt_K": 273.15,
+      "effective_boil_K": 373.15,
+      "viability_score": 0.7878,
+      "biomechanics": {
+        "polymer_id": "SILOXANE_POLYMER",
+        "solvent_id": "H2O",
+        "temperature_K": 293.15,
+        "nerve_signal_velocity_m_s": 53.0407,
+        "em_shielding_index": 0.2369,
+        "em_sensing_index": 0.1359,
+        "metabolic_drag_coefficient": 0.1251,
+        "joint_rigidity_index": 0.6031
+      }
+    },
+    {
+      "polymer_id": "POLYSACCHARIDE",
+      "solvent_id": "H2O",
+      "backbone_element_ids": [
+        "C",
+        "O",
+        "H"
+      ],
+      "solvent_phase": "LIQUID",
+      "effective_melt_K": 273.15,
+      "effective_boil_K": 373.15,
+      "viability_score": 0.7762,
+      "biomechanics": {
+        "polymer_id": "POLYSACCHARIDE",
+        "solvent_id": "H2O",
+        "temperature_K": 293.15,
+        "nerve_signal_velocity_m_s": 27.0386,
+        "em_shielding_index": 0.1192,
+        "em_sensing_index": 0.0466,
+        "metabolic_drag_coefficient": 0.1439,
+        "joint_rigidity_index": 0.5965
+      }
+    },
+    {
+      "polymer_id": "POLYPEPTIDE",
+      "solvent_id": "H2O",
+      "backbone_element_ids": [
+        "C",
+        "N",
+        "O",
+        "H"
+      ],
+      "solvent_phase": "LIQUID",
+      "effective_melt_K": 273.15,
+      "effective_boil_K": 373.15,
+      "viability_score": 0.7752,
+      "biomechanics": {
+        "polymer_id": "POLYPEPTIDE",
+        "solvent_id": "H2O",
+        "temperature_K": 293.15,
+        "nerve_signal_velocity_m_s": 56.2321,
+        "em_shielding_index": 0.2153,
+        "em_sensing_index": 0.1296,
+        "metabolic_drag_coefficient": 0.1145,
+        "joint_rigidity_index": 0.5168
+      }
+    }
+  ],
+  "0B_perturbation_stress": {
+    "perturbation_id": "THERMAL_SHIFT",
+    "severity": 0.6,
+    "biome_depth_or_exposure": 0.8,
+    "has_refugia": true,
+    "effective_stress": 0.182,
+    "survival_fraction": 0.818,
+    "connectivity_delta": -0.048374,
+    "connectivity_effect": "CLOSES",
+    "realm_bleed_multiplier": 1.013195,
+    "boundary_class": "ERA",
+    "duration_myr_range": [
+      0.1,
+      8.0
+    ],
+    "affected_biome_strata": [
+      "atmosphere",
+      "ocean",
+      "subsurface",
+      "surface"
+    ]
+  },
+  "0B_boundary_severity_samples": {
+    "0.2": "NONE",
+    "0.4": "PERIOD",
+    "0.65": "ERA",
+    "0.85": "EON"
+  },
+  "0C_affinity_context": {
+    "axes": [
+      "thermal_cryogenic",
+      "thermal_temperate",
+      "thermal_torrid",
+      "pressure_low_vac",
+      "pressure_ambient",
+      "pressure_abyssal_supercritical",
+      "medium_air_aerosol",
+      "medium_liquid_solvent",
+      "medium_solid_lithic",
+      "medium_plasma_em",
+      "metabolic_coupling",
+      "cognitive_signal_coupling",
+      "defensive_shell_role",
+      "predatory_harvester_role",
+      "mobility_locomotion_role",
+      "realm_bleed_sensitivity"
+    ],
+    "vector": [
+      0.163939,
+      0.360536,
+      0.004316,
+      0.001138,
+      0.526862,
+      0.00079,
+      0.0,
+      0.528791,
+      0.0,
+      0.0,
+      0.001719,
+      0.0,
+      0.528791,
+      0.0,
+      0.0,
+      0.079319
+    ],
+    "l2_norm": 1.0
+  },
+  "0C_primitive_sample": [
+    {
+      "primitive_id": "MASS_INVERSION",
+      "pool": "EXOTIC",
+      "rank": 1,
+      "affinity": 0.239771,
+      "adjusted_score": 0.239771,
+      "probability": 0.026813,
+      "valid_realm_levels": [
+        "AIR",
+        "LIQUID",
+        "PLASMA",
+        "SOLID",
+        "SUPERCRITICAL"
+      ],
+      "survival_domain_role": "BUOYANCY_TRIM_CONTROL"
+    },
+    {
+      "primitive_id": "ANCHOR_ROOT",
+      "pool": "PHYSICAL",
+      "rank": 2,
+      "affinity": 0.556762,
+      "adjusted_score": 0.556762,
+      "probability": 0.055727,
+      "valid_realm_levels": [
+        "COMPOUND",
+        "LIQUID",
+        "SOLID"
+      ],
+      "survival_domain_role": "KINETIC_SHOCK_ABSORPTION"
+    },
+    {
+      "primitive_id": "COHESION_MEMORY",
+      "pool": "EXOTIC",
+      "rank": 3,
+      "affinity": 0.512776,
+      "adjusted_score": 0.512776,
+      "probability": 0.053521,
+      "valid_realm_levels": [
+        "COMPOUND",
+        "LIQUID",
+        "PLASMA",
+        "SOLID"
+      ],
+      "survival_domain_role": "TISSUE_MATRIX_REGENERATION"
+    },
+    {
+      "primitive_id": "CHROMA_SHIFT",
+      "pool": "PHYSICAL",
+      "rank": 4,
+      "affinity": 0.752991,
+      "adjusted_score": 0.752991,
+      "probability": 0.096436,
+      "valid_realm_levels": [
+        "AIR",
+        "COMPOUND",
+        "LIQUID",
+        "SOLID"
+      ],
+      "survival_domain_role": "RADIATION_UV_ATTENUATION"
+    }
+  ],
+  "0C_contextual_backlash": {
+    "primitive_id": "MASS_INVERSION",
+    "polymer_id": "POLYPEPTIDE",
+    "solvent_id": "H2O",
+    "medium_state": "LIQUID",
+    "family_id": "METABOLIC_ACIDOSIS_DRIFT",
+    "severity": 0.4167,
+    "recovery_time_s": 29.765,
+    "recovery_energy_cost": 11.906,
+    "intensity": 0.75,
+    "candidate_probabilities": [
+      [
+        "ENTROPY_DEBT_COLLAPSE",
+        0.140005
+      ],
+      [
+        "METABOLIC_ACIDOSIS_DRIFT",
+        0.586547
+      ],
+      [
+        "NEURAL_SYNC_DESYNC",
+        0.131458
+      ],
+      [
+        "STRUCTURAL_MICROFRACTURE",
+        0.141991
+      ]
+    ],
+    "recovery_cooldown_s": 3.969
+  },
+  "0D_top_5_passive_domains": [
+    {
+      "domain_id": "THERMOREGULATION",
+      "score": 0.518979,
+      "trigger_drive": 0.716748,
+      "stat_fit": 0.3165,
+      "polymer_modifier": 1.1,
+      "supported": true
+    },
+    {
+      "domain_id": "TISSUE_MATRIX_REGENERATION",
+      "score": 0.446207,
+      "trigger_drive": 0.614167,
+      "stat_fit": 0.236917,
+      "polymer_modifier": 1.174734,
+      "supported": true
+    },
+    {
+      "domain_id": "METABOLIC_ENERGY_EFFICIENCY",
+      "score": 0.402806,
+      "trigger_drive": 0.600063,
+      "stat_fit": 0.280067,
+      "polymer_modifier": 1.048809,
+      "supported": true
+    },
+    {
+      "domain_id": "COLONIAL_SYNCHRONIZATION",
+      "score": 0.394896,
+      "trigger_drive": 0.557631,
+      "stat_fit": 0.320739,
+      "polymer_modifier": 1.072381,
+      "supported": true
+    },
+    {
+      "domain_id": "THERMAL_REFUGIA_DORMANCY",
+      "score": 0.389322,
+      "trigger_drive": 0.627813,
+      "stat_fit": 0.24025,
+      "polymer_modifier": 1.0,
+      "supported": true
+    }
+  ],
+  "0D_iq_eq_profile": {
+    "iq_equivalent": 101.5,
+    "eq_score": 100.32,
+    "tech_capable_flag": true,
+    "cognitive_index": 0.326039,
+    "raw_neural_efficiency": 0.995977,
+    "compensation_recovery": 0.767056,
+    "effective_neural_efficiency": 0.999063,
+    "polymer_id": "POLYPEPTIDE",
+    "nerve_signal_velocity_m_s": 56.2321,
+    "metabolic_drag_coefficient": 0.1145
+  },
+  "0D_ability_layer_budgets": [
+    {
+      "layer": 1,
+      "layer_id": "SURVIVAL_BASELINE",
+      "ability_count": 9
+    },
+    {
+      "layer": 2,
+      "layer_id": "ECOLOGICAL",
+      "ability_count": 5
+    },
+    {
+      "layer": 3,
+      "layer_id": "MIGRATION",
+      "ability_count": 4
+    },
+    {
+      "layer": 4,
+      "layer_id": "CONFLICT",
+      "ability_count": 3
+    },
+    {
+      "layer": 5,
+      "layer_id": "ELITE_SPECIALIZATION",
+      "ability_count": 2
+    },
+    {
+      "layer": 6,
+      "layer_id": "PINNACLE_SIGNATURE",
+      "ability_count": 2
+    }
+  ],
+  "0D_ability_layer_quotas": {
+    "1": 9,
+    "2": 5,
+    "3": 4,
+    "4": 3,
+    "5": 2,
+    "6": 2
+  },
+  "0D_organ_consolidation": {
+    "organs_by_slot": {
+      "LOCOMOTION_APPENDAGE": 1,
+      "EXOTIC_CONDUIT": 1
+    },
+    "primitives_by_slot": {
+      "LOCOMOTION_APPENDAGE": [
+        "KINETIC_BURST"
+      ],
+      "EXOTIC_CONDUIT": [
+        "SPATIAL_DISCONTINUITY"
+      ]
+    },
+    "total_organs": 2
+  },
+  "0D_companion_progression": {
+    "bond_fraction_0_72": {
+      "level": 5,
+      "unlocked_layers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "required_bond_fraction": 0.7,
+      "stat_expression_scale": 0.93,
+      "xp_threshold": 1400,
+      "unlocked_ability_layer": 5,
+      "stat_multiplier": 1.35,
+      "organ_slot_bonus": 8,
+      "unlock_descriptor": "Elite multi-organ resonance & pet fusion readiness"
+    },
+    "xp_12000": {
+      "level": 6,
+      "unlocked_layers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "required_bond_fraction": 0.9,
+      "stat_expression_scale": 1.0,
+      "xp_threshold": 2200,
+      "unlocked_ability_layer": 6,
+      "stat_multiplier": 1.48,
+      "organ_slot_bonus": 10,
+      "unlock_descriptor": "Pinnacle signature mastery & co-evolutionary bond"
+    }
+  },
+  "0E_morphology_attraction": {
+    "bias_mode": "RELATABLE_ALIEN",
+    "hero_archetype_id": "Avian",
+    "grace_posture_score": 0.7121,
+    "meets_beauty_floor": true,
+    "recommended_gait_phases": [
+      0.0,
+      0.0,
+      0.5,
+      0.5
+    ],
+    "effective_shrinkwrap_pull": 0.4826,
+    "beauty_critic_grace_floor": 0.6
+  },
+  "0F_tailored_garment": {
+    "material_id": "BIO_HIDE",
+    "grooming_state": "PUFFED",
+    "total_coverage": 0.18,
+    "effective_armor": 0.0756,
+    "effective_flexibility": 0.9712,
+    "effective_fur_volume_scale": 1.2359,
+    "effective_insulation": 0.5732
+  },
+  "source_schema_examples": {
+    "0A_polymer_record": {
+      "id": "POLYPEPTIDE",
+      "affinity_vector": [
+        0.0,
+        0.4551359295,
+        0.0,
+        0.0,
+        0.3818684814,
+        0.0,
+        0.1268569336,
+        0.4297644415,
+        0.0,
+        0.0,
+        0.4072399694,
+        0.3452350105,
+        0.071843687,
+        0.2465965808,
+        0.3086010332,
+        0.0
+      ],
+      "stat_scaling_weights": {
+        "flexibility": 0.3,
+        "metabolic_rate": 0.325,
+        "reaction_time": 0.125,
+        "stamina": 0.2,
+        "strength": 0.05
+      },
+      "survival_domain_role": "TISSUE_MATRIX_REGENERATION",
+      "name": "Polypeptide Amide Chain",
+      "functional_class": "STRUCTURAL_AND_CATALYTIC",
+      "backbone_element_ids": [
+        "C",
+        "N",
+        "O",
+        "H"
+      ],
+      "compatible_solvent_ids": [
+        "H2O",
+        "NH3",
+        "N2H4",
+        "H2SO4"
+      ],
+      "catalyst_element_ids": [
+        "Fe",
+        "Mg",
+        "P"
+      ],
+      "thermal_stability_min_K": 180.0,
+      "thermal_stability_max_K": 420.0,
+      "chain_bond_energy": 0.78,
+      "chain_flexibility": 0.82,
+      "polymer_conductivity": 0.28,
+      "polymer_magnetic_susceptibility": 0.06,
+      "polymer_density_g_cm3": 1.35,
+      "signal_coupling_factor": 0.85,
+      "crosslink_affinity": 0.72,
+      "emergent_params": {
+        "folding_degrees": 3,
+        "hydrophobic_collapse_required": true,
+        "enzymatic_turnover_ceiling": 0.96,
+        "gemini_role_hint": "CATALYTIC_METABOLIC_ENGINE"
+      }
+    },
+    "0B_canonical_eon_archetype": {
+      "id": "HADEAN_ACCRETION",
+      "name": "Hadean Accretion & Crustal Cooling Eon",
+      "order_index": 0,
+      "duration_myr_range": [
+        350.0,
+        750.0
+      ],
+      "eras_per_eon": [
+        2,
+        2
+      ],
+      "periods_per_era": [
+        2,
+        2
+      ],
+      "abiotic_to_biotic_gate": false,
+      "redox_transition_marker": "MAGMATIC_OUTGASSING_REDUCTIVE",
+      "catalytic_transition_marker": "MINERAL_SURFACE_PROTOCATALYSIS",
+      "bottleneck_severity_threshold": 0.9,
+      "emergent_params": {
+        "bombardment_flux_high": true
+      }
+    },
+    "0B_perturbation_descriptor": {
+      "id": "THERMAL_SHIFT",
+      "severity_range": [
+        0.1,
+        0.85
+      ],
+      "duration_myr_range": [
+        0.1,
+        8
+      ],
+      "affected_biome_strata": [
+        "atmosphere",
+        "ocean",
+        "subsurface",
+        "surface"
+      ],
+      "refugia_survival_bias": {
+        "deep_trench": 0.35,
+        "subsurface": 0.47,
+        "vent": 0.43
+      },
+      "depth_attenuation": 0.6,
+      "biome_connectivity_modifier": {
+        "mode": "CLOSE",
+        "magnitude": 0.40311289
+      },
+      "realm_bleed_multiplier": 1.10995495,
+      "name": "Planetary Thermal Excursus / Glaciation or Greenhouse",
+      "source_affected_biome_strata": [
+        "SURFACE",
+        "AIR",
+        "SHALLOW_LIQUID",
+        "CANOPY"
+      ],
+      "source_severity_range": [
+        0.15,
+        0.92
+      ],
+      "source_duration_myr_range": [
+        5.0,
+        180.0
+      ],
+      "source_refugia_survival_bias": 0.78,
+      "source_biome_connectivity_modifier": -0.25,
+      "emergent_params": {
+        "favors_thermoregulation_and_dormancy": true
+      }
+    },
+    "0C_exotic_primitive": {
+      "id": "SPATIAL_DISCONTINUITY",
+      "affinity_vector": [
+        0.0,
+        0.058918229,
+        0.0,
+        0.4057345328,
+        0.0,
+        0.1546014226,
+        0.2864365465,
+        0.0,
+        0.0,
+        0.317356935,
+        0.0,
+        0.2569776863,
+        0.0,
+        0.0,
+        0.5574134188,
+        0.4984956983
+      ],
+      "stat_scaling_weights": {
+        "evasion": 0.175,
+        "intelligence": 0.2,
+        "reaction_time": 0.1,
+        "realm_resonance": 0.525
+      },
+      "survival_domain_role": "REALM_RESONANCE_DAMPENING",
+      "backlash_candidates": {
+        "COHESION_DISSOCIATION": 0.35,
+        "ENTROPY_DEBT_COLLAPSE": 0.3,
+        "NEURAL_SYNC_DESYNC": 0.1,
+        "SENSORY_OVERLOAD": 0.075,
+        "STRUCTURAL_MICROFRACTURE": 0.175
+      },
+      "name": "Spatial Discontinuity Fold",
+      "valid_realm_levels": [
+        "AIR",
+        "LIQUID",
+        "SUPERCRITICAL",
+        "PLASMA"
+      ],
+      "realm_state_mutations": {
+        "AIR": {
+          "mutation_mode": "PHASE_STEP_BLINK",
+          "range_multiplier": 1.15,
+          "energy_multiplier": 1.0,
+          "mechanical_effect": "Instantaneous point-to-point displacement across low-density gas pockets."
+        },
+        "LIQUID": {
+          "mutation_mode": "CAVITATION_WARP",
+          "range_multiplier": 0.8,
+          "energy_multiplier": 1.25,
+          "mechanical_effect": "Displaces fluid column at exit, generating radial cavitation shock."
+        },
+        "SUPERCRITICAL": {
+          "mutation_mode": "DIFFUSIVE_TUNNEL",
+          "range_multiplier": 1.35,
+          "energy_multiplier": 0.9,
+          "mechanical_effect": "Exploits zero surface tension to slip across density gradients cleanly."
+        },
+        "PLASMA": {
+          "mutation_mode": "FLUX_PINCH_JUMP",
+          "range_multiplier": 1.45,
+          "energy_multiplier": 1.3,
+          "mechanical_effect": "Snaps along magnetic field lines with heightened thermal feedback."
+        }
+      },
+      "energy_floor": 45.0,
+      "entropy_tax": 12.0,
+      "mass_to_range_exponent": -0.5,
+      "base_range_m": 24.0,
+      "purity_cooldown_curve": {
+        "base_cooldown_s": 18.0,
+        "min_cooldown_s": 4.5,
+        "purity_decay_rate": 2.4
+      },
+      "information_precondition": "MAPPED_MEMORY",
+      "biological_backlash": {
+        "type": "ARRIVAL_SHOCKWAVE",
+        "severity_base": 0.55,
+        "overload_penalty_slope": 0.35
+      },
+      "emergent_params": {
+        "requires_spatial_anchor_node": true,
+        "conservation_momentum_preserved": true,
+        "gemini_role_hint": "EXOTIC_DISPLACEMENT"
+      }
+    },
+    "0C_backlash_family": {
+      "id": "THERMAL_DENATURATION",
+      "base_severity": 0.55,
+      "recovery_time_s": 18,
+      "recovery_energy_cost": 14,
+      "description": "Heat-driven loss of folded or ordered structure.",
+      "name": "Macromolecular Thermal Denaturation",
+      "legacy_category": "THERMAL_SPIKE",
+      "recovery_cooldown_s": 4.5,
+      "emergent_params": {
+        "denature_bias": true
+      }
+    },
+    "0D_stat_definition": {
+      "id": "mass",
+      "name": "Body Mass",
+      "min_tier": 1,
+      "parent_stat_ids": [],
+      "base_scale": 1.0,
+      "max_soft_cap": 10000.0,
+      "metabolic_cost_weight": 0.35,
+      "emergent_params": {
+        "unit": "kg",
+        "governs_inertia": true
+      }
+    },
+    "0D_passive_domain": {
+      "id": "THERMOREGULATION",
+      "physical_trigger_weights": {
+        "hazard_index": 0.05,
+        "pressure_atm": 0.05,
+        "radiation_flux": 0.075,
+        "solvent_volatility": 0.0833333333,
+        "temp_swing_K": 0.7416666667
+      },
+      "stat_weights": {
+        "membrane_permeability": 0.225,
+        "metabolic_rate": 0.475,
+        "stamina": 0.3
+      },
+      "supported_mediums": [
+        "AIR",
+        "COMPOUND",
+        "LIQUID",
+        "PLASMA",
+        "SOLID",
+        "SUPERCRITICAL"
+      ],
+      "polymer_modifiers": {
+        "BORANE_NITRIDE_POLYMER": 1.0,
+        "FLUOROCARBON_ELASTOMER": 1.0,
+        "LIPID_AMPHIPHILE_BILAYER": 1.0,
+        "LIQUID_METAL_AMALGAM_NETWORK": 0.9591663,
+        "ORGANOMETALLIC_LIGAND": 1.0,
+        "PLASMA_CRYSTAL_FILAMENT": 1.0,
+        "POLYPEPTIDE": 1.1,
+        "POLYSACCHARIDE": 1.0,
+        "SILANE_POLYMER": 0.92195445,
+        "SILOXANE_POLYMER": 1.22474487,
+        "SUGAR_PHOSPHATE_NUCLEIC": 1.0,
+        "SULFUR_CHAIN_CHALCOGENIDE": 1.0
+      },
+      "name": "Homeostatic Thermoregulation",
+      "description": "Countercurrent heat retention and evaporative/radiative dissipation across diurnal thermal swings.",
+      "emergent_params": {
+        "layer1_priority": true
+      }
+    },
+    "0D_ability_layer": {
+      "layer": 1,
+      "id": "SURVIVAL_BASELINE",
+      "min_abilities": 4,
+      "max_abilities": 12,
+      "open_ended": true,
+      "description": "Foundational passive and active survival traits scaling 4..12+ with habitat stress.",
+      "scales_with_biome_stress": true
+    },
+    "0D_companion_level": {
+      "unlocked_layers": [
+        1
+      ],
+      "required_bond_fraction": 0,
+      "stat_expression_scale": 0.55,
+      "xp_threshold": 0,
+      "unlocked_ability_layer": 1,
+      "stat_multiplier": 1.0,
+      "organ_slot_bonus": 0,
+      "unlock_descriptor": "Base survival instincts & passive acclimatization"
+    },
+    "0D_flora_stratum": {
+      "max_organs": 6,
+      "min_layer1_abilities": 4,
+      "min_layer1_defense_abilities": 2,
+      "max_fractal_depth": 2,
+      "max_specular_cap": 0.12,
+      "max_triangles_lod0": 500,
+      "lod_billboard_distance_m": 25,
+      "name": "Chemogenic Microbial Mat & Biofilm Crust",
+      "primary_functional_nodes": [
+        "CORE_CHASSIS",
+        "METABOLIC_ENGINE"
+      ],
+      "emergent_params": {
+        "primary_producer_base": true,
+        "matte_enforced": true
+      }
+    },
+    "0E_hero_archetype": {
+      "symmetry_mode": "BILATERAL",
+      "preferred_limb_pairs": 2,
+      "upright_spine_bias": 0.45,
+      "cranial_elevation_ratio": 0.78,
+      "default_gait_key": "WING_STROKE_AND_HOP",
+      "emergent_params": {
+        "keel_sternum_lift_anchor": true,
+        "hollow_bone_mass_factor": 0.65
+      }
+    },
+    "0E_anatomy_bias_profile": {
+      "description": "Enforces familiar terrestrial bilateral anatomy, grounded kinematics, and strict natural proportions.",
+      "topological_attractors": {
+        "bilateral_symmetry_weight": 0.98,
+        "radial_symmetry_allowance": 0.05,
+        "asymmetry_allowance": 0.02,
+        "sensor_above_harvester_weight": 0.95,
+        "min_limb_pairs": 1,
+        "max_limb_pairs": 4,
+        "preferred_limb_pairs": 2,
+        "shrinkwrap_hero_pull_weight": 0.9,
+        "center_of_mass_stability_weight": 0.92
+      },
+      "kinematic_and_grace_attractors": {
+        "gait_phase_offsets": {
+          "WING_STROKE_AND_HOP": [
+            0.0,
+            0.0,
+            0.5,
+            0.5
+          ],
+          "BIPED_ALTERNATING": [
+            0.0,
+            0.5
+          ],
+          "QUADRUPED_TROT": [
+            0.0,
+            0.5,
+            0.5,
+            0.0
+          ],
+          "QUADRUPED_GALLOP": [
+            0.0,
+            0.18,
+            0.55,
+            0.72
+          ],
+          "HEXAPOD_TRIPOD": [
+            0.0,
+            0.5,
+            0.0,
+            0.5,
+            0.0,
+            0.5
+          ],
+          "FLUKED_UNDULATION": [
+            0.0,
+            0.25,
+            0.5,
+            0.75
+          ]
+        },
+        "head_eye_stabilization_weight": 0.92,
+        "spine_s_curve_anticipation_weight": 0.85,
+        "breathing_motion_weight": 0.8,
+        "tail_counterbalance_weight": 0.88,
+        "purity_posture_weights": {
+          "Predation": 0.3,
+          "Evasion": 0.25,
+          "Environmental": 0.15,
+          "Social_Mutual": 0.2,
+          "Realm": 0.1
+        },
+        "beauty_critic_grace_floor": 0.72
+      },
+      "flora_performance_defaults": {
+        "matte_shading_enforced": true,
+        "max_specular_cap": 0.12,
+        "max_fractal_depth": 4,
+        "branch_density_target": 0.45,
+        "lod_billboard_distance_m": 65.0
+      },
+      "emergent_params": {
+        "allow_floating_detached_organs": false,
+        "earth_coevolution_host_active": true
+      }
+    },
+    "0F_tailoring_component": {
+      "id": "COLLAR_LAPEL",
+      "component_category": "COLLAR_LAPEL",
+      "name": "Articulated Collar and Lapel Trim",
+      "compatible_hero_archetypes": [
+        "Humanoid",
+        "Quadruped_Mammal",
+        "Avian"
+      ],
+      "cutout_priority": 2,
+      "coverage_fraction": 0.08,
+      "emergent_params": {
+        "neck_flex_clearance_deg": 42.0
+      }
+    },
+    "0F_fur_grooming_profile": {
+      "description": "Lofted insulating coat expanding radial mesh volume and matte scatter.",
+      "fur_volume_scale": 1.38,
+      "armor_compression_factor": 0.42,
+      "specular_multiplier": 0.55,
+      "insulation_multiplier": 1.4,
+      "hydrodynamic_drag_multiplier": 1.28,
+      "emergent_params": {
+        "cold_biome_default": true
+      }
+    }
+  }
+}

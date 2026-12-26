@@ -1,0 +1,1011 @@
+{
+  "schema_version": "1.0",
+  "world_id": "boron_nitrogen",
+  "seed": 161803,
+  "world_viability": "VIABLE_LIFE",
+  "biome_chemistries": [
+    {
+      "biome_id": "boron_nitrogen_b01_deep_trench_basin",
+      "viable_backbones": [
+        {
+          "rank": 1,
+          "polymer_id": "BORANE_NITRIDE_POLYMER",
+          "solvent_id": "N2H4",
+          "solvent_state_primitive_id": "LIQUID_POLAR",
+          "phase_window": "CONTINUOUS",
+          "viability_score": 0.7727,
+          "cycle_modulated_score": 0.855312,
+          "physical_chemistry_vector": {
+            "bond_flexibility": 0.490725,
+            "structural_tensile": 0.207413,
+            "metabolic_rate": 0.475162,
+            "mass_density_g_cm3": 1.05565,
+            "conductivity": 0.26,
+            "nerve_signal_velocity_m_s": 39.3726,
+            "em_shielding_index": 0.2112,
+            "em_sensing_index": 0.1014,
+            "metabolic_drag_coeff": 0.35,
+            "joint_rigidity_index": 0.7835,
+            "thermal_tolerance_min_K": 261.521,
+            "thermal_tolerance_max_K": 450.115,
+            "cohesion_mode": "ELASTIC_POLYMER"
+          },
+          "emergent_params": {
+            "backbone_elements": [],
+            "cryogenic_tunneling_metabolism": false,
+            "liquid_metal_solvent": false,
+            "magnetoreception_native": false,
+            "phase_window_specialist": false,
+            "radiation_hardened_polymer": false,
+            "self_reforming_fluid_skeleton": false
+          }
+        }
+      ],
+      "emergent_params": {
+        "basin_trapping_factor": 1.0,
+        "dominant_cycle_mechanism": "TIDAL",
+        "multi_backbone_expanded": false,
+        "pool_count": 8,
+        "top_polymer_id": "BORANE_NITRIDE_POLYMER",
+        "top_solvent_id": "N2H4",
+        "viable_pair_count": 1
+      }
+    },
+    {
+      "biome_id": "boron_nitrogen_b02_lowland_coast",
+      "viable_backbones": [
+        {
+          "rank": 1,
+          "polymer_id": "BORANE_NITRIDE_POLYMER",
+          "solvent_id": "N2H4",
+          "solvent_state_primitive_id": "LIQUID_POLAR",
+          "phase_window": "CONTINUOUS",
+          "viability_score": 0.6991,
+          "cycle_modulated_score": 0.759164,
+          "physical_chemistry_vector": {
+            "bond_flexibility": 0.490725,
+            "structural_tensile": 0.207413,
+            "metabolic_rate": 0.475162,
+            "mass_density_g_cm3": 1.05565,
+            "conductivity": 0.26,
+            "nerve_signal_velocity_m_s": 38.8974,
+            "em_shielding_index": 0.2112,
+            "em_sensing_index": 0.1014,
+            "metabolic_drag_coeff": 0.35,
+            "joint_rigidity_index": 0.7835,
+            "thermal_tolerance_min_K": 261.021,
+            "thermal_tolerance_max_K": 440.13,
+            "cohesion_mode": "ELASTIC_POLYMER"
+          },
+          "emergent_params": {
+            "backbone_elements": [],
+            "cryogenic_tunneling_metabolism": false,
+            "liquid_metal_solvent": false,
+            "magnetoreception_native": false,
+            "phase_window_specialist": false,
+            "radiation_hardened_polymer": false,
+            "self_reforming_fluid_skeleton": false
+          }
+        },
+        {
+          "rank": 2,
+          "polymer_id": "BORANE_NITRIDE_POLYMER",
+          "solvent_id": "HF",
+          "solvent_state_primitive_id": "LIQUID_POLAR",
+          "phase_window": "NIGHT_MIN",
+          "viability_score": 0.4993,
+          "cycle_modulated_score": 0.493183,
+          "physical_chemistry_vector": {
+            "bond_flexibility": 0.490725,
+            "structural_tensile": 0.207413,
+            "metabolic_rate": 0.475162,
+            "mass_density_g_cm3": 1.0355,
+            "conductivity": 0.28,
+            "nerve_signal_velocity_m_s": 46.8674,
+            "em_shielding_index": 0.2112,
+            "em_sensing_index": 0.1014,
+            "metabolic_drag_coeff": 0.35,
+            "joint_rigidity_index": 0.7835,
+            "thermal_tolerance_min_K": 175.683,
+            "thermal_tolerance_max_K": 339.311,
+            "cohesion_mode": "ELASTIC_POLYMER"
+          },
+          "emergent_params": {
+            "backbone_elements": [],
+            "cryogenic_tunneling_metabolism": false,
+            "liquid_metal_solvent": false,
+            "magnetoreception_native": false,
+            "phase_window_specialist": true,
+            "radiation_hardened_polymer": false,
+            "self_reforming_fluid_skeleton": false
+          }
+        }
+      ],
+      "emergent_params": {
+        "basin_trapping_factor": 0.45,
+        "dominant_cycle_mechanism": "TIDAL",
+        "multi_backbone_expanded": true,
+        "pool_count": 9,
+        "top_polymer_id": "BORANE_NITRIDE_POLYMER",
+        "top_solvent_id": "N2H4",
+        "viable_pair_count": 2
+      }
+    },
+    {
+      "biome_id": "boron_nitrogen_b03_mid_plateau",
+      "viable_backbones": [
+        {
+          "rank": 1,
+          "polymer_id": "BORANE_NITRIDE_POLYMER",
+          "solvent_id": "N2H4",
+          "solvent_state_primitive_id": "LIQUID_POLAR",
+          "phase_window": "CONTINUOUS",
+          "viability_score": 0.66685,
+          "cycle_modulated_score": 0.702279,
+          "physical_chemistry_vector": {
+            "bond_flexibility": 0.490725,
+            "structural_tensile": 0.207413,
+            "metabolic_rate": 0.475162,
+            "mass_density_g_cm3": 1.05565,
+            "conductivity": 0.26,
+            "nerve_signal_velocity_m_s": 38.7561,
+            "em_shielding_index": 0.2112,
+            "em_sensing_index": 0.1014,
+            "metabolic_drag_coeff": 0.35,
+            "joint_rigidity_index": 0.7835,
+            "thermal_tolerance_min_K": 260.89,
+            "thermal_tolerance_max_K": 437.506,
+            "cohesion_mode": "ELASTIC_POLYMER"
+          },
+          "emergent_params": {
+            "backbone_elements": [],
+            "cryogenic_tunneling_metabolism": false,
+            "liquid_metal_solvent": false,
+            "magnetoreception_native": false,
+            "phase_window_specialist": false,
+            "radiation_hardened_polymer": false,
+            "self_reforming_fluid_skeleton": false
+          }
+        },
+        {
+          "rank": 2,
+          "polymer_id": "BORANE_NITRIDE_POLYMER",
+          "solvent_id": "HF",
+          "solvent_state_primitive_id": "LIQUID_POLAR",
+          "phase_window": "NIGHT_MIN",
+          "viability_score": 0.515,
+          "cycle_modulated_score": 0.481828,
+          "physical_chemistry_vector": {
+            "bond_flexibility": 0.490725,
+            "structural_tensile": 0.207413,
+            "metabolic_rate": 0.475162,
+            "mass_density_g_cm3": 1.0355,
+            "conductivity": 0.28,
+            "nerve_signal_velocity_m_s": 46.6079,
+            "em_shielding_index": 0.2112,
+            "em_sensing_index": 0.1014,
+            "metabolic_drag_coeff": 0.35,
+            "joint_rigidity_index": 0.7835,
+            "thermal_tolerance_min_K": 175.583,
+            "thermal_tolerance_max_K": 337.312,
+            "cohesion_mode": "ELASTIC_POLYMER"
+          },
+          "emergent_params": {
+            "backbone_elements": [],
+            "cryogenic_tunneling_metabolism": false,
+            "liquid_metal_solvent": false,
+            "magnetoreception_native": false,
+            "phase_window_specialist": true,
+            "radiation_hardened_polymer": false,
+            "self_reforming_fluid_skeleton": false
+          }
+        }
+      ],
+      "emergent_params": {
+        "basin_trapping_factor": 0.1,
+        "dominant_cycle_mechanism": "TIDAL",
+        "multi_backbone_expanded": true,
+        "pool_count": 9,
+        "top_polymer_id": "BORANE_NITRIDE_POLYMER",
+        "top_solvent_id": "N2H4",
+        "viable_pair_count": 2
+      }
+    },
+    {
+      "biome_id": "boron_nitrogen_b04_mountain_ridge",
+      "viable_backbones": [
+        {
+          "rank": 1,
+          "polymer_id": "BORANE_NITRIDE_POLYMER",
+          "solvent_id": "N2H4",
+          "solvent_state_primitive_id": "LIQUID_POLAR",
+          "phase_window": "CONTINUOUS",
+          "viability_score": 0.59935,
+          "cycle_modulated_score": 0.6273,
+          "physical_chemistry_vector": {
+            "bond_flexibility": 0.490725,
+            "structural_tensile": 0.207413,
+            "metabolic_rate": 0.475162,
+            "mass_density_g_cm3": 1.05565,
+            "conductivity": 0.26,
+            "nerve_signal_velocity_m_s": 38.2022,
+            "em_shielding_index": 0.2112,
+            "em_sensing_index": 0.1014,
+            "metabolic_drag_coeff": 0.35,
+            "joint_rigidity_index": 0.7835,
+            "thermal_tolerance_min_K": 260.569,
+            "thermal_tolerance_max_K": 431.083,
+            "cohesion_mode": "ELASTIC_POLYMER"
+          },
+          "emergent_params": {
+            "backbone_elements": [],
+            "cryogenic_tunneling_metabolism": false,
+            "liquid_metal_solvent": false,
+            "magnetoreception_native": false,
+            "phase_window_specialist": false,
+            "radiation_hardened_polymer": false,
+            "self_reforming_fluid_skeleton": false
+          }
+        },
+        {
+          "rank": 2,
+          "polymer_id": "BORANE_NITRIDE_POLYMER",
+          "solvent_id": "HF",
+          "solvent_state_primitive_id": "LIQUID_POLAR",
+          "phase_window": "NIGHT_MIN",
+          "viability_score": 0.59,
+          "cycle_modulated_score": 0.545756,
+          "physical_chemistry_vector": {
+            "bond_flexibility": 0.490725,
+            "structural_tensile": 0.207413,
+            "metabolic_rate": 0.441989,
+            "mass_density_g_cm3": 1.0355,
+            "conductivity": 0.28,
+            "nerve_signal_velocity_m_s": 45.8441,
+            "em_shielding_index": 0.2112,
+            "em_sensing_index": 0.1014,
+            "metabolic_drag_coeff": 0.35,
+            "joint_rigidity_index": 0.7835,
+            "thermal_tolerance_min_K": 175.338,
+            "thermal_tolerance_max_K": 332.418,
+            "cohesion_mode": "ELASTIC_POLYMER"
+          },
+          "emergent_params": {
+            "backbone_elements": [],
+            "cryogenic_tunneling_metabolism": false,
+            "liquid_metal_solvent": false,
+            "magnetoreception_native": false,
+            "phase_window_specialist": true,
+            "radiation_hardened_polymer": false,
+            "self_reforming_fluid_skeleton": false
+          }
+        }
+      ],
+      "emergent_params": {
+        "basin_trapping_factor": 0.1,
+        "dominant_cycle_mechanism": "TIDAL",
+        "multi_backbone_expanded": true,
+        "pool_count": 9,
+        "top_polymer_id": "BORANE_NITRIDE_POLYMER",
+        "top_solvent_id": "N2H4",
+        "viable_pair_count": 2
+      }
+    },
+    {
+      "biome_id": "boron_nitrogen_b05_alpine_peak",
+      "viable_backbones": [
+        {
+          "rank": 1,
+          "polymer_id": "BORANE_NITRIDE_POLYMER",
+          "solvent_id": "N2H4",
+          "solvent_state_primitive_id": "LIQUID_POLAR",
+          "phase_window": "DAY_PEAK",
+          "viability_score": 0.6461,
+          "cycle_modulated_score": 0.601049,
+          "physical_chemistry_vector": {
+            "bond_flexibility": 0.490725,
+            "structural_tensile": 0.207413,
+            "metabolic_rate": 0.470167,
+            "mass_density_g_cm3": 1.05565,
+            "conductivity": 0.26,
+            "nerve_signal_velocity_m_s": 38.0918,
+            "em_shielding_index": 0.2112,
+            "em_sensing_index": 0.1014,
+            "metabolic_drag_coeff": 0.35,
+            "joint_rigidity_index": 0.7835,
+            "thermal_tolerance_min_K": 260.049,
+            "thermal_tolerance_max_K": 420.688,
+            "cohesion_mode": "ELASTIC_POLYMER"
+          },
+          "emergent_params": {
+            "backbone_elements": [],
+            "cryogenic_tunneling_metabolism": false,
+            "liquid_metal_solvent": false,
+            "magnetoreception_native": false,
+            "phase_window_specialist": true,
+            "radiation_hardened_polymer": false,
+            "self_reforming_fluid_skeleton": false
+          }
+        },
+        {
+          "rank": 2,
+          "polymer_id": "BORANE_NITRIDE_POLYMER",
+          "solvent_id": "HF",
+          "solvent_state_primitive_id": "LIQUID_POLAR",
+          "phase_window": "CONTINUOUS",
+          "viability_score": 0.5783,
+          "cycle_modulated_score": 0.598477,
+          "physical_chemistry_vector": {
+            "bond_flexibility": 0.490725,
+            "structural_tensile": 0.207413,
+            "metabolic_rate": 0.423192,
+            "mass_density_g_cm3": 1.0355,
+            "conductivity": 0.28,
+            "nerve_signal_velocity_m_s": 45.5877,
+            "em_shielding_index": 0.2112,
+            "em_sensing_index": 0.1014,
+            "metabolic_drag_coeff": 0.35,
+            "joint_rigidity_index": 0.7835,
+            "thermal_tolerance_min_K": 174.942,
+            "thermal_tolerance_max_K": 324.498,
+            "cohesion_mode": "ELASTIC_POLYMER"
+          },
+          "emergent_params": {
+            "backbone_elements": [],
+            "cryogenic_tunneling_metabolism": false,
+            "liquid_metal_solvent": false,
+            "magnetoreception_native": false,
+            "phase_window_specialist": false,
+            "radiation_hardened_polymer": false,
+            "self_reforming_fluid_skeleton": false
+          }
+        }
+      ],
+      "emergent_params": {
+        "basin_trapping_factor": 0.1,
+        "dominant_cycle_mechanism": "TIDAL",
+        "multi_backbone_expanded": true,
+        "pool_count": 9,
+        "top_polymer_id": "BORANE_NITRIDE_POLYMER",
+        "top_solvent_id": "N2H4",
+        "viable_pair_count": 2
+      }
+    },
+    {
+      "biome_id": "boron_nitrogen_b06_upper_atm_canopy",
+      "viable_backbones": [
+        {
+          "rank": 1,
+          "polymer_id": "BORANE_NITRIDE_POLYMER",
+          "solvent_id": "NH3",
+          "solvent_state_primitive_id": "LIQUID_POLAR",
+          "phase_window": "NIGHT_MIN",
+          "viability_score": 0.761,
+          "cycle_modulated_score": 0.702463,
+          "physical_chemistry_vector": {
+            "bond_flexibility": 0.490725,
+            "structural_tensile": 0.207413,
+            "metabolic_rate": 0.351131,
+            "mass_density_g_cm3": 0.8353,
+            "conductivity": 0.2,
+            "nerve_signal_velocity_m_s": 34.9704,
+            "em_shielding_index": 0.2112,
+            "em_sensing_index": 0.1014,
+            "metabolic_drag_coeff": 0.35,
+            "joint_rigidity_index": 0.7835,
+            "thermal_tolerance_min_K": 180.269,
+            "thermal_tolerance_max_K": 261.784,
+            "cohesion_mode": "ELASTIC_POLYMER"
+          },
+          "emergent_params": {
+            "backbone_elements": [],
+            "cryogenic_tunneling_metabolism": false,
+            "liquid_metal_solvent": false,
+            "magnetoreception_native": false,
+            "phase_window_specialist": true,
+            "radiation_hardened_polymer": false,
+            "self_reforming_fluid_skeleton": false
+          }
+        },
+        {
+          "rank": 2,
+          "polymer_id": "BORANE_NITRIDE_POLYMER",
+          "solvent_id": "N2H4",
+          "solvent_state_primitive_id": "LIQUID_POLAR",
+          "phase_window": "DAY_PEAK",
+          "viability_score": 0.6416,
+          "cycle_modulated_score": 0.592935,
+          "physical_chemistry_vector": {
+            "bond_flexibility": 0.490725,
+            "structural_tensile": 0.207413,
+            "metabolic_rate": 0.462074,
+            "mass_density_g_cm3": 1.05565,
+            "conductivity": 0.26,
+            "nerve_signal_velocity_m_s": 38.0094,
+            "em_shielding_index": 0.2112,
+            "em_sensing_index": 0.1014,
+            "metabolic_drag_coeff": 0.35,
+            "joint_rigidity_index": 0.7835,
+            "thermal_tolerance_min_K": 259.373,
+            "thermal_tolerance_max_K": 407.161,
+            "cohesion_mode": "ELASTIC_POLYMER"
+          },
+          "emergent_params": {
+            "backbone_elements": [],
+            "cryogenic_tunneling_metabolism": false,
+            "liquid_metal_solvent": false,
+            "magnetoreception_native": false,
+            "phase_window_specialist": true,
+            "radiation_hardened_polymer": false,
+            "self_reforming_fluid_skeleton": false
+          }
+        },
+        {
+          "rank": 3,
+          "polymer_id": "BORANE_NITRIDE_POLYMER",
+          "solvent_id": "HF",
+          "solvent_state_primitive_id": "LIQUID_POLAR",
+          "phase_window": "CONTINUOUS",
+          "viability_score": 0.5672,
+          "cycle_modulated_score": 0.582786,
+          "physical_chemistry_vector": {
+            "bond_flexibility": 0.490725,
+            "structural_tensile": 0.207413,
+            "metabolic_rate": 0.402801,
+            "mass_density_g_cm3": 1.0355,
+            "conductivity": 0.28,
+            "nerve_signal_velocity_m_s": 45.2918,
+            "em_shielding_index": 0.2112,
+            "em_sensing_index": 0.1014,
+            "metabolic_drag_coeff": 0.35,
+            "joint_rigidity_index": 0.7835,
+            "thermal_tolerance_min_K": 174.427,
+            "thermal_tolerance_max_K": 314.192,
+            "cohesion_mode": "ELASTIC_POLYMER"
+          },
+          "emergent_params": {
+            "backbone_elements": [],
+            "cryogenic_tunneling_metabolism": false,
+            "liquid_metal_solvent": false,
+            "magnetoreception_native": false,
+            "phase_window_specialist": false,
+            "radiation_hardened_polymer": false,
+            "self_reforming_fluid_skeleton": false
+          }
+        }
+      ],
+      "emergent_params": {
+        "basin_trapping_factor": 0.1,
+        "dominant_cycle_mechanism": "TIDAL",
+        "multi_backbone_expanded": true,
+        "pool_count": 10,
+        "top_polymer_id": "BORANE_NITRIDE_POLYMER",
+        "top_solvent_id": "NH3",
+        "viable_pair_count": 3
+      }
+    }
+  ],
+  "migration_chemistry_deltas": [
+    {
+      "from_biome_id": "boron_nitrogen_b01_deep_trench_basin",
+      "to_biome_id": "boron_nitrogen_b02_lowland_coast",
+      "shared_solvent": true,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 19.3094,
+      "pressure_adaptation_ratio": 0.728343,
+      "chemical_barrier_difficulty": 0.054644
+    },
+    {
+      "from_biome_id": "boron_nitrogen_b02_lowland_coast",
+      "to_biome_id": "boron_nitrogen_b01_deep_trench_basin",
+      "shared_solvent": true,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 19.3094,
+      "pressure_adaptation_ratio": 1.372979,
+      "chemical_barrier_difficulty": 0.054644
+    },
+    {
+      "from_biome_id": "boron_nitrogen_b02_lowland_coast",
+      "to_biome_id": "boron_nitrogen_b03_mid_plateau",
+      "shared_solvent": true,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 5.6298,
+      "pressure_adaptation_ratio": 0.920088,
+      "chemical_barrier_difficulty": 0.015229
+    },
+    {
+      "from_biome_id": "boron_nitrogen_b03_mid_plateau",
+      "to_biome_id": "boron_nitrogen_b02_lowland_coast",
+      "shared_solvent": true,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 5.6298,
+      "pressure_adaptation_ratio": 1.086853,
+      "chemical_barrier_difficulty": 0.015229
+    },
+    {
+      "from_biome_id": "boron_nitrogen_b03_mid_plateau",
+      "to_biome_id": "boron_nitrogen_b04_mountain_ridge",
+      "shared_solvent": true,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 21.597,
+      "pressure_adaptation_ratio": 0.815526,
+      "chemical_barrier_difficulty": 0.049528
+    },
+    {
+      "from_biome_id": "boron_nitrogen_b04_mountain_ridge",
+      "to_biome_id": "boron_nitrogen_b03_mid_plateau",
+      "shared_solvent": true,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 21.597,
+      "pressure_adaptation_ratio": 1.226202,
+      "chemical_barrier_difficulty": 0.049528
+    },
+    {
+      "from_biome_id": "boron_nitrogen_b04_mountain_ridge",
+      "to_biome_id": "boron_nitrogen_b05_alpine_peak",
+      "shared_solvent": true,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 23.157,
+      "pressure_adaptation_ratio": 0.71892,
+      "chemical_barrier_difficulty": 0.061674
+    },
+    {
+      "from_biome_id": "boron_nitrogen_b05_alpine_peak",
+      "to_biome_id": "boron_nitrogen_b04_mountain_ridge",
+      "shared_solvent": true,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 23.157,
+      "pressure_adaptation_ratio": 1.390976,
+      "chemical_barrier_difficulty": 0.061674
+    },
+    {
+      "from_biome_id": "boron_nitrogen_b05_alpine_peak",
+      "to_biome_id": "boron_nitrogen_b06_upper_atm_canopy",
+      "shared_solvent": false,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 24.4985,
+      "pressure_adaptation_ratio": 0.650897,
+      "chemical_barrier_difficulty": 0.417783
+    },
+    {
+      "from_biome_id": "boron_nitrogen_b06_upper_atm_canopy",
+      "to_biome_id": "boron_nitrogen_b05_alpine_peak",
+      "shared_solvent": false,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 26.3137,
+      "pressure_adaptation_ratio": 1.53634,
+      "chemical_barrier_difficulty": 0.420203
+    },
+    {
+      "from_biome_id": "boron_nitrogen_b01_deep_trench_basin",
+      "to_biome_id": "boron_nitrogen_b03_mid_plateau",
+      "shared_solvent": true,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 24.9392,
+      "pressure_adaptation_ratio": 0.670139,
+      "chemical_barrier_difficulty": 0.069873
+    },
+    {
+      "from_biome_id": "boron_nitrogen_b03_mid_plateau",
+      "to_biome_id": "boron_nitrogen_b01_deep_trench_basin",
+      "shared_solvent": true,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 24.9392,
+      "pressure_adaptation_ratio": 1.492227,
+      "chemical_barrier_difficulty": 0.069873
+    },
+    {
+      "from_biome_id": "boron_nitrogen_b04_mountain_ridge",
+      "to_biome_id": "boron_nitrogen_b06_upper_atm_canopy",
+      "shared_solvent": false,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 32.046,
+      "pressure_adaptation_ratio": 0.467943,
+      "chemical_barrier_difficulty": 0.458644
+    },
+    {
+      "from_biome_id": "boron_nitrogen_b06_upper_atm_canopy",
+      "to_biome_id": "boron_nitrogen_b04_mountain_ridge",
+      "shared_solvent": false,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 45.8575,
+      "pressure_adaptation_ratio": 2.137013,
+      "chemical_barrier_difficulty": 0.477059
+    }
+  ],
+  "realm_layers": {
+    "AIR": {
+      "cohesion_mode": "FIELD_MEMORY",
+      "coupling_to_physical": 0.012411,
+      "cross_level_bleed": 0.022414,
+      "energy_leak_budget": 0.706534,
+      "available_state_primitives": [
+        "GAS_AEROSOL"
+      ],
+      "allowed_exotic_primitive_ids": [],
+      "common_pools": [
+        {
+          "biome_id": "boron_nitrogen_b01_deep_trench_basin",
+          "energy_leak_flux": 0.039476,
+          "pool_id": "boron_nitrogen_b01_deep_trench_basin_ex_air",
+          "realm_level": "AIR",
+          "trace_catalysts": [
+            "Al",
+            "B",
+            "H",
+            "HF"
+          ]
+        },
+        {
+          "biome_id": "boron_nitrogen_b02_lowland_coast",
+          "energy_leak_flux": 0.048774,
+          "pool_id": "boron_nitrogen_b02_lowland_coast_ex_air",
+          "realm_level": "AIR",
+          "trace_catalysts": [
+            "Al",
+            "B",
+            "H",
+            "HF"
+          ]
+        },
+        {
+          "biome_id": "boron_nitrogen_b03_mid_plateau",
+          "energy_leak_flux": 0.058869,
+          "pool_id": "boron_nitrogen_b03_mid_plateau_ex_air",
+          "realm_level": "AIR",
+          "trace_catalysts": [
+            "Al",
+            "B",
+            "H",
+            "HF"
+          ]
+        },
+        {
+          "biome_id": "boron_nitrogen_b04_mountain_ridge",
+          "energy_leak_flux": 0.068667,
+          "pool_id": "boron_nitrogen_b04_mountain_ridge_ex_air",
+          "realm_level": "AIR",
+          "trace_catalysts": [
+            "Al",
+            "B",
+            "H",
+            "HF"
+          ]
+        },
+        {
+          "biome_id": "boron_nitrogen_b05_alpine_peak",
+          "energy_leak_flux": 0.081333,
+          "pool_id": "boron_nitrogen_b05_alpine_peak_ex_air",
+          "realm_level": "AIR",
+          "trace_catalysts": [
+            "Al",
+            "B",
+            "H",
+            "HF"
+          ]
+        },
+        {
+          "biome_id": "boron_nitrogen_b06_upper_atm_canopy",
+          "energy_leak_flux": 0.11322,
+          "pool_id": "boron_nitrogen_b06_upper_atm_canopy_ex_air",
+          "realm_level": "AIR",
+          "trace_catalysts": [
+            "Al",
+            "B",
+            "H",
+            "HF"
+          ]
+        }
+      ]
+    },
+    "LIQUID": {
+      "cohesion_mode": "FLUID_RESONANCE",
+      "coupling_to_physical": 0.015481,
+      "cross_level_bleed": 0.025397,
+      "energy_leak_budget": 1.015029,
+      "available_state_primitives": [
+        "LIQUID_METALLIC",
+        "LIQUID_NONPOLAR",
+        "LIQUID_POLAR"
+      ],
+      "allowed_exotic_primitive_ids": [],
+      "common_pools": [
+        {
+          "biome_id": "boron_nitrogen_b01_deep_trench_basin",
+          "energy_leak_flux": 0.161669,
+          "pool_id": "boron_nitrogen_b01_deep_trench_basin_ex_liquid",
+          "realm_level": "LIQUID",
+          "trace_catalysts": [
+            "Al",
+            "B",
+            "H",
+            "HF"
+          ]
+        },
+        {
+          "biome_id": "boron_nitrogen_b02_lowland_coast",
+          "energy_leak_flux": 0.138569,
+          "pool_id": "boron_nitrogen_b02_lowland_coast_ex_liquid",
+          "realm_level": "LIQUID",
+          "trace_catalysts": [
+            "Al",
+            "B",
+            "H",
+            "HF"
+          ]
+        },
+        {
+          "biome_id": "boron_nitrogen_b03_mid_plateau",
+          "energy_leak_flux": 0.108869,
+          "pool_id": "boron_nitrogen_b03_mid_plateau_ex_liquid",
+          "realm_level": "LIQUID",
+          "trace_catalysts": [
+            "Al",
+            "B",
+            "H",
+            "HF"
+          ]
+        },
+        {
+          "biome_id": "boron_nitrogen_b04_mountain_ridge",
+          "energy_leak_flux": 0.108869,
+          "pool_id": "boron_nitrogen_b04_mountain_ridge_ex_liquid",
+          "realm_level": "LIQUID",
+          "trace_catalysts": [
+            "Al",
+            "B",
+            "H",
+            "HF"
+          ]
+        },
+        {
+          "biome_id": "boron_nitrogen_b05_alpine_peak",
+          "energy_leak_flux": 0.108869,
+          "pool_id": "boron_nitrogen_b05_alpine_peak_ex_liquid",
+          "realm_level": "LIQUID",
+          "trace_catalysts": [
+            "Al",
+            "B",
+            "H",
+            "HF"
+          ]
+        },
+        {
+          "biome_id": "boron_nitrogen_b06_upper_atm_canopy",
+          "energy_leak_flux": 0.108869,
+          "pool_id": "boron_nitrogen_b06_upper_atm_canopy_ex_liquid",
+          "realm_level": "LIQUID",
+          "trace_catalysts": [
+            "Al",
+            "B",
+            "H",
+            "HF"
+          ]
+        }
+      ]
+    },
+    "SOLID": {
+      "cohesion_mode": "LATTICE_IMPRINT",
+      "coupling_to_physical": 0.013447,
+      "cross_level_bleed": 0.020512,
+      "energy_leak_budget": 0.490434,
+      "available_state_primitives": [
+        "SOLID_CRYSTAL"
+      ],
+      "allowed_exotic_primitive_ids": [],
+      "common_pools": [
+        {
+          "biome_id": "boron_nitrogen_b01_deep_trench_basin",
+          "energy_leak_flux": 0.0638,
+          "pool_id": "boron_nitrogen_b01_deep_trench_basin_ex_solid",
+          "realm_level": "SOLID",
+          "trace_catalysts": [
+            "Al",
+            "B",
+            "H",
+            "HF"
+          ]
+        },
+        {
+          "biome_id": "boron_nitrogen_b02_lowland_coast",
+          "energy_leak_flux": 0.0484,
+          "pool_id": "boron_nitrogen_b02_lowland_coast_ex_solid",
+          "realm_level": "SOLID",
+          "trace_catalysts": [
+            "Al",
+            "B",
+            "H",
+            "HF"
+          ]
+        },
+        {
+          "biome_id": "boron_nitrogen_b03_mid_plateau",
+          "energy_leak_flux": 0.0286,
+          "pool_id": "boron_nitrogen_b03_mid_plateau_ex_solid",
+          "realm_level": "SOLID",
+          "trace_catalysts": [
+            "Al",
+            "B",
+            "H",
+            "HF"
+          ]
+        },
+        {
+          "biome_id": "boron_nitrogen_b04_mountain_ridge",
+          "energy_leak_flux": 0.0286,
+          "pool_id": "boron_nitrogen_b04_mountain_ridge_ex_solid",
+          "realm_level": "SOLID",
+          "trace_catalysts": [
+            "Al",
+            "B",
+            "H",
+            "HF"
+          ]
+        },
+        {
+          "biome_id": "boron_nitrogen_b05_alpine_peak",
+          "energy_leak_flux": 0.0286,
+          "pool_id": "boron_nitrogen_b05_alpine_peak_ex_solid",
+          "realm_level": "SOLID",
+          "trace_catalysts": [
+            "Al",
+            "B",
+            "H",
+            "HF"
+          ]
+        },
+        {
+          "biome_id": "boron_nitrogen_b06_upper_atm_canopy",
+          "energy_leak_flux": 0.0286,
+          "pool_id": "boron_nitrogen_b06_upper_atm_canopy_ex_solid",
+          "realm_level": "SOLID",
+          "trace_catalysts": [
+            "Al",
+            "B",
+            "H",
+            "HF"
+          ]
+        }
+      ]
+    },
+    "PLASMA": {
+      "cohesion_mode": "IONIC_FILAMENT",
+      "coupling_to_physical": 0.01624,
+      "cross_level_bleed": 0.028359,
+      "energy_leak_budget": 0.363335,
+      "available_state_primitives": [
+        "FIELD_PLASMA_CONDENSATE"
+      ],
+      "allowed_exotic_primitive_ids": [],
+      "common_pools": [
+        {
+          "biome_id": "boron_nitrogen_b06_upper_atm_canopy",
+          "energy_leak_flux": 0.195849,
+          "pool_id": "boron_nitrogen_b06_upper_atm_canopy_ex_plasma",
+          "realm_level": "PLASMA",
+          "trace_catalysts": [
+            "Al",
+            "B",
+            "H",
+            "HF"
+          ]
+        }
+      ]
+    },
+    "SUPERCRITICAL": {
+      "cohesion_mode": "PHASE_SUPERPOSITION",
+      "coupling_to_physical": 0.015539,
+      "cross_level_bleed": 0.027256,
+      "energy_leak_budget": 0.085449,
+      "available_state_primitives": [
+        "SUPERCRITICAL"
+      ],
+      "allowed_exotic_primitive_ids": [],
+      "common_pools": []
+    },
+    "COMPOUND": {
+      "cohesion_mode": "HYBRID_GEL_COUPLING",
+      "coupling_to_physical": 0.017144,
+      "cross_level_bleed": 0.02979,
+      "energy_leak_budget": 0.880224,
+      "available_state_primitives": [
+        "AEROSOL_GAS_PLASMA",
+        "COLLOID_SOLID_LIQUID",
+        "CRYSTAL_SOLVENT_GEL",
+        "MAGNETIC_FERROFLUID"
+      ],
+      "allowed_exotic_primitive_ids": [],
+      "common_pools": [
+        {
+          "biome_id": "boron_nitrogen_b01_deep_trench_basin",
+          "energy_leak_flux": 0.109308,
+          "pool_id": "boron_nitrogen_b01_deep_trench_basin_ex_compound",
+          "realm_level": "COMPOUND",
+          "trace_catalysts": [
+            "Al",
+            "B",
+            "H",
+            "HF"
+          ]
+        },
+        {
+          "biome_id": "boron_nitrogen_b02_lowland_coast",
+          "energy_leak_flux": 0.104831,
+          "pool_id": "boron_nitrogen_b02_lowland_coast_ex_compound",
+          "realm_level": "COMPOUND",
+          "trace_catalysts": [
+            "Al",
+            "B",
+            "H",
+            "HF"
+          ]
+        },
+        {
+          "biome_id": "boron_nitrogen_b03_mid_plateau",
+          "energy_leak_flux": 0.098423,
+          "pool_id": "boron_nitrogen_b03_mid_plateau_ex_compound",
+          "realm_level": "COMPOUND",
+          "trace_catalysts": [
+            "Al",
+            "B",
+            "H",
+            "HF"
+          ]
+        },
+        {
+          "biome_id": "boron_nitrogen_b04_mountain_ridge",
+          "energy_leak_flux": 0.10143,
+          "pool_id": "boron_nitrogen_b04_mountain_ridge_ex_compound",
+          "realm_level": "COMPOUND",
+          "trace_catalysts": [
+            "Al",
+            "B",
+            "H",
+            "HF"
+          ]
+        },
+        {
+          "biome_id": "boron_nitrogen_b05_alpine_peak",
+          "energy_leak_flux": 0.105614,
+          "pool_id": "boron_nitrogen_b05_alpine_peak_ex_compound",
+          "realm_level": "COMPOUND",
+          "trace_catalysts": [
+            "Al",
+            "B",
+            "H",
+            "HF"
+          ]
+        },
+        {
+          "biome_id": "boron_nitrogen_b06_upper_atm_canopy",
+          "energy_leak_flux": 0.110043,
+          "pool_id": "boron_nitrogen_b06_upper_atm_canopy_ex_compound",
+          "realm_level": "COMPOUND",
+          "trace_catalysts": [
+            "Al",
+            "B",
+            "H",
+            "HF"
+          ]
+        }
+      ]
+    }
+  },
+  "emergent_params": {
+    "biome_count": 6,
+    "distinct_polymers": [
+      "BORANE_NITRIDE_POLYMER"
+    ],
+    "distinct_solvents": [
+      "HF",
+      "N2H4",
+      "NH3"
+    ],
+    "module0_fallback_active": false,
+    "nudge_cap_reached": false,
+    "nudge_iterations": 0,
+    "sterile_world_passthrough": false,
+    "total_viable_backbone_pairs": 12,
+    "unique_pocket_recipe_count": 4
+  }
+}

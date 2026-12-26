@@ -1,0 +1,7 @@
+id,name,material_class,source_polymer_id,armor_rating,flexibility_retention,thermal_insulation,mass_density_kg_m2,shader_roughness,shader_metallic,emergent_params
+BIO_HIDE,Tanned Bio-Hide Leather,BIO_HIDE_SILK,POLYPEPTIDE,0.42,0.84,0.68,1.8,0.62,0.02,"{""breathable"":true,""repair_organic"":true}"
+BIO_SILK,Spun Peptide Bio-Silk Weave,BIO_HIDE_SILK,POLYPEPTIDE,0.28,0.96,0.45,0.45,0.34,0.05,"{""tensile_strength_norm"":0.88,""cutout_drape_friendly"":true}"
+BIOMINERAL_CERAMIC,Sintered Biomineral Ceramic Plate,CERAMIC,SILOXANE_POLYMER,0.88,0.26,0.72,4.6,0.22,0.10,"{""heat_shield_rating"":0.92,""brittle_shatter_threshold"":0.78}"
+ORGANOMETALLIC_ALLOY,Flexible Organometallic Mesh Alloy,ORGANOMETALLIC_ALLOY,ORGANOMETALLIC_LIGAND,0.78,0.64,0.52,3.8,0.28,0.86,"{""em_shielding_bonus"":0.65,""self_annealing"":true}"
+CARBON_KEVLAR_WEAVE,Synthetic Carbon-Aramid Ballistic Weave,SYNTHETIC_CARBON_KEVLAR,POLYSACCHARIDE,0.74,0.76,0.48,1.4,0.55,0.08,"{""puncture_resist"":0.90,""requires_tech_tier"":5}"
+REALM_MEMBRANE,Phase-Attuned Realm Membrane,REALM_MEMBRANE,PLASMA_CRYSTAL_FILAMENT,0.60,0.92,0.85,0.65,0.18,0.45,"{""adapts_to_realm_phase"":true,""allows_exotic_conduit_pass"":true}"

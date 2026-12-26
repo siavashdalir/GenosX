@@ -1,0 +1,132 @@
+{
+  "schema_version": "0D.1.0",
+  "vulnerability_vector_axes": [
+    "THERMAL_SHOCK",
+    "TOXIC_LYSIS",
+    "KINETIC_CRUSH",
+    "SENSORY_OVERLOAD",
+    "METABOLIC_STARVE",
+    "EXOTIC_DISRUPTION"
+  ],
+  "survival_dna_purity_axes": [
+    "Predation",
+    "Evasion",
+    "Environmental",
+    "Social_Mutual",
+    "Realm"
+  ],
+  "interaction_modes": [
+    {
+      "id": "PREDATION",
+      "description": "Direct capture, digestion, and biomass/trait assimilation of target prey.",
+      "purity_axis": "Predation",
+      "base_logit_bias": -0.35,
+      "vulnerability_dot_weight": 1.45,
+      "purity_bonus_weight": 0.85,
+      "stat_weights": {
+        "strength": 0.35,
+        "locomotion_speed": 0.25,
+        "reaction_time": 0.25,
+        "perception": 0.15,
+        "evasion": -0.30
+      },
+      "fatigue_backlash_factor": 0.28,
+      "emergent_params": {
+        "biomass_transfer_efficiency": 0.42,
+        "triggers_fight_or_flight": true
+      }
+    },
+    {
+      "id": "ENDOSYMBIOSIS",
+      "description": "Host engulfs smaller symbiont without digestion, integrating organelle/exotic node.",
+      "purity_axis": "Environmental",
+      "base_logit_bias": -0.80,
+      "vulnerability_dot_weight": 0.40,
+      "purity_bonus_weight": 0.90,
+      "stat_weights": {
+        "membrane_permeability": 0.40,
+        "toxin_resistance": 0.25,
+        "metabolic_rate": 0.20,
+        "mass": 0.15
+      },
+      "fatigue_backlash_factor": 0.18,
+      "emergent_params": {
+        "min_host_to_symbiont_mass_ratio": 4.0,
+        "grants_fused_organ_node": true
+      }
+    },
+    {
+      "id": "MUTUALISM_COEXISTENCE",
+      "description": "Non-destructive metabolic waste recycling and shared defensive warning.",
+      "purity_axis": "Social_Mutual",
+      "base_logit_bias": -0.10,
+      "vulnerability_dot_weight": -0.25,
+      "purity_bonus_weight": 0.95,
+      "stat_weights": {
+        "charisma_social": 0.35,
+        "perception": 0.25,
+        "metabolic_rate": 0.20,
+        "intelligence": 0.20
+      },
+      "fatigue_backlash_factor": 0.05,
+      "emergent_params": {
+        "shared_stamina_regen_bonus": 0.18
+      }
+    },
+    {
+      "id": "PARASITISM_LEECHING",
+      "description": "Stealthy attachment siphoning host metabolic reserve while evading immune/toxin response.",
+      "purity_axis": "Evasion",
+      "base_logit_bias": -0.45,
+      "vulnerability_dot_weight": 1.10,
+      "purity_bonus_weight": 0.75,
+      "stat_weights": {
+        "stealth": 0.35,
+        "deception": 0.25,
+        "membrane_permeability": 0.20,
+        "toxin_resistance": 0.20
+      },
+      "fatigue_backlash_factor": 0.14,
+      "emergent_params": {
+        "host_stamina_drain_rate": 0.12,
+        "evasion_stealth_cap_ignored_if_perceived": false
+      }
+    },
+    {
+      "id": "TAMING_SOCIAL",
+      "description": "Behavioral conditioning and trust calibration leading to companion bonding or pet fusion.",
+      "purity_axis": "Social_Mutual",
+      "base_logit_bias": -0.55,
+      "vulnerability_dot_weight": 0.20,
+      "purity_bonus_weight": 1.05,
+      "stat_weights": {
+        "charisma_social": 0.40,
+        "intelligence": 0.25,
+        "perception": 0.20,
+        "deception": 0.15
+      },
+      "fatigue_backlash_factor": 0.10,
+      "emergent_params": {
+        "unlocks_module6_pet_fusion": true
+      }
+    },
+    {
+      "id": "COLONIAL_SWARM",
+      "description": "Synchronized multi-unit collective aggregation sharing sensory and combat vectors.",
+      "purity_axis": "Realm",
+      "base_logit_bias": -0.30,
+      "vulnerability_dot_weight": 0.35,
+      "purity_bonus_weight": 0.90,
+      "stat_weights": {
+        "charisma_social": 0.30,
+        "realm_resonance": 0.30,
+        "neuromuscular_coordination": 0.20,
+        "stamina": 0.20
+      },
+      "fatigue_backlash_factor": 0.15,
+      "emergent_params": {
+        "colony_density_multiplier": 1.5
+      }
+    }
+  ]
+}

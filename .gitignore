@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environments and builds
+.venv/
+venv/
+build/
+dist/
+*.egg-info/
+
+# Secrets and local credentials
+.env
+.env.*
+!.env.example
+*credentials*.json
+*token*.json
+*secret*.json
+*service-account*.json
+
+# Runtime state and generated run outputs
+runs/
+checkpoints/
+*.sqlite
+*.sqlite3
+*.db
+*.jsonl
+*.log
+
+# Notebooks and large generated archives are not repository artifacts
+*.ipynb
+*.zip
+*.7z
+*.tar
+*.tar.gz
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

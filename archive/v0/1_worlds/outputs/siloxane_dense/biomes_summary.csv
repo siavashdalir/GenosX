@@ -1,0 +1,7 @@
+world_id,biome_id,relief_archetype,lat_deg,lon_deg,elevation_m,local_pressure_atm,temp_night_min_K,temp_day_peak_K,day_length_hours,mountain_shadow_factor,dominant_cycle_mechanism,cycle_frequency_hz_norm,energy_ceiling,stability_index,viable_backbone_count
+siloxane_dense,siloxane_dense_b01_deep_trench_basin,DEEP_TRENCH_BASIN,-14.6827,-173.8674,-4108.48,16.19110434,358.8178,375.1815,14.3757,0.448698,GEOTHERMAL,0.663175,0.436092,0.862174,1
+siloxane_dense,siloxane_dense_b02_lowland_coast,LOWLAND_COAST,8.8043,-126.3158,-40.72,8.0560966,317.7989,336.2095,15.3689,0.227362,GEOTHERMAL,0.59965,0.357516,0.80684,1
+siloxane_dense,siloxane_dense_b03_mid_plateau,MID_PLATEAU,24.8138,-71.739,1464.0,6.22278319,300.9347,320.8256,16.1033,0.074244,TIDAL,0.537113,0.280519,0.768561,1
+siloxane_dense,siloxane_dense_b04_mountain_ridge,MOUNTAIN_RIDGE,43.2956,-14.1198,5417.78,3.15738309,256.7839,279.9588,17.2645,0.02729,GEOTHERMAL,0.517975,0.198396,0.756823,0
+siloxane_dense,siloxane_dense_b05_alpine_peak,ALPINE_PEAK,60.4798,44.4506,8717.79,1.79222453,211.6128,244.1613,19.3541,0.010559,TIDAL,0.537113,0.3103,0.75264,1
+siloxane_dense,siloxane_dense_b06_upper_atm_canopy,UPPER_ATM_CANOPY,3.1074,123.8344,14738.21,0.63784869,162.9301,223.4264,15.1293,0.0,THERMAL,0.568432,0.330672,0.75,0

@@ -1,0 +1,15 @@
+world_id,from_biome_id,to_biome_id,elevation_delta_m,temp_delta_K,pressure_delta_atm,barrier_difficulty_norm,migration_corridor_type
+nyx_sterile,nyx_sterile_b01_deep_trench_basin,nyx_sterile_b02_lowland_coast,5158.39,39.132,-2.69e-06,0.32373,STEEP_OROGENIC_PASS
+nyx_sterile,nyx_sterile_b02_lowland_coast,nyx_sterile_b01_deep_trench_basin,-5158.39,-39.132,2.69e-06,0.32373,STEEP_OROGENIC_PASS
+nyx_sterile,nyx_sterile_b02_lowland_coast,nyx_sterile_b03_mid_plateau,1092.88,8.3054,-2.3e-07,0.068621,COASTAL_GRADIENT
+nyx_sterile,nyx_sterile_b03_mid_plateau,nyx_sterile_b02_lowland_coast,-1092.88,-8.3054,2.3e-07,0.068621,COASTAL_GRADIENT
+nyx_sterile,nyx_sterile_b03_mid_plateau,nyx_sterile_b04_mountain_ridge,3193.38,3.1682,-4e-07,0.151277,COASTAL_GRADIENT
+nyx_sterile,nyx_sterile_b04_mountain_ridge,nyx_sterile_b03_mid_plateau,-3193.38,-3.1682,4e-07,0.151277,COASTAL_GRADIENT
+nyx_sterile,nyx_sterile_b04_mountain_ridge,nyx_sterile_b05_alpine_peak,3773.43,0.1982,-1.9e-07,0.170482,STEEP_OROGENIC_PASS
+nyx_sterile,nyx_sterile_b05_alpine_peak,nyx_sterile_b04_mountain_ridge,-3773.43,-0.1982,1.9e-07,0.170482,STEEP_OROGENIC_PASS
+nyx_sterile,nyx_sterile_b05_alpine_peak,nyx_sterile_b06_upper_atm_canopy,6037.72,2.4727,-9e-08,0.277811,AERIAL_UPDRAFT
+nyx_sterile,nyx_sterile_b06_upper_atm_canopy,nyx_sterile_b05_alpine_peak,-6037.72,-2.4727,9e-08,0.277811,AERIAL_UPDRAFT
+nyx_sterile,nyx_sterile_b01_deep_trench_basin,nyx_sterile_b03_mid_plateau,6251.27,47.4374,-2.92e-06,0.392351,STEEP_OROGENIC_PASS
+nyx_sterile,nyx_sterile_b03_mid_plateau,nyx_sterile_b01_deep_trench_basin,-6251.27,-47.4374,2.92e-06,0.392351,STEEP_OROGENIC_PASS
+nyx_sterile,nyx_sterile_b04_mountain_ridge,nyx_sterile_b06_upper_atm_canopy,9811.15,2.6708,-2.9e-07,0.448293,AERIAL_UPDRAFT
+nyx_sterile,nyx_sterile_b06_upper_atm_canopy,nyx_sterile_b04_mountain_ridge,-9811.15,-2.6708,2.9e-07,0.448293,AERIAL_UPDRAFT

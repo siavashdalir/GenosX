@@ -1,0 +1,5 @@
+world_id,pocket_id,biome_id,realm_level_hint,local_temp_K,local_pressure_atm,em_flux,trace_elements_pipe,habitat_geometry_hint,isolation_shield_score
+siloxane_dense,siloxane_dense_pocket_001,siloxane_dense_b01_deep_trench_basin,LIQUID,364.2835,20.23888042,0.173111,Al|C|CO2|Fe,SHIELDED_BASIN_CAVE,0.696555
+siloxane_dense,siloxane_dense_pocket_002,siloxane_dense_b02_lowland_coast,COMPOUND,321.7676,10.07012074,0.194826,Al|C|CO2|Fe,TIDAL_GEODE_POOL,0.454306
+siloxane_dense,siloxane_dense_pocket_003,siloxane_dense_b03_mid_plateau,SOLID,304.5438,6.53392235,0.211121,Al|C|CO2|Fe,SUBSURFACE_GEODE,0.292819
+siloxane_dense,siloxane_dense_pocket_004,siloxane_dense_b04_mountain_ridge,SOLID,280.8047,3.31525224,0.216327,Al|C|CO2|Fe,MAGNETIC_VENT,0.264764

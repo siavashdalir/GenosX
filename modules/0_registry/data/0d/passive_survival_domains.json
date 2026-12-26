@@ -1,0 +1,640 @@
+{
+  "schema_version": "0D.3.0",
+  "trigger_full_scale": {
+    "temp_swing_K": 80.0,
+    "pressure_log10_atm": 2.0
+  },
+  "domains": [
+    {
+      "id": "THERMOREGULATION",
+      "physical_trigger_weights": {
+        "hazard_index": 0.05,
+        "pressure_atm": 0.05,
+        "radiation_flux": 0.075,
+        "solvent_volatility": 0.0833333333,
+        "temp_swing_K": 0.7416666667
+      },
+      "stat_weights": {
+        "membrane_permeability": 0.225,
+        "metabolic_rate": 0.475,
+        "stamina": 0.3
+      },
+      "supported_mediums": [
+        "AIR",
+        "COMPOUND",
+        "LIQUID",
+        "PLASMA",
+        "SOLID",
+        "SUPERCRITICAL"
+      ],
+      "polymer_modifiers": {
+        "BORANE_NITRIDE_POLYMER": 1.0,
+        "FLUOROCARBON_ELASTOMER": 1.0,
+        "LIPID_AMPHIPHILE_BILAYER": 1.0,
+        "LIQUID_METAL_AMALGAM_NETWORK": 0.9591663,
+        "ORGANOMETALLIC_LIGAND": 1.0,
+        "PLASMA_CRYSTAL_FILAMENT": 1.0,
+        "POLYPEPTIDE": 1.1,
+        "POLYSACCHARIDE": 1.0,
+        "SILANE_POLYMER": 0.92195445,
+        "SILOXANE_POLYMER": 1.22474487,
+        "SUGAR_PHOSPHATE_NUCLEIC": 1.0,
+        "SULFUR_CHAIN_CHALCOGENIDE": 1.0
+      },
+      "name": "Homeostatic Thermoregulation",
+      "description": "Countercurrent heat retention and evaporative/radiative dissipation across diurnal thermal swings.",
+      "emergent_params": {
+        "layer1_priority": true
+      }
+    },
+    {
+      "id": "OSMOREGULATION_FILTRATION",
+      "physical_trigger_weights": {
+        "hazard_index": 0.2083333333,
+        "pressure_atm": 0.05,
+        "solvent_volatility": 0.6916666667,
+        "temp_swing_K": 0.05
+      },
+      "stat_weights": {
+        "membrane_permeability": 0.55,
+        "metabolic_rate": 0.1,
+        "toxin_resistance": 0.35
+      },
+      "supported_mediums": [
+        "COMPOUND",
+        "LIQUID",
+        "SUPERCRITICAL"
+      ],
+      "polymer_modifiers": {
+        "BORANE_NITRIDE_POLYMER": 1.0,
+        "FLUOROCARBON_ELASTOMER": 1.17473401,
+        "LIPID_AMPHIPHILE_BILAYER": 1.29903811,
+        "LIQUID_METAL_AMALGAM_NETWORK": 1.0,
+        "ORGANOMETALLIC_LIGAND": 1.0,
+        "PLASMA_CRYSTAL_FILAMENT": 1.0,
+        "POLYPEPTIDE": 1.02469508,
+        "POLYSACCHARIDE": 1.0,
+        "SILANE_POLYMER": 0.92195445,
+        "SILOXANE_POLYMER": 1.0,
+        "SUGAR_PHOSPHATE_NUCLEIC": 1.0,
+        "SULFUR_CHAIN_CHALCOGENIDE": 1.0
+      },
+      "name": "Solvent Osmoregulation & Ion Filtration",
+      "description": "Maintains intracellular solvent potential and ionic balance against fluctuating salinity or volatility.",
+      "emergent_params": {
+        "layer1_priority": true
+      }
+    },
+    {
+      "id": "BAROMETRIC_BUFFERING",
+      "physical_trigger_weights": {
+        "hazard_index": 0.1,
+        "pressure_atm": 0.825,
+        "solvent_volatility": 0.075
+      },
+      "stat_weights": {
+        "flexibility": 0.375,
+        "mass": 0.35,
+        "stamina": 0.1,
+        "strength": 0.175
+      },
+      "supported_mediums": [
+        "AIR",
+        "COMPOUND",
+        "LIQUID",
+        "SOLID",
+        "SUPERCRITICAL"
+      ],
+      "polymer_modifiers": {
+        "BORANE_NITRIDE_POLYMER": 1.00995049,
+        "FLUOROCARBON_ELASTOMER": 1.0,
+        "LIPID_AMPHIPHILE_BILAYER": 1.07238053,
+        "LIQUID_METAL_AMALGAM_NETWORK": 1.09544512,
+        "ORGANOMETALLIC_LIGAND": 1.0,
+        "PLASMA_CRYSTAL_FILAMENT": 1.0,
+        "POLYPEPTIDE": 1.0,
+        "POLYSACCHARIDE": 1.04880885,
+        "SILANE_POLYMER": 1.0,
+        "SILOXANE_POLYMER": 1.11803399,
+        "SUGAR_PHOSPHATE_NUCLEIC": 1.0,
+        "SULFUR_CHAIN_CHALCOGENIDE": 1.0
+      },
+      "name": "Barometric & Abyssal Pressure Buffering",
+      "description": "Incompressible fluid chambers and flexible struts resisting crushing abyssal or near-vacuum gradients.",
+      "emergent_params": {
+        "layer1_priority": true
+      }
+    },
+    {
+      "id": "RADIATION_UV_ATTENUATION",
+      "physical_trigger_weights": {
+        "hazard_index": 0.075,
+        "radiation_flux": 0.7847826087,
+        "realm_bleed": 0.1402173913
+      },
+      "stat_weights": {
+        "mass": 0.15,
+        "membrane_permeability": 0.125,
+        "stamina": 0.3,
+        "toxin_resistance": 0.425
+      },
+      "supported_mediums": [
+        "AIR",
+        "COMPOUND",
+        "LIQUID",
+        "PLASMA",
+        "SOLID"
+      ],
+      "polymer_modifiers": {
+        "BORANE_NITRIDE_POLYMER": 1.37477271,
+        "FLUOROCARBON_ELASTOMER": 1.0,
+        "LIPID_AMPHIPHILE_BILAYER": 1.0,
+        "LIQUID_METAL_AMALGAM_NETWORK": 1.19895788,
+        "ORGANOMETALLIC_LIGAND": 1.0,
+        "PLASMA_CRYSTAL_FILAMENT": 1.0,
+        "POLYPEPTIDE": 1.0,
+        "POLYSACCHARIDE": 1.0,
+        "SILANE_POLYMER": 1.0,
+        "SILOXANE_POLYMER": 1.0,
+        "SUGAR_PHOSPHATE_NUCLEIC": 0.84852814,
+        "SULFUR_CHAIN_CHALCOGENIDE": 1.0
+      },
+      "name": "Ionizing & UV Radiation Attenuation",
+      "description": "Melanin-like pigment sinks, borane shields, and rapid DNA/polymer repair against stellar flares.",
+      "emergent_params": {
+        "layer1_priority": true
+      }
+    },
+    {
+      "id": "CHEMICAL_SENSORY_TRACKING",
+      "physical_trigger_weights": {
+        "hazard_index": 0.4833333333,
+        "pressure_atm": 0.075,
+        "solvent_volatility": 0.3416666667,
+        "temp_swing_K": 0.1
+      },
+      "stat_weights": {
+        "membrane_permeability": 0.1,
+        "perception": 0.375,
+        "sensory_acuity": 0.525
+      },
+      "supported_mediums": [
+        "AIR",
+        "COMPOUND",
+        "LIQUID",
+        "SUPERCRITICAL"
+      ],
+      "polymer_modifiers": {
+        "BORANE_NITRIDE_POLYMER": 1.0,
+        "FLUOROCARBON_ELASTOMER": 0.89442719,
+        "LIPID_AMPHIPHILE_BILAYER": 1.0,
+        "LIQUID_METAL_AMALGAM_NETWORK": 1.0,
+        "ORGANOMETALLIC_LIGAND": 1.07238053,
+        "PLASMA_CRYSTAL_FILAMENT": 1.0,
+        "POLYPEPTIDE": 1.09544512,
+        "POLYSACCHARIDE": 1.0,
+        "SILANE_POLYMER": 1.07238053,
+        "SILOXANE_POLYMER": 1.0,
+        "SUGAR_PHOSPHATE_NUCLEIC": 1.07238053,
+        "SULFUR_CHAIN_CHALCOGENIDE": 1.0
+      },
+      "name": "Chemoreceptive Plume & Gradient Tracking",
+      "description": "Passive molecular binding arrays resolving nutrient trails, predators, and solvent shifts.",
+      "emergent_params": {
+        "utility_passive": true
+      }
+    },
+    {
+      "id": "KINETIC_SHOCK_ABSORPTION",
+      "physical_trigger_weights": {
+        "hazard_index": 0.6596153846,
+        "pressure_atm": 0.2403846154,
+        "temp_swing_K": 0.1
+      },
+      "stat_weights": {
+        "flexibility": 0.35,
+        "mass": 0.275,
+        "strength": 0.375
+      },
+      "supported_mediums": [
+        "AIR",
+        "COMPOUND",
+        "LIQUID",
+        "SOLID"
+      ],
+      "polymer_modifiers": {
+        "BORANE_NITRIDE_POLYMER": 1.0,
+        "FLUOROCARBON_ELASTOMER": 1.0,
+        "LIPID_AMPHIPHILE_BILAYER": 1.0,
+        "LIQUID_METAL_AMALGAM_NETWORK": 1.11803399,
+        "ORGANOMETALLIC_LIGAND": 1.0,
+        "PLASMA_CRYSTAL_FILAMENT": 1.0,
+        "POLYPEPTIDE": 1.0,
+        "POLYSACCHARIDE": 1.19895788,
+        "SILANE_POLYMER": 1.0,
+        "SILOXANE_POLYMER": 1.07238053,
+        "SUGAR_PHOSPHATE_NUCLEIC": 1.0,
+        "SULFUR_CHAIN_CHALCOGENIDE": 1.0
+      },
+      "name": "Viscoelastic Kinetic Shock Absorption",
+      "description": "Dissipates seismic tremors, turbulent shear, and predatory crush impulses across composite plates.",
+      "emergent_params": {
+        "layer1_priority": true
+      }
+    },
+    {
+      "id": "COLONIAL_SYNCHRONIZATION",
+      "physical_trigger_weights": {
+        "hazard_index": 0.4227272727,
+        "realm_bleed": 0.2159090909,
+        "solvent_volatility": 0.1,
+        "temp_swing_K": 0.2613636364
+      },
+      "stat_weights": {
+        "charisma_social": 0.525,
+        "neuromuscular_coordination": 0.125,
+        "perception": 0.35
+      },
+      "supported_mediums": [
+        "AIR",
+        "COMPOUND",
+        "LIQUID",
+        "PLASMA",
+        "SOLID"
+      ],
+      "polymer_modifiers": {
+        "BORANE_NITRIDE_POLYMER": 1.0,
+        "FLUOROCARBON_ELASTOMER": 1.0,
+        "LIPID_AMPHIPHILE_BILAYER": 1.0,
+        "LIQUID_METAL_AMALGAM_NETWORK": 1.0,
+        "ORGANOMETALLIC_LIGAND": 1.09544512,
+        "PLASMA_CRYSTAL_FILAMENT": 1.17473401,
+        "POLYPEPTIDE": 1.07238053,
+        "POLYSACCHARIDE": 1.0,
+        "SILANE_POLYMER": 1.0,
+        "SILOXANE_POLYMER": 1.0,
+        "SUGAR_PHOSPHATE_NUCLEIC": 1.04880885,
+        "SULFUR_CHAIN_CHALCOGENIDE": 1.0
+      },
+      "name": "Colonial Pheromonal & Bio-Field Synchronization",
+      "description": "Passive mutualistic signaling stabilizing multi-organism colonies and distributed vigilance.",
+      "emergent_params": {
+        "social_passive": true
+      }
+    },
+    {
+      "id": "REALM_RESONANCE_DAMPENING",
+      "physical_trigger_weights": {
+        "hazard_index": 0.05,
+        "radiation_flux": 0.1,
+        "realm_bleed": 0.85
+      },
+      "stat_weights": {
+        "membrane_permeability": 0.3,
+        "realm_resonance": 0.575,
+        "toxin_resistance": 0.125
+      },
+      "supported_mediums": [
+        "AIR",
+        "COMPOUND",
+        "LIQUID",
+        "PLASMA",
+        "SOLID",
+        "SUPERCRITICAL"
+      ],
+      "polymer_modifiers": {
+        "BORANE_NITRIDE_POLYMER": 1.0,
+        "FLUOROCARBON_ELASTOMER": 1.04880885,
+        "LIPID_AMPHIPHILE_BILAYER": 1.0,
+        "LIQUID_METAL_AMALGAM_NETWORK": 1.07238053,
+        "ORGANOMETALLIC_LIGAND": 1.19895788,
+        "PLASMA_CRYSTAL_FILAMENT": 1.32476413,
+        "POLYPEPTIDE": 1.0,
+        "POLYSACCHARIDE": 1.0,
+        "SILANE_POLYMER": 1.0,
+        "SILOXANE_POLYMER": 1.0,
+        "SUGAR_PHOSPHATE_NUCLEIC": 1.0,
+        "SULFUR_CHAIN_CHALCOGENIDE": 1.0
+      },
+      "name": "Exotic Realm Flux Dampening",
+      "description": "Phase-buffers cellular boundaries against sudden realm bleed surges and exotic field turbulence.",
+      "emergent_params": {
+        "layer1_priority": true
+      }
+    },
+    {
+      "id": "METABOLIC_ENERGY_EFFICIENCY",
+      "physical_trigger_weights": {
+        "hazard_index": 0.3,
+        "solvent_volatility": 0.375,
+        "temp_swing_K": 0.325
+      },
+      "stat_weights": {
+        "intelligence": 0.1,
+        "metabolic_rate": 0.5,
+        "stamina": 0.4
+      },
+      "supported_mediums": [
+        "AIR",
+        "COMPOUND",
+        "LIQUID",
+        "PLASMA",
+        "SOLID",
+        "SUPERCRITICAL"
+      ],
+      "polymer_modifiers": {
+        "BORANE_NITRIDE_POLYMER": 1.0,
+        "FLUOROCARBON_ELASTOMER": 1.0,
+        "LIPID_AMPHIPHILE_BILAYER": 1.0,
+        "LIQUID_METAL_AMALGAM_NETWORK": 1.0,
+        "ORGANOMETALLIC_LIGAND": 1.0,
+        "PLASMA_CRYSTAL_FILAMENT": 1.0,
+        "POLYPEPTIDE": 1.04880885,
+        "POLYSACCHARIDE": 1.22474487,
+        "SILANE_POLYMER": 1.0,
+        "SILOXANE_POLYMER": 1.0,
+        "SUGAR_PHOSPHATE_NUCLEIC": 1.0,
+        "SULFUR_CHAIN_CHALCOGENIDE": 1.19895788
+      },
+      "name": "Basal Metabolic & Cofactor Efficiency",
+      "description": "Minimizes ATP/redox turnover overhead during resource scarcity or sluggish polymer kinetics.",
+      "emergent_params": {
+        "reduces_brain_tax_stress": true
+      }
+    },
+    {
+      "id": "TISSUE_MATRIX_REGENERATION",
+      "physical_trigger_weights": {
+        "hazard_index": 0.5416666667,
+        "radiation_flux": 0.3583333333,
+        "temp_swing_K": 0.1
+      },
+      "stat_weights": {
+        "metabolic_rate": 0.375,
+        "stamina": 0.4,
+        "toxin_resistance": 0.225
+      },
+      "supported_mediums": [
+        "AIR",
+        "COMPOUND",
+        "LIQUID",
+        "SOLID"
+      ],
+      "polymer_modifiers": {
+        "BORANE_NITRIDE_POLYMER": 0.83666003,
+        "FLUOROCARBON_ELASTOMER": 1.0,
+        "LIPID_AMPHIPHILE_BILAYER": 1.0,
+        "LIQUID_METAL_AMALGAM_NETWORK": 1.14017543,
+        "ORGANOMETALLIC_LIGAND": 1.0,
+        "PLASMA_CRYSTAL_FILAMENT": 1.0,
+        "POLYPEPTIDE": 1.17473401,
+        "POLYSACCHARIDE": 1.0,
+        "SILANE_POLYMER": 1.0,
+        "SILOXANE_POLYMER": 1.0,
+        "SUGAR_PHOSPHATE_NUCLEIC": 1.0,
+        "SULFUR_CHAIN_CHALCOGENIDE": 1.27475488
+      },
+      "name": "Autonomic Tissue & Lattice Self-Repair",
+      "description": "Continuous crosslink healing of dermal membranes, disulfide bridges, or amalgam filaments.",
+      "emergent_params": {
+        "healing_passive": true
+      }
+    },
+    {
+      "id": "BUOYANCY_TRIM_CONTROL",
+      "physical_trigger_weights": {
+        "pressure_atm": 0.5886363636,
+        "solvent_volatility": 0.3113636364,
+        "temp_swing_K": 0.1
+      },
+      "stat_weights": {
+        "flexibility": 0.4,
+        "locomotion_speed": 0.175,
+        "mass": 0.125,
+        "neuromuscular_coordination": 0.3
+      },
+      "supported_mediums": [
+        "AIR",
+        "COMPOUND",
+        "LIQUID",
+        "SUPERCRITICAL"
+      ],
+      "polymer_modifiers": {
+        "BORANE_NITRIDE_POLYMER": 1.0,
+        "FLUOROCARBON_ELASTOMER": 1.0,
+        "LIPID_AMPHIPHILE_BILAYER": 1.25,
+        "LIQUID_METAL_AMALGAM_NETWORK": 0.89442719,
+        "ORGANOMETALLIC_LIGAND": 1.0,
+        "PLASMA_CRYSTAL_FILAMENT": 1.0,
+        "POLYPEPTIDE": 1.02469508,
+        "POLYSACCHARIDE": 1.0,
+        "SILANE_POLYMER": 1.07238053,
+        "SILOXANE_POLYMER": 1.0,
+        "SUGAR_PHOSPHATE_NUCLEIC": 1.0,
+        "SULFUR_CHAIN_CHALCOGENIDE": 1.0
+      },
+      "name": "Hydrostatic & Aerostatic Buoyancy Trim",
+      "description": "Gas bladders, lipid density tuning, or porous mineral floats maintaining neutral stratum depth.",
+      "emergent_params": {
+        "stratum_hold_passive": true
+      }
+    },
+    {
+      "id": "EM_MAGNETIC_ORIENTATION",
+      "physical_trigger_weights": {
+        "hazard_index": 0.0909090909,
+        "pressure_atm": 0.1,
+        "radiation_flux": 0.4727272727,
+        "realm_bleed": 0.3363636364
+      },
+      "stat_weights": {
+        "perception": 0.475,
+        "realm_resonance": 0.1,
+        "sensory_acuity": 0.425
+      },
+      "supported_mediums": [
+        "AIR",
+        "COMPOUND",
+        "LIQUID",
+        "PLASMA",
+        "SOLID",
+        "SUPERCRITICAL"
+      ],
+      "polymer_modifiers": {
+        "BORANE_NITRIDE_POLYMER": 1.0,
+        "FLUOROCARBON_ELASTOMER": 0.8660254,
+        "LIPID_AMPHIPHILE_BILAYER": 1.0,
+        "LIQUID_METAL_AMALGAM_NETWORK": 1.22270193,
+        "ORGANOMETALLIC_LIGAND": 1.35,
+        "PLASMA_CRYSTAL_FILAMENT": 1.3,
+        "POLYPEPTIDE": 1.0,
+        "POLYSACCHARIDE": 1.0,
+        "SILANE_POLYMER": 1.0,
+        "SILOXANE_POLYMER": 1.0,
+        "SUGAR_PHOSPHATE_NUCLEIC": 1.0,
+        "SULFUR_CHAIN_CHALCOGENIDE": 1.0
+      },
+      "name": "Magnetoreceptive & Electrostatic Orientation",
+      "description": "Passive magnetite or radical-pair compass arrays tracking planetary fields and ionized currents.",
+      "emergent_params": {
+        "migration_compass": true
+      }
+    },
+    {
+      "id": "TOXIN_DETOXIFICATION",
+      "physical_trigger_weights": {
+        "hazard_index": 0.4807692308,
+        "realm_bleed": 0.075,
+        "solvent_volatility": 0.4442307692
+      },
+      "stat_weights": {
+        "membrane_permeability": 0.1,
+        "metabolic_rate": 0.275,
+        "toxin_resistance": 0.625
+      },
+      "supported_mediums": [
+        "AIR",
+        "COMPOUND",
+        "LIQUID",
+        "SOLID",
+        "SUPERCRITICAL"
+      ],
+      "polymer_modifiers": {
+        "BORANE_NITRIDE_POLYMER": 1.0,
+        "FLUOROCARBON_ELASTOMER": 1.32476413,
+        "LIPID_AMPHIPHILE_BILAYER": 1.0,
+        "LIQUID_METAL_AMALGAM_NETWORK": 1.0,
+        "ORGANOMETALLIC_LIGAND": 1.07238053,
+        "PLASMA_CRYSTAL_FILAMENT": 1.0,
+        "POLYPEPTIDE": 1.0,
+        "POLYSACCHARIDE": 1.0,
+        "SILANE_POLYMER": 1.0,
+        "SILOXANE_POLYMER": 1.09544512,
+        "SUGAR_PHOSPHATE_NUCLEIC": 1.0,
+        "SULFUR_CHAIN_CHALCOGENIDE": 1.04880885
+      },
+      "name": "Enzymatic & Chelating Detoxification",
+      "description": "Neutralizes hyper-acidic solvents, heavy-metal leachates, and predator venoms passively.",
+      "emergent_params": {
+        "layer1_priority": true
+      }
+    },
+    {
+      "id": "HYPOXIC_ANAEROBIC_RESERVE",
+      "physical_trigger_weights": {
+        "hazard_index": 0.2363636364,
+        "pressure_atm": 0.5386363636,
+        "solvent_volatility": 0.225
+      },
+      "stat_weights": {
+        "metabolic_rate": 0.3,
+        "stamina": 0.6,
+        "toxin_resistance": 0.1
+      },
+      "supported_mediums": [
+        "AIR",
+        "COMPOUND",
+        "LIQUID",
+        "SOLID",
+        "SUPERCRITICAL"
+      ],
+      "polymer_modifiers": {
+        "BORANE_NITRIDE_POLYMER": 1.0,
+        "FLUOROCARBON_ELASTOMER": 1.0,
+        "LIPID_AMPHIPHILE_BILAYER": 1.0,
+        "LIQUID_METAL_AMALGAM_NETWORK": 1.0,
+        "ORGANOMETALLIC_LIGAND": 1.09544512,
+        "PLASMA_CRYSTAL_FILAMENT": 1.0,
+        "POLYPEPTIDE": 1.0,
+        "POLYSACCHARIDE": 1.14891253,
+        "SILANE_POLYMER": 1.0,
+        "SILOXANE_POLYMER": 1.0,
+        "SUGAR_PHOSPHATE_NUCLEIC": 1.0,
+        "SULFUR_CHAIN_CHALCOGENIDE": 1.32476413
+      },
+      "name": "Hypoxic & Anaerobic Electron-Sink Reserve",
+      "description": "Stores redox equivalents to survive stagnant abyssal basins or volatile atmospheric drops.",
+      "emergent_params": {
+        "redox_buffer": true
+      }
+    },
+    {
+      "id": "ACOUSTIC_ECHOLOCATION_PASSIVE",
+      "physical_trigger_weights": {
+        "hazard_index": 0.4666666667,
+        "pressure_atm": 0.4083333333,
+        "temp_swing_K": 0.125
+      },
+      "stat_weights": {
+        "perception": 0.125,
+        "reaction_time": 0.4,
+        "sensory_acuity": 0.475
+      },
+      "supported_mediums": [
+        "AIR",
+        "COMPOUND",
+        "LIQUID",
+        "SOLID",
+        "SUPERCRITICAL"
+      ],
+      "polymer_modifiers": {
+        "BORANE_NITRIDE_POLYMER": 1.07238053,
+        "FLUOROCARBON_ELASTOMER": 1.0,
+        "LIPID_AMPHIPHILE_BILAYER": 1.0,
+        "LIQUID_METAL_AMALGAM_NETWORK": 1.0,
+        "ORGANOMETALLIC_LIGAND": 1.0,
+        "PLASMA_CRYSTAL_FILAMENT": 1.0,
+        "POLYPEPTIDE": 1.09886305,
+        "POLYSACCHARIDE": 1.0,
+        "SILANE_POLYMER": 1.0,
+        "SILOXANE_POLYMER": 1.07238053,
+        "SUGAR_PHOSPHATE_NUCLEIC": 1.0,
+        "SULFUR_CHAIN_CHALCOGENIDE": 1.0
+      },
+      "name": "Passive Ambient Acoustic & Seismic Listening",
+      "description": "Tympanic or crystalline piezo-arrays passively resolving vibrations in opaque media.",
+      "emergent_params": {
+        "opaque_medium_sense": true
+      }
+    },
+    {
+      "id": "THERMAL_REFUGIA_DORMANCY",
+      "physical_trigger_weights": {
+        "radiation_flux": 0.2583333333,
+        "solvent_volatility": 0.2833333333,
+        "temp_swing_K": 0.4583333333
+      },
+      "stat_weights": {
+        "membrane_permeability": 0.15,
+        "metabolic_rate": 0.125,
+        "stamina": 0.4,
+        "toxin_resistance": 0.325
+      },
+      "supported_mediums": [
+        "AIR",
+        "COMPOUND",
+        "LIQUID",
+        "SOLID"
+      ],
+      "polymer_modifiers": {
+        "BORANE_NITRIDE_POLYMER": 1.0,
+        "FLUOROCARBON_ELASTOMER": 1.11803399,
+        "LIPID_AMPHIPHILE_BILAYER": 1.0,
+        "LIQUID_METAL_AMALGAM_NETWORK": 1.0,
+        "ORGANOMETALLIC_LIGAND": 1.0,
+        "PLASMA_CRYSTAL_FILAMENT": 1.0,
+        "POLYPEPTIDE": 1.0,
+        "POLYSACCHARIDE": 1.22270193,
+        "SILANE_POLYMER": 1.14017543,
+        "SILOXANE_POLYMER": 1.14891253,
+        "SUGAR_PHOSPHATE_NUCLEIC": 1.0,
+        "SULFUR_CHAIN_CHALCOGENIDE": 1.0
+      },
+      "name": "Cryptobiotic Refugia & Bottleneck Dormancy",
+      "description": "Vitreous cyst or spore state lowering basal metabolism during catastrophic planetary perturbations.",
+      "emergent_params": {
+        "bottleneck_survival_boost": 0.4
+      }
+    }
+  ]
+}

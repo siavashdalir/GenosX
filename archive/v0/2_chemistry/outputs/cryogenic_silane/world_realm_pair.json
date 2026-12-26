@@ -1,0 +1,701 @@
+{
+  "schema_version": "1.0",
+  "world_id": "cryogenic_silane",
+  "seed": 314159,
+  "world_viability": "VIABLE_LIFE",
+  "biome_chemistries": [
+    {
+      "biome_id": "cryogenic_silane_b01_deep_trench_basin",
+      "viable_backbones": [
+        {
+          "rank": 1,
+          "polymer_id": "SILANE_POLYMER",
+          "solvent_id": "SiH4",
+          "solvent_state_primitive_id": "LIQUID_NONPOLAR",
+          "phase_window": "NIGHT_MIN",
+          "viability_score": 0.6783,
+          "cycle_modulated_score": 0.676269,
+          "physical_chemistry_vector": {
+            "bond_flexibility": 0.69255,
+            "structural_tensile": 0.129788,
+            "metabolic_rate": 0.196067,
+            "mass_density_g_cm3": 0.834,
+            "conductivity": 0.04,
+            "nerve_signal_velocity_m_s": 30.8603,
+            "em_shielding_index": 0.2946,
+            "em_sensing_index": 0.1732,
+            "metabolic_drag_coeff": 0.35,
+            "joint_rigidity_index": 0.473,
+            "thermal_tolerance_min_K": 73.326,
+            "thermal_tolerance_max_K": 182.812,
+            "cohesion_mode": "ELASTIC_POLYMER"
+          },
+          "emergent_params": {
+            "backbone_elements": [],
+            "cryogenic_tunneling_metabolism": true,
+            "liquid_metal_solvent": false,
+            "magnetoreception_native": false,
+            "phase_window_specialist": true,
+            "radiation_hardened_polymer": false,
+            "self_reforming_fluid_skeleton": false
+          }
+        }
+      ],
+      "emergent_params": {
+        "basin_trapping_factor": 1.0,
+        "dominant_cycle_mechanism": "THERMAL",
+        "multi_backbone_expanded": false,
+        "pool_count": 8,
+        "top_polymer_id": "SILANE_POLYMER",
+        "top_solvent_id": "SiH4",
+        "viable_pair_count": 1
+      }
+    },
+    {
+      "biome_id": "cryogenic_silane_b02_lowland_coast",
+      "viable_backbones": [
+        {
+          "rank": 1,
+          "polymer_id": "SILANE_POLYMER",
+          "solvent_id": "SiH4",
+          "solvent_state_primitive_id": "LIQUID_NONPOLAR",
+          "phase_window": "NIGHT_MIN",
+          "viability_score": 0.6493,
+          "cycle_modulated_score": 0.587487,
+          "physical_chemistry_vector": {
+            "bond_flexibility": 0.69255,
+            "structural_tensile": 0.129788,
+            "metabolic_rate": 0.175588,
+            "mass_density_g_cm3": 0.834,
+            "conductivity": 0.04,
+            "nerve_signal_velocity_m_s": 30.1083,
+            "em_shielding_index": 0.2946,
+            "em_sensing_index": 0.1732,
+            "metabolic_drag_coeff": 0.35,
+            "joint_rigidity_index": 0.473,
+            "thermal_tolerance_min_K": 72.842,
+            "thermal_tolerance_max_K": 173.134,
+            "cohesion_mode": "ELASTIC_POLYMER"
+          },
+          "emergent_params": {
+            "backbone_elements": [],
+            "cryogenic_tunneling_metabolism": true,
+            "liquid_metal_solvent": false,
+            "magnetoreception_native": false,
+            "phase_window_specialist": true,
+            "radiation_hardened_polymer": false,
+            "self_reforming_fluid_skeleton": false
+          }
+        }
+      ],
+      "emergent_params": {
+        "basin_trapping_factor": 0.45,
+        "dominant_cycle_mechanism": "THERMAL",
+        "multi_backbone_expanded": false,
+        "pool_count": 8,
+        "top_polymer_id": "SILANE_POLYMER",
+        "top_solvent_id": "SiH4",
+        "viable_pair_count": 1
+      }
+    },
+    {
+      "biome_id": "cryogenic_silane_b03_mid_plateau",
+      "viable_backbones": [
+        {
+          "rank": 1,
+          "polymer_id": "SILANE_POLYMER",
+          "solvent_id": "CH4",
+          "solvent_state_primitive_id": "LIQUID_NONPOLAR",
+          "phase_window": "NIGHT_MIN",
+          "viability_score": 0.7726,
+          "cycle_modulated_score": 0.669456,
+          "physical_chemistry_vector": {
+            "bond_flexibility": 0.69255,
+            "structural_tensile": 0.129788,
+            "metabolic_rate": 0.16183,
+            "mass_density_g_cm3": 0.66695,
+            "conductivity": 0.02,
+            "nerve_signal_velocity_m_s": 29.4359,
+            "em_shielding_index": 0.2946,
+            "em_sensing_index": 0.1732,
+            "metabolic_drag_coeff": 0.35,
+            "joint_rigidity_index": 0.473,
+            "thermal_tolerance_min_K": 75.093,
+            "thermal_tolerance_max_K": 124.707,
+            "cohesion_mode": "ELASTIC_POLYMER"
+          },
+          "emergent_params": {
+            "backbone_elements": [],
+            "cryogenic_tunneling_metabolism": true,
+            "liquid_metal_solvent": false,
+            "magnetoreception_native": false,
+            "phase_window_specialist": true,
+            "radiation_hardened_polymer": false,
+            "self_reforming_fluid_skeleton": false
+          }
+        },
+        {
+          "rank": 2,
+          "polymer_id": "SILANE_POLYMER",
+          "solvent_id": "SiH4",
+          "solvent_state_primitive_id": "LIQUID_NONPOLAR",
+          "phase_window": "NIGHT_MIN",
+          "viability_score": 0.5301,
+          "cycle_modulated_score": 0.426956,
+          "physical_chemistry_vector": {
+            "bond_flexibility": 0.69255,
+            "structural_tensile": 0.129788,
+            "metabolic_rate": 0.16183,
+            "mass_density_g_cm3": 0.834,
+            "conductivity": 0.04,
+            "nerve_signal_velocity_m_s": 29.5076,
+            "em_shielding_index": 0.2946,
+            "em_sensing_index": 0.1732,
+            "metabolic_drag_coeff": 0.35,
+            "joint_rigidity_index": 0.473,
+            "thermal_tolerance_min_K": 72.62,
+            "thermal_tolerance_max_K": 168.705,
+            "cohesion_mode": "ELASTIC_POLYMER"
+          },
+          "emergent_params": {
+            "backbone_elements": [],
+            "cryogenic_tunneling_metabolism": true,
+            "liquid_metal_solvent": false,
+            "magnetoreception_native": false,
+            "phase_window_specialist": true,
+            "radiation_hardened_polymer": false,
+            "self_reforming_fluid_skeleton": false
+          }
+        }
+      ],
+      "emergent_params": {
+        "basin_trapping_factor": 0.1,
+        "dominant_cycle_mechanism": "THERMAL",
+        "multi_backbone_expanded": true,
+        "pool_count": 9,
+        "top_polymer_id": "SILANE_POLYMER",
+        "top_solvent_id": "CH4",
+        "viable_pair_count": 2
+      }
+    },
+    {
+      "biome_id": "cryogenic_silane_b04_mountain_ridge",
+      "viable_backbones": [],
+      "emergent_params": {
+        "abiotic_biome_downgrade": true,
+        "basin_trapping_factor": 0.1,
+        "pool_count": 9,
+        "precheck_hint": "NONE",
+        "sterile_graceful_downgrade": true
+      }
+    },
+    {
+      "biome_id": "cryogenic_silane_b05_alpine_peak",
+      "viable_backbones": [],
+      "emergent_params": {
+        "abiotic_biome_downgrade": true,
+        "basin_trapping_factor": 0.1,
+        "pool_count": 9,
+        "precheck_hint": "NONE",
+        "sterile_graceful_downgrade": true
+      }
+    },
+    {
+      "biome_id": "cryogenic_silane_b06_upper_atm_canopy",
+      "viable_backbones": [],
+      "emergent_params": {
+        "abiotic_biome_downgrade": true,
+        "basin_trapping_factor": 0.1,
+        "pool_count": 10,
+        "precheck_hint": "NONE",
+        "sterile_graceful_downgrade": true
+      }
+    }
+  ],
+  "migration_chemistry_deltas": [
+    {
+      "from_biome_id": "cryogenic_silane_b01_deep_trench_basin",
+      "to_biome_id": "cryogenic_silane_b02_lowland_coast",
+      "shared_solvent": true,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 5.3588,
+      "pressure_adaptation_ratio": 0.556226,
+      "chemical_barrier_difficulty": 0.039438
+    },
+    {
+      "from_biome_id": "cryogenic_silane_b02_lowland_coast",
+      "to_biome_id": "cryogenic_silane_b01_deep_trench_basin",
+      "shared_solvent": true,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 5.3588,
+      "pressure_adaptation_ratio": 1.797832,
+      "chemical_barrier_difficulty": 0.039438
+    },
+    {
+      "from_biome_id": "cryogenic_silane_b02_lowland_coast",
+      "to_biome_id": "cryogenic_silane_b03_mid_plateau",
+      "shared_solvent": false,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 6.1169,
+      "pressure_adaptation_ratio": 0.76458,
+      "chemical_barrier_difficulty": 0.373165
+    },
+    {
+      "from_biome_id": "cryogenic_silane_b03_mid_plateau",
+      "to_biome_id": "cryogenic_silane_b02_lowland_coast",
+      "shared_solvent": false,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 46.7491,
+      "pressure_adaptation_ratio": 1.307908,
+      "chemical_barrier_difficulty": 0.427342
+    },
+    {
+      "from_biome_id": "cryogenic_silane_b03_mid_plateau",
+      "to_biome_id": "cryogenic_silane_b04_mountain_ridge",
+      "shared_solvent": false,
+      "shared_polymer": false,
+      "thermal_adaptation_gap_K": 4.4516,
+      "pressure_adaptation_ratio": 0.755548,
+      "chemical_barrier_difficulty": 1.0
+    },
+    {
+      "from_biome_id": "cryogenic_silane_b04_mountain_ridge",
+      "to_biome_id": "cryogenic_silane_b03_mid_plateau",
+      "shared_solvent": false,
+      "shared_polymer": false,
+      "thermal_adaptation_gap_K": 4.4516,
+      "pressure_adaptation_ratio": 1.323542,
+      "chemical_barrier_difficulty": 1.0
+    },
+    {
+      "from_biome_id": "cryogenic_silane_b04_mountain_ridge",
+      "to_biome_id": "cryogenic_silane_b05_alpine_peak",
+      "shared_solvent": false,
+      "shared_polymer": false,
+      "thermal_adaptation_gap_K": 7.4119,
+      "pressure_adaptation_ratio": 0.647828,
+      "chemical_barrier_difficulty": 1.0
+    },
+    {
+      "from_biome_id": "cryogenic_silane_b05_alpine_peak",
+      "to_biome_id": "cryogenic_silane_b04_mountain_ridge",
+      "shared_solvent": false,
+      "shared_polymer": false,
+      "thermal_adaptation_gap_K": 7.4119,
+      "pressure_adaptation_ratio": 1.54362,
+      "chemical_barrier_difficulty": 1.0
+    },
+    {
+      "from_biome_id": "cryogenic_silane_b05_alpine_peak",
+      "to_biome_id": "cryogenic_silane_b06_upper_atm_canopy",
+      "shared_solvent": false,
+      "shared_polymer": false,
+      "thermal_adaptation_gap_K": 1.7965,
+      "pressure_adaptation_ratio": 0.376277,
+      "chemical_barrier_difficulty": 1.0
+    },
+    {
+      "from_biome_id": "cryogenic_silane_b06_upper_atm_canopy",
+      "to_biome_id": "cryogenic_silane_b05_alpine_peak",
+      "shared_solvent": false,
+      "shared_polymer": false,
+      "thermal_adaptation_gap_K": 1.7965,
+      "pressure_adaptation_ratio": 2.65762,
+      "chemical_barrier_difficulty": 1.0
+    },
+    {
+      "from_biome_id": "cryogenic_silane_b01_deep_trench_basin",
+      "to_biome_id": "cryogenic_silane_b03_mid_plateau",
+      "shared_solvent": false,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 8.8048,
+      "pressure_adaptation_ratio": 0.425279,
+      "chemical_barrier_difficulty": 0.409042
+    },
+    {
+      "from_biome_id": "cryogenic_silane_b03_mid_plateau",
+      "to_biome_id": "cryogenic_silane_b01_deep_trench_basin",
+      "shared_solvent": false,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 37.6098,
+      "pressure_adaptation_ratio": 2.351399,
+      "chemical_barrier_difficulty": 0.447449
+    },
+    {
+      "from_biome_id": "cryogenic_silane_b04_mountain_ridge",
+      "to_biome_id": "cryogenic_silane_b06_upper_atm_canopy",
+      "shared_solvent": false,
+      "shared_polymer": false,
+      "thermal_adaptation_gap_K": 5.6155,
+      "pressure_adaptation_ratio": 0.243762,
+      "chemical_barrier_difficulty": 1.0
+    },
+    {
+      "from_biome_id": "cryogenic_silane_b06_upper_atm_canopy",
+      "to_biome_id": "cryogenic_silane_b04_mountain_ridge",
+      "shared_solvent": false,
+      "shared_polymer": false,
+      "thermal_adaptation_gap_K": 5.6155,
+      "pressure_adaptation_ratio": 4.102355,
+      "chemical_barrier_difficulty": 1.0
+    }
+  ],
+  "realm_layers": {
+    "AIR": {
+      "cohesion_mode": "FIELD_MEMORY",
+      "coupling_to_physical": 0.010597,
+      "cross_level_bleed": 0.019375,
+      "energy_leak_budget": 1.468763,
+      "available_state_primitives": [
+        "GAS_AEROSOL"
+      ],
+      "allowed_exotic_primitive_ids": [],
+      "common_pools": [
+        {
+          "biome_id": "cryogenic_silane_b01_deep_trench_basin",
+          "energy_leak_flux": 0.096157,
+          "pool_id": "cryogenic_silane_b01_deep_trench_basin_ex_air",
+          "realm_level": "AIR",
+          "trace_catalysts": [
+            "CH4",
+            "Fe",
+            "H",
+            "NH3"
+          ]
+        },
+        {
+          "biome_id": "cryogenic_silane_b02_lowland_coast",
+          "energy_leak_flux": 0.156965,
+          "pool_id": "cryogenic_silane_b02_lowland_coast_ex_air",
+          "realm_level": "AIR",
+          "trace_catalysts": [
+            "CH4",
+            "Fe",
+            "H",
+            "NH3"
+          ]
+        },
+        {
+          "biome_id": "cryogenic_silane_b03_mid_plateau",
+          "energy_leak_flux": 0.200805,
+          "pool_id": "cryogenic_silane_b03_mid_plateau_ex_air",
+          "realm_level": "AIR",
+          "trace_catalysts": [
+            "CH4",
+            "Fe",
+            "H",
+            "NH3"
+          ]
+        },
+        {
+          "biome_id": "cryogenic_silane_b04_mountain_ridge",
+          "energy_leak_flux": 0.228063,
+          "pool_id": "cryogenic_silane_b04_mountain_ridge_ex_air",
+          "realm_level": "AIR",
+          "trace_catalysts": [
+            "CH4",
+            "Fe",
+            "H",
+            "NH3"
+          ]
+        },
+        {
+          "biome_id": "cryogenic_silane_b05_alpine_peak",
+          "energy_leak_flux": 0.263182,
+          "pool_id": "cryogenic_silane_b05_alpine_peak_ex_air",
+          "realm_level": "AIR",
+          "trace_catalysts": [
+            "CH4",
+            "Fe",
+            "H",
+            "NH3"
+          ]
+        },
+        {
+          "biome_id": "cryogenic_silane_b06_upper_atm_canopy",
+          "energy_leak_flux": 0.311194,
+          "pool_id": "cryogenic_silane_b06_upper_atm_canopy_ex_air",
+          "realm_level": "AIR",
+          "trace_catalysts": [
+            "CH4",
+            "Fe",
+            "H",
+            "NH3"
+          ]
+        }
+      ]
+    },
+    "LIQUID": {
+      "cohesion_mode": "FLUID_RESONANCE",
+      "coupling_to_physical": 0.012047,
+      "cross_level_bleed": 0.020353,
+      "energy_leak_budget": 0.350559,
+      "available_state_primitives": [
+        "LIQUID_METALLIC",
+        "LIQUID_NONPOLAR",
+        "LIQUID_POLAR"
+      ],
+      "allowed_exotic_primitive_ids": [],
+      "common_pools": [
+        {
+          "biome_id": "cryogenic_silane_b01_deep_trench_basin",
+          "energy_leak_flux": 0.084165,
+          "pool_id": "cryogenic_silane_b01_deep_trench_basin_ex_liquid",
+          "realm_level": "LIQUID",
+          "trace_catalysts": [
+            "CH4",
+            "Fe",
+            "H",
+            "NH3"
+          ]
+        },
+        {
+          "biome_id": "cryogenic_silane_b02_lowland_coast",
+          "energy_leak_flux": 0.073049,
+          "pool_id": "cryogenic_silane_b02_lowland_coast_ex_liquid",
+          "realm_level": "LIQUID",
+          "trace_catalysts": [
+            "CH4",
+            "Fe",
+            "H",
+            "NH3"
+          ]
+        },
+        {
+          "biome_id": "cryogenic_silane_b03_mid_plateau",
+          "energy_leak_flux": 0.058755,
+          "pool_id": "cryogenic_silane_b03_mid_plateau_ex_liquid",
+          "realm_level": "LIQUID",
+          "trace_catalysts": [
+            "CH4",
+            "Fe",
+            "H",
+            "NH3"
+          ]
+        }
+      ]
+    },
+    "SOLID": {
+      "cohesion_mode": "LATTICE_IMPRINT",
+      "coupling_to_physical": 0.010812,
+      "cross_level_bleed": 0.017233,
+      "energy_leak_budget": 0.271123,
+      "available_state_primitives": [
+        "SOLID_CRYSTAL"
+      ],
+      "allowed_exotic_primitive_ids": [],
+      "common_pools": [
+        {
+          "biome_id": "cryogenic_silane_b01_deep_trench_basin",
+          "energy_leak_flux": 0.030704,
+          "pool_id": "cryogenic_silane_b01_deep_trench_basin_ex_solid",
+          "realm_level": "SOLID",
+          "trace_catalysts": [
+            "CH4",
+            "Fe",
+            "H",
+            "NH3"
+          ]
+        },
+        {
+          "biome_id": "cryogenic_silane_b02_lowland_coast",
+          "energy_leak_flux": 0.023293,
+          "pool_id": "cryogenic_silane_b02_lowland_coast_ex_solid",
+          "realm_level": "SOLID",
+          "trace_catalysts": [
+            "CH4",
+            "Fe",
+            "H",
+            "NH3"
+          ]
+        },
+        {
+          "biome_id": "cryogenic_silane_b03_mid_plateau",
+          "energy_leak_flux": 0.013764,
+          "pool_id": "cryogenic_silane_b03_mid_plateau_ex_solid",
+          "realm_level": "SOLID",
+          "trace_catalysts": [
+            "CH4",
+            "Fe",
+            "H",
+            "NH3"
+          ]
+        },
+        {
+          "biome_id": "cryogenic_silane_b04_mountain_ridge",
+          "energy_leak_flux": 0.013764,
+          "pool_id": "cryogenic_silane_b04_mountain_ridge_ex_solid",
+          "realm_level": "SOLID",
+          "trace_catalysts": [
+            "CH4",
+            "Fe",
+            "H",
+            "NH3"
+          ]
+        },
+        {
+          "biome_id": "cryogenic_silane_b05_alpine_peak",
+          "energy_leak_flux": 0.013764,
+          "pool_id": "cryogenic_silane_b05_alpine_peak_ex_solid",
+          "realm_level": "SOLID",
+          "trace_catalysts": [
+            "CH4",
+            "Fe",
+            "H",
+            "NH3"
+          ]
+        },
+        {
+          "biome_id": "cryogenic_silane_b06_upper_atm_canopy",
+          "energy_leak_flux": 0.013764,
+          "pool_id": "cryogenic_silane_b06_upper_atm_canopy_ex_solid",
+          "realm_level": "SOLID",
+          "trace_catalysts": [
+            "CH4",
+            "Fe",
+            "H",
+            "NH3"
+          ]
+        }
+      ]
+    },
+    "PLASMA": {
+      "cohesion_mode": "IONIC_FILAMENT",
+      "coupling_to_physical": 0.012827,
+      "cross_level_bleed": 0.022784,
+      "energy_leak_budget": 0.351416,
+      "available_state_primitives": [
+        "FIELD_PLASMA_CONDENSATE"
+      ],
+      "allowed_exotic_primitive_ids": [],
+      "common_pools": [
+        {
+          "biome_id": "cryogenic_silane_b06_upper_atm_canopy",
+          "energy_leak_flux": 0.212327,
+          "pool_id": "cryogenic_silane_b06_upper_atm_canopy_ex_plasma",
+          "realm_level": "PLASMA",
+          "trace_catalysts": [
+            "CH4",
+            "Fe",
+            "H",
+            "NH3"
+          ]
+        }
+      ]
+    },
+    "SUPERCRITICAL": {
+      "cohesion_mode": "PHASE_SUPERPOSITION",
+      "coupling_to_physical": 0.012284,
+      "cross_level_bleed": 0.021928,
+      "energy_leak_budget": 0.059591,
+      "available_state_primitives": [
+        "SUPERCRITICAL"
+      ],
+      "allowed_exotic_primitive_ids": [],
+      "common_pools": []
+    },
+    "COMPOUND": {
+      "cohesion_mode": "HYBRID_GEL_COUPLING",
+      "coupling_to_physical": 0.013893,
+      "cross_level_bleed": 0.024492,
+      "energy_leak_budget": 1.238363,
+      "available_state_primitives": [
+        "AEROSOL_GAS_PLASMA",
+        "COLLOID_SOLID_LIQUID",
+        "CRYSTAL_SOLVENT_GEL",
+        "MAGNETIC_FERROFLUID"
+      ],
+      "allowed_exotic_primitive_ids": [],
+      "common_pools": [
+        {
+          "biome_id": "cryogenic_silane_b01_deep_trench_basin",
+          "energy_leak_flux": 0.097711,
+          "pool_id": "cryogenic_silane_b01_deep_trench_basin_ex_compound",
+          "realm_level": "COMPOUND",
+          "trace_catalysts": [
+            "CH4",
+            "Fe",
+            "H",
+            "NH3"
+          ]
+        },
+        {
+          "biome_id": "cryogenic_silane_b02_lowland_coast",
+          "energy_leak_flux": 0.144994,
+          "pool_id": "cryogenic_silane_b02_lowland_coast_ex_compound",
+          "realm_level": "COMPOUND",
+          "trace_catalysts": [
+            "CH4",
+            "Fe",
+            "H",
+            "NH3"
+          ]
+        },
+        {
+          "biome_id": "cryogenic_silane_b03_mid_plateau",
+          "energy_leak_flux": 0.177864,
+          "pool_id": "cryogenic_silane_b03_mid_plateau_ex_compound",
+          "realm_level": "COMPOUND",
+          "trace_catalysts": [
+            "CH4",
+            "Fe",
+            "H",
+            "NH3"
+          ]
+        },
+        {
+          "biome_id": "cryogenic_silane_b04_mountain_ridge",
+          "energy_leak_flux": 0.187056,
+          "pool_id": "cryogenic_silane_b04_mountain_ridge_ex_compound",
+          "realm_level": "COMPOUND",
+          "trace_catalysts": [
+            "CH4",
+            "Fe",
+            "H",
+            "NH3"
+          ]
+        },
+        {
+          "biome_id": "cryogenic_silane_b05_alpine_peak",
+          "energy_leak_flux": 0.218232,
+          "pool_id": "cryogenic_silane_b05_alpine_peak_ex_compound",
+          "realm_level": "COMPOUND",
+          "trace_catalysts": [
+            "CH4",
+            "Fe",
+            "H",
+            "NH3"
+          ]
+        },
+        {
+          "biome_id": "cryogenic_silane_b06_upper_atm_canopy",
+          "energy_leak_flux": 0.242905,
+          "pool_id": "cryogenic_silane_b06_upper_atm_canopy_ex_compound",
+          "realm_level": "COMPOUND",
+          "trace_catalysts": [
+            "CH4",
+            "Fe",
+            "H",
+            "NH3"
+          ]
+        }
+      ]
+    }
+  },
+  "emergent_params": {
+    "biome_count": 6,
+    "distinct_polymers": [
+      "SILANE_POLYMER"
+    ],
+    "distinct_solvents": [
+      "CH4",
+      "SiH4"
+    ],
+    "module0_fallback_active": false,
+    "nudge_cap_reached": false,
+    "nudge_iterations": 0,
+    "sterile_world_passthrough": false,
+    "total_viable_backbone_pairs": 4,
+    "unique_pocket_recipe_count": 4
+  }
+}

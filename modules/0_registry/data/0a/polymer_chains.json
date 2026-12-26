@@ -1,0 +1,768 @@
+{
+  "schema_version": "0A.3.0",
+  "affinity_axes": [
+    "thermal_cryogenic",
+    "thermal_temperate",
+    "thermal_torrid",
+    "pressure_low_vac",
+    "pressure_ambient",
+    "pressure_abyssal_supercritical",
+    "medium_air_aerosol",
+    "medium_liquid_solvent",
+    "medium_solid_lithic",
+    "medium_plasma_em",
+    "metabolic_coupling",
+    "cognitive_signal_coupling",
+    "defensive_shell_role",
+    "predatory_harvester_role",
+    "mobility_locomotion_role",
+    "realm_bleed_sensitivity"
+  ],
+  "biomechanical_formula_constants": {
+    "nerve_velocity_base_m_s": 140.0,
+    "density_shield_scale_g_cm3": 4.0,
+    "reference_temp_K": 293.15,
+    "drag_viscosity_floor_density": 0.25,
+    "rigidity_valence_norm": 4.0
+  },
+  "polymer_families": {
+    "ORGANIC_CARBON": {
+      "description": "Catenated carbon backbones stabilized in polar protic or mild aprotic media.",
+      "polymers": [
+        {
+          "id": "POLYPEPTIDE",
+          "affinity_vector": [
+            0.0,
+            0.4551359295,
+            0.0,
+            0.0,
+            0.3818684814,
+            0.0,
+            0.1268569336,
+            0.4297644415,
+            0.0,
+            0.0,
+            0.4072399694,
+            0.3452350105,
+            0.071843687,
+            0.2465965808,
+            0.3086010332,
+            0.0
+          ],
+          "stat_scaling_weights": {
+            "flexibility": 0.3,
+            "metabolic_rate": 0.325,
+            "reaction_time": 0.125,
+            "stamina": 0.2,
+            "strength": 0.05
+          },
+          "survival_domain_role": "TISSUE_MATRIX_REGENERATION",
+          "name": "Polypeptide Amide Chain",
+          "functional_class": "STRUCTURAL_AND_CATALYTIC",
+          "backbone_element_ids": [
+            "C",
+            "N",
+            "O",
+            "H"
+          ],
+          "compatible_solvent_ids": [
+            "H2O",
+            "NH3",
+            "N2H4",
+            "H2SO4"
+          ],
+          "catalyst_element_ids": [
+            "Fe",
+            "Mg",
+            "P"
+          ],
+          "thermal_stability_min_K": 180.0,
+          "thermal_stability_max_K": 420.0,
+          "chain_bond_energy": 0.78,
+          "chain_flexibility": 0.82,
+          "polymer_conductivity": 0.28,
+          "polymer_magnetic_susceptibility": 0.06,
+          "polymer_density_g_cm3": 1.35,
+          "signal_coupling_factor": 0.85,
+          "crosslink_affinity": 0.72,
+          "emergent_params": {
+            "folding_degrees": 3,
+            "hydrophobic_collapse_required": true,
+            "enzymatic_turnover_ceiling": 0.96,
+            "gemini_role_hint": "CATALYTIC_METABOLIC_ENGINE"
+          }
+        },
+        {
+          "id": "POLYSACCHARIDE",
+          "affinity_vector": [
+            0.0,
+            0.457762743,
+            0.0848551264,
+            0.0,
+            0.4432954229,
+            0.0,
+            0.0,
+            0.3005695292,
+            0.3577898745,
+            0.0,
+            0.3433225544,
+            0.0,
+            0.5005157681,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "stat_scaling_weights": {
+            "mass": 0.25,
+            "stamina": 0.45,
+            "strength": 0.25,
+            "toxin_resistance": 0.05
+          },
+          "survival_domain_role": "METABOLIC_ENERGY_EFFICIENCY",
+          "name": "Glycosidic Polysaccharide Matrix",
+          "functional_class": "STRUCTURAL_AND_ENERGY_STORAGE",
+          "backbone_element_ids": [
+            "C",
+            "O",
+            "H"
+          ],
+          "compatible_solvent_ids": [
+            "H2O",
+            "NH3"
+          ],
+          "catalyst_element_ids": [
+            "Mg",
+            "P"
+          ],
+          "thermal_stability_min_K": 190.0,
+          "thermal_stability_max_K": 440.0,
+          "chain_bond_energy": 0.74,
+          "chain_flexibility": 0.56,
+          "polymer_conductivity": 0.1,
+          "polymer_magnetic_susceptibility": 0.02,
+          "polymer_density_g_cm3": 1.52,
+          "signal_coupling_factor": 0.3,
+          "crosslink_affinity": 0.84,
+          "emergent_params": {
+            "crystalline_fibril_capable": true,
+            "tensile_rigidity_bonus": 0.35,
+            "gemini_role_hint": "STRUCTURAL_SHELL_MATRIX"
+          }
+        },
+        {
+          "id": "SUGAR_PHOSPHATE_NUCLEIC",
+          "affinity_vector": [
+            0.0,
+            0.4914861825,
+            0.0,
+            0.0,
+            0.3935001214,
+            0.0,
+            0.0,
+            0.4626004482,
+            0.0,
+            0.0,
+            0.3244002959,
+            0.5332581553,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "stat_scaling_weights": {
+            "intelligence": 0.4,
+            "metabolic_rate": 0.15,
+            "perception": 0.3,
+            "reaction_time": 0.1,
+            "tech_potential": 0.05
+          },
+          "survival_domain_role": "CHEMICAL_SENSORY_TRACKING",
+          "name": "Sugar-Phosphate Genetic Polymer",
+          "functional_class": "INFORMATIONAL_REPLICATOR",
+          "backbone_element_ids": [
+            "C",
+            "O",
+            "P",
+            "N",
+            "H"
+          ],
+          "compatible_solvent_ids": [
+            "H2O",
+            "NH3"
+          ],
+          "catalyst_element_ids": [
+            "Mg",
+            "Fe"
+          ],
+          "thermal_stability_min_K": 195.0,
+          "thermal_stability_max_K": 395.0,
+          "chain_bond_energy": 0.72,
+          "chain_flexibility": 0.78,
+          "polymer_conductivity": 0.34,
+          "polymer_magnetic_susceptibility": 0.03,
+          "polymer_density_g_cm3": 1.65,
+          "signal_coupling_factor": 0.76,
+          "crosslink_affinity": 0.65,
+          "emergent_params": {
+            "base_pairing_fidelity": 0.99,
+            "polyanionic_backbone": true,
+            "gemini_role_hint": "INFORMATIONAL_NEURAL_ARCHIVE"
+          }
+        },
+        {
+          "id": "LIPID_AMPHIPHILE_BILAYER",
+          "affinity_vector": [
+            0.1933334122,
+            0.459791627,
+            0.0,
+            0.0,
+            0.4156249791,
+            0.0,
+            0.0,
+            0.5481244221,
+            0.0,
+            0.0,
+            0.3562498419,
+            0.0,
+            0.2679170468,
+            0.0,
+            0.2816662073,
+            0.0
+          ],
+          "stat_scaling_weights": {
+            "flexibility": 0.35,
+            "membrane_permeability": 0.525,
+            "stealth": 0.05,
+            "toxin_resistance": 0.075
+          },
+          "survival_domain_role": "OSMOREGULATION_FILTRATION",
+          "name": "Amphiphilic Membrane Assembly",
+          "functional_class": "COMPARTMENT_BOUNDARY",
+          "backbone_element_ids": [
+            "C",
+            "H",
+            "O",
+            "P"
+          ],
+          "compatible_solvent_ids": [
+            "H2O",
+            "NH3",
+            "H2SO4"
+          ],
+          "catalyst_element_ids": [
+            "Mg"
+          ],
+          "thermal_stability_min_K": 185.0,
+          "thermal_stability_max_K": 410.0,
+          "chain_bond_energy": 0.52,
+          "chain_flexibility": 0.94,
+          "polymer_conductivity": 0.08,
+          "polymer_magnetic_susceptibility": 0.02,
+          "polymer_density_g_cm3": 0.98,
+          "signal_coupling_factor": 0.42,
+          "crosslink_affinity": 0.35,
+          "emergent_params": {
+            "capacitive_insulation": 0.92,
+            "phase_fluidity_window_K": 140.0,
+            "gemini_role_hint": "OSMOTIC_MEMBRANE_BARRIER"
+          }
+        }
+      ]
+    },
+    "SILICON_AND_BORON": {
+      "description": "High-thermal siloxane and cryogenic silane/borane macromolecular backbones.",
+      "polymers": [
+        {
+          "id": "SILOXANE_POLYMER",
+          "affinity_vector": [
+            0.0,
+            0.2423602546,
+            0.5440830659,
+            0.0,
+            0.148407954,
+            0.425356909,
+            0.0,
+            0.2887227804,
+            0.3480858588,
+            0.0,
+            0.1545421004,
+            0.0,
+            0.453811463,
+            0.0,
+            0.0890448756,
+            0.0
+          ],
+          "stat_scaling_weights": {
+            "flexibility": 0.225,
+            "stamina": 0.3,
+            "strength": 0.1,
+            "toxin_resistance": 0.375
+          },
+          "survival_domain_role": "THERMOREGULATION",
+          "name": "Siloxane Si-O Alternating Backbone",
+          "functional_class": "STRUCTURAL_AND_CATALYTIC",
+          "backbone_element_ids": [
+            "Si",
+            "O",
+            "C",
+            "H"
+          ],
+          "compatible_solvent_ids": [
+            "CO2",
+            "H2SO4",
+            "CH4",
+            "H2O"
+          ],
+          "catalyst_element_ids": [
+            "Al",
+            "Ti",
+            "Fe"
+          ],
+          "thermal_stability_min_K": 170.0,
+          "thermal_stability_max_K": 720.0,
+          "chain_bond_energy": 0.88,
+          "chain_flexibility": 0.74,
+          "polymer_conductivity": 0.32,
+          "polymer_magnetic_susceptibility": 0.05,
+          "polymer_density_g_cm3": 1.48,
+          "signal_coupling_factor": 0.68,
+          "crosslink_affinity": 0.8,
+          "emergent_params": {
+            "thermal_elastomer_range_K": 550.0,
+            "hydrolysis_resistant_if_methylated": true,
+            "gemini_role_hint": "THERMOSTABLE_ELASTOMER_CHASSIS"
+          }
+        },
+        {
+          "id": "SILANE_POLYMER",
+          "affinity_vector": [
+            0.6158983485,
+            0.0,
+            0.0,
+            0.2239507124,
+            0.3205881283,
+            0.0,
+            0.142189859,
+            0.4655447525,
+            0.0,
+            0.0,
+            0.23974953,
+            0.4163037895,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "stat_scaling_weights": {
+            "intelligence": 0.075,
+            "perception": 0.2,
+            "reaction_time": 0.15,
+            "sensory_acuity": 0.325,
+            "stamina": 0.15,
+            "stealth": 0.1
+          },
+          "survival_domain_role": "THERMAL_REFUGIA_DORMANCY",
+          "name": "Cryogenic Polysilane Chain",
+          "functional_class": "INFORMATIONAL_REPLICATOR",
+          "backbone_element_ids": [
+            "Si",
+            "H"
+          ],
+          "compatible_solvent_ids": [
+            "CH4",
+            "NH3",
+            "SiH4"
+          ],
+          "catalyst_element_ids": [
+            "Ti",
+            "Fe"
+          ],
+          "thermal_stability_min_K": 75.0,
+          "thermal_stability_max_K": 260.0,
+          "chain_bond_energy": 0.54,
+          "chain_flexibility": 0.8,
+          "polymer_conductivity": 0.46,
+          "polymer_magnetic_susceptibility": 0.04,
+          "polymer_density_g_cm3": 1.22,
+          "signal_coupling_factor": 0.72,
+          "crosslink_affinity": 0.58,
+          "emergent_params": {
+            "sigma_delocalization": 0.64,
+            "oxygen_intolerant": true,
+            "gemini_role_hint": "CRYOGENIC_SIGMA_RELAY"
+          }
+        },
+        {
+          "id": "BORANE_NITRIDE_POLYMER",
+          "affinity_vector": [
+            0.0,
+            0.0,
+            0.4903975158,
+            0.2659027164,
+            0.0,
+            0.3781501161,
+            0.0,
+            0.0,
+            0.5023743684,
+            0.0,
+            0.0,
+            0.0,
+            0.5318059357,
+            0.0,
+            0.0,
+            0.1030094768
+          ],
+          "stat_scaling_weights": {
+            "mass": 0.3,
+            "stamina": 0.05,
+            "strength": 0.4,
+            "toxin_resistance": 0.25
+          },
+          "survival_domain_role": "RADIATION_UV_ATTENUATION",
+          "name": "Boron-Nitrogen Polyhedral Cluster Chain",
+          "functional_class": "STRUCTURAL_AND_CATALYTIC",
+          "backbone_element_ids": [
+            "B",
+            "N",
+            "H"
+          ],
+          "compatible_solvent_ids": [
+            "NH3",
+            "N2H4",
+            "HF"
+          ],
+          "catalyst_element_ids": [
+            "Al",
+            "Mg"
+          ],
+          "thermal_stability_min_K": 180.0,
+          "thermal_stability_max_K": 850.0,
+          "chain_bond_energy": 0.91,
+          "chain_flexibility": 0.44,
+          "polymer_conductivity": 0.25,
+          "polymer_magnetic_susceptibility": 0.03,
+          "polymer_density_g_cm3": 1.95,
+          "signal_coupling_factor": 0.55,
+          "crosslink_affinity": 0.92,
+          "emergent_params": {
+            "isoelectronic_to_carbon_lattice": true,
+            "radiation_hardened": 0.88,
+            "gemini_role_hint": "RADIATION_ARMORED_LATTICE"
+          }
+        }
+      ]
+    },
+    "CHALCOGEN_AND_HALIDE": {
+      "description": "Sulfur-rich chains and extreme fluorocarbon elastomers for volcanic or acidic worlds.",
+      "polymers": [
+        {
+          "id": "SULFUR_CHAIN_CHALCOGENIDE",
+          "affinity_vector": [
+            0.095499961,
+            0.0,
+            0.4817587949,
+            0.0,
+            0.0,
+            0.3795339247,
+            0.0,
+            0.3348476376,
+            0.3764699798,
+            0.0,
+            0.5423618261,
+            0.0,
+            0.0,
+            0.2583278624,
+            0.0,
+            0.0
+          ],
+          "stat_scaling_weights": {
+            "metabolic_rate": 0.4,
+            "stamina": 0.325,
+            "strength": 0.05,
+            "toxin_resistance": 0.225
+          },
+          "survival_domain_role": "HYPOXIC_ANAEROBIC_RESERVE",
+          "name": "Polymeric Sulfur-Chalcogenide Chain",
+          "functional_class": "STRUCTURAL_AND_ENERGY_STORAGE",
+          "backbone_element_ids": [
+            "S",
+            "C",
+            "H"
+          ],
+          "compatible_solvent_ids": [
+            "H2S",
+            "H2SO4",
+            "CO2"
+          ],
+          "catalyst_element_ids": [
+            "Fe",
+            "Al"
+          ],
+          "thermal_stability_min_K": 185.0,
+          "thermal_stability_max_K": 620.0,
+          "chain_bond_energy": 0.69,
+          "chain_flexibility": 0.66,
+          "polymer_conductivity": 0.22,
+          "polymer_magnetic_susceptibility": 0.04,
+          "polymer_density_g_cm3": 1.92,
+          "signal_coupling_factor": 0.58,
+          "crosslink_affinity": 0.78,
+          "emergent_params": {
+            "reversible_disulfide_healing": true,
+            "redox_battery_capacity": 0.84,
+            "gemini_role_hint": "REDOX_DISULFIDE_CAPACITOR"
+          }
+        },
+        {
+          "id": "FLUOROCARBON_ELASTOMER",
+          "affinity_vector": [
+            0.0970246096,
+            0.1547979901,
+            0.4176459725,
+            0.0,
+            0.0970246096,
+            0.3509050544,
+            0.0,
+            0.4995295074,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.6330118588,
+            0.0,
+            0.0970246096,
+            0.0
+          ],
+          "stat_scaling_weights": {
+            "flexibility": 0.2,
+            "membrane_permeability": 0.125,
+            "stamina": 0.075,
+            "strength": 0.05,
+            "toxin_resistance": 0.55
+          },
+          "survival_domain_role": "TOXIN_DETOXIFICATION",
+          "name": "Perfluorinated Acid-Resistant Backbone",
+          "functional_class": "COMPARTMENT_BOUNDARY",
+          "backbone_element_ids": [
+            "C",
+            "H",
+            "HF"
+          ],
+          "compatible_solvent_ids": [
+            "HF",
+            "CO2",
+            "H2SO4"
+          ],
+          "catalyst_element_ids": [
+            "Al",
+            "Ti"
+          ],
+          "thermal_stability_min_K": 185.0,
+          "thermal_stability_max_K": 580.0,
+          "chain_bond_energy": 0.93,
+          "chain_flexibility": 0.6,
+          "polymer_conductivity": 0.05,
+          "polymer_magnetic_susceptibility": 0.01,
+          "polymer_density_g_cm3": 2.15,
+          "signal_coupling_factor": 0.25,
+          "crosslink_affinity": 0.7,
+          "emergent_params": {
+            "chemical_inertness": 0.98,
+            "dielectric_insulator": true,
+            "gemini_role_hint": "HYPERACID_INSULATOR_SHIELD"
+          }
+        }
+      ]
+    },
+    "METALLIC_AND_EXOTIC": {
+      "description": "Organometallic coordination networks, liquid-metal amalgams, and plasma-crystal lattices.",
+      "polymers": [
+        {
+          "id": "ORGANOMETALLIC_LIGAND",
+          "affinity_vector": [
+            0.0,
+            0.2684272152,
+            0.3583316572,
+            0.0,
+            0.0,
+            0.2684272152,
+            0.0,
+            0.3435613061,
+            0.0,
+            0.3724589529,
+            0.448878076,
+            0.4777751834,
+            0.0,
+            0.1207285583,
+            0.0,
+            0.1624684686
+          ],
+          "stat_scaling_weights": {
+            "intelligence": 0.15,
+            "metabolic_rate": 0.15,
+            "perception": 0.15,
+            "reaction_time": 0.175,
+            "realm_resonance": 0.075,
+            "sensory_acuity": 0.2,
+            "strength": 0.1
+          },
+          "survival_domain_role": "EM_MAGNETIC_ORIENTATION",
+          "name": "Transition-Metal Coordination Polymer",
+          "functional_class": "STRUCTURAL_AND_CATALYTIC",
+          "backbone_element_ids": [
+            "C",
+            "N",
+            "Fe",
+            "Ga"
+          ],
+          "compatible_solvent_ids": [
+            "H2O",
+            "NH3",
+            "Hg",
+            "CO2"
+          ],
+          "catalyst_element_ids": [
+            "Fe",
+            "Ti",
+            "Mg"
+          ],
+          "thermal_stability_min_K": 195.0,
+          "thermal_stability_max_K": 660.0,
+          "chain_bond_energy": 0.8,
+          "chain_flexibility": 0.58,
+          "polymer_conductivity": 0.78,
+          "polymer_magnetic_susceptibility": 0.82,
+          "polymer_density_g_cm3": 3.45,
+          "signal_coupling_factor": 0.94,
+          "crosslink_affinity": 0.86,
+          "emergent_params": {
+            "magnetoreception_native": true,
+            "multi_electron_redox": true,
+            "gemini_role_hint": "MAGNETO_CATALYTIC_CONDUIT"
+          }
+        },
+        {
+          "id": "LIQUID_METAL_AMALGAM_NETWORK",
+          "affinity_vector": [
+            0.0,
+            0.0,
+            0.4492936872,
+            0.0,
+            0.0,
+            0.3182432117,
+            0.0,
+            0.461913896,
+            0.0,
+            0.3182432117,
+            0.0,
+            0.4098169286,
+            0.2787659578,
+            0.0,
+            0.3695306178,
+            0.0
+          ],
+          "stat_scaling_weights": {
+            "flexibility": 0.15,
+            "mass": 0.15,
+            "neuromuscular_coordination": 0.15,
+            "reaction_time": 0.375,
+            "realm_resonance": 0.075,
+            "strength": 0.1
+          },
+          "survival_domain_role": "KINETIC_SHOCK_ABSORPTION",
+          "name": "Mercury-Gallium Colloidal Amalgam Matrix",
+          "functional_class": "CONDUCTIVE_EXOTIC_MATRIX",
+          "backbone_element_ids": [
+            "Hg",
+            "Ga",
+            "Al",
+            "Fe"
+          ],
+          "compatible_solvent_ids": [
+            "Hg",
+            "Ga",
+            "H2SO4"
+          ],
+          "catalyst_element_ids": [
+            "Ti",
+            "Fe"
+          ],
+          "thermal_stability_min_K": 234.0,
+          "thermal_stability_max_K": 900.0,
+          "chain_bond_energy": 0.62,
+          "chain_flexibility": 0.88,
+          "polymer_conductivity": 0.96,
+          "polymer_magnetic_susceptibility": 0.68,
+          "polymer_density_g_cm3": 8.9,
+          "signal_coupling_factor": 0.99,
+          "crosslink_affinity": 0.64,
+          "emergent_params": {
+            "self_reforming_fluid_skeleton": true,
+            "em_shielding_native": true,
+            "gemini_role_hint": "FLUID_METALLIC_SUPERCONDUCTOR"
+          }
+        },
+        {
+          "id": "PLASMA_CRYSTAL_FILAMENT",
+          "affinity_vector": [
+            0.2676363225,
+            0.0,
+            0.3202699993,
+            0.432901399,
+            0.0,
+            0.0,
+            0.1315844455,
+            0.0,
+            0.0,
+            0.4986938753,
+            0.0,
+            0.3714551138,
+            0.0,
+            0.0,
+            0.0994731073,
+            0.4738253443
+          ],
+          "stat_scaling_weights": {
+            "evasion": 0.1,
+            "perception": 0.325,
+            "realm_resonance": 0.525,
+            "tech_potential": 0.05
+          },
+          "survival_domain_role": "REALM_RESONANCE_DAMPENING",
+          "name": "Dusty Noble-Metal Electrostatic Filament",
+          "functional_class": "EXOTIC_FIELD_LATTICE",
+          "backbone_element_ids": [
+            "Fe",
+            "Si",
+            "Xe",
+            "Ar"
+          ],
+          "compatible_solvent_ids": [
+            "He",
+            "Ar",
+            "Xe",
+            "CO2"
+          ],
+          "catalyst_element_ids": [
+            "Ti",
+            "Fe"
+          ],
+          "thermal_stability_min_K": 3.0,
+          "thermal_stability_max_K": 2400.0,
+          "chain_bond_energy": 0.48,
+          "chain_flexibility": 0.91,
+          "polymer_conductivity": 0.92,
+          "polymer_magnetic_susceptibility": 0.89,
+          "polymer_density_g_cm3": 2.4,
+          "signal_coupling_factor": 0.97,
+          "crosslink_affinity": 0.42,
+          "emergent_params": {
+            "requires_ambient_ionization_or_superfluid": true,
+            "helical_dust_lattice": true,
+            "gemini_role_hint": "EXOTIC_PLASMA_ATTUNER"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "schema_version": "0F.1.0",
+  "tailoring_components": [
+    {
+      "id": "COLLAR_LAPEL",
+      "component_category": "COLLAR_LAPEL",
+      "name": "Articulated Collar and Lapel Trim",
+      "compatible_hero_archetypes": ["Humanoid", "Quadruped_Mammal", "Avian"],
+      "cutout_priority": 2,
+      "coverage_fraction": 0.08,
+      "emergent_params": { "neck_flex_clearance_deg": 42.0 }
+    },
+    {
+      "id": "EDGING_TRIM",
+      "component_category": "EDGING",
+      "name": "Reinforced Seam and Hem Edging",
+      "compatible_hero_archetypes": ["Humanoid", "Quadruped_Mammal", "Avian", "Cetacean", "Arthropod"],
+      "cutout_priority": 1,
+      "coverage_fraction": 0.05,
+      "emergent_params": { "prevents_fraying_on_shrinkwrap": true }
+    },
+    {
+      "id": "FASTENER_CLASP",
+      "component_category": "FASTENER",
+      "name": "Mechanical Pin and Hook Clasp",
+      "compatible_hero_archetypes": ["Humanoid", "Quadruped_Mammal", "Arthropod"],
+      "cutout_priority": 3,
+      "coverage_fraction": 0.02,
+      "emergent_params": { "quick_release": true }
+    },
+    {
+      "id": "FASTENER_MAGNETIC",
+      "component_category": "FASTENER",
+      "name": "Inductive Magnetic Seam Lock",
+      "compatible_hero_archetypes": ["Humanoid", "Cetacean", "Arthropod"],
+      "cutout_priority": 3,
+      "coverage_fraction": 0.02,
+      "emergent_params": { "watertight_seal": true }
+    },
+    {
+      "id": "FASTENER_BIO_LACING",
+      "component_category": "FASTENER",
+      "name": "Tendon-Cord Adaptive Lacing",
+      "compatible_hero_archetypes": ["Humanoid", "Quadruped_Mammal", "Avian"],
+      "cutout_priority": 3,
+      "coverage_fraction": 0.03,
+      "emergent_params": { "auto_tension_for_growth": true }
+    },
+    {
+      "id": "FOOTWEAR_BOOT",
+      "component_category": "FOOTWEAR",
+      "name": "Plantigrade Articulated Boot",
+      "compatible_hero_archetypes": ["Humanoid"],
+      "cutout_priority": 4,
+      "coverage_fraction": 0.14,
+      "emergent_params": { "ankle_hinge_limit_deg": 55.0 }
+    },
+    {
+      "id": "FOOTWEAR_DIGITIGRADE_WRAP",
+      "component_category": "FOOTWEAR",
+      "name": "Digitigrade Tendon Wrap and Pad Guard",
+      "compatible_hero_archetypes": ["Quadruped_Mammal", "Avian"],
+      "cutout_priority": 4,
+      "coverage_fraction": 0.10,
+      "emergent_params": { "claw_cutout_enabled": true }
+    },
+    {
+      "id": "FOOTWEAR_HOOF_CAP",
+      "component_category": "FOOTWEAR",
+      "name": "Reinforced Ungulate / Tarsal Cap",
+      "compatible_hero_archetypes": ["Quadruped_Mammal", "Arthropod"],
+      "cutout_priority": 4,
+      "coverage_fraction": 0.07,
+      "emergent_params": { "traction_cleat_depth_mm": 6.0 }
+    },
+    {
+      "id": "TORSO_SHELL_PANEL",
+      "component_category": "SHELL_PANEL",
+      "name": "Tailored Dorsal-Ventral Torso Panel",
+      "compatible_hero_archetypes": ["Humanoid", "Quadruped_Mammal", "Avian", "Cetacean", "Arthropod"],
+      "cutout_priority": 0,
+      "coverage_fraction": 0.45,
+      "emergent_params": { "supports_wing_and_fin_cutouts": true }
+    }
+  ],
+  "fur_grooming_states": {
+    "PUFFED": {
+      "description": "Lofted insulating coat expanding radial mesh volume and matte scatter.",
+      "fur_volume_scale": 1.38,
+      "armor_compression_factor": 0.42,
+      "specular_multiplier": 0.55,
+      "insulation_multiplier": 1.40,
+      "hydrodynamic_drag_multiplier": 1.28,
+      "emergent_params": { "cold_biome_default": true }
+    },
+    "OILED_SLICK": {
+      "description": "Hydrophobic compressed coat flattening fur shells for aquatic speed and rain-shedding.",
+      "fur_volume_scale": 0.68,
+      "armor_compression_factor": 0.90,
+      "specular_multiplier": 1.65,
+      "insulation_multiplier": 0.85,
+      "hydrodynamic_drag_multiplier": 0.68,
+      "emergent_params": { "aquatic_and_rain_default": true }
+    }
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "earth_like": {
+    "seed": 42,
+    "world_id": "earth_prime",
+    "star": {
+      "luminosity_solar": 1.0,
+      "uv_radiation": 1.0,
+      "flare_activity": 0.08
+    },
+    "planet": {
+      "mass_earth": 1.0,
+      "radius_earth": 1.0,
+      "orbital_au": 1.0,
+      "axial_tilt_deg": 23.4,
+      "core_heat_index": 1.0,
+      "atm_pressure_atm": 1.0,
+      "element_abundances": {
+        "C": 0.08,
+        "H": 0.35,
+        "N": 0.2,
+        "O": 0.3,
+        "H2O": 0.65,
+        "N2": 0.25,
+        "O2": 0.08,
+        "CO2": 0.02
+      }
+    },
+    "cycle_triggers": {
+      "has_moon": true,
+      "moon_mass_ratio": 0.0123,
+      "moon_orbit_dist": 1.0,
+      "rotation_hours": 24.0,
+      "geothermal_vent_density": 0.45
+    },
+    "unique_quota": 4,
+    "require_life": false
+  },
+  "cryogenic_silane": {
+    "seed": 314159,
+    "world_id": "cryogenic_silane",
+    "star": {
+      "luminosity_solar": 0.3,
+      "uv_radiation": 0.7,
+      "flare_activity": 0.08
+    },
+    "planet": {
+      "mass_earth": 0.45,
+      "radius_earth": 0.895,
+      "orbital_au": 2.2,
+      "axial_tilt_deg": 18.0,
+      "core_heat_index": 0.55,
+      "atm_pressure_atm": 0.45,
+      "element_abundances": {
+        "Si": 0.35,
+        "H": 0.8,
+        "Ti": 0.08,
+        "Fe": 0.12,
+        "CH4": 0.8,
+        "NH3": 0.35,
+        "SiH4": 0.18
+      }
+    },
+    "cycle_triggers": {
+      "has_moon": true,
+      "moon_mass_ratio": 0.009,
+      "moon_orbit_dist": 1.2,
+      "rotation_hours": 36.0,
+      "geothermal_vent_density": 0.35
+    },
+    "unique_quota": 4,
+    "require_life": false
+  },
+  "siloxane_dense": {
+    "seed": 271828,
+    "world_id": "siloxane_dense",
+    "star": {
+      "luminosity_solar": 0.85,
+      "uv_radiation": 1.3,
+      "flare_activity": 0.12
+    },
+    "planet": {
+      "mass_earth": 2.0,
+      "radius_earth": 1.195,
+      "orbital_au": 1.0,
+      "axial_tilt_deg": 28.0,
+      "core_heat_index": 1.2,
+      "atm_pressure_atm": 8.0,
+      "element_abundances": {
+        "Si": 0.55,
+        "O": 0.75,
+        "C": 0.4,
+        "H": 0.65,
+        "Al": 0.12,
+        "Ti": 0.1,
+        "Fe": 0.12,
+        "CO2": 0.65,
+        "H2SO4": 0.35
+      }
+    },
+    "cycle_triggers": {
+      "has_moon": true,
+      "moon_mass_ratio": 0.018,
+      "moon_orbit_dist": 1.3,
+      "rotation_hours": 30.0,
+      "geothermal_vent_density": 0.55
+    },
+    "unique_quota": 4,
+    "require_life": false
+  },
+  "boron_nitrogen": {
+    "seed": 161803,
+    "world_id": "boron_nitrogen",
+    "star": {
+      "luminosity_solar": 0.55,
+      "uv_radiation": 0.9,
+      "flare_activity": 0.08
+    },
+    "planet": {
+      "mass_earth": 0.8,
+      "radius_earth": 1.109,
+      "orbital_au": 0.65,
+      "axial_tilt_deg": 19.0,
+      "core_heat_index": 0.8,
+      "atm_pressure_atm": 2.5,
+      "element_abundances": {
+        "B": 0.55,
+        "N": 0.75,
+        "H": 0.8,
+        "Al": 0.15,
+        "Mg": 0.15,
+        "NH3": 0.8,
+        "N2H4": 0.25,
+        "HF": 0.03
+      }
+    },
+    "cycle_triggers": {
+      "has_moon": true,
+      "moon_mass_ratio": 0.012,
+      "moon_orbit_dist": 1.1,
+      "rotation_hours": 28.0,
+      "geothermal_vent_density": 0.5
+    },
+    "unique_quota": 4,
+    "require_life": false
+  },
+  "sulfur_chain": {
+    "seed": 141421,
+    "world_id": "sulfur_chain",
+    "star": {
+      "luminosity_solar": 1.0,
+      "uv_radiation": 1.2,
+      "flare_activity": 0.12
+    },
+    "planet": {
+      "mass_earth": 1.6,
+      "radius_earth": 1.069,
+      "orbital_au": 0.8,
+      "axial_tilt_deg": 24.0,
+      "core_heat_index": 1.1,
+      "atm_pressure_atm": 3.5,
+      "element_abundances": {
+        "S": 0.75,
+        "C": 0.5,
+        "H": 0.65,
+        "Fe": 0.18,
+        "Al": 0.12,
+        "H2S": 0.65,
+        "H2SO4": 0.4,
+        "CO2": 0.25
+      }
+    },
+    "cycle_triggers": {
+      "has_moon": true,
+      "moon_mass_ratio": 0.014,
+      "moon_orbit_dist": 1.15,
+      "rotation_hours": 32.0,
+      "geothermal_vent_density": 0.65
+    },
+    "unique_quota": 4,
+    "require_life": false
+  }
+}

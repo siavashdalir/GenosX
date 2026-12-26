@@ -1,0 +1,5 @@
+world_id,pocket_id,biome_id,realm_level_hint,local_temp_K,local_pressure_atm,em_flux,trace_elements_pipe,habitat_geometry_hint,isolation_shield_score
+earth_prime,earth_prime_pocket_001,earth_prime_b01_deep_trench_basin,LIQUID,306.6755,1.96856244,0.137674,C|CO2|H|H2O,SHIELDED_BASIN_CAVE,0.753365
+earth_prime,earth_prime_pocket_002,earth_prime_b02_lowland_coast,COMPOUND,285.0182,1.2471107,0.170132,C|CO2|H|H2O,TIDAL_GEODE_POOL,0.451221
+earth_prime,earth_prime_pocket_003,earth_prime_b03_mid_plateau,SOLID,267.9367,0.81823161,0.196587,C|CO2|H|H2O,SUBSURFACE_GEODE,0.240453
+earth_prime,earth_prime_pocket_004,earth_prime_b04_mountain_ridge,SOLID,268.2965,0.63368607,0.208626,C|CO2|H|H2O,MAGNETIC_VENT,0.189135

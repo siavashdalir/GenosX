@@ -1,0 +1,3 @@
+world_id,solvent_id,pocket_id,biome_id,realm_level,state_primitive_id,base_carrier_element,trace_catalysts_pipe,harmonic_freq_hz,p_min_atm,p_max_atm,t_min_K,t_max_K,unlocked_exotic_primitives_pipe,habitat_geometry_hint,isolation_shield_score,recipe_hash
+nyx_sterile,UNQ_Ne_MAGNETIC_FERROFLUID_DE797FE4,nyx_sterile_pocket_001,nyx_sterile_b01_deep_trench_basin,COMPOUND,MAGNETIC_FERROFLUID,Ne,Al|He,1202.25,1e-05,0.005,70.997,97.763,BOND_LOCK|HARMONIC_PROJECTION,SHIELDED_BASIN_CAVE,0.624553,de797fe4e8874e5574c73a2b
+nyx_sterile,UNQ_Ne_COLLOID_SOLID_LIQUID_D0C7381A,nyx_sterile_pocket_002,nyx_sterile_b02_lowland_coast,COMPOUND,COLLOID_SOLID_LIQUID,Ne,Al|Ar|B|He,1389.25,1e-05,0.005,105.376,143.75,BOND_LOCK|MAGNETIC_POLARITY_FLIP,TIDAL_GEODE_POOL,0.28312,d0c7381ad47580b0f8d3f6df

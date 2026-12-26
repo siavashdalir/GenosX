@@ -1,0 +1,8 @@
+module: 0_registry
+name: Registry
+archive: v0
+status: historical baseline; superseded by modules/0_registry
+code: code/module0_registry
+data: data/0a through data/0f
+purpose: Earlier 0A-0F registry snapshot included in the debugged Module 0-2 handoff.
+relationship: 140 files in the prior 0-1 and 0-1-2 extracted handoffs were exact path-and-hash matches; this archive keeps one baseline copy rather than two handoff trees.

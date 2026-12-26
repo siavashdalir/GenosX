@@ -1,0 +1,5 @@
+world_id,pocket_id,biome_id,realm_level_hint,local_temp_K,local_pressure_atm,em_flux,trace_elements_pipe,habitat_geometry_hint,isolation_shield_score
+boron_nitrogen,boron_nitrogen_pocket_001,boron_nitrogen_b01_deep_trench_basin,LIQUID,331.9223,4.23194323,0.120898,Al|B|H|HF,SHIELDED_BASIN_CAVE,0.789429
+boron_nitrogen,boron_nitrogen_pocket_002,boron_nitrogen_b02_lowland_coast,COMPOUND,315.7201,3.08230626,0.143868,Al|B|H|HF,TIDAL_GEODE_POOL,0.527133
+boron_nitrogen,boron_nitrogen_pocket_003,boron_nitrogen_b03_mid_plateau,SOLID,307.7885,2.38223294,0.177373,Al|B|H|HF,SUBSURFACE_GEODE,0.262937
+boron_nitrogen,boron_nitrogen_pocket_004,boron_nitrogen_b04_mountain_ridge,SOLID,309.0021,1.9427731,0.18938,Al|B|H|HF,MAGNETIC_VENT,0.206219

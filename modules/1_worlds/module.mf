@@ -1,0 +1,9 @@
+module: 1_worlds
+name: World Generation
+status: build_pending; three-model candidate comparison not yet merged
+purpose: Generate deterministic planetary, biome, climate, cycle, viability and world-state artifacts.
+legacy_reference: archive/v0/1_worlds
+inputs: Module 0 registry snapshot and frozen world-generation specification.
+outputs: world_state.json, biomes_summary.csv, biome_adjacency.csv, unique_pockets.csv.
+rebuild_protocol: Build independent ChatGPT, Gemini and Claude candidates against one frozen contract; run identical fixtures and regression tests; compare evidence; merge only the best validated implementation.
+rule: v0 code is archived only and is not the active Module 1 implementation.

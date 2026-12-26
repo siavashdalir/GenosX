@@ -1,0 +1,844 @@
+{
+  "release": {
+    "name": "Module 0 Registry v3.0 Final Hybrid",
+    "source_archive": "module0_v3_final_hybrid.zip",
+    "source_archive_sha256": "746f433c3ad979bc1094df8d2cc33226b2850fb72380766841f78d919b3d0191",
+    "registry_runtime_state": "ready_immutable",
+    "any_fallback": false,
+    "cross_ref_warnings": 0,
+    "verification": "93 passed, 1 skipped when tests run from the extracted release archive",
+    "known_skip": "Optional external Module 1 integration test; companion module1_scenarios/module1_world_engine package was not included."
+  },
+  "snapshot_contract": {
+    "class": "Module0Snapshot",
+    "fields": [
+      "s0a",
+      "s0b",
+      "s0c",
+      "s0d",
+      "s0e",
+      "s0f",
+      "cross_ref_warnings",
+      "state"
+    ],
+    "required_live_state": {
+      "state": "ready_immutable",
+      "any_fallback": false,
+      "cross_ref_warnings": []
+    },
+    "loader": "Module0Registry.require_live_snapshot(data_dir)"
+  },
+  "hierarchy": {
+    "0A": {
+      "name": "Elements, solvents, polymers and biomechanics",
+      "purpose": "Thermodynamic phase resolution, candidate backbone viability, polymer biomechanics and 16-axis polymer affinity.",
+      "record_inventory": {
+        "elements": 26,
+        "polymers": 12
+      },
+      "files": [
+        {
+          "path": "data/0a/elements_db.csv",
+          "format": "csv",
+          "primary_key": "id",
+          "record_count": 26,
+          "columns": [
+            "id",
+            "symbol_or_formula",
+            "name",
+            "chemical_class",
+            "role_flags",
+            "atomic_mass_u",
+            "valence_capacity",
+            "self_bond_energy",
+            "bond_flexibility",
+            "melt_temp_K",
+            "boil_temp_K",
+            "pressure_boil_slope",
+            "dielectric_constant",
+            "viscosity_base",
+            "density_g_cm3",
+            "conductivity",
+            "magnetic_susceptibility",
+            "cosmic_abundance",
+            "electronegativity",
+            "emergent_params"
+          ]
+        },
+        {
+          "path": "data/0a/polymer_chains.json",
+          "format": "json",
+          "schema_version": "0A.3.0",
+          "root_fields": [
+            "schema_version",
+            "affinity_axes",
+            "biomechanical_formula_constants",
+            "polymer_families"
+          ],
+          "affinity_axes": [
+            "thermal_cryogenic",
+            "thermal_temperate",
+            "thermal_torrid",
+            "pressure_low_vac",
+            "pressure_ambient",
+            "pressure_abyssal_supercritical",
+            "medium_air_aerosol",
+            "medium_liquid_solvent",
+            "medium_solid_lithic",
+            "medium_plasma_em",
+            "metabolic_coupling",
+            "cognitive_signal_coupling",
+            "defensive_shell_role",
+            "predatory_harvester_role",
+            "mobility_locomotion_role",
+            "realm_bleed_sensitivity"
+          ],
+          "polymer_family_ids": [
+            "ORGANIC_CARBON",
+            "SILICON_AND_BORON",
+            "CHALCOGEN_AND_HALIDE",
+            "METALLIC_AND_EXOTIC"
+          ],
+          "polymer_count": 12,
+          "polymer_record_fields": [
+            "id",
+            "affinity_vector",
+            "stat_scaling_weights",
+            "survival_domain_role",
+            "name",
+            "functional_class",
+            "backbone_element_ids",
+            "compatible_solvent_ids",
+            "catalyst_element_ids",
+            "thermal_stability_min_K",
+            "thermal_stability_max_K",
+            "chain_bond_energy",
+            "chain_flexibility",
+            "polymer_conductivity",
+            "polymer_magnetic_susceptibility",
+            "polymer_density_g_cm3",
+            "signal_coupling_factor",
+            "crosslink_affinity",
+            "emergent_params"
+          ],
+          "biomechanical_formula_constant_fields": [
+            "nerve_velocity_base_m_s",
+            "density_shield_scale_g_cm3",
+            "reference_temp_K",
+            "drag_viscosity_floor_density",
+            "rigidity_valence_norm"
+          ]
+        }
+      ],
+      "important_output_types": [
+        "ChemicalViabilityResult",
+        "BiomechanicsMetrics"
+      ]
+    },
+    "0B": {
+      "name": "State-of-matter primitives, geologic timescale and perturbations",
+      "purpose": "Resolve material states into reusable state primitives; provide constraints for geologic hierarchy and deterministic local perturbation stress.",
+      "record_inventory": {
+        "state_primitives": 11,
+        "perturbations": 8,
+        "eon_slots": 4,
+        "canonical_eon_archetypes": 4
+      },
+      "files": [
+        {
+          "path": "data/0b/state_of_matter_primitives.csv",
+          "format": "csv",
+          "primary_key": "id",
+          "record_count": 11,
+          "columns": [
+            "id",
+            "name",
+            "state_category",
+            "realm_level",
+            "constituent_base_states",
+            "mobility_drag_coeff",
+            "buoyancy_support_factor",
+            "pressure_sensitivity",
+            "thermal_sensitivity",
+            "em_field_coupling",
+            "pool_archetype",
+            "shader_refraction_index",
+            "shader_specular_base",
+            "shader_turbulence_rate",
+            "emergent_params"
+          ]
+        },
+        {
+          "path": "data/0b/geologic_timescale_and_perturbations.json",
+          "format": "json",
+          "schema_version": "0B.3.0",
+          "root_fields": [
+            "schema_version",
+            "timescale",
+            "perturbations"
+          ],
+          "timescale_fields": [
+            "eon_count_range",
+            "eras_per_era_bearing_eon_range",
+            "periods_per_era_range",
+            "era_duration_myr_range",
+            "period_duration_myr_range",
+            "boundary_severity_thresholds",
+            "eon_slots",
+            "abiotic_to_biotic_gate",
+            "transition_markers",
+            "bottleneck_severity_thresholds",
+            "canonical_eon_archetypes"
+          ],
+          "eon_slot_count": 4,
+          "eon_slot_fields": [
+            "id",
+            "required",
+            "era_bearing",
+            "biotic_allowed",
+            "duration_myr_range",
+            "redox_marker",
+            "catalytic_marker",
+            "biotic_gate_requirements"
+          ],
+          "canonical_eon_archetype_count": 4,
+          "canonical_eon_archetype_fields": [
+            "id",
+            "name",
+            "order_index",
+            "duration_myr_range",
+            "eras_per_eon",
+            "periods_per_era",
+            "abiotic_to_biotic_gate",
+            "redox_transition_marker",
+            "catalytic_transition_marker",
+            "bottleneck_severity_threshold",
+            "emergent_params"
+          ],
+          "perturbation_count": 8,
+          "perturbation_fields": [
+            "id",
+            "severity_range",
+            "duration_myr_range",
+            "affected_biome_strata",
+            "refugia_survival_bias",
+            "depth_attenuation",
+            "biome_connectivity_modifier",
+            "realm_bleed_multiplier",
+            "name",
+            "source_affected_biome_strata",
+            "source_severity_range",
+            "source_duration_myr_range",
+            "source_refugia_survival_bias",
+            "source_biome_connectivity_modifier",
+            "emergent_params"
+          ],
+          "physical_habitat_strata_union": [
+            "abyssal",
+            "all",
+            "alpine_ridge",
+            "atmosphere",
+            "coastal",
+            "deep_trench",
+            "lithic",
+            "ocean",
+            "shallow_subsurface",
+            "subsurface",
+            "surface",
+            "vent"
+          ]
+        }
+      ],
+      "important_output_types": [
+        "MobilityBuoyancyResult",
+        "PoolVisualBaseline",
+        "PerturbationStressResult"
+      ]
+    },
+    "0C": {
+      "name": "Physical and exotic primitives, affinity and contextual backlash",
+      "purpose": "Score/sample primitives by environment and role, enforce realm eligibility and resolve polymer/solvent/medium-specific backlash.",
+      "record_inventory": {
+        "physical_primitives": 14,
+        "exotic_primitives": 11,
+        "backlash_families": 10,
+        "affinity_vectors": 25
+      },
+      "files": [
+        {
+          "path": "data/0c/physical_primitives.csv",
+          "format": "csv",
+          "primary_key": "id",
+          "record_count": 14,
+          "columns": [
+            "id",
+            "name",
+            "mechanism_category",
+            "valid_realm_levels",
+            "target_state_ids",
+            "scaling_stat_id",
+            "base_energy_cost",
+            "base_cooldown_s",
+            "mass_scaling_exponent",
+            "emergent_params",
+            "affinity_vector",
+            "stat_scaling_weights",
+            "survival_domain_role",
+            "backlash_candidates"
+          ]
+        },
+        {
+          "path": "data/0c/exotic_primitives_matrix.json",
+          "format": "json",
+          "schema_version": "0C.3.0",
+          "root_fields": [
+            "schema_version",
+            "affinity_axes",
+            "mass_reference_kg",
+            "exotic_primitives"
+          ],
+          "exotic_primitive_count": 11,
+          "exotic_record_fields": [
+            "id",
+            "affinity_vector",
+            "stat_scaling_weights",
+            "survival_domain_role",
+            "backlash_candidates",
+            "name",
+            "valid_realm_levels",
+            "realm_state_mutations",
+            "energy_floor",
+            "entropy_tax",
+            "mass_to_range_exponent",
+            "base_range_m",
+            "purity_cooldown_curve",
+            "information_precondition",
+            "biological_backlash",
+            "emergent_params"
+          ]
+        },
+        {
+          "path": "data/0c/backlash_families.json",
+          "format": "json",
+          "schema_version": "0C.3.0",
+          "root_fields": [
+            "schema_version",
+            "family_order",
+            "families",
+            "polymer_modifiers",
+            "solvent_modifiers",
+            "medium_modifiers",
+            "polymer_susceptibility",
+            "gemini_solvent_modifiers",
+            "gemini_medium_modifiers"
+          ],
+          "family_count": 10,
+          "family_fields": [
+            "id",
+            "base_severity",
+            "recovery_time_s",
+            "recovery_energy_cost",
+            "description",
+            "name",
+            "legacy_category",
+            "recovery_cooldown_s",
+            "emergent_params"
+          ],
+          "family_ids": [
+            "THERMAL_DENATURATION",
+            "MEMBRANE_POROSITY",
+            "CATALYST_DEPLETION",
+            "SENSORY_OVERLOAD",
+            "STRUCTURAL_MICROFRACTURE",
+            "ENTROPY_DEBT_COLLAPSE",
+            "METABOLIC_ACIDOSIS_DRIFT",
+            "EM_EDDY_LAG",
+            "COHESION_DISSOCIATION",
+            "NEURAL_SYNC_DESYNC"
+          ],
+          "compatibility_map_keys": {
+            "polymer_modifiers": [
+              "POLYPEPTIDE",
+              "POLYSACCHARIDE",
+              "SUGAR_PHOSPHATE_NUCLEIC",
+              "LIPID_AMPHIPHILE_BILAYER",
+              "SILOXANE_POLYMER",
+              "SILANE_POLYMER",
+              "BORANE_NITRIDE_POLYMER",
+              "SULFUR_CHAIN_CHALCOGENIDE",
+              "FLUOROCARBON_ELASTOMER",
+              "ORGANOMETALLIC_LIGAND",
+              "LIQUID_METAL_AMALGAM_NETWORK",
+              "PLASMA_CRYSTAL_FILAMENT"
+            ],
+            "solvent_modifiers": [
+              "H2O",
+              "NH3",
+              "N2H4",
+              "H2SO4",
+              "CH4",
+              "CO2",
+              "SiH4",
+              "HF",
+              "H2S",
+              "Hg",
+              "Ga",
+              "He",
+              "Ar",
+              "Xe"
+            ],
+            "medium_modifiers": [
+              "AIR",
+              "LIQUID",
+              "SOLID",
+              "PLASMA",
+              "SUPERCRITICAL",
+              "COMPOUND"
+            ],
+            "polymer_susceptibility": [
+              "POLYPEPTIDE",
+              "POLYSACCHARIDE",
+              "SUGAR_PHOSPHATE_NUCLEIC",
+              "LIPID_AMPHIPHILE_BILAYER",
+              "SILOXANE_POLYMER",
+              "SILANE_POLYMER",
+              "BORANE_NITRIDE_POLYMER",
+              "SULFUR_CHAIN_CHALCOGENIDE",
+              "FLUOROCARBON_ELASTOMER",
+              "ORGANOMETALLIC_LIGAND",
+              "LIQUID_METAL_AMALGAM_NETWORK",
+              "PLASMA_CRYSTAL_FILAMENT"
+            ],
+            "gemini_solvent_modifiers": [
+              "H2O",
+              "NH3",
+              "CH4",
+              "CO2",
+              "H2S",
+              "H2SO4",
+              "HF",
+              "Hg",
+              "Ga",
+              "SiH4",
+              "N2H4",
+              "He",
+              "Ar",
+              "Xe"
+            ],
+            "gemini_medium_modifiers": [
+              "AIR",
+              "LIQUID",
+              "SOLID",
+              "PLASMA",
+              "SUPERCRITICAL",
+              "COMPOUND"
+            ]
+          }
+        }
+      ],
+      "affinity_axes": [
+        "thermal_cryogenic",
+        "thermal_temperate",
+        "thermal_torrid",
+        "pressure_low_vac",
+        "pressure_ambient",
+        "pressure_abyssal_supercritical",
+        "medium_air_aerosol",
+        "medium_liquid_solvent",
+        "medium_solid_lithic",
+        "medium_plasma_em",
+        "metabolic_coupling",
+        "cognitive_signal_coupling",
+        "defensive_shell_role",
+        "predatory_harvester_role",
+        "mobility_locomotion_role",
+        "realm_bleed_sensitivity"
+      ],
+      "important_output_types": [
+        "PrimitiveMatch",
+        "BacklashOutcome",
+        "PhysicalActivationResult",
+        "ExoticActivationResult"
+      ]
+    },
+    "0D": {
+      "name": "Stats, ecology, capture, passive survival and evolutionary progression",
+      "purpose": "Provide procedural stat graph, ecology interaction and capture parameters, passive survival scoring, ability-layer budgets, organ consolidation, neural profile and companion progression.",
+      "record_inventory": {
+        "stats": 19,
+        "complexity_tiers": 5,
+        "macro_traits": 5,
+        "vulnerability_axes": 6,
+        "purity_axes": 5,
+        "ecological_rules": 6,
+        "capture_templates": 18,
+        "passive_domains": 16,
+        "ability_layers": 6,
+        "companion_levels": 6,
+        "flora_strata": 6
+      },
+      "files": [
+        {
+          "path": "data/0d/stat_taxonomy.json",
+          "format": "json",
+          "schema_version": "0D.1.0",
+          "root_fields": [
+            "schema_version",
+            "complexity_tiers",
+            "stats",
+            "tier_compounding_equations",
+            "macro_trait_thresholds"
+          ],
+          "stat_count": 19,
+          "stat_fields": [
+            "id",
+            "name",
+            "min_tier",
+            "parent_stat_ids",
+            "base_scale",
+            "max_soft_cap",
+            "metabolic_cost_weight",
+            "emergent_params"
+          ],
+          "complexity_tier_count": 5,
+          "macro_trait_count": 5,
+          "macro_trait_fields": [
+            "macro_trait_id",
+            "required_stats",
+            "min_organ_cluster_count",
+            "min_normalized_threshold",
+            "granted_bonus_tag",
+            "emergent_params"
+          ]
+        },
+        {
+          "path": "data/0d/ecological_interaction_rules.json",
+          "format": "json",
+          "schema_version": "0D.1.0",
+          "root_fields": [
+            "schema_version",
+            "vulnerability_vector_axes",
+            "survival_dna_purity_axes",
+            "interaction_modes"
+          ],
+          "vulnerability_vector_axes": [
+            "THERMAL_SHOCK",
+            "TOXIC_LYSIS",
+            "KINETIC_CRUSH",
+            "SENSORY_OVERLOAD",
+            "METABOLIC_STARVE",
+            "EXOTIC_DISRUPTION"
+          ],
+          "survival_dna_purity_axes": [
+            "Predation",
+            "Evasion",
+            "Environmental",
+            "Social_Mutual",
+            "Realm"
+          ],
+          "interaction_mode_count": 6,
+          "interaction_rule_fields": [
+            "id",
+            "description",
+            "purity_axis",
+            "base_logit_bias",
+            "vulnerability_dot_weight",
+            "purity_bonus_weight",
+            "stat_weights",
+            "fatigue_backlash_factor",
+            "emergent_params"
+          ]
+        },
+        {
+          "path": "data/0d/capture_minigame_templates.json",
+          "format": "json",
+          "schema_version": "0D.1.0",
+          "root_fields": [
+            "schema_version",
+            "templates"
+          ],
+          "template_count": 18,
+          "template_fields": [
+            "id",
+            "governing_stat_id",
+            "name",
+            "mechanic_type",
+            "base_window_ms",
+            "stat_window_gain_ms_per_point",
+            "base_clue_count",
+            "stat_clue_threshold",
+            "base_decoy_count",
+            "difficulty_penalty_slope",
+            "emergent_params"
+          ]
+        },
+        {
+          "path": "data/0d/passive_survival_domains.json",
+          "format": "json",
+          "schema_version": "0D.3.0",
+          "root_fields": [
+            "schema_version",
+            "trigger_full_scale",
+            "domains"
+          ],
+          "domain_count": 16,
+          "domain_fields": [
+            "id",
+            "physical_trigger_weights",
+            "stat_weights",
+            "supported_mediums",
+            "polymer_modifiers",
+            "name",
+            "description",
+            "emergent_params"
+          ],
+          "trigger_fields": [
+            "hazard_index",
+            "pressure_atm",
+            "radiation_flux",
+            "solvent_volatility",
+            "temp_swing_K"
+          ]
+        },
+        {
+          "path": "data/0d/evolutionary_progression_rules.json",
+          "format": "json",
+          "schema_version": "0D.3.0",
+          "root_fields": [
+            "schema_version",
+            "ability_layers",
+            "scaling_weights",
+            "organ_multiplexing",
+            "companion_progression_tree",
+            "neural_profile",
+            "flora_strata"
+          ],
+          "ability_layer_fields": [
+            "layer",
+            "id",
+            "min_abilities",
+            "max_abilities",
+            "open_ended",
+            "description",
+            "scales_with_biome_stress"
+          ],
+          "organ_multiplexing_fields": [
+            "max_consolidated_organs",
+            "slot_capacity",
+            "primitives_per_organ",
+            "mechanism_category_slots",
+            "exotic_slot",
+            "role_to_organ_slot"
+          ],
+          "companion_level_fields": [
+            "unlocked_layers",
+            "required_bond_fraction",
+            "stat_expression_scale",
+            "xp_threshold",
+            "unlocked_ability_layer",
+            "stat_multiplier",
+            "organ_slot_bonus",
+            "unlock_descriptor"
+          ],
+          "neural_profile_fields": [
+            "reference_stats",
+            "iq_stat_weights",
+            "eq_stat_weights",
+            "reference_nerve_velocity_m_s",
+            "velocity_exponent",
+            "reference_metabolic_drag",
+            "drag_sensitivity",
+            "compensation_strengths",
+            "tech_gate",
+            "gemini_reference_calibration"
+          ],
+          "flora_stratum_fields": [
+            "max_organs",
+            "min_layer1_abilities",
+            "min_layer1_defense_abilities",
+            "max_fractal_depth",
+            "max_specular_cap",
+            "max_triangles_lod0",
+            "lod_billboard_distance_m",
+            "name",
+            "primary_functional_nodes",
+            "emergent_params"
+          ]
+        }
+      ],
+      "important_output_types": [
+        "PassiveDomainScore",
+        "IQEQProfile",
+        "LayerBudget",
+        "OrganConsolidation",
+        "CompanionLevel",
+        "EcologicalOutcomeResult",
+        "ScaledMinigameParams"
+      ]
+    },
+    "0E": {
+      "name": "Anatomy bias, morphology attractors and grace calibration",
+      "purpose": "Provide hero archetypes, human-host baseline, topology/gait/grace bias profiles and explicit beauty/grace floors.",
+      "record_inventory": {
+        "universal_functional_nodes": 6,
+        "hero_archetypes": 5,
+        "bias_profiles": 3
+      },
+      "files": [
+        {
+          "path": "data/0e/anatomy_bias_db.json",
+          "format": "json",
+          "schema_version": "0E.3.0",
+          "root_fields": [
+            "schema_version",
+            "default_hero_archetype_id",
+            "universal_functional_nodes",
+            "shrinkwrap_hero_archetypes",
+            "human_host_archetype",
+            "bias_modes"
+          ],
+          "hero_archetype_fields": [
+            "symmetry_mode",
+            "preferred_limb_pairs",
+            "upright_spine_bias",
+            "cranial_elevation_ratio",
+            "default_gait_key",
+            "emergent_params"
+          ],
+          "human_host_fields": [
+            "hero_archetype_id",
+            "predator_seed_enabled",
+            "co_evolution_seed_role",
+            "baseline_stats",
+            "emergent_params"
+          ],
+          "bias_profile_fields": [
+            "description",
+            "topological_attractors",
+            "kinematic_and_grace_attractors",
+            "flora_performance_defaults",
+            "emergent_params"
+          ],
+          "grace_floors": {
+            "EARTH_STRICT": 0.72,
+            "RELATABLE_ALIEN": 0.6,
+            "UNBIASED_ALIEN": 0.48
+          }
+        }
+      ],
+      "important_output_types": [
+        "MorphologyAttractionResult"
+      ]
+    },
+    "0F": {
+      "name": "Tailoring materials, components and grooming references",
+      "purpose": "Provide immutable material/component/fur references and deterministic garment tradeoff metrics for later tailoring module integration.",
+      "record_inventory": {
+        "materials": 6,
+        "components": 9,
+        "fur_grooming_states": 2
+      },
+      "files": [
+        {
+          "path": "data/0f/tailoring_materials.csv",
+          "format": "csv",
+          "primary_key": "id",
+          "record_count": 6,
+          "columns": [
+            "id",
+            "name",
+            "material_class",
+            "source_polymer_id",
+            "armor_rating",
+            "flexibility_retention",
+            "thermal_insulation",
+            "mass_density_kg_m2",
+            "shader_roughness",
+            "shader_metallic",
+            "emergent_params"
+          ]
+        },
+        {
+          "path": "data/0f/tailoring_components_and_grooming.json",
+          "format": "json",
+          "schema_version": "0F.1.0",
+          "root_fields": [
+            "schema_version",
+            "tailoring_components",
+            "fur_grooming_states"
+          ],
+          "component_count": 9,
+          "component_fields": [
+            "id",
+            "component_category",
+            "name",
+            "compatible_hero_archetypes",
+            "cutout_priority",
+            "coverage_fraction",
+            "emergent_params"
+          ],
+          "fur_grooming_states": {
+            "PUFFED": [
+              "description",
+              "fur_volume_scale",
+              "armor_compression_factor",
+              "specular_multiplier",
+              "insulation_multiplier",
+              "hydrodynamic_drag_multiplier",
+              "emergent_params"
+            ],
+            "OILED_SLICK": [
+              "description",
+              "fur_volume_scale",
+              "armor_compression_factor",
+              "specular_multiplier",
+              "insulation_multiplier",
+              "hydrodynamic_drag_multiplier",
+              "emergent_params"
+            ]
+          }
+        }
+      ],
+      "important_output_types": [
+        "GarmentLoadoutMetrics"
+      ]
+    }
+  },
+  "shared_contracts": {
+    "affinity_dimension": 16,
+    "affinity_l2_tolerance": 0.0001,
+    "stat_scaling_weights_sum": 1.0,
+    "emergent_params_guard": {
+      "recursive_immutable": true,
+      "reject_non_finite": true,
+      "max_depth": 4,
+      "max_bytes": 8192
+    },
+    "realm_levels": [
+      "AIR",
+      "LIQUID",
+      "SOLID",
+      "PLASMA",
+      "SUPERCRITICAL",
+      "COMPOUND"
+    ],
+    "passive_environment_profile_required_keys": [
+      "temp_swing_K",
+      "pressure_atm",
+      "radiation_flux",
+      "hazard_index",
+      "solvent_volatility",
+      "realm_bleed",
+      "medium_state"
+    ],
+    "role_intent_values": [
+      "COGNITIVE",
+      "DEFENSIVE",
+      "PREDATORY",
+      "MOBILITY",
+      "BALANCED",
+      "NONE"
+    ],
+    "stat_vector_policy": "For passive-domain and IQ/EQ evaluators, all stat IDs used by the selected evaluator must be present; unknown keys are rejected."
+  }
+}

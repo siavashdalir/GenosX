@@ -1,0 +1,7 @@
+world_id,biome_id,relief_archetype,lat_deg,lon_deg,elevation_m,local_pressure_atm,temp_night_min_K,temp_day_peak_K,day_length_hours,mountain_shadow_factor,dominant_cycle_mechanism,cycle_frequency_hz_norm,energy_ceiling,stability_index,viable_backbone_count
+boron_nitrogen,boron_nitrogen_b01_deep_trench_basin,DEEP_TRENCH_BASIN,-20.5328,-176.9192,-4232.47,3.38555458,331.3486,346.3387,13.441,0.700775,TIDAL,0.591325,0.312307,0.857686,1
+boron_nitrogen,boron_nitrogen_b02_lowland_coast,LOWLAND_COAST,13.0307,-113.7837,192.01,2.46584501,309.3128,329.7557,14.3453,0.445886,TIDAL,0.575925,0.299518,0.793964,1
+boron_nitrogen,boron_nitrogen_b03_mid_plateau,MID_PLATEAU,21.346,-53.0753,1354.53,2.26879327,300.9433,326.8657,14.5833,0.123283,TIDAL,0.556125,0.281208,0.713313,1
+boron_nitrogen,boron_nitrogen_b04_mountain_ridge,MOUNTAIN_RIDGE,48.712,-19.0072,4200.89,1.8502601,276.9734,307.6415,15.7089,0.037774,TIDAL,0.556125,0.289801,0.691936,1
+boron_nitrogen,boron_nitrogen_b05_alpine_peak,ALPINE_PEAK,55.618,42.7624,8807.14,1.33018828,250.2032,288.0977,16.202,0.015637,TIDAL,0.556125,0.301753,0.686402,1
+boron_nitrogen,boron_nitrogen_b06_upper_atm_canopy,UPPER_ATM_CANOPY,9.8552,99.5146,14800.79,0.86581607,235.5505,284.9724,14.2591,0.0,TIDAL,0.556125,0.314408,0.682493,1

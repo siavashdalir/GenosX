@@ -1,0 +1,257 @@
+{
+  "schema_version": "0D.1.0",
+  "complexity_tiers": [
+    { "tier": 1, "name": "PROTOCELL", "base_metabolic_overhead": 1.0 },
+    { "tier": 2, "name": "MULTICELLULAR", "base_metabolic_overhead": 2.4 },
+    { "tier": 3, "name": "NEURAL_SENSORY", "base_metabolic_overhead": 5.2 },
+    { "tier": 4, "name": "SOCIAL_APEX", "base_metabolic_overhead": 9.5 },
+    { "tier": 5, "name": "TRANSCENDENT_TECH", "base_metabolic_overhead": 15.0 }
+  ],
+  "stats": [
+    {
+      "id": "mass",
+      "name": "Body Mass",
+      "min_tier": 1,
+      "parent_stat_ids": [],
+      "base_scale": 1.0,
+      "max_soft_cap": 10000.0,
+      "metabolic_cost_weight": 0.35,
+      "emergent_params": { "unit": "kg", "governs_inertia": true }
+    },
+    {
+      "id": "metabolic_rate",
+      "name": "Metabolic Turnover Rate",
+      "min_tier": 1,
+      "parent_stat_ids": ["mass"],
+      "base_scale": 10.0,
+      "max_soft_cap": 200.0,
+      "metabolic_cost_weight": 0.40,
+      "emergent_params": { "kleiber_exponent": 0.75 }
+    },
+    {
+      "id": "membrane_permeability",
+      "name": "Membrane / Dermal Permeability",
+      "min_tier": 1,
+      "parent_stat_ids": [],
+      "base_scale": 50.0,
+      "max_soft_cap": 100.0,
+      "metabolic_cost_weight": 0.08,
+      "emergent_params": { "governs_endosymbiosis_entry": true }
+    },
+    {
+      "id": "toxin_resistance",
+      "name": "Chemical & Toxin Resistance",
+      "min_tier": 1,
+      "parent_stat_ids": ["membrane_permeability"],
+      "base_scale": 20.0,
+      "max_soft_cap": 150.0,
+      "metabolic_cost_weight": 0.14,
+      "emergent_params": { "detox_pathway_cost": 0.12 }
+    },
+    {
+      "id": "strength",
+      "name": "Muscular / Hydraulic Strength",
+      "min_tier": 2,
+      "parent_stat_ids": ["mass", "metabolic_rate"],
+      "base_scale": 15.0,
+      "max_soft_cap": 300.0,
+      "metabolic_cost_weight": 0.25,
+      "emergent_params": { "cross_sectional_scaling": 0.67 }
+    },
+    {
+      "id": "stamina",
+      "name": "Sustained Energy Stamina",
+      "min_tier": 2,
+      "parent_stat_ids": ["metabolic_rate"],
+      "base_scale": 25.0,
+      "max_soft_cap": 300.0,
+      "metabolic_cost_weight": 0.12,
+      "emergent_params": { "fatigue_backlash_buffer": true }
+    },
+    {
+      "id": "flexibility",
+      "name": "Articulation & Structural Flexibility",
+      "min_tier": 2,
+      "parent_stat_ids": ["mass"],
+      "base_scale": 40.0,
+      "max_soft_cap": 150.0,
+      "metabolic_cost_weight": 0.08,
+      "emergent_params": { "inverse_joint_rigidity": true }
+    },
+    {
+      "id": "locomotion_speed",
+      "name": "Peak Locomotion Velocity",
+      "min_tier": 2,
+      "parent_stat_ids": ["strength", "stamina", "flexibility"],
+      "base_scale": 12.0,
+      "max_soft_cap": 200.0,
+      "metabolic_cost_weight": 0.22,
+      "emergent_params": { "distinct_from_reaction_time": true, "governs_pursuit_and_travel": true }
+    },
+    {
+      "id": "sensory_acuity",
+      "name": "Raw Receptor Sensitivity",
+      "min_tier": 2,
+      "parent_stat_ids": ["metabolic_rate"],
+      "base_scale": 20.0,
+      "max_soft_cap": 200.0,
+      "metabolic_cost_weight": 0.16,
+      "emergent_params": { "signal_to_noise_floor": 0.15 }
+    },
+    {
+      "id": "reaction_time",
+      "name": "Neural Reflex & Signal Latency Score",
+      "min_tier": 3,
+      "parent_stat_ids": ["sensory_acuity", "flexibility"],
+      "base_scale": 20.0,
+      "max_soft_cap": 200.0,
+      "metabolic_cost_weight": 0.24,
+      "emergent_params": { "distinct_from_locomotion_speed": true, "governed_by_nerve_velocity": true }
+    },
+    {
+      "id": "perception",
+      "name": "Spatial & Pattern Perception",
+      "min_tier": 3,
+      "parent_stat_ids": ["sensory_acuity", "reaction_time"],
+      "base_scale": 18.0,
+      "max_soft_cap": 220.0,
+      "metabolic_cost_weight": 0.26,
+      "emergent_params": { "counter_stealth_weight": 1.0 }
+    },
+    {
+      "id": "evasion",
+      "name": "Dynamic Evasion & Dodge",
+      "min_tier": 3,
+      "parent_stat_ids": ["locomotion_speed", "reaction_time", "flexibility"],
+      "base_scale": 15.0,
+      "max_soft_cap": 220.0,
+      "metabolic_cost_weight": 0.20,
+      "emergent_params": { "agility_burst_multiplier": 1.35 }
+    },
+    {
+      "id": "stealth",
+      "name": "Acoustic & Optical Concealment",
+      "min_tier": 3,
+      "parent_stat_ids": ["flexibility", "membrane_permeability"],
+      "base_scale": 15.0,
+      "max_soft_cap": 200.0,
+      "metabolic_cost_weight": 0.10,
+      "emergent_params": { "penalized_by_mass": true }
+    },
+    {
+      "id": "neuromuscular_coordination",
+      "name": "Motor Precision & Multi-Limb Sync",
+      "min_tier": 3,
+      "parent_stat_ids": ["reaction_time", "flexibility", "strength"],
+      "base_scale": 16.0,
+      "max_soft_cap": 220.0,
+      "metabolic_cost_weight": 0.22,
+      "emergent_params": { "governs_graceful_gait": true }
+    },
+    {
+      "id": "intelligence",
+      "name": "Cognitive Problem-Solving & Memory",
+      "min_tier": 4,
+      "parent_stat_ids": ["perception", "evasion", "neuromuscular_coordination"],
+      "base_scale": 10.0,
+      "max_soft_cap": 250.0,
+      "metabolic_cost_weight": 0.55,
+      "emergent_params": { "requires_surplus_and_defense_cover": true }
+    },
+    {
+      "id": "deception",
+      "name": "Behavioral & Mimetic Deception",
+      "min_tier": 4,
+      "parent_stat_ids": ["stealth", "intelligence"],
+      "base_scale": 10.0,
+      "max_soft_cap": 220.0,
+      "metabolic_cost_weight": 0.18,
+      "emergent_params": { "mimicry_and_feint": true }
+    },
+    {
+      "id": "charisma_social",
+      "name": "Social Signaling & Herd Resonance",
+      "min_tier": 4,
+      "parent_stat_ids": ["perception", "intelligence"],
+      "base_scale": 12.0,
+      "max_soft_cap": 240.0,
+      "metabolic_cost_weight": 0.16,
+      "emergent_params": { "governs_taming_and_swarm": true }
+    },
+    {
+      "id": "realm_resonance",
+      "name": "Exotic Realm Field Attunement",
+      "min_tier": 4,
+      "parent_stat_ids": ["membrane_permeability", "sensory_acuity"],
+      "base_scale": 8.0,
+      "max_soft_cap": 250.0,
+      "metabolic_cost_weight": 0.30,
+      "emergent_params": { "scales_exotic_purity_and_cooldown": true }
+    },
+    {
+      "id": "tech_potential",
+      "name": "Tool Abstraction & Exotic Synthesis",
+      "min_tier": 5,
+      "parent_stat_ids": ["intelligence", "neuromuscular_coordination", "charisma_social"],
+      "base_scale": 5.0,
+      "max_soft_cap": 300.0,
+      "metabolic_cost_weight": 0.42,
+      "emergent_params": { "extensible_higher_tier_gateway": true }
+    }
+  ],
+  "tier_compounding_equations": {
+    "intelligence_pressure_weights": {
+      "perception_weight": 0.40,
+      "evasion_weight": 0.30,
+      "metabolic_surplus_weight": 0.30
+    },
+    "extinction_backlash": {
+      "brain_tax_coefficient": 0.72,
+      "brain_tax_exponent": 1.4,
+      "defense_cover_stats": ["strength", "evasion", "deception"],
+      "surplus_buffer_weight": 0.35
+    }
+  },
+  "macro_trait_thresholds": [
+    {
+      "macro_trait_id": "APEX_PREDATOR_DRIVE",
+      "required_stats": ["strength", "locomotion_speed", "reaction_time"],
+      "min_organ_cluster_count": 3,
+      "min_normalized_threshold": 0.65,
+      "granted_bonus_tag": "Predation",
+      "emergent_params": { "bite_and_ambush_multiplier": 1.25 }
+    },
+    {
+      "macro_trait_id": "ELUSIVE_PHANTOM_BUILD",
+      "required_stats": ["evasion", "stealth", "deception"],
+      "min_organ_cluster_count": 3,
+      "min_normalized_threshold": 0.60,
+      "granted_bonus_tag": "Evasion",
+      "emergent_params": { "flight_escape_bonus": 0.30 }
+    },
+    {
+      "macro_trait_id": "SWARM_HIVE_COHESION",
+      "required_stats": ["charisma_social", "perception", "stamina"],
+      "min_organ_cluster_count": 3,
+      "min_normalized_threshold": 0.58,
+      "granted_bonus_tag": "Social_Mutual",
+      "emergent_params": { "colonial_stat_share_ratio": 0.25 }
+    },
+    {
+      "macro_trait_id": "COGNITIVE_TOOL_MASTERY",
+      "required_stats": ["intelligence", "neuromuscular_coordination", "tech_potential"],
+      "min_organ_cluster_count": 3,
+      "min_normalized_threshold": 0.55,
+      "granted_bonus_tag": "Environmental",
+      "emergent_params": { "unlocks_exotic_recipe_reverse_engineering": true }
+    },
+    {
+      "macro_trait_id": "REALM_AVATAR_ATTUNEMENT",
+      "required_stats": ["realm_resonance", "toxin_resistance", "membrane_permeability"],
+      "min_organ_cluster_count": 3,
+      "min_normalized_threshold": 0.62,
+      "granted_bonus_tag": "Realm",
+      "emergent_params": { "elite_movement_purity_gate_bonus": 0.15 }
+    }
+  ]
+}

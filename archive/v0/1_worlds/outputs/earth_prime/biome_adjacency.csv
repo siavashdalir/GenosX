@@ -1,0 +1,15 @@
+world_id,from_biome_id,to_biome_id,elevation_delta_m,temp_delta_K,pressure_delta_atm,barrier_difficulty_norm,migration_corridor_type
+earth_prime,earth_prime_b01_deep_trench_basin,earth_prime_b02_lowland_coast,3880.03,-15.752,-0.5771614,0.195472,STEEP_OROGENIC_PASS
+earth_prime,earth_prime_b02_lowland_coast,earth_prime_b01_deep_trench_basin,-3880.03,15.752,0.5771614,0.195472,STEEP_OROGENIC_PASS
+earth_prime,earth_prime_b02_lowland_coast,earth_prime_b03_mid_plateau,2100.23,-11.3495,-0.21842035,0.112395,COASTAL_GRADIENT
+earth_prime,earth_prime_b03_mid_plateau,earth_prime_b02_lowland_coast,-2100.23,11.3495,0.21842035,0.112395,COASTAL_GRADIENT
+earth_prime,earth_prime_b03_mid_plateau,earth_prime_b04_mountain_ridge,2172.53,-7.1186,-0.17575766,0.10548,COASTAL_GRADIENT
+earth_prime,earth_prime_b04_mountain_ridge,earth_prime_b03_mid_plateau,-2172.53,7.1186,0.17575766,0.10548,COASTAL_GRADIENT
+earth_prime,earth_prime_b04_mountain_ridge,earth_prime_b05_alpine_peak,4133.58,-26.0936,-0.23241484,0.229974,STEEP_OROGENIC_PASS
+earth_prime,earth_prime_b05_alpine_peak,earth_prime_b04_mountain_ridge,-4133.58,26.0936,0.23241484,0.229974,STEEP_OROGENIC_PASS
+earth_prime,earth_prime_b05_alpine_peak,earth_prime_b06_upper_atm_canopy,7784.54,-10.6004,-0.22258875,0.343171,AERIAL_UPDRAFT
+earth_prime,earth_prime_b06_upper_atm_canopy,earth_prime_b05_alpine_peak,-7784.54,10.6004,0.22258875,0.343171,AERIAL_UPDRAFT
+earth_prime,earth_prime_b01_deep_trench_basin,earth_prime_b03_mid_plateau,5980.26,-27.1014,-0.79558175,0.307867,STEEP_OROGENIC_PASS
+earth_prime,earth_prime_b03_mid_plateau,earth_prime_b01_deep_trench_basin,-5980.26,27.1014,0.79558175,0.307867,STEEP_OROGENIC_PASS
+earth_prime,earth_prime_b04_mountain_ridge,earth_prime_b06_upper_atm_canopy,11918.12,-36.694,-0.4550036,0.573145,AERIAL_UPDRAFT
+earth_prime,earth_prime_b06_upper_atm_canopy,earth_prime_b04_mountain_ridge,-11918.12,36.694,0.4550036,0.573145,AERIAL_UPDRAFT

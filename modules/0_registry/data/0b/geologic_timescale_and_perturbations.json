@@ -1,0 +1,598 @@
+{
+  "schema_version": "0B.3.0",
+  "timescale": {
+    "eon_count_range": [
+      3,
+      4
+    ],
+    "eras_per_era_bearing_eon_range": [
+      2,
+      3
+    ],
+    "periods_per_era_range": [
+      2,
+      3
+    ],
+    "era_duration_myr_range": [
+      80,
+      700
+    ],
+    "period_duration_myr_range": [
+      20,
+      300
+    ],
+    "boundary_severity_thresholds": {
+      "PERIOD": 0.3,
+      "ERA": 0.55,
+      "EON": 0.75
+    },
+    "eon_slots": [
+      {
+        "id": "ACCRETION_ABIOTIC",
+        "required": true,
+        "era_bearing": false,
+        "biotic_allowed": false,
+        "duration_myr_range": [
+          300,
+          900
+        ],
+        "redox_marker": "REDUCING",
+        "catalytic_marker": "MINERAL_SURFACE_ONSET",
+        "biotic_gate_requirements": []
+      },
+      {
+        "id": "PREBIOTIC_SYNTHESIS",
+        "required": true,
+        "era_bearing": true,
+        "biotic_allowed": false,
+        "duration_myr_range": [
+          400,
+          1600
+        ],
+        "redox_marker": "WEAKLY_REDUCING",
+        "catalytic_marker": "AUTOCATALYTIC_NETWORKS",
+        "biotic_gate_requirements": []
+      },
+      {
+        "id": "EARLY_BIOSPHERE",
+        "required": false,
+        "era_bearing": true,
+        "biotic_allowed": true,
+        "duration_myr_range": [
+          600,
+          2200
+        ],
+        "redox_marker": "REDOX_TRANSITION",
+        "catalytic_marker": "METABOLIC_COFACTORS",
+        "biotic_gate_requirements": [
+          "LIQUID_OR_SUPERCRITICAL_SOLVENT",
+          "AUTOCATALYTIC_POLYMER",
+          "ENERGY_GRADIENT"
+        ]
+      },
+      {
+        "id": "COMPLEX_BIOSPHERE",
+        "required": true,
+        "era_bearing": true,
+        "biotic_allowed": true,
+        "duration_myr_range": [
+          300,
+          900
+        ],
+        "redox_marker": "OXIDANT_SATURATED",
+        "catalytic_marker": "ENZYMATIC_SPECIALIZATION",
+        "biotic_gate_requirements": [
+          "LIQUID_OR_SUPERCRITICAL_SOLVENT",
+          "AUTOCATALYTIC_POLYMER",
+          "ENERGY_GRADIENT"
+        ]
+      }
+    ],
+    "abiotic_to_biotic_gate": {
+      "requires_stable_solvent": true,
+      "requires_persistent_energy_gradient": true,
+      "minimum_redox_transition_score": 0.55,
+      "minimum_catalytic_network_score": 0.5
+    },
+    "transition_markers": {
+      "redox_transition": [
+        "OXIDIZING_SURFACE",
+        "REDUCING_SUBSURFACE"
+      ],
+      "catalytic_transition": [
+        "SELF_SUSTAINING_CATALYSIS",
+        "POLYMER_REPLICATION"
+      ],
+      "biotic_gate": "PERSISTENT_REPLICATOR_EVIDENCE"
+    },
+    "bottleneck_severity_thresholds": {
+      "minor": 0.25,
+      "major": 0.55,
+      "mass_extinction": 0.8
+    },
+    "canonical_eon_archetypes": [
+      {
+        "id": "HADEAN_ACCRETION",
+        "name": "Hadean Accretion & Crustal Cooling Eon",
+        "order_index": 0,
+        "duration_myr_range": [
+          350.0,
+          750.0
+        ],
+        "eras_per_eon": [
+          2,
+          2
+        ],
+        "periods_per_era": [
+          2,
+          2
+        ],
+        "abiotic_to_biotic_gate": false,
+        "redox_transition_marker": "MAGMATIC_OUTGASSING_REDUCTIVE",
+        "catalytic_transition_marker": "MINERAL_SURFACE_PROTOCATALYSIS",
+        "bottleneck_severity_threshold": 0.9,
+        "emergent_params": {
+          "bombardment_flux_high": true
+        }
+      },
+      {
+        "id": "ARCHEAN_CHEMOGENESIS",
+        "name": "Archean Polymer Chemogenesis Eon",
+        "order_index": 1,
+        "duration_myr_range": [
+          600.0,
+          1400.0
+        ],
+        "eras_per_eon": [
+          2,
+          3
+        ],
+        "periods_per_era": [
+          2,
+          3
+        ],
+        "abiotic_to_biotic_gate": true,
+        "redox_transition_marker": "HYDROTHERMAL_REDOX_GRADIENT",
+        "catalytic_transition_marker": "METALLOENZYME_METABOLIC_DAWN",
+        "bottleneck_severity_threshold": 0.78,
+        "emergent_params": {
+          "abiogenesis_window": true
+        }
+      },
+      {
+        "id": "PROTEROZOIC_DIVERSIFICATION",
+        "name": "Proterozoic Redox & Symbiotic Diversification Eon",
+        "order_index": 2,
+        "duration_myr_range": [
+          800.0,
+          1800.0
+        ],
+        "eras_per_eon": [
+          2,
+          3
+        ],
+        "periods_per_era": [
+          2,
+          3
+        ],
+        "abiotic_to_biotic_gate": true,
+        "redox_transition_marker": "OXIDATIVE_OR_EXOTIC_ATMOSPHERIC_SHIFT",
+        "catalytic_transition_marker": "ENDOSYMBIOTIC_COMPARTMENTALIZATION",
+        "bottleneck_severity_threshold": 0.7,
+        "emergent_params": {
+          "multicellular_threshold_passed": true
+        }
+      },
+      {
+        "id": "PHANEROZOIC_RADIATION",
+        "name": "Phanerozoic Trophic & Cognitive Radiation Eon",
+        "order_index": 3,
+        "duration_myr_range": [
+          400.0,
+          900.0
+        ],
+        "eras_per_eon": [
+          2,
+          3
+        ],
+        "periods_per_era": [
+          2,
+          3
+        ],
+        "abiotic_to_biotic_gate": true,
+        "redox_transition_marker": "HIGH_FLUX_METABOLIC_STEADY_STATE",
+        "catalytic_transition_marker": "NEURAL_CEPHALIZATION_RADIATION",
+        "bottleneck_severity_threshold": 0.65,
+        "emergent_params": {
+          "apex_and_tool_capable_window": true
+        }
+      }
+    ]
+  },
+  "perturbations": [
+    {
+      "id": "THERMAL_SHIFT",
+      "severity_range": [
+        0.1,
+        0.85
+      ],
+      "duration_myr_range": [
+        0.1,
+        8
+      ],
+      "affected_biome_strata": [
+        "atmosphere",
+        "ocean",
+        "subsurface",
+        "surface"
+      ],
+      "refugia_survival_bias": {
+        "deep_trench": 0.35,
+        "subsurface": 0.47,
+        "vent": 0.43
+      },
+      "depth_attenuation": 0.6,
+      "biome_connectivity_modifier": {
+        "mode": "CLOSE",
+        "magnitude": 0.40311289
+      },
+      "realm_bleed_multiplier": 1.10995495,
+      "name": "Planetary Thermal Excursus / Glaciation or Greenhouse",
+      "source_affected_biome_strata": [
+        "SURFACE",
+        "AIR",
+        "SHALLOW_LIQUID",
+        "CANOPY"
+      ],
+      "source_severity_range": [
+        0.15,
+        0.92
+      ],
+      "source_duration_myr_range": [
+        5.0,
+        180.0
+      ],
+      "source_refugia_survival_bias": 0.78,
+      "source_biome_connectivity_modifier": -0.25,
+      "emergent_params": {
+        "favors_thermoregulation_and_dormancy": true
+      }
+    },
+    {
+      "id": "PRESSURE_PULSE",
+      "severity_range": [
+        0.1,
+        0.75
+      ],
+      "duration_myr_range": [
+        0.001,
+        0.5
+      ],
+      "affected_biome_strata": [
+        "abyssal",
+        "atmosphere",
+        "coastal",
+        "subsurface",
+        "surface"
+      ],
+      "refugia_survival_bias": {
+        "deep_trench": 0.62,
+        "subsurface": 0.74,
+        "vent": 0.7
+      },
+      "depth_attenuation": 0.3,
+      "biome_connectivity_modifier": {
+        "mode": "CLOSE",
+        "magnitude": 0.3122499
+      },
+      "realm_bleed_multiplier": 1.11445054,
+      "name": "Barometric Outgassing / Atmospheric Collapse Pulse",
+      "source_affected_biome_strata": [
+        "AIR",
+        "SURFACE",
+        "INTERTIDAL"
+      ],
+      "source_severity_range": [
+        0.1,
+        0.88
+      ],
+      "source_duration_myr_range": [
+        2.0,
+        120.0
+      ],
+      "source_refugia_survival_bias": 0.7,
+      "source_biome_connectivity_modifier": -0.15,
+      "emergent_params": {
+        "shifts_solvent_boil_envelope": true
+      }
+    },
+    {
+      "id": "TIDAL_DISRUPTION",
+      "severity_range": [
+        0.1,
+        0.7
+      ],
+      "duration_myr_range": [
+        0.01,
+        5
+      ],
+      "affected_biome_strata": [
+        "coastal",
+        "lithic",
+        "ocean"
+      ],
+      "refugia_survival_bias": {
+        "deep_trench": 0.28,
+        "subsurface": 0.4,
+        "vent": 0.36
+      },
+      "depth_attenuation": 0.5,
+      "biome_connectivity_modifier": {
+        "mode": "OPEN",
+        "magnitude": 0.54083269
+      },
+      "realm_bleed_multiplier": 1.18995798,
+      "name": "Resonant Tidal Surge & Coastal Flooding",
+      "source_affected_biome_strata": [
+        "INTERTIDAL",
+        "SHALLOW_LIQUID",
+        "BASIN_SHELF"
+      ],
+      "source_severity_range": [
+        0.15,
+        0.85
+      ],
+      "source_duration_myr_range": [
+        1.0,
+        60.0
+      ],
+      "source_refugia_survival_bias": 0.55,
+      "source_biome_connectivity_modifier": 0.45,
+      "emergent_params": {
+        "opens_aquatic_dispersal_corridors": true
+      }
+    },
+    {
+      "id": "SOLVENT_VOLATILITY",
+      "severity_range": [
+        0.15,
+        0.9
+      ],
+      "duration_myr_range": [
+        0.05,
+        6
+      ],
+      "affected_biome_strata": [
+        "ocean",
+        "subsurface",
+        "surface",
+        "vent"
+      ],
+      "refugia_survival_bias": {
+        "deep_trench": 0.48,
+        "subsurface": 0.6,
+        "vent": 0.56
+      },
+      "depth_attenuation": 0.55,
+      "biome_connectivity_modifier": {
+        "mode": "CLOSE",
+        "magnitude": 0.50990195
+      },
+      "realm_bleed_multiplier": 1.13490088,
+      "name": "Solvent Evaporation / Cryo-Condensation Instability",
+      "source_affected_biome_strata": [
+        "SHALLOW_LIQUID",
+        "SURFACE",
+        "EVAPORITE_BASIN"
+      ],
+      "source_severity_range": [
+        0.2,
+        0.9
+      ],
+      "source_duration_myr_range": [
+        4.0,
+        140.0
+      ],
+      "source_refugia_survival_bias": 0.82,
+      "source_biome_connectivity_modifier": -0.4,
+      "emergent_params": {
+        "drives_osmoregulation_and_desiccation_adaptations": true
+      }
+    },
+    {
+      "id": "RADIATION_SPIKE",
+      "severity_range": [
+        0.1,
+        0.95
+      ],
+      "duration_myr_range": [
+        0.001,
+        1
+      ],
+      "affected_biome_strata": [
+        "atmosphere",
+        "shallow_subsurface",
+        "surface"
+      ],
+      "refugia_survival_bias": {
+        "deep_trench": 0.58,
+        "subsurface": 0.7,
+        "vent": 0.66
+      },
+      "depth_attenuation": 0.85,
+      "biome_connectivity_modifier": {
+        "mode": "CLOSE",
+        "magnitude": 0.44158804
+      },
+      "realm_bleed_multiplier": 1.3462912,
+      "name": "Stellar Superflare / Magnetosphere Reversal",
+      "source_affected_biome_strata": [
+        "AIR",
+        "SURFACE",
+        "UPPER_PLASMA",
+        "CANOPY"
+      ],
+      "source_severity_range": [
+        0.25,
+        0.95
+      ],
+      "source_duration_myr_range": [
+        0.5,
+        45.0
+      ],
+      "source_refugia_survival_bias": 0.9,
+      "source_biome_connectivity_modifier": -0.3,
+      "emergent_params": {
+        "mutation_rate_surge": 2.4
+      }
+    },
+    {
+      "id": "REALM_FLUX_SURGE",
+      "severity_range": [
+        0.2,
+        1.0
+      ],
+      "duration_myr_range": [
+        0.01,
+        2
+      ],
+      "affected_biome_strata": [
+        "abyssal",
+        "all",
+        "atmosphere",
+        "surface",
+        "vent"
+      ],
+      "refugia_survival_bias": {
+        "deep_trench": 0.22,
+        "subsurface": 0.34,
+        "vent": 0.3
+      },
+      "depth_attenuation": 0.15,
+      "biome_connectivity_modifier": {
+        "mode": "OPEN",
+        "magnitude": 0.36055513
+      },
+      "realm_bleed_multiplier": 1.92678489,
+      "name": "Exotic Realm Phase-Bleed Surge",
+      "source_affected_biome_strata": [
+        "ABYSSAL_VENT",
+        "PLASMA_AURORA",
+        "SUPERCRITICAL_PLUME",
+        "SURFACE"
+      ],
+      "source_severity_range": [
+        0.2,
+        0.96
+      ],
+      "source_duration_myr_range": [
+        1.0,
+        80.0
+      ],
+      "source_refugia_survival_bias": 0.45,
+      "source_biome_connectivity_modifier": 0.2,
+      "emergent_params": {
+        "unlocks_exotic_mutation_pressure": true
+      }
+    },
+    {
+      "id": "TECTONIC_UPLIFT_OR_RIFT",
+      "severity_range": [
+        0.1,
+        0.85
+      ],
+      "duration_myr_range": [
+        1,
+        40
+      ],
+      "affected_biome_strata": [
+        "alpine_ridge",
+        "coastal",
+        "deep_trench",
+        "lithic",
+        "subsurface",
+        "surface",
+        "vent"
+      ],
+      "refugia_survival_bias": {
+        "deep_trench": 0.72,
+        "subsurface": 0.84,
+        "vent": 0.8
+      },
+      "depth_attenuation": 0.2,
+      "biome_connectivity_modifier": {
+        "mode": "OPEN",
+        "magnitude": 0.65
+      },
+      "realm_bleed_multiplier": 1.19983332,
+      "name": "Continental Uplift, Orogeny, or Trench Rifting",
+      "source_affected_biome_strata": [
+        "SURFACE",
+        "DEEP_TRENCH",
+        "SUBSURFACE",
+        "ALPINE_RIDGE"
+      ],
+      "source_severity_range": [
+        0.15,
+        0.85
+      ],
+      "source_duration_myr_range": [
+        10.0,
+        220.0
+      ],
+      "source_refugia_survival_bias": 0.65,
+      "source_biome_connectivity_modifier": -0.6,
+      "emergent_params": {
+        "allopatric_speciation_driver": true
+      }
+    },
+    {
+      "id": "IMPACT_BOTTLENECK",
+      "severity_range": [
+        0.6,
+        1.0
+      ],
+      "duration_myr_range": [
+        0.001,
+        0.2
+      ],
+      "affected_biome_strata": [
+        "atmosphere",
+        "ocean",
+        "shallow_subsurface",
+        "surface"
+      ],
+      "refugia_survival_bias": {
+        "deep_trench": 0.5,
+        "subsurface": 0.62,
+        "vent": 0.58
+      },
+      "depth_attenuation": 0.6,
+      "biome_connectivity_modifier": {
+        "mode": "CLOSE",
+        "magnitude": 0.57008771
+      },
+      "realm_bleed_multiplier": 1.36491758,
+      "name": "Bolide Impact & Global Ejecta Bottleneck",
+      "source_affected_biome_strata": [
+        "SURFACE",
+        "AIR",
+        "SHALLOW_LIQUID",
+        "CANOPY"
+      ],
+      "source_severity_range": [
+        0.5,
+        0.99
+      ],
+      "source_duration_myr_range": [
+        0.2,
+        25.0
+      ],
+      "source_refugia_survival_bias": 0.88,
+      "source_biome_connectivity_modifier": -0.5,
+      "emergent_params": {
+        "mass_extinction_cascade_risk": true
+      }
+    }
+  ]
+}

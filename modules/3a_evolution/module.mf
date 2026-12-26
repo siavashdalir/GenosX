@@ -1,0 +1,9 @@
+module: 3a_evolution
+name: Evolution
+status: build_pending; three-model candidate comparison not yet merged
+purpose: Evolve lineages, ecology, abilities, migration, purity, puzzles and procedural catalogs from upstream world/chemistry inputs.
+legacy_reference: archive/v0/3a_evolution
+inputs: Module 1 world bundles, Module 2 chemistry/realm outputs and frozen seeds/settings.
+outputs: Evolution and catalog artifacts defined by the Module 3A output contract; generated outputs are not committed to Git.
+integration: Module 1 and Module 2 artifacts are joined by world_id; Module 0 is consumed through an adapter.
+rebuild_protocol: Build independent ChatGPT, Gemini and Claude candidates against the same frozen contract and input snapshots; test determinism, schema compliance and cross-module joins; merge only the best validated implementation.

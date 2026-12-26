@@ -1,0 +1,1010 @@
+{
+  "schema_version": "1.0",
+  "world_id": "earth_prime",
+  "seed": 42,
+  "world_viability": "VIABLE_LIFE",
+  "biome_chemistries": [
+    {
+      "biome_id": "earth_prime_b01_deep_trench_basin",
+      "viable_backbones": [
+        {
+          "rank": 1,
+          "polymer_id": "POLYPEPTIDE",
+          "solvent_id": "H2O",
+          "solvent_state_primitive_id": "LIQUID_POLAR",
+          "phase_window": "CONTINUOUS",
+          "viability_score": 0.58565,
+          "cycle_modulated_score": 0.655679,
+          "physical_chemistry_vector": {
+            "bond_flexibility": 0.62755,
+            "structural_tensile": 0.154788,
+            "metabolic_rate": 0.475162,
+            "mass_density_g_cm3": 1.042,
+            "conductivity": 0.22,
+            "nerve_signal_velocity_m_s": 56.406,
+            "em_shielding_index": 0.2153,
+            "em_sensing_index": 0.1296,
+            "metabolic_drag_coeff": 0.35,
+            "joint_rigidity_index": 0.573,
+            "thermal_tolerance_min_K": 258.797,
+            "thermal_tolerance_max_K": 411.094,
+            "cohesion_mode": "ELASTIC_POLYMER"
+          },
+          "emergent_params": {
+            "backbone_elements": [],
+            "cryogenic_tunneling_metabolism": false,
+            "liquid_metal_solvent": false,
+            "magnetoreception_native": false,
+            "phase_window_specialist": false,
+            "radiation_hardened_polymer": false,
+            "self_reforming_fluid_skeleton": false
+          }
+        },
+        {
+          "rank": 2,
+          "polymer_id": "POLYSACCHARIDE",
+          "solvent_id": "H2O",
+          "solvent_state_primitive_id": "LIQUID_POLAR",
+          "phase_window": "CONTINUOUS",
+          "viability_score": 0.57765,
+          "cycle_modulated_score": 0.648675,
+          "physical_chemistry_vector": {
+            "bond_flexibility": 0.57165,
+            "structural_tensile": 0.176288,
+            "metabolic_rate": 0.475162,
+            "mass_density_g_cm3": 1.042,
+            "conductivity": 0.22,
+            "nerve_signal_velocity_m_s": 27.1222,
+            "em_shielding_index": 0.1192,
+            "em_sensing_index": 0.0466,
+            "metabolic_drag_coeff": 0.35,
+            "joint_rigidity_index": 0.659,
+            "thermal_tolerance_min_K": 258.797,
+            "thermal_tolerance_max_K": 411.094,
+            "cohesion_mode": "ELASTIC_POLYMER"
+          },
+          "emergent_params": {
+            "backbone_elements": [],
+            "cryogenic_tunneling_metabolism": false,
+            "liquid_metal_solvent": false,
+            "magnetoreception_native": false,
+            "phase_window_specialist": false,
+            "radiation_hardened_polymer": false,
+            "self_reforming_fluid_skeleton": false
+          }
+        }
+      ],
+      "emergent_params": {
+        "basin_trapping_factor": 1.0,
+        "dominant_cycle_mechanism": "TIDAL",
+        "multi_backbone_expanded": true,
+        "pool_count": 6,
+        "top_polymer_id": "POLYPEPTIDE",
+        "top_solvent_id": "H2O",
+        "viable_pair_count": 2
+      }
+    },
+    {
+      "biome_id": "earth_prime_b02_lowland_coast",
+      "viable_backbones": [
+        {
+          "rank": 1,
+          "polymer_id": "POLYPEPTIDE",
+          "solvent_id": "H2O",
+          "solvent_state_primitive_id": "LIQUID_POLAR",
+          "phase_window": "DAY_PEAK",
+          "viability_score": 0.6301,
+          "cycle_modulated_score": 0.605299,
+          "physical_chemistry_vector": {
+            "bond_flexibility": 0.62755,
+            "structural_tensile": 0.154788,
+            "metabolic_rate": 0.475162,
+            "mass_density_g_cm3": 1.042,
+            "conductivity": 0.22,
+            "nerve_signal_velocity_m_s": 56.4647,
+            "em_shielding_index": 0.2153,
+            "em_sensing_index": 0.1296,
+            "metabolic_drag_coeff": 0.35,
+            "joint_rigidity_index": 0.573,
+            "thermal_tolerance_min_K": 258.147,
+            "thermal_tolerance_max_K": 398.084,
+            "cohesion_mode": "ELASTIC_POLYMER"
+          },
+          "emergent_params": {
+            "backbone_elements": [],
+            "cryogenic_tunneling_metabolism": false,
+            "liquid_metal_solvent": false,
+            "magnetoreception_native": false,
+            "phase_window_specialist": true,
+            "radiation_hardened_polymer": false,
+            "self_reforming_fluid_skeleton": false
+          }
+        },
+        {
+          "rank": 2,
+          "polymer_id": "POLYSACCHARIDE",
+          "solvent_id": "H2O",
+          "solvent_state_primitive_id": "LIQUID_POLAR",
+          "phase_window": "DAY_PEAK",
+          "viability_score": 0.6221,
+          "cycle_modulated_score": 0.598523,
+          "physical_chemistry_vector": {
+            "bond_flexibility": 0.57165,
+            "structural_tensile": 0.176288,
+            "metabolic_rate": 0.475162,
+            "mass_density_g_cm3": 1.042,
+            "conductivity": 0.22,
+            "nerve_signal_velocity_m_s": 27.1504,
+            "em_shielding_index": 0.1192,
+            "em_sensing_index": 0.0466,
+            "metabolic_drag_coeff": 0.35,
+            "joint_rigidity_index": 0.659,
+            "thermal_tolerance_min_K": 258.147,
+            "thermal_tolerance_max_K": 398.084,
+            "cohesion_mode": "ELASTIC_POLYMER"
+          },
+          "emergent_params": {
+            "backbone_elements": [],
+            "cryogenic_tunneling_metabolism": false,
+            "liquid_metal_solvent": false,
+            "magnetoreception_native": false,
+            "phase_window_specialist": true,
+            "radiation_hardened_polymer": false,
+            "self_reforming_fluid_skeleton": false
+          }
+        }
+      ],
+      "emergent_params": {
+        "basin_trapping_factor": 0.45,
+        "dominant_cycle_mechanism": "TIDAL",
+        "multi_backbone_expanded": true,
+        "pool_count": 7,
+        "top_polymer_id": "POLYPEPTIDE",
+        "top_solvent_id": "H2O",
+        "viable_pair_count": 2
+      }
+    },
+    {
+      "biome_id": "earth_prime_b03_mid_plateau",
+      "viable_backbones": [
+        {
+          "rank": 1,
+          "polymer_id": "POLYPEPTIDE",
+          "solvent_id": "H2O",
+          "solvent_state_primitive_id": "LIQUID_POLAR",
+          "phase_window": "DAY_PEAK",
+          "viability_score": 0.5986,
+          "cycle_modulated_score": 0.552768,
+          "physical_chemistry_vector": {
+            "bond_flexibility": 0.62755,
+            "structural_tensile": 0.154788,
+            "metabolic_rate": 0.475162,
+            "mass_density_g_cm3": 1.042,
+            "conductivity": 0.22,
+            "nerve_signal_velocity_m_s": 56.2501,
+            "em_shielding_index": 0.2153,
+            "em_sensing_index": 0.1296,
+            "metabolic_drag_coeff": 0.35,
+            "joint_rigidity_index": 0.573,
+            "thermal_tolerance_min_K": 257.795,
+            "thermal_tolerance_max_K": 391.042,
+            "cohesion_mode": "ELASTIC_POLYMER"
+          },
+          "emergent_params": {
+            "backbone_elements": [],
+            "cryogenic_tunneling_metabolism": false,
+            "liquid_metal_solvent": false,
+            "magnetoreception_native": false,
+            "phase_window_specialist": true,
+            "radiation_hardened_polymer": false,
+            "self_reforming_fluid_skeleton": false
+          }
+        },
+        {
+          "rank": 2,
+          "polymer_id": "POLYSACCHARIDE",
+          "solvent_id": "H2O",
+          "solvent_state_primitive_id": "LIQUID_POLAR",
+          "phase_window": "DAY_PEAK",
+          "viability_score": 0.5906,
+          "cycle_modulated_score": 0.546122,
+          "physical_chemistry_vector": {
+            "bond_flexibility": 0.57165,
+            "structural_tensile": 0.176288,
+            "metabolic_rate": 0.475162,
+            "mass_density_g_cm3": 1.042,
+            "conductivity": 0.22,
+            "nerve_signal_velocity_m_s": 27.0472,
+            "em_shielding_index": 0.1192,
+            "em_sensing_index": 0.0466,
+            "metabolic_drag_coeff": 0.35,
+            "joint_rigidity_index": 0.659,
+            "thermal_tolerance_min_K": 257.795,
+            "thermal_tolerance_max_K": 391.042,
+            "cohesion_mode": "ELASTIC_POLYMER"
+          },
+          "emergent_params": {
+            "backbone_elements": [],
+            "cryogenic_tunneling_metabolism": false,
+            "liquid_metal_solvent": false,
+            "magnetoreception_native": false,
+            "phase_window_specialist": true,
+            "radiation_hardened_polymer": false,
+            "self_reforming_fluid_skeleton": false
+          }
+        }
+      ],
+      "emergent_params": {
+        "basin_trapping_factor": 0.1,
+        "dominant_cycle_mechanism": "TIDAL",
+        "multi_backbone_expanded": true,
+        "pool_count": 7,
+        "top_polymer_id": "POLYPEPTIDE",
+        "top_solvent_id": "H2O",
+        "viable_pair_count": 2
+      }
+    },
+    {
+      "biome_id": "earth_prime_b04_mountain_ridge",
+      "viable_backbones": [
+        {
+          "rank": 1,
+          "polymer_id": "POLYPEPTIDE",
+          "solvent_id": "H2O",
+          "solvent_state_primitive_id": "LIQUID_POLAR",
+          "phase_window": "DAY_PEAK",
+          "viability_score": 0.5957,
+          "cycle_modulated_score": 0.541688,
+          "physical_chemistry_vector": {
+            "bond_flexibility": 0.62755,
+            "structural_tensile": 0.154788,
+            "metabolic_rate": 0.475162,
+            "mass_density_g_cm3": 1.042,
+            "conductivity": 0.22,
+            "nerve_signal_velocity_m_s": 56.1556,
+            "em_shielding_index": 0.2153,
+            "em_sensing_index": 0.1296,
+            "metabolic_drag_coeff": 0.35,
+            "joint_rigidity_index": 0.573,
+            "thermal_tolerance_min_K": 257.43,
+            "thermal_tolerance_max_K": 383.758,
+            "cohesion_mode": "ELASTIC_POLYMER"
+          },
+          "emergent_params": {
+            "backbone_elements": [],
+            "cryogenic_tunneling_metabolism": false,
+            "liquid_metal_solvent": false,
+            "magnetoreception_native": false,
+            "phase_window_specialist": true,
+            "radiation_hardened_polymer": false,
+            "self_reforming_fluid_skeleton": false
+          }
+        },
+        {
+          "rank": 2,
+          "polymer_id": "POLYSACCHARIDE",
+          "solvent_id": "H2O",
+          "solvent_state_primitive_id": "LIQUID_POLAR",
+          "phase_window": "DAY_PEAK",
+          "viability_score": 0.5877,
+          "cycle_modulated_score": 0.535136,
+          "physical_chemistry_vector": {
+            "bond_flexibility": 0.57165,
+            "structural_tensile": 0.176288,
+            "metabolic_rate": 0.475162,
+            "mass_density_g_cm3": 1.042,
+            "conductivity": 0.22,
+            "nerve_signal_velocity_m_s": 27.0018,
+            "em_shielding_index": 0.1192,
+            "em_sensing_index": 0.0466,
+            "metabolic_drag_coeff": 0.35,
+            "joint_rigidity_index": 0.659,
+            "thermal_tolerance_min_K": 257.43,
+            "thermal_tolerance_max_K": 383.758,
+            "cohesion_mode": "ELASTIC_POLYMER"
+          },
+          "emergent_params": {
+            "backbone_elements": [],
+            "cryogenic_tunneling_metabolism": false,
+            "liquid_metal_solvent": false,
+            "magnetoreception_native": false,
+            "phase_window_specialist": true,
+            "radiation_hardened_polymer": false,
+            "self_reforming_fluid_skeleton": false
+          }
+        }
+      ],
+      "emergent_params": {
+        "basin_trapping_factor": 0.1,
+        "dominant_cycle_mechanism": "TIDAL",
+        "multi_backbone_expanded": true,
+        "pool_count": 7,
+        "top_polymer_id": "POLYPEPTIDE",
+        "top_solvent_id": "H2O",
+        "viable_pair_count": 2
+      }
+    },
+    {
+      "biome_id": "earth_prime_b05_alpine_peak",
+      "viable_backbones": [
+        {
+          "rank": 1,
+          "polymer_id": "POLYPEPTIDE",
+          "solvent_id": "H2O",
+          "solvent_state_primitive_id": "LIQUID_POLAR",
+          "phase_window": "DAY_PEAK",
+          "viability_score": 0.5063,
+          "cycle_modulated_score": 0.441994,
+          "physical_chemistry_vector": {
+            "bond_flexibility": 0.62755,
+            "structural_tensile": 0.154788,
+            "metabolic_rate": 0.432524,
+            "mass_density_g_cm3": 1.042,
+            "conductivity": 0.22,
+            "nerve_signal_velocity_m_s": 55.4484,
+            "em_shielding_index": 0.2153,
+            "em_sensing_index": 0.1296,
+            "metabolic_drag_coeff": 0.35,
+            "joint_rigidity_index": 0.573,
+            "thermal_tolerance_min_K": 256.737,
+            "thermal_tolerance_max_K": 369.898,
+            "cohesion_mode": "ELASTIC_POLYMER"
+          },
+          "emergent_params": {
+            "backbone_elements": [],
+            "cryogenic_tunneling_metabolism": false,
+            "liquid_metal_solvent": false,
+            "magnetoreception_native": false,
+            "phase_window_specialist": true,
+            "radiation_hardened_polymer": false,
+            "self_reforming_fluid_skeleton": false
+          }
+        },
+        {
+          "rank": 2,
+          "polymer_id": "POLYSACCHARIDE",
+          "solvent_id": "H2O",
+          "solvent_state_primitive_id": "LIQUID_POLAR",
+          "phase_window": "DAY_PEAK",
+          "viability_score": 0.4983,
+          "cycle_modulated_score": 0.43556,
+          "physical_chemistry_vector": {
+            "bond_flexibility": 0.57165,
+            "structural_tensile": 0.176288,
+            "metabolic_rate": 0.432524,
+            "mass_density_g_cm3": 1.042,
+            "conductivity": 0.22,
+            "nerve_signal_velocity_m_s": 26.6617,
+            "em_shielding_index": 0.1192,
+            "em_sensing_index": 0.0466,
+            "metabolic_drag_coeff": 0.35,
+            "joint_rigidity_index": 0.659,
+            "thermal_tolerance_min_K": 256.737,
+            "thermal_tolerance_max_K": 369.898,
+            "cohesion_mode": "ELASTIC_POLYMER"
+          },
+          "emergent_params": {
+            "backbone_elements": [],
+            "cryogenic_tunneling_metabolism": false,
+            "liquid_metal_solvent": false,
+            "magnetoreception_native": false,
+            "phase_window_specialist": true,
+            "radiation_hardened_polymer": false,
+            "self_reforming_fluid_skeleton": false
+          }
+        }
+      ],
+      "emergent_params": {
+        "basin_trapping_factor": 0.1,
+        "dominant_cycle_mechanism": "TIDAL",
+        "multi_backbone_expanded": true,
+        "pool_count": 7,
+        "top_polymer_id": "POLYPEPTIDE",
+        "top_solvent_id": "H2O",
+        "viable_pair_count": 2
+      }
+    },
+    {
+      "biome_id": "earth_prime_b06_upper_atm_canopy",
+      "viable_backbones": [
+        {
+          "rank": 1,
+          "polymer_id": "POLYPEPTIDE",
+          "solvent_id": "H2O",
+          "solvent_state_primitive_id": "LIQUID_POLAR",
+          "phase_window": "DAY_PEAK",
+          "viability_score": 0.5585,
+          "cycle_modulated_score": 0.48559,
+          "physical_chemistry_vector": {
+            "bond_flexibility": 0.62755,
+            "structural_tensile": 0.154788,
+            "metabolic_rate": 0.441865,
+            "mass_density_g_cm3": 1.042,
+            "conductivity": 0.22,
+            "nerve_signal_velocity_m_s": 55.6007,
+            "em_shielding_index": 0.2153,
+            "em_sensing_index": 0.1296,
+            "metabolic_drag_coeff": 0.35,
+            "joint_rigidity_index": 0.573,
+            "thermal_tolerance_min_K": 255.432,
+            "thermal_tolerance_max_K": 343.797,
+            "cohesion_mode": "ELASTIC_POLYMER"
+          },
+          "emergent_params": {
+            "backbone_elements": [],
+            "cryogenic_tunneling_metabolism": false,
+            "liquid_metal_solvent": false,
+            "magnetoreception_native": false,
+            "phase_window_specialist": true,
+            "radiation_hardened_polymer": false,
+            "self_reforming_fluid_skeleton": false
+          }
+        },
+        {
+          "rank": 2,
+          "polymer_id": "POLYSACCHARIDE",
+          "solvent_id": "H2O",
+          "solvent_state_primitive_id": "LIQUID_POLAR",
+          "phase_window": "DAY_PEAK",
+          "viability_score": 0.5505,
+          "cycle_modulated_score": 0.479394,
+          "physical_chemistry_vector": {
+            "bond_flexibility": 0.57165,
+            "structural_tensile": 0.176288,
+            "metabolic_rate": 0.441865,
+            "mass_density_g_cm3": 1.042,
+            "conductivity": 0.22,
+            "nerve_signal_velocity_m_s": 26.735,
+            "em_shielding_index": 0.1192,
+            "em_sensing_index": 0.0466,
+            "metabolic_drag_coeff": 0.35,
+            "joint_rigidity_index": 0.659,
+            "thermal_tolerance_min_K": 255.432,
+            "thermal_tolerance_max_K": 343.797,
+            "cohesion_mode": "ELASTIC_POLYMER"
+          },
+          "emergent_params": {
+            "backbone_elements": [],
+            "cryogenic_tunneling_metabolism": false,
+            "liquid_metal_solvent": false,
+            "magnetoreception_native": false,
+            "phase_window_specialist": true,
+            "radiation_hardened_polymer": false,
+            "self_reforming_fluid_skeleton": false
+          }
+        }
+      ],
+      "emergent_params": {
+        "basin_trapping_factor": 0.1,
+        "dominant_cycle_mechanism": "THERMAL",
+        "multi_backbone_expanded": true,
+        "pool_count": 8,
+        "top_polymer_id": "POLYPEPTIDE",
+        "top_solvent_id": "H2O",
+        "viable_pair_count": 2
+      }
+    }
+  ],
+  "migration_chemistry_deltas": [
+    {
+      "from_biome_id": "earth_prime_b01_deep_trench_basin",
+      "to_biome_id": "earth_prime_b02_lowland_coast",
+      "shared_solvent": true,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 15.752,
+      "pressure_adaptation_ratio": 0.633513,
+      "chemical_barrier_difficulty": 0.050462
+    },
+    {
+      "from_biome_id": "earth_prime_b02_lowland_coast",
+      "to_biome_id": "earth_prime_b01_deep_trench_basin",
+      "shared_solvent": true,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 15.752,
+      "pressure_adaptation_ratio": 1.578499,
+      "chemical_barrier_difficulty": 0.050462
+    },
+    {
+      "from_biome_id": "earth_prime_b02_lowland_coast",
+      "to_biome_id": "earth_prime_b03_mid_plateau",
+      "shared_solvent": true,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 11.3494,
+      "pressure_adaptation_ratio": 0.781074,
+      "chemical_barrier_difficulty": 0.031737
+    },
+    {
+      "from_biome_id": "earth_prime_b03_mid_plateau",
+      "to_biome_id": "earth_prime_b02_lowland_coast",
+      "shared_solvent": true,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 11.3494,
+      "pressure_adaptation_ratio": 1.280289,
+      "chemical_barrier_difficulty": 0.031738
+    },
+    {
+      "from_biome_id": "earth_prime_b03_mid_plateau",
+      "to_biome_id": "earth_prime_b04_mountain_ridge",
+      "shared_solvent": true,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 21.9913,
+      "pressure_adaptation_ratio": 0.774458,
+      "chemical_barrier_difficulty": 0.04542
+    },
+    {
+      "from_biome_id": "earth_prime_b04_mountain_ridge",
+      "to_biome_id": "earth_prime_b03_mid_plateau",
+      "shared_solvent": true,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 9.851,
+      "pressure_adaptation_ratio": 1.291225,
+      "chemical_barrier_difficulty": 0.029233
+    },
+    {
+      "from_biome_id": "earth_prime_b04_mountain_ridge",
+      "to_biome_id": "earth_prime_b05_alpine_peak",
+      "shared_solvent": true,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 55.7329,
+      "pressure_adaptation_ratio": 0.614895,
+      "chemical_barrier_difficulty": 0.107868
+    },
+    {
+      "from_biome_id": "earth_prime_b05_alpine_peak",
+      "to_biome_id": "earth_prime_b04_mountain_ridge",
+      "shared_solvent": true,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 26.0935,
+      "pressure_adaptation_ratio": 1.626294,
+      "chemical_barrier_difficulty": 0.068349
+    },
+    {
+      "from_biome_id": "earth_prime_b05_alpine_peak",
+      "to_biome_id": "earth_prime_b06_upper_atm_canopy",
+      "shared_solvent": true,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 80.0868,
+      "pressure_adaptation_ratio": 0.400185,
+      "chemical_barrier_difficulty": 0.160986
+    },
+    {
+      "from_biome_id": "earth_prime_b06_upper_atm_canopy",
+      "to_biome_id": "earth_prime_b05_alpine_peak",
+      "shared_solvent": true,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 53.7349,
+      "pressure_adaptation_ratio": 2.498844,
+      "chemical_barrier_difficulty": 0.125851
+    },
+    {
+      "from_biome_id": "earth_prime_b01_deep_trench_basin",
+      "to_biome_id": "earth_prime_b03_mid_plateau",
+      "shared_solvent": true,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 27.1014,
+      "pressure_adaptation_ratio": 0.494821,
+      "chemical_barrier_difficulty": 0.0822
+    },
+    {
+      "from_biome_id": "earth_prime_b03_mid_plateau",
+      "to_biome_id": "earth_prime_b01_deep_trench_basin",
+      "shared_solvent": true,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 27.1014,
+      "pressure_adaptation_ratio": 2.020934,
+      "chemical_barrier_difficulty": 0.0822
+    },
+    {
+      "from_biome_id": "earth_prime_b04_mountain_ridge",
+      "to_biome_id": "earth_prime_b06_upper_atm_canopy",
+      "shared_solvent": true,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 80.7798,
+      "pressure_adaptation_ratio": 0.246072,
+      "chemical_barrier_difficulty": 0.195468
+    },
+    {
+      "from_biome_id": "earth_prime_b06_upper_atm_canopy",
+      "to_biome_id": "earth_prime_b04_mountain_ridge",
+      "shared_solvent": true,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 36.694,
+      "pressure_adaptation_ratio": 4.063854,
+      "chemical_barrier_difficulty": 0.136687
+    }
+  ],
+  "realm_layers": {
+    "AIR": {
+      "cohesion_mode": "FIELD_MEMORY",
+      "coupling_to_physical": 0.014216,
+      "cross_level_bleed": 0.02544,
+      "energy_leak_budget": 0.99738,
+      "available_state_primitives": [
+        "GAS_AEROSOL"
+      ],
+      "allowed_exotic_primitive_ids": [],
+      "common_pools": [
+        {
+          "biome_id": "earth_prime_b01_deep_trench_basin",
+          "energy_leak_flux": 0.04994,
+          "pool_id": "earth_prime_b01_deep_trench_basin_ex_air",
+          "realm_level": "AIR",
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        },
+        {
+          "biome_id": "earth_prime_b02_lowland_coast",
+          "energy_leak_flux": 0.069631,
+          "pool_id": "earth_prime_b02_lowland_coast_ex_air",
+          "realm_level": "AIR",
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        },
+        {
+          "biome_id": "earth_prime_b03_mid_plateau",
+          "energy_leak_flux": 0.088341,
+          "pool_id": "earth_prime_b03_mid_plateau_ex_air",
+          "realm_level": "AIR",
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        },
+        {
+          "biome_id": "earth_prime_b04_mountain_ridge",
+          "energy_leak_flux": 0.101358,
+          "pool_id": "earth_prime_b04_mountain_ridge_ex_air",
+          "realm_level": "AIR",
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        },
+        {
+          "biome_id": "earth_prime_b05_alpine_peak",
+          "energy_leak_flux": 0.130006,
+          "pool_id": "earth_prime_b05_alpine_peak_ex_air",
+          "realm_level": "AIR",
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        },
+        {
+          "biome_id": "earth_prime_b06_upper_atm_canopy",
+          "energy_leak_flux": 0.18164,
+          "pool_id": "earth_prime_b06_upper_atm_canopy_ex_air",
+          "realm_level": "AIR",
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        }
+      ]
+    },
+    "LIQUID": {
+      "cohesion_mode": "FLUID_RESONANCE",
+      "coupling_to_physical": 0.017965,
+      "cross_level_bleed": 0.029047,
+      "energy_leak_budget": 1.272732,
+      "available_state_primitives": [
+        "LIQUID_METALLIC",
+        "LIQUID_NONPOLAR",
+        "LIQUID_POLAR"
+      ],
+      "allowed_exotic_primitive_ids": [],
+      "common_pools": [
+        {
+          "biome_id": "earth_prime_b01_deep_trench_basin",
+          "energy_leak_flux": 0.197663,
+          "pool_id": "earth_prime_b01_deep_trench_basin_ex_liquid",
+          "realm_level": "LIQUID",
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        },
+        {
+          "biome_id": "earth_prime_b02_lowland_coast",
+          "energy_leak_flux": 0.171675,
+          "pool_id": "earth_prime_b02_lowland_coast_ex_liquid",
+          "realm_level": "LIQUID",
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        },
+        {
+          "biome_id": "earth_prime_b03_mid_plateau",
+          "energy_leak_flux": 0.138263,
+          "pool_id": "earth_prime_b03_mid_plateau_ex_liquid",
+          "realm_level": "LIQUID",
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        },
+        {
+          "biome_id": "earth_prime_b04_mountain_ridge",
+          "energy_leak_flux": 0.138263,
+          "pool_id": "earth_prime_b04_mountain_ridge_ex_liquid",
+          "realm_level": "LIQUID",
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        },
+        {
+          "biome_id": "earth_prime_b05_alpine_peak",
+          "energy_leak_flux": 0.138263,
+          "pool_id": "earth_prime_b05_alpine_peak_ex_liquid",
+          "realm_level": "LIQUID",
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        },
+        {
+          "biome_id": "earth_prime_b06_upper_atm_canopy",
+          "energy_leak_flux": 0.138263,
+          "pool_id": "earth_prime_b06_upper_atm_canopy_ex_liquid",
+          "realm_level": "LIQUID",
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        }
+      ]
+    },
+    "SOLID": {
+      "cohesion_mode": "LATTICE_IMPRINT",
+      "coupling_to_physical": 0.015429,
+      "cross_level_bleed": 0.022978,
+      "energy_leak_budget": 0.564017,
+      "available_state_primitives": [
+        "SOLID_CRYSTAL"
+      ],
+      "allowed_exotic_primitive_ids": [],
+      "common_pools": [
+        {
+          "biome_id": "earth_prime_b01_deep_trench_basin",
+          "energy_leak_flux": 0.071775,
+          "pool_id": "earth_prime_b01_deep_trench_basin_ex_solid",
+          "realm_level": "SOLID",
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        },
+        {
+          "biome_id": "earth_prime_b02_lowland_coast",
+          "energy_leak_flux": 0.05445,
+          "pool_id": "earth_prime_b02_lowland_coast_ex_solid",
+          "realm_level": "SOLID",
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        },
+        {
+          "biome_id": "earth_prime_b03_mid_plateau",
+          "energy_leak_flux": 0.032175,
+          "pool_id": "earth_prime_b03_mid_plateau_ex_solid",
+          "realm_level": "SOLID",
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        },
+        {
+          "biome_id": "earth_prime_b04_mountain_ridge",
+          "energy_leak_flux": 0.032175,
+          "pool_id": "earth_prime_b04_mountain_ridge_ex_solid",
+          "realm_level": "SOLID",
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        },
+        {
+          "biome_id": "earth_prime_b05_alpine_peak",
+          "energy_leak_flux": 0.032175,
+          "pool_id": "earth_prime_b05_alpine_peak_ex_solid",
+          "realm_level": "SOLID",
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        },
+        {
+          "biome_id": "earth_prime_b06_upper_atm_canopy",
+          "energy_leak_flux": 0.032175,
+          "pool_id": "earth_prime_b06_upper_atm_canopy_ex_solid",
+          "realm_level": "SOLID",
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        }
+      ]
+    },
+    "PLASMA": {
+      "cohesion_mode": "IONIC_FILAMENT",
+      "coupling_to_physical": 0.018864,
+      "cross_level_bleed": 0.032644,
+      "energy_leak_budget": 0.393728,
+      "available_state_primitives": [
+        "FIELD_PLASMA_CONDENSATE"
+      ],
+      "allowed_exotic_primitive_ids": [],
+      "common_pools": [
+        {
+          "biome_id": "earth_prime_b06_upper_atm_canopy",
+          "energy_leak_flux": 0.20006,
+          "pool_id": "earth_prime_b06_upper_atm_canopy_ex_plasma",
+          "realm_level": "PLASMA",
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        }
+      ]
+    },
+    "SUPERCRITICAL": {
+      "cohesion_mode": "PHASE_SUPERPOSITION",
+      "coupling_to_physical": 0.018028,
+      "cross_level_bleed": 0.031332,
+      "energy_leak_budget": 0.08652,
+      "available_state_primitives": [
+        "SUPERCRITICAL"
+      ],
+      "allowed_exotic_primitive_ids": [],
+      "common_pools": []
+    },
+    "COMPOUND": {
+      "cohesion_mode": "HYBRID_GEL_COUPLING",
+      "coupling_to_physical": 0.0201,
+      "cross_level_bleed": 0.034608,
+      "energy_leak_budget": 1.183374,
+      "available_state_primitives": [
+        "AEROSOL_GAS_PLASMA",
+        "COLLOID_SOLID_LIQUID",
+        "CRYSTAL_SOLVENT_GEL",
+        "MAGNETIC_FERROFLUID"
+      ],
+      "allowed_exotic_primitive_ids": [],
+      "common_pools": [
+        {
+          "biome_id": "earth_prime_b01_deep_trench_basin",
+          "energy_leak_flux": 0.143916,
+          "pool_id": "earth_prime_b01_deep_trench_basin_ex_compound",
+          "realm_level": "COMPOUND",
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        },
+        {
+          "biome_id": "earth_prime_b02_lowland_coast",
+          "energy_leak_flux": 0.141878,
+          "pool_id": "earth_prime_b02_lowland_coast_ex_compound",
+          "realm_level": "COMPOUND",
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        },
+        {
+          "biome_id": "earth_prime_b03_mid_plateau",
+          "energy_leak_flux": 0.137711,
+          "pool_id": "earth_prime_b03_mid_plateau_ex_compound",
+          "realm_level": "COMPOUND",
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        },
+        {
+          "biome_id": "earth_prime_b04_mountain_ridge",
+          "energy_leak_flux": 0.141855,
+          "pool_id": "earth_prime_b04_mountain_ridge_ex_compound",
+          "realm_level": "COMPOUND",
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        },
+        {
+          "biome_id": "earth_prime_b05_alpine_peak",
+          "energy_leak_flux": 0.15151,
+          "pool_id": "earth_prime_b05_alpine_peak_ex_compound",
+          "realm_level": "COMPOUND",
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        },
+        {
+          "biome_id": "earth_prime_b06_upper_atm_canopy",
+          "energy_leak_flux": 0.17323,
+          "pool_id": "earth_prime_b06_upper_atm_canopy_ex_compound",
+          "realm_level": "COMPOUND",
+          "trace_catalysts": [
+            "C",
+            "CO2",
+            "H",
+            "H2O"
+          ]
+        }
+      ]
+    }
+  },
+  "emergent_params": {
+    "biome_count": 6,
+    "distinct_polymers": [
+      "POLYPEPTIDE",
+      "POLYSACCHARIDE"
+    ],
+    "distinct_solvents": [
+      "H2O"
+    ],
+    "module0_fallback_active": false,
+    "nudge_cap_reached": false,
+    "nudge_iterations": 0,
+    "sterile_world_passthrough": false,
+    "total_viable_backbone_pairs": 12,
+    "unique_pocket_recipe_count": 4
+  }
+}

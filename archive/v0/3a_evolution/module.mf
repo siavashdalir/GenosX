@@ -1,0 +1,9 @@
+module: 3a_evolution
+name: Evolution
+archive: v0
+status: historical baseline only; pending three-model rebuild
+code: code/module3_evolution_engine; code/scripts
+inputs: Module 1 world snapshots, Module 2 chemistry/realm outputs and input_settings_and_seeds.json.
+outputs: Generated evolution/catalog artifacts are intentionally not stored in Git, per project policy.
+integration: module3_evolution_engine/io_loader.py joins Module 1 and 2 data by world_id; m0_adapter.py wraps Module 0 behavior.
+tests: code/tests (historical regression suite; not part of current CI).

@@ -1,0 +1,10 @@
+module: 2_chemistry
+name: Chemistry and Realm Generation
+archive: v0
+status: historical baseline only; pending three-model rebuild
+code: code/module2_chemistry_realm
+inputs: Module 0 registry plus Module 1 per-world output bundles.
+outputs: outputs/<world_id>/biome_chemistries.csv, unique_solvent_registry.csv, world_realm_pair.json.
+worlds: boron_nitrogen, cryogenic_silane, earth_prime, nyx_sterile, siloxane_dense, sulfur_chain.
+integration: adapters_m0.py and adapters_m1.py own the module-specific boundaries.
+tests: code/tests (historical regression suite; not part of current CI).

@@ -1,0 +1,16 @@
+module: 3b_lore
+name: Lore and Prompt Generation
+status: local runner normalized from latest notebook; three-model candidate comparison and execution certification remain pending
+source_version: Module 3B.2.1, Gemini CPU/free-tier pacing variant
+rebuild_protocol: This runner is the device-ready execution baseline; future independent ChatGPT, Gemini and Claude candidates must share one contract and be compared before promotion.
+entry_point: code/module3b.py
+purpose: Audit upstream universe artifacts, build prompt context, generate naming/lore/ability/clue enrichment with Gemini, and validate/sanitize responses.
+inputs: Module 0/1/2/3A artifacts supplied via --input-roots.
+outputs: Per-world enrichment artifacts, global name registry, lore canon and run summary under --work-dir/outputs.
+checkpointing: Local SQLite checkpoints and failed-batch log; optional Google Drive pull/push enables crash-safe resume across machines/sessions.
+credentials: GEMINI_API_KEY environment variable; optional GDRIVE_FOLDER_ID and GDRIVE_TOKEN_PATH. No credentials are stored in the repository.
+run: python modules/3b_lore/code/module3b.py --input-roots PATH [PATH ...] --work-dir runs/3b_lore
+optional_dependencies: Install with pip install -e '.[gemini]'.
+tests: tests/3b_lore
+validation: pytest -q tests/3b_lore; then run --no-llm against representative input artifacts before enabling Gemini/Drive.
+removed_from_notebook: Kaggle mounts/secrets, pip-install cells, local GGUF/Hugging Face model download and GPU setup. Runtime is one plain Python file.

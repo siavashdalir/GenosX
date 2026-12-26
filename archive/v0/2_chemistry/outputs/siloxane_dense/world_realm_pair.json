@@ -1,0 +1,753 @@
+{
+  "schema_version": "1.0",
+  "world_id": "siloxane_dense",
+  "seed": 271828,
+  "world_viability": "VIABLE_LIFE",
+  "biome_chemistries": [
+    {
+      "biome_id": "siloxane_dense_b01_deep_trench_basin",
+      "viable_backbones": [
+        {
+          "rank": 1,
+          "polymer_id": "SILOXANE_POLYMER",
+          "solvent_id": "H2SO4",
+          "solvent_state_primitive_id": "LIQUID_POLAR",
+          "phase_window": "CONTINUOUS",
+          "viability_score": 0.65705,
+          "cycle_modulated_score": 0.7074,
+          "physical_chemistry_vector": {
+            "bond_flexibility": 0.5775,
+            "structural_tensile": 0.174038,
+            "metabolic_rate": 0.475162,
+            "mass_density_g_cm3": 1.5815,
+            "conductivity": 0.58,
+            "nerve_signal_velocity_m_s": 52.1967,
+            "em_shielding_index": 0.2369,
+            "em_sensing_index": 0.1359,
+            "metabolic_drag_coeff": 0.35,
+            "joint_rigidity_index": 0.65,
+            "thermal_tolerance_min_K": 274.864,
+            "thermal_tolerance_max_K": 763.085,
+            "cohesion_mode": "ELASTIC_POLYMER"
+          },
+          "emergent_params": {
+            "backbone_elements": [],
+            "cryogenic_tunneling_metabolism": false,
+            "liquid_metal_solvent": false,
+            "magnetoreception_native": false,
+            "phase_window_specialist": false,
+            "radiation_hardened_polymer": false,
+            "self_reforming_fluid_skeleton": false
+          }
+        }
+      ],
+      "emergent_params": {
+        "basin_trapping_factor": 1.0,
+        "dominant_cycle_mechanism": "GEOTHERMAL",
+        "multi_backbone_expanded": false,
+        "pool_count": 9,
+        "top_polymer_id": "SILOXANE_POLYMER",
+        "top_solvent_id": "H2SO4",
+        "viable_pair_count": 1
+      }
+    },
+    {
+      "biome_id": "siloxane_dense_b02_lowland_coast",
+      "viable_backbones": [
+        {
+          "rank": 1,
+          "polymer_id": "SILOXANE_POLYMER",
+          "solvent_id": "H2SO4",
+          "solvent_state_primitive_id": "LIQUID_POLAR",
+          "phase_window": "CONTINUOUS",
+          "viability_score": 0.59545,
+          "cycle_modulated_score": 0.632205,
+          "physical_chemistry_vector": {
+            "bond_flexibility": 0.5775,
+            "structural_tensile": 0.174038,
+            "metabolic_rate": 0.475162,
+            "mass_density_g_cm3": 1.5815,
+            "conductivity": 0.58,
+            "nerve_signal_velocity_m_s": 50.9465,
+            "em_shielding_index": 0.2369,
+            "em_sensing_index": 0.1359,
+            "metabolic_drag_coeff": 0.35,
+            "joint_rigidity_index": 0.65,
+            "thermal_tolerance_min_K": 273.259,
+            "thermal_tolerance_max_K": 730.976,
+            "cohesion_mode": "ELASTIC_POLYMER"
+          },
+          "emergent_params": {
+            "backbone_elements": [],
+            "cryogenic_tunneling_metabolism": false,
+            "liquid_metal_solvent": false,
+            "magnetoreception_native": false,
+            "phase_window_specialist": false,
+            "radiation_hardened_polymer": false,
+            "self_reforming_fluid_skeleton": false
+          }
+        }
+      ],
+      "emergent_params": {
+        "basin_trapping_factor": 0.45,
+        "dominant_cycle_mechanism": "GEOTHERMAL",
+        "multi_backbone_expanded": false,
+        "pool_count": 9,
+        "top_polymer_id": "SILOXANE_POLYMER",
+        "top_solvent_id": "H2SO4",
+        "viable_pair_count": 1
+      }
+    },
+    {
+      "biome_id": "siloxane_dense_b03_mid_plateau",
+      "viable_backbones": [
+        {
+          "rank": 1,
+          "polymer_id": "SILOXANE_POLYMER",
+          "solvent_id": "H2SO4",
+          "solvent_state_primitive_id": "LIQUID_POLAR",
+          "phase_window": "CONTINUOUS",
+          "viability_score": 0.56255,
+          "cycle_modulated_score": 0.594917,
+          "physical_chemistry_vector": {
+            "bond_flexibility": 0.5775,
+            "structural_tensile": 0.174038,
+            "metabolic_rate": 0.475162,
+            "mass_density_g_cm3": 1.5815,
+            "conductivity": 0.58,
+            "nerve_signal_velocity_m_s": 50.4209,
+            "em_shielding_index": 0.2369,
+            "em_sensing_index": 0.1359,
+            "metabolic_drag_coeff": 0.35,
+            "joint_rigidity_index": 0.65,
+            "thermal_tolerance_min_K": 272.665,
+            "thermal_tolerance_max_K": 719.098,
+            "cohesion_mode": "ELASTIC_POLYMER"
+          },
+          "emergent_params": {
+            "backbone_elements": [],
+            "cryogenic_tunneling_metabolism": false,
+            "liquid_metal_solvent": false,
+            "magnetoreception_native": false,
+            "phase_window_specialist": false,
+            "radiation_hardened_polymer": false,
+            "self_reforming_fluid_skeleton": false
+          }
+        }
+      ],
+      "emergent_params": {
+        "basin_trapping_factor": 0.1,
+        "dominant_cycle_mechanism": "TIDAL",
+        "multi_backbone_expanded": false,
+        "pool_count": 9,
+        "top_polymer_id": "SILOXANE_POLYMER",
+        "top_solvent_id": "H2SO4",
+        "viable_pair_count": 1
+      }
+    },
+    {
+      "biome_id": "siloxane_dense_b04_mountain_ridge",
+      "viable_backbones": [],
+      "emergent_params": {
+        "abiotic_biome_downgrade": true,
+        "basin_trapping_factor": 0.1,
+        "pool_count": 9,
+        "precheck_hint": "NONE",
+        "sterile_graceful_downgrade": true
+      }
+    },
+    {
+      "biome_id": "siloxane_dense_b05_alpine_peak",
+      "viable_backbones": [
+        {
+          "rank": 1,
+          "polymer_id": "SILOXANE_POLYMER",
+          "solvent_id": "CO2",
+          "solvent_state_primitive_id": "LIQUID_NONPOLAR",
+          "phase_window": "NIGHT_MIN",
+          "viability_score": 0.7315,
+          "cycle_modulated_score": 0.673237,
+          "physical_chemistry_vector": {
+            "bond_flexibility": 0.5775,
+            "structural_tensile": 0.174038,
+            "metabolic_rate": 0.307407,
+            "mass_density_g_cm3": 1.4073,
+            "conductivity": 0.03,
+            "nerve_signal_velocity_m_s": 32.9856,
+            "em_shielding_index": 0.2369,
+            "em_sensing_index": 0.1359,
+            "metabolic_drag_coeff": 0.35,
+            "joint_rigidity_index": 0.65,
+            "thermal_tolerance_min_K": 180.642,
+            "thermal_tolerance_max_K": 239.488,
+            "cohesion_mode": "ELASTIC_POLYMER"
+          },
+          "emergent_params": {
+            "backbone_elements": [],
+            "cryogenic_tunneling_metabolism": false,
+            "liquid_metal_solvent": false,
+            "magnetoreception_native": false,
+            "phase_window_specialist": true,
+            "radiation_hardened_polymer": false,
+            "self_reforming_fluid_skeleton": false
+          }
+        }
+      ],
+      "emergent_params": {
+        "basin_trapping_factor": 0.1,
+        "dominant_cycle_mechanism": "TIDAL",
+        "multi_backbone_expanded": false,
+        "pool_count": 10,
+        "top_polymer_id": "SILOXANE_POLYMER",
+        "top_solvent_id": "CO2",
+        "viable_pair_count": 1
+      }
+    },
+    {
+      "biome_id": "siloxane_dense_b06_upper_atm_canopy",
+      "viable_backbones": [],
+      "emergent_params": {
+        "abiotic_biome_downgrade": true,
+        "basin_trapping_factor": 0.1,
+        "pool_count": 10,
+        "precheck_hint": "NONE",
+        "sterile_graceful_downgrade": true
+      }
+    }
+  ],
+  "migration_chemistry_deltas": [
+    {
+      "from_biome_id": "siloxane_dense_b01_deep_trench_basin",
+      "to_biome_id": "siloxane_dense_b02_lowland_coast",
+      "shared_solvent": true,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 39.9955,
+      "pressure_adaptation_ratio": 0.497563,
+      "chemical_barrier_difficulty": 0.095092
+    },
+    {
+      "from_biome_id": "siloxane_dense_b02_lowland_coast",
+      "to_biome_id": "siloxane_dense_b01_deep_trench_basin",
+      "shared_solvent": true,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 39.9955,
+      "pressure_adaptation_ratio": 2.009795,
+      "chemical_barrier_difficulty": 0.095092
+    },
+    {
+      "from_biome_id": "siloxane_dense_b02_lowland_coast",
+      "to_biome_id": "siloxane_dense_b03_mid_plateau",
+      "shared_solvent": true,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 16.124,
+      "pressure_adaptation_ratio": 0.772432,
+      "chemical_barrier_difficulty": 0.037258
+    },
+    {
+      "from_biome_id": "siloxane_dense_b03_mid_plateau",
+      "to_biome_id": "siloxane_dense_b02_lowland_coast",
+      "shared_solvent": true,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 16.124,
+      "pressure_adaptation_ratio": 1.294613,
+      "chemical_barrier_difficulty": 0.037258
+    },
+    {
+      "from_biome_id": "siloxane_dense_b03_mid_plateau",
+      "to_biome_id": "siloxane_dense_b04_mountain_ridge",
+      "shared_solvent": false,
+      "shared_polymer": false,
+      "thermal_adaptation_gap_K": 42.5088,
+      "pressure_adaptation_ratio": 0.507391,
+      "chemical_barrier_difficulty": 1.0
+    },
+    {
+      "from_biome_id": "siloxane_dense_b04_mountain_ridge",
+      "to_biome_id": "siloxane_dense_b03_mid_plateau",
+      "shared_solvent": false,
+      "shared_polymer": false,
+      "thermal_adaptation_gap_K": 42.5088,
+      "pressure_adaptation_ratio": 1.970867,
+      "chemical_barrier_difficulty": 1.0
+    },
+    {
+      "from_biome_id": "siloxane_dense_b04_mountain_ridge",
+      "to_biome_id": "siloxane_dense_b05_alpine_peak",
+      "shared_solvent": false,
+      "shared_polymer": false,
+      "thermal_adaptation_gap_K": 40.4843,
+      "pressure_adaptation_ratio": 0.56763,
+      "chemical_barrier_difficulty": 1.0
+    },
+    {
+      "from_biome_id": "siloxane_dense_b05_alpine_peak",
+      "to_biome_id": "siloxane_dense_b04_mountain_ridge",
+      "shared_solvent": false,
+      "shared_polymer": false,
+      "thermal_adaptation_gap_K": 40.4843,
+      "pressure_adaptation_ratio": 1.761712,
+      "chemical_barrier_difficulty": 1.0
+    },
+    {
+      "from_biome_id": "siloxane_dense_b05_alpine_peak",
+      "to_biome_id": "siloxane_dense_b06_upper_atm_canopy",
+      "shared_solvent": false,
+      "shared_polymer": false,
+      "thermal_adaptation_gap_K": 34.7088,
+      "pressure_adaptation_ratio": 0.355898,
+      "chemical_barrier_difficulty": 1.0
+    },
+    {
+      "from_biome_id": "siloxane_dense_b06_upper_atm_canopy",
+      "to_biome_id": "siloxane_dense_b05_alpine_peak",
+      "shared_solvent": false,
+      "shared_polymer": false,
+      "thermal_adaptation_gap_K": 34.7088,
+      "pressure_adaptation_ratio": 2.809796,
+      "chemical_barrier_difficulty": 1.0
+    },
+    {
+      "from_biome_id": "siloxane_dense_b01_deep_trench_basin",
+      "to_biome_id": "siloxane_dense_b03_mid_plateau",
+      "shared_solvent": true,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 56.1195,
+      "pressure_adaptation_ratio": 0.384333,
+      "chemical_barrier_difficulty": 0.132351
+    },
+    {
+      "from_biome_id": "siloxane_dense_b03_mid_plateau",
+      "to_biome_id": "siloxane_dense_b01_deep_trench_basin",
+      "shared_solvent": true,
+      "shared_polymer": true,
+      "thermal_adaptation_gap_K": 56.1195,
+      "pressure_adaptation_ratio": 2.601907,
+      "chemical_barrier_difficulty": 0.132351
+    },
+    {
+      "from_biome_id": "siloxane_dense_b04_mountain_ridge",
+      "to_biome_id": "siloxane_dense_b06_upper_atm_canopy",
+      "shared_solvent": false,
+      "shared_polymer": false,
+      "thermal_adaptation_gap_K": 75.1931,
+      "pressure_adaptation_ratio": 0.202018,
+      "chemical_barrier_difficulty": 1.0
+    },
+    {
+      "from_biome_id": "siloxane_dense_b06_upper_atm_canopy",
+      "to_biome_id": "siloxane_dense_b04_mountain_ridge",
+      "shared_solvent": false,
+      "shared_polymer": false,
+      "thermal_adaptation_gap_K": 75.1931,
+      "pressure_adaptation_ratio": 4.95005,
+      "chemical_barrier_difficulty": 1.0
+    }
+  ],
+  "realm_layers": {
+    "AIR": {
+      "cohesion_mode": "FIELD_MEMORY",
+      "coupling_to_physical": 0.015042,
+      "cross_level_bleed": 0.026822,
+      "energy_leak_budget": 0.801686,
+      "available_state_primitives": [
+        "GAS_AEROSOL"
+      ],
+      "allowed_exotic_primitive_ids": [],
+      "common_pools": [
+        {
+          "biome_id": "siloxane_dense_b01_deep_trench_basin",
+          "energy_leak_flux": 0.042444,
+          "pool_id": "siloxane_dense_b01_deep_trench_basin_ex_air",
+          "realm_level": "AIR",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        },
+        {
+          "biome_id": "siloxane_dense_b02_lowland_coast",
+          "energy_leak_flux": 0.04913,
+          "pool_id": "siloxane_dense_b02_lowland_coast_ex_air",
+          "realm_level": "AIR",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        },
+        {
+          "biome_id": "siloxane_dense_b03_mid_plateau",
+          "energy_leak_flux": 0.054647,
+          "pool_id": "siloxane_dense_b03_mid_plateau_ex_air",
+          "realm_level": "AIR",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        },
+        {
+          "biome_id": "siloxane_dense_b04_mountain_ridge",
+          "energy_leak_flux": 0.064554,
+          "pool_id": "siloxane_dense_b04_mountain_ridge_ex_air",
+          "realm_level": "AIR",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        },
+        {
+          "biome_id": "siloxane_dense_b05_alpine_peak",
+          "energy_leak_flux": 0.085591,
+          "pool_id": "siloxane_dense_b05_alpine_peak_ex_air",
+          "realm_level": "AIR",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        },
+        {
+          "biome_id": "siloxane_dense_b06_upper_atm_canopy",
+          "energy_leak_flux": 0.150702,
+          "pool_id": "siloxane_dense_b06_upper_atm_canopy_ex_air",
+          "realm_level": "AIR",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        }
+      ]
+    },
+    "LIQUID": {
+      "cohesion_mode": "FLUID_RESONANCE",
+      "coupling_to_physical": 0.019047,
+      "cross_level_bleed": 0.030637,
+      "energy_leak_budget": 0.930781,
+      "available_state_primitives": [
+        "LIQUID_METALLIC",
+        "LIQUID_NONPOLAR",
+        "LIQUID_POLAR"
+      ],
+      "allowed_exotic_primitive_ids": [],
+      "common_pools": [
+        {
+          "biome_id": "siloxane_dense_b01_deep_trench_basin",
+          "energy_leak_flux": 0.217854,
+          "pool_id": "siloxane_dense_b01_deep_trench_basin_ex_liquid",
+          "realm_level": "LIQUID",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        },
+        {
+          "biome_id": "siloxane_dense_b02_lowland_coast",
+          "energy_leak_flux": 0.179739,
+          "pool_id": "siloxane_dense_b02_lowland_coast_ex_liquid",
+          "realm_level": "LIQUID",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        },
+        {
+          "biome_id": "siloxane_dense_b03_mid_plateau",
+          "energy_leak_flux": 0.130734,
+          "pool_id": "siloxane_dense_b03_mid_plateau_ex_liquid",
+          "realm_level": "LIQUID",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        },
+        {
+          "biome_id": "siloxane_dense_b05_alpine_peak",
+          "energy_leak_flux": 0.130734,
+          "pool_id": "siloxane_dense_b05_alpine_peak_ex_liquid",
+          "realm_level": "LIQUID",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        }
+      ]
+    },
+    "SOLID": {
+      "cohesion_mode": "LATTICE_IMPRINT",
+      "coupling_to_physical": 0.016545,
+      "cross_level_bleed": 0.024367,
+      "energy_leak_budget": 0.703423,
+      "available_state_primitives": [
+        "SOLID_CRYSTAL"
+      ],
+      "allowed_exotic_primitive_ids": [],
+      "common_pools": [
+        {
+          "biome_id": "siloxane_dense_b01_deep_trench_basin",
+          "energy_leak_flux": 0.10527,
+          "pool_id": "siloxane_dense_b01_deep_trench_basin_ex_solid",
+          "realm_level": "SOLID",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        },
+        {
+          "biome_id": "siloxane_dense_b02_lowland_coast",
+          "energy_leak_flux": 0.07986,
+          "pool_id": "siloxane_dense_b02_lowland_coast_ex_solid",
+          "realm_level": "SOLID",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        },
+        {
+          "biome_id": "siloxane_dense_b03_mid_plateau",
+          "energy_leak_flux": 0.04719,
+          "pool_id": "siloxane_dense_b03_mid_plateau_ex_solid",
+          "realm_level": "SOLID",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        },
+        {
+          "biome_id": "siloxane_dense_b04_mountain_ridge",
+          "energy_leak_flux": 0.04719,
+          "pool_id": "siloxane_dense_b04_mountain_ridge_ex_solid",
+          "realm_level": "SOLID",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        },
+        {
+          "biome_id": "siloxane_dense_b05_alpine_peak",
+          "energy_leak_flux": 0.04719,
+          "pool_id": "siloxane_dense_b05_alpine_peak_ex_solid",
+          "realm_level": "SOLID",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        },
+        {
+          "biome_id": "siloxane_dense_b06_upper_atm_canopy",
+          "energy_leak_flux": 0.04719,
+          "pool_id": "siloxane_dense_b06_upper_atm_canopy_ex_solid",
+          "realm_level": "SOLID",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        }
+      ]
+    },
+    "PLASMA": {
+      "cohesion_mode": "IONIC_FILAMENT",
+      "coupling_to_physical": 0.020262,
+      "cross_level_bleed": 0.034928,
+      "energy_leak_budget": 0.409633,
+      "available_state_primitives": [
+        "FIELD_PLASMA_CONDENSATE"
+      ],
+      "allowed_exotic_primitive_ids": [],
+      "common_pools": [
+        {
+          "biome_id": "siloxane_dense_b06_upper_atm_canopy",
+          "energy_leak_flux": 0.198668,
+          "pool_id": "siloxane_dense_b06_upper_atm_canopy_ex_plasma",
+          "realm_level": "PLASMA",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        }
+      ]
+    },
+    "SUPERCRITICAL": {
+      "cohesion_mode": "PHASE_SUPERPOSITION",
+      "coupling_to_physical": 0.020306,
+      "cross_level_bleed": 0.035062,
+      "energy_leak_budget": 1.470759,
+      "available_state_primitives": [
+        "SUPERCRITICAL"
+      ],
+      "allowed_exotic_primitive_ids": [],
+      "common_pools": [
+        {
+          "biome_id": "siloxane_dense_b01_deep_trench_basin",
+          "energy_leak_flux": 0.513175,
+          "pool_id": "siloxane_dense_b01_deep_trench_basin_ex_sc",
+          "realm_level": "SUPERCRITICAL",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        },
+        {
+          "biome_id": "siloxane_dense_b02_lowland_coast",
+          "energy_leak_flux": 0.44965,
+          "pool_id": "siloxane_dense_b02_lowland_coast_ex_sc",
+          "realm_level": "SUPERCRITICAL",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        },
+        {
+          "biome_id": "siloxane_dense_b03_mid_plateau",
+          "energy_leak_flux": 0.367975,
+          "pool_id": "siloxane_dense_b03_mid_plateau_ex_sc",
+          "realm_level": "SUPERCRITICAL",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        }
+      ]
+    },
+    "COMPOUND": {
+      "cohesion_mode": "HYBRID_GEL_COUPLING",
+      "coupling_to_physical": 0.021396,
+      "cross_level_bleed": 0.03672,
+      "energy_leak_budget": 0.943067,
+      "available_state_primitives": [
+        "AEROSOL_GAS_PLASMA",
+        "COLLOID_SOLID_LIQUID",
+        "CRYSTAL_SOLVENT_GEL",
+        "MAGNETIC_FERROFLUID"
+      ],
+      "allowed_exotic_primitive_ids": [],
+      "common_pools": [
+        {
+          "biome_id": "siloxane_dense_b01_deep_trench_basin",
+          "energy_leak_flux": 0.152632,
+          "pool_id": "siloxane_dense_b01_deep_trench_basin_ex_compound",
+          "realm_level": "COMPOUND",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        },
+        {
+          "biome_id": "siloxane_dense_b02_lowland_coast",
+          "energy_leak_flux": 0.125131,
+          "pool_id": "siloxane_dense_b02_lowland_coast_ex_compound",
+          "realm_level": "COMPOUND",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        },
+        {
+          "biome_id": "siloxane_dense_b03_mid_plateau",
+          "energy_leak_flux": 0.098181,
+          "pool_id": "siloxane_dense_b03_mid_plateau_ex_compound",
+          "realm_level": "COMPOUND",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        },
+        {
+          "biome_id": "siloxane_dense_b04_mountain_ridge",
+          "energy_leak_flux": 0.069439,
+          "pool_id": "siloxane_dense_b04_mountain_ridge_ex_compound",
+          "realm_level": "COMPOUND",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        },
+        {
+          "biome_id": "siloxane_dense_b05_alpine_peak",
+          "energy_leak_flux": 0.108605,
+          "pool_id": "siloxane_dense_b05_alpine_peak_ex_compound",
+          "realm_level": "COMPOUND",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        },
+        {
+          "biome_id": "siloxane_dense_b06_upper_atm_canopy",
+          "energy_leak_flux": 0.115735,
+          "pool_id": "siloxane_dense_b06_upper_atm_canopy_ex_compound",
+          "realm_level": "COMPOUND",
+          "trace_catalysts": [
+            "Al",
+            "C",
+            "CO2",
+            "Fe"
+          ]
+        }
+      ]
+    }
+  },
+  "emergent_params": {
+    "biome_count": 6,
+    "distinct_polymers": [
+      "SILOXANE_POLYMER"
+    ],
+    "distinct_solvents": [
+      "CO2",
+      "H2SO4"
+    ],
+    "module0_fallback_active": false,
+    "nudge_cap_reached": false,
+    "nudge_iterations": 0,
+    "sterile_world_passthrough": false,
+    "total_viable_backbone_pairs": 4,
+    "unique_pocket_recipe_count": 4
+  }
+}

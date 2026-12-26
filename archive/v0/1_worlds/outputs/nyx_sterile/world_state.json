@@ -1,0 +1,495 @@
+{
+  "schema_version": "1.0",
+  "world_id": "nyx_sterile",
+  "seed": 999,
+  "world_viability": "STERILE_WORLD",
+  "module0_fallback_active": false,
+  "planetary_globals": {
+    "gravity_g": 0.453515,
+    "escape_velocity_factor": 0.436436,
+    "base_surface_pressure_atm": 1e-06,
+    "magnetosphere_strength": 0.001265,
+    "radiative_eq_temp_K": 52.1259,
+    "axial_tilt_deg": 0.5,
+    "rotation_hours": 480.0,
+    "orbital_au": 12.0
+  },
+  "biomes": [
+    {
+      "biome_id": "nyx_sterile_b01_deep_trench_basin",
+      "relief_archetype": "DEEP_TRENCH_BASIN",
+      "coordinates": {
+        "lat_deg": -22.026,
+        "lon_deg": 167.0836,
+        "elevation_m": -4944.76
+      },
+      "microclimate": {
+        "local_pressure_atm": 3.64e-06,
+        "day_length_hours": 239.7303,
+        "night_length_hours": 240.2697,
+        "temp_day_peak_K": 185.5378,
+        "temp_night_min_K": 1.0,
+        "temp_seasonal_swing_K": 0.5,
+        "mountain_shadow_factor": 0.710405,
+        "uv_shielding_factor": 0.390915,
+        "cloud_condensation_index": 0.0
+      },
+      "cycle_driver": {
+        "dominant_mechanism": "ELECTROMAGNETIC",
+        "tidal_amplitude": 0.0,
+        "thermal_swing_amplitude": 1.393802,
+        "geothermal_pulse": 0.0,
+        "em_pulse_flux": 3.0,
+        "cycle_frequency_hz_norm": 0.325,
+        "energy_ceiling": 1.54845,
+        "stability_index": 0.109178
+      },
+      "terrain_physics": {
+        "erosion_rate": 0.0,
+        "wind_shear": 0.0,
+        "dominant_surface_fluid_density": 0.0,
+        "spire_formation_index": 0.18963
+      },
+      "solvent_pools": [
+        {
+          "element_id": "He",
+          "phase_window": "CONTINUOUS",
+          "raw_phase": "GAS",
+          "state_primitive_id": "GAS_AEROSOL",
+          "pool_abundance": 0.96,
+          "special_flags": [
+            "superfluid_lambda_K"
+          ],
+          "visual_baseline_ref": "CLOUD_VAPOR"
+        }
+      ],
+      "common_exotic_pools": [
+        {
+          "pool_id": "nyx_sterile_b01_deep_trench_basin_ex_liquid",
+          "realm_level": "LIQUID",
+          "energy_leak_flux": 0.0,
+          "trace_catalysts": [
+            "He",
+            "Ne"
+          ]
+        },
+        {
+          "pool_id": "nyx_sterile_b01_deep_trench_basin_ex_plasma",
+          "realm_level": "PLASMA",
+          "energy_leak_flux": 1.8,
+          "trace_catalysts": [
+            "He",
+            "Ne"
+          ]
+        },
+        {
+          "pool_id": "nyx_sterile_b01_deep_trench_basin_ex_solid",
+          "realm_level": "SOLID",
+          "energy_leak_flux": 0.0,
+          "trace_catalysts": [
+            "He",
+            "Ne"
+          ]
+        }
+      ],
+      "chemical_viability_precheck": {
+        "viable_backbone_count": 0,
+        "top_backbone_hint": "NONE"
+      },
+      "emergent_params": {
+        "basin_trapping_factor": 1.0,
+        "pool_count": 1
+      }
+    },
+    {
+      "biome_id": "nyx_sterile_b02_lowland_coast",
+      "relief_archetype": "LOWLAND_COAST",
+      "coordinates": {
+        "lat_deg": 10.3101,
+        "lon_deg": -128.4188,
+        "elevation_m": 213.63
+      },
+      "microclimate": {
+        "local_pressure_atm": 9.5e-07,
+        "day_length_hours": 240.1213,
+        "night_length_hours": 239.8787,
+        "temp_day_peak_K": 263.8018,
+        "temp_night_min_K": 1.0,
+        "temp_seasonal_swing_K": 0.5,
+        "mountain_shadow_factor": 0.32307,
+        "uv_shielding_factor": 0.177879,
+        "cloud_condensation_index": 0.0
+      },
+      "cycle_driver": {
+        "dominant_mechanism": "ELECTROMAGNETIC",
+        "tidal_amplitude": 0.0,
+        "thermal_swing_amplitude": 1.395641,
+        "geothermal_pulse": 0.0,
+        "em_pulse_flux": 3.0,
+        "cycle_frequency_hz_norm": 0.325,
+        "energy_ceiling": 1.54891,
+        "stability_index": 0.094653
+      },
+      "terrain_physics": {
+        "erosion_rate": 0.0,
+        "wind_shear": 0.0,
+        "dominant_surface_fluid_density": 0.0,
+        "spire_formation_index": 0.245376
+      },
+      "solvent_pools": [
+        {
+          "element_id": "He",
+          "phase_window": "CONTINUOUS",
+          "raw_phase": "GAS",
+          "state_primitive_id": "GAS_AEROSOL",
+          "pool_abundance": 0.872,
+          "special_flags": [
+            "superfluid_lambda_K"
+          ],
+          "visual_baseline_ref": "CLOUD_VAPOR"
+        }
+      ],
+      "common_exotic_pools": [
+        {
+          "pool_id": "nyx_sterile_b02_lowland_coast_ex_plasma",
+          "realm_level": "PLASMA",
+          "energy_leak_flux": 1.8,
+          "trace_catalysts": [
+            "He",
+            "Ne"
+          ]
+        },
+        {
+          "pool_id": "nyx_sterile_b02_lowland_coast_ex_solid",
+          "realm_level": "SOLID",
+          "energy_leak_flux": 0.0,
+          "trace_catalysts": [
+            "He",
+            "Ne"
+          ]
+        }
+      ],
+      "chemical_viability_precheck": {
+        "viable_backbone_count": 0,
+        "top_backbone_hint": "NONE"
+      },
+      "emergent_params": {
+        "basin_trapping_factor": 0.45,
+        "pool_count": 1
+      }
+    },
+    {
+      "biome_id": "nyx_sterile_b03_mid_plateau",
+      "relief_archetype": "MID_PLATEAU",
+      "coordinates": {
+        "lat_deg": 26.1023,
+        "lon_deg": -62.2408,
+        "elevation_m": 1306.51
+      },
+      "microclimate": {
+        "local_pressure_atm": 7.1e-07,
+        "day_length_hours": 240.3266,
+        "night_length_hours": 239.6734,
+        "temp_day_peak_K": 280.4126,
+        "temp_night_min_K": 1.0,
+        "temp_seasonal_swing_K": 0.5,
+        "mountain_shadow_factor": 0.13302,
+        "uv_shielding_factor": 0.073351,
+        "cloud_condensation_index": 0.0
+      },
+      "cycle_driver": {
+        "dominant_mechanism": "ELECTROMAGNETIC",
+        "tidal_amplitude": 0.0,
+        "thermal_swing_amplitude": 1.395899,
+        "geothermal_pulse": 0.0,
+        "em_pulse_flux": 3.0,
+        "cycle_frequency_hz_norm": 0.325,
+        "energy_ceiling": 1.548975,
+        "stability_index": 0.087526
+      },
+      "terrain_physics": {
+        "erosion_rate": 0.0,
+        "wind_shear": 0.0,
+        "dominant_surface_fluid_density": 0.0,
+        "spire_formation_index": 0.259835
+      },
+      "solvent_pools": [
+        {
+          "element_id": "He",
+          "phase_window": "CONTINUOUS",
+          "raw_phase": "GAS",
+          "state_primitive_id": "GAS_AEROSOL",
+          "pool_abundance": 0.816,
+          "special_flags": [
+            "superfluid_lambda_K"
+          ],
+          "visual_baseline_ref": "CLOUD_VAPOR"
+        }
+      ],
+      "common_exotic_pools": [
+        {
+          "pool_id": "nyx_sterile_b03_mid_plateau_ex_plasma",
+          "realm_level": "PLASMA",
+          "energy_leak_flux": 1.8,
+          "trace_catalysts": [
+            "He",
+            "Ne"
+          ]
+        },
+        {
+          "pool_id": "nyx_sterile_b03_mid_plateau_ex_solid",
+          "realm_level": "SOLID",
+          "energy_leak_flux": 0.0,
+          "trace_catalysts": [
+            "He",
+            "Ne"
+          ]
+        }
+      ],
+      "chemical_viability_precheck": {
+        "viable_backbone_count": 0,
+        "top_backbone_hint": "NONE"
+      },
+      "emergent_params": {
+        "basin_trapping_factor": 0.1,
+        "pool_count": 1
+      }
+    },
+    {
+      "biome_id": "nyx_sterile_b04_mountain_ridge",
+      "relief_archetype": "MOUNTAIN_RIDGE",
+      "coordinates": {
+        "lat_deg": 48.7742,
+        "lon_deg": -11.7774,
+        "elevation_m": 4499.89
+      },
+      "microclimate": {
+        "local_pressure_atm": 3.1e-07,
+        "day_length_hours": 240.7608,
+        "night_length_hours": 239.2392,
+        "temp_day_peak_K": 286.7489,
+        "temp_night_min_K": 1.0,
+        "temp_seasonal_swing_K": 0.5,
+        "mountain_shadow_factor": 0.040404,
+        "uv_shielding_factor": 0.022412,
+        "cloud_condensation_index": 0.0
+      },
+      "cycle_driver": {
+        "dominant_mechanism": "ELECTROMAGNETIC",
+        "tidal_amplitude": 0.0,
+        "thermal_swing_amplitude": 1.39599,
+        "geothermal_pulse": 0.0,
+        "em_pulse_flux": 3.0,
+        "cycle_frequency_hz_norm": 0.325,
+        "energy_ceiling": 1.548997,
+        "stability_index": 0.084053
+      },
+      "terrain_physics": {
+        "erosion_rate": 0.0,
+        "wind_shear": 0.0,
+        "dominant_surface_fluid_density": 0.0,
+        "spire_formation_index": 0.302084
+      },
+      "solvent_pools": [
+        {
+          "element_id": "He",
+          "phase_window": "CONTINUOUS",
+          "raw_phase": "GAS",
+          "state_primitive_id": "GAS_AEROSOL",
+          "pool_abundance": 0.816,
+          "special_flags": [
+            "superfluid_lambda_K"
+          ],
+          "visual_baseline_ref": "CLOUD_VAPOR"
+        }
+      ],
+      "common_exotic_pools": [
+        {
+          "pool_id": "nyx_sterile_b04_mountain_ridge_ex_plasma",
+          "realm_level": "PLASMA",
+          "energy_leak_flux": 1.8,
+          "trace_catalysts": [
+            "He",
+            "Ne"
+          ]
+        },
+        {
+          "pool_id": "nyx_sterile_b04_mountain_ridge_ex_solid",
+          "realm_level": "SOLID",
+          "energy_leak_flux": 0.0,
+          "trace_catalysts": [
+            "He",
+            "Ne"
+          ]
+        }
+      ],
+      "chemical_viability_precheck": {
+        "viable_backbone_count": 0,
+        "top_backbone_hint": "NONE"
+      },
+      "emergent_params": {
+        "basin_trapping_factor": 0.1,
+        "pool_count": 1
+      }
+    },
+    {
+      "biome_id": "nyx_sterile_b05_alpine_peak",
+      "relief_archetype": "ALPINE_PEAK",
+      "coordinates": {
+        "lat_deg": 61.9579,
+        "lon_deg": 50.3317,
+        "elevation_m": 8273.32
+      },
+      "microclimate": {
+        "local_pressure_atm": 1.2e-07,
+        "day_length_hours": 241.2516,
+        "night_length_hours": 238.7484,
+        "temp_day_peak_K": 287.1452,
+        "temp_night_min_K": 1.0,
+        "temp_seasonal_swing_K": 0.517,
+        "mountain_shadow_factor": 0.018933,
+        "uv_shielding_factor": 0.010603,
+        "cloud_condensation_index": 0.0
+      },
+      "cycle_driver": {
+        "dominant_mechanism": "ELECTROMAGNETIC",
+        "tidal_amplitude": 0.0,
+        "thermal_swing_amplitude": 1.396025,
+        "geothermal_pulse": 0.0,
+        "em_pulse_flux": 3.0,
+        "cycle_frequency_hz_norm": 0.325,
+        "energy_ceiling": 1.549006,
+        "stability_index": 0.083248
+      },
+      "terrain_physics": {
+        "erosion_rate": 0.0,
+        "wind_shear": 0.0,
+        "dominant_surface_fluid_density": 0.0,
+        "spire_formation_index": 0.352006
+      },
+      "solvent_pools": [
+        {
+          "element_id": "He",
+          "phase_window": "CONTINUOUS",
+          "raw_phase": "GAS",
+          "state_primitive_id": "GAS_AEROSOL",
+          "pool_abundance": 0.816,
+          "special_flags": [
+            "superfluid_lambda_K"
+          ],
+          "visual_baseline_ref": "CLOUD_VAPOR"
+        }
+      ],
+      "common_exotic_pools": [
+        {
+          "pool_id": "nyx_sterile_b05_alpine_peak_ex_plasma",
+          "realm_level": "PLASMA",
+          "energy_leak_flux": 1.8,
+          "trace_catalysts": [
+            "He",
+            "Ne"
+          ]
+        },
+        {
+          "pool_id": "nyx_sterile_b05_alpine_peak_ex_solid",
+          "realm_level": "SOLID",
+          "energy_leak_flux": 0.0,
+          "trace_catalysts": [
+            "He",
+            "Ne"
+          ]
+        }
+      ],
+      "chemical_viability_precheck": {
+        "viable_backbone_count": 0,
+        "top_backbone_hint": "NONE"
+      },
+      "emergent_params": {
+        "basin_trapping_factor": 0.1,
+        "pool_count": 1
+      }
+    },
+    {
+      "biome_id": "nyx_sterile_b06_upper_atm_canopy",
+      "relief_archetype": "UPPER_ATM_CANOPY",
+      "coordinates": {
+        "lat_deg": 6.4088,
+        "lon_deg": 99.7292,
+        "elevation_m": 14311.04
+      },
+      "microclimate": {
+        "local_pressure_atm": 2e-08,
+        "day_length_hours": 240.0749,
+        "night_length_hours": 239.9251,
+        "temp_day_peak_K": 292.0906,
+        "temp_night_min_K": 1.0,
+        "temp_seasonal_swing_K": 0.5,
+        "mountain_shadow_factor": 0.0,
+        "uv_shielding_factor": 0.00019,
+        "cloud_condensation_index": 0.0
+      },
+      "cycle_driver": {
+        "dominant_mechanism": "ELECTROMAGNETIC",
+        "tidal_amplitude": 0.0,
+        "thermal_swing_amplitude": 1.396063,
+        "geothermal_pulse": 0.0,
+        "em_pulse_flux": 3.0,
+        "cycle_frequency_hz_norm": 0.325,
+        "energy_ceiling": 1.549016,
+        "stability_index": 0.082538
+      },
+      "terrain_physics": {
+        "erosion_rate": 0.0,
+        "wind_shear": 0.0,
+        "dominant_surface_fluid_density": 0.0,
+        "spire_formation_index": 0.431885
+      },
+      "solvent_pools": [
+        {
+          "element_id": "He",
+          "phase_window": "CONTINUOUS",
+          "raw_phase": "GAS",
+          "state_primitive_id": "GAS_AEROSOL",
+          "pool_abundance": 0.816,
+          "special_flags": [
+            "superfluid_lambda_K"
+          ],
+          "visual_baseline_ref": "CLOUD_VAPOR"
+        }
+      ],
+      "common_exotic_pools": [
+        {
+          "pool_id": "nyx_sterile_b06_upper_atm_canopy_ex_plasma",
+          "realm_level": "PLASMA",
+          "energy_leak_flux": 1.8,
+          "trace_catalysts": [
+            "He",
+            "Ne"
+          ]
+        },
+        {
+          "pool_id": "nyx_sterile_b06_upper_atm_canopy_ex_solid",
+          "realm_level": "SOLID",
+          "energy_leak_flux": 0.0,
+          "trace_catalysts": [
+            "He",
+            "Ne"
+          ]
+        }
+      ],
+      "chemical_viability_precheck": {
+        "viable_backbone_count": 0,
+        "top_backbone_hint": "NONE"
+      },
+      "emergent_params": {
+        "basin_trapping_factor": 0.1,
+        "pool_count": 1
+      }
+    }
+  ],
+  "emergent_params": {
+    "nudge_iterations": 0,
+    "nudge_cap_reached": false,
+    "biome_count": 6
+  }
+}

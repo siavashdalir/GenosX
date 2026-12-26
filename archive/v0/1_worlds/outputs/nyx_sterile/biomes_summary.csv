@@ -1,0 +1,7 @@
+world_id,biome_id,relief_archetype,lat_deg,lon_deg,elevation_m,local_pressure_atm,temp_night_min_K,temp_day_peak_K,day_length_hours,mountain_shadow_factor,dominant_cycle_mechanism,cycle_frequency_hz_norm,energy_ceiling,stability_index,viable_backbone_count
+nyx_sterile,nyx_sterile_b01_deep_trench_basin,DEEP_TRENCH_BASIN,-22.026,167.0836,-4944.76,3.64e-06,1.0,185.5378,239.7303,0.710405,ELECTROMAGNETIC,0.325,1.54845,0.109178,0
+nyx_sterile,nyx_sterile_b02_lowland_coast,LOWLAND_COAST,10.3101,-128.4188,213.63,9.5e-07,1.0,263.8018,240.1213,0.32307,ELECTROMAGNETIC,0.325,1.54891,0.094653,0
+nyx_sterile,nyx_sterile_b03_mid_plateau,MID_PLATEAU,26.1023,-62.2408,1306.51,7.1e-07,1.0,280.4126,240.3266,0.13302,ELECTROMAGNETIC,0.325,1.548975,0.087526,0
+nyx_sterile,nyx_sterile_b04_mountain_ridge,MOUNTAIN_RIDGE,48.7742,-11.7774,4499.89,3.1e-07,1.0,286.7489,240.7608,0.040404,ELECTROMAGNETIC,0.325,1.548997,0.084053,0
+nyx_sterile,nyx_sterile_b05_alpine_peak,ALPINE_PEAK,61.9579,50.3317,8273.32,1.2e-07,1.0,287.1452,241.2516,0.018933,ELECTROMAGNETIC,0.325,1.549006,0.083248,0
+nyx_sterile,nyx_sterile_b06_upper_atm_canopy,UPPER_ATM_CANOPY,6.4088,99.7292,14311.04,2e-08,1.0,292.0906,240.0749,0.0,ELECTROMAGNETIC,0.325,1.549016,0.082538,0

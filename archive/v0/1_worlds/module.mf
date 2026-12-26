@@ -1,0 +1,10 @@
+module: 1_worlds
+name: World Generation
+archive: v0
+status: historical baseline only; do not treat as the pending three-model rebuild
+code: code/module1_world_engine; code/module1_scenarios.py
+inputs: Module 0 registry data and scenario definitions.
+outputs: outputs/<world_id>/world_state.json, biomes_summary.csv, biome_adjacency.csv, unique_pockets.csv.
+worlds: boron_nitrogen, cryogenic_silane, earth_prime, nyx_sterile, siloxane_dense, sulfur_chain.
+integration: Module 0 is consumed through module1_world_engine/m0_adapter.py.
+tests: code/tests (historical regression suite; not part of current CI).

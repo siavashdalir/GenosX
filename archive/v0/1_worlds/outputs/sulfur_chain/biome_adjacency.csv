@@ -1,0 +1,15 @@
+world_id,from_biome_id,to_biome_id,elevation_delta_m,temp_delta_K,pressure_delta_atm,barrier_difficulty_norm,migration_corridor_type
+sulfur_chain,sulfur_chain_b01_deep_trench_basin,sulfur_chain_b02_lowland_coast,5021.93,-47.8179,-3.8286786,0.321319,STEEP_OROGENIC_PASS
+sulfur_chain,sulfur_chain_b02_lowland_coast,sulfur_chain_b01_deep_trench_basin,-5021.93,47.8179,3.8286786,0.321319,STEEP_OROGENIC_PASS
+sulfur_chain,sulfur_chain_b02_lowland_coast,sulfur_chain_b03_mid_plateau,1310.53,-17.3597,-0.6135483,0.095241,COASTAL_GRADIENT
+sulfur_chain,sulfur_chain_b03_mid_plateau,sulfur_chain_b02_lowland_coast,-1310.53,17.3597,0.6135483,0.095241,COASTAL_GRADIENT
+sulfur_chain,sulfur_chain_b03_mid_plateau,sulfur_chain_b04_mountain_ridge,3809.11,-35.6746,-1.2372179,0.242331,STEEP_OROGENIC_PASS
+sulfur_chain,sulfur_chain_b04_mountain_ridge,sulfur_chain_b03_mid_plateau,-3809.11,35.6746,1.2372179,0.242331,STEEP_OROGENIC_PASS
+sulfur_chain,sulfur_chain_b04_mountain_ridge,sulfur_chain_b05_alpine_peak,3682.87,-40.5142,-0.68826243,0.248351,STEEP_OROGENIC_PASS
+sulfur_chain,sulfur_chain_b05_alpine_peak,sulfur_chain_b04_mountain_ridge,-3682.87,40.5142,0.68826243,0.248351,STEEP_OROGENIC_PASS
+sulfur_chain,sulfur_chain_b05_alpine_peak,sulfur_chain_b06_upper_atm_canopy,6669.31,-46.2658,-0.59769121,0.386502,AERIAL_UPDRAFT
+sulfur_chain,sulfur_chain_b06_upper_atm_canopy,sulfur_chain_b05_alpine_peak,-6669.31,46.2658,0.59769121,0.386502,AERIAL_UPDRAFT
+sulfur_chain,sulfur_chain_b01_deep_trench_basin,sulfur_chain_b03_mid_plateau,6332.46,-65.1777,-4.4422269,0.416561,STEEP_OROGENIC_PASS
+sulfur_chain,sulfur_chain_b03_mid_plateau,sulfur_chain_b01_deep_trench_basin,-6332.46,65.1777,4.4422269,0.416561,STEEP_OROGENIC_PASS
+sulfur_chain,sulfur_chain_b04_mountain_ridge,sulfur_chain_b06_upper_atm_canopy,10352.18,-86.78,-1.28595363,0.634852,AERIAL_UPDRAFT
+sulfur_chain,sulfur_chain_b06_upper_atm_canopy,sulfur_chain_b04_mountain_ridge,-10352.18,86.78,1.28595363,0.634852,AERIAL_UPDRAFT

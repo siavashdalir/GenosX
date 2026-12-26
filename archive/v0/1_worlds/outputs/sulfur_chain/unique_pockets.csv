@@ -1,0 +1,5 @@
+world_id,pocket_id,biome_id,realm_level_hint,local_temp_K,local_pressure_atm,em_flux,trace_elements_pipe,habitat_geometry_hint,isolation_shield_score
+sulfur_chain,sulfur_chain_pocket_001,sulfur_chain_b01_deep_trench_basin,LIQUID,384.7139,9.15375731,0.154366,Al|C|CO2|Fe,SHIELDED_BASIN_CAVE,0.786388
+sulfur_chain,sulfur_chain_pocket_002,sulfur_chain_b02_lowland_coast,COMPOUND,351.1589,4.36790906,0.186895,Al|C|CO2|Fe,TIDAL_GEODE_POOL,0.486495
+sulfur_chain,sulfur_chain_pocket_003,sulfur_chain_b03_mid_plateau,SOLID,329.6506,3.0248179,0.210524,Al|C|CO2|Fe,SUBSURFACE_GEODE,0.293485
+sulfur_chain,sulfur_chain_pocket_004,sulfur_chain_b04_mountain_ridge,SOLID,306.8031,1.7257391,0.224333,Al|C|CO2|Fe,MAGNETIC_VENT,0.241055

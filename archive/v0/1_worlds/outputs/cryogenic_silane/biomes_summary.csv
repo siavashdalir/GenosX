@@ -1,0 +1,7 @@
+world_id,biome_id,relief_archetype,lat_deg,lon_deg,elevation_m,local_pressure_atm,temp_night_min_K,temp_day_peak_K,day_length_hours,mountain_shadow_factor,dominant_cycle_mechanism,cycle_frequency_hz_norm,energy_ceiling,stability_index,viable_backbone_count
+cryogenic_silane,cryogenic_silane_b01_deep_trench_basin,DEEP_TRENCH_BASIN,-10.7214,-177.4441,-4432.61,0.80947243,130.6637,162.3168,17.6563,0.77369,THERMAL,0.453187,0.279175,0.803672,1
+cryogenic_silane,cryogenic_silane_b02_lowland_coast,LOWLAND_COAST,9.1237,-110.4169,-4.18,0.45024922,110.8068,171.4561,18.2915,0.362395,THERMAL,0.512403,0.414269,0.700848,1
+cryogenic_silane,cryogenic_silane_b03_mid_plateau,MID_PLATEAU,35.3126,-73.9718,2022.34,0.34425142,96.1201,179.2509,19.2884,0.104077,THERMAL,0.551716,0.508183,0.629128,1
+cryogenic_silane,cryogenic_silane_b04_mountain_ridge,MOUNTAIN_RIDGE,48.3492,-7.8066,4138.57,0.26009851,84.5829,181.8849,20.0515,0.045063,THERMAL,0.583185,0.534445,0.591722,0
+cryogenic_silane,cryogenic_silane_b05_alpine_peak,ALPINE_PEAK,62.492,46.276,7416.06,0.16849908,68.2197,183.4242,21.5414,0.016021,THERMAL,0.624297,0.623521,0.555348,0
+cryogenic_silane,cryogenic_silane_b06_upper_atm_canopy,UPPER_ATM_CANOPY,4.7349,97.7444,14795.23,0.06340225,55.7193,199.5175,18.1503,0.0,THERMAL,0.647097,0.694013,0.528563,0

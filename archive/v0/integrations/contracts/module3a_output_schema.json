@@ -1,0 +1,208 @@
+{
+  "contract_name": "module3_evolution_and_creature_catalog_outputs",
+  "schema_version": "1.1",
+  "output_location": "outputs/module3_revised/<world_id>/",
+  "server_batch_targets": {
+    "world_realm_pairs_in_supplied_batch": 6,
+    "world_lower_level_creature_species_per_viable_world": {
+      "minimum": 350,
+      "maximum": 500
+    },
+    "world_apex_creature_species_per_viable_world": {
+      "minimum": 15,
+      "maximum": 20
+    },
+    "realm_non_unique_creature_types_per_world_realm_pair": 50,
+    "realm_unique_creature_identities_server_wide": 2000,
+    "realm_unique_free_player_capacity": 1500,
+    "realm_unique_premium_player_capacity": 2000,
+    "world_companion_profiles_actual": 1130,
+    "endosymbiosis_profiles_actual": 3430
+  },
+  "files": {
+    "ecosystem_snapshot.json": {
+      "format": "JSON object",
+      "required_root_fields": [
+        "schema_version",
+        "world_id",
+        "bias_mode",
+        "generations_run",
+        "maturity_status",
+        "species_genes",
+        "non_unique_realm_entities",
+        "unique_realm_entities",
+        "world_creatures",
+        "realm_non_unique_creatures",
+        "endosymbiosis_profiles",
+        "trophic_lineage_edges",
+        "emergent_params"
+      ]
+    },
+    "species_registry.csv": {
+      "format": "CSV",
+      "columns_in_order": [
+        "world_id",
+        "species_id",
+        "home_biome_id",
+        "adapted_biomes_pipe",
+        "polymer_id",
+        "solvent_id",
+        "complexity_tier",
+        "trophic_role",
+        "locomotion_mode",
+        "symmetry_hint",
+        "composite_purity",
+        "tech_capable_flag",
+        "passive_domains_pipe"
+      ]
+    },
+    "realm_entities_registry.csv": {
+      "format": "CSV",
+      "meaning": "Realm-layer ecological/environmental entities; not the player-facing repeatable creature catalogue.",
+      "columns_in_order": [
+        "world_id",
+        "entity_id",
+        "family_id",
+        "realm_level",
+        "purity_score",
+        "bleed_affinity",
+        "primary_primitive_id"
+      ]
+    },
+    "unique_entities_registry.csv": {
+      "format": "CSV",
+      "meaning": "One-of-one realm creature identities. Each unique_id has one global instance and a single-owner acquisition lock.",
+      "columns_in_order": [
+        "world_id",
+        "unique_id",
+        "solvent_id",
+        "pocket_id",
+        "biome_id",
+        "realm_level",
+        "recipe_hash",
+        "primary_exotic_primitive_id",
+        "mini_biome_archetype",
+        "capture_chain_pipe",
+        "instance_niche_id",
+        "power_score",
+        "rarity_tier",
+        "ability_signature",
+        "adoption_policy",
+        "single_owner_lock"
+      ]
+    },
+    "world_creatures_registry.csv": {
+      "format": "CSV",
+      "meaning": "Procedurally generated physical-world creature designs, separate from the evolved seed lineages in species_registry.csv.",
+      "columns_in_order": [
+        "world_id",
+        "creature_id",
+        "source_lineage_id",
+        "home_biome_id",
+        "polymer_id",
+        "solvent_id",
+        "creature_category",
+        "creature_tier",
+        "trophic_role",
+        "rarity",
+        "encounter_probability_per_1000",
+        "population_estimate",
+        "mass_kg",
+        "locomotion_mode",
+        "adoptable",
+        "endosymbiosis_affinity"
+      ]
+    },
+    "realm_non_unique_creatures_registry.csv": {
+      "format": "CSV",
+      "meaning": "Repeatable realm creature types; instances and abilities may be acquired by multiple players.",
+      "columns_in_order": [
+        "world_id",
+        "realm_creature_id",
+        "family_id",
+        "realm_layer",
+        "power_tier",
+        "power_score",
+        "rarity",
+        "encounter_weight",
+        "repeatable",
+        "one_of_one",
+        "ability_acquisition_policy",
+        "adoption_eligible",
+        "primary_exotic_primitive_id"
+      ]
+    },
+    "companion_endosymbiosis_profiles.json": {
+      "format": "JSON object",
+      "meaning": "Derived active, passive, and autonomous companion functions for eligible world and realm creatures. Offline behavior is bounded by simulation ticks; host player species remain physical-world species."
+    },
+    "trophic_lineage_edges.csv": {
+      "format": "CSV",
+      "columns_in_order": [
+        "world_id",
+        "generation",
+        "interaction_mode",
+        "initiator_id",
+        "target_id",
+        "outcome",
+        "inherited_node_or_ability",
+        "purity_delta"
+      ]
+    }
+  },
+  "join_rules": {
+    "world": "world_id",
+    "biome": [
+      "world_id",
+      "biome_id"
+    ],
+    "species": [
+      "world_id",
+      "species_id"
+    ],
+    "world_creature": [
+      "world_id",
+      "creature_id"
+    ],
+    "realm_non_unique_creature": [
+      "world_id",
+      "realm_creature_id"
+    ],
+    "realm_unique_identity": [
+      "world_id",
+      "unique_id"
+    ],
+    "unique_pocket_template": [
+      "world_id",
+      "solvent_id",
+      "pocket_id"
+    ]
+  },
+  "constraints": {
+    "max_active_organ_nodes_per_species": 24,
+    "emergent_params_max_depth": 4,
+    "emergent_params_max_bytes": 8192,
+    "non_finite_numbers": "rejected",
+    "sterile_world_physical_species": "empty",
+    "sterile_world_physical_creature_catalogue": "empty",
+    "unique_realm_identity_instances": 1,
+    "unique_realm_ownership": "single_owner_global_lock",
+    "realm_non_unique_repeatability": "unlimited_instances_per_type",
+    "player_species_category": "PHYSICAL_WORLD_SPECIES",
+    "realm_player_species": false,
+    "companion_offline_simulation": "bounded_tick_simulation"
+  },
+  "execution_notes": {
+    "max_generations_configured": 96,
+    "generations_actual": {
+      "boron_nitrogen": 12,
+      "cryogenic_silane": 8,
+      "earth_prime": 13,
+      "nyx_sterile": 0,
+      "siloxane_dense": 17,
+      "sulfur_chain": 16
+    },
+    "module0_integration": "standalone_contract_fallback_used_live_module0_registry_not_supplied",
+    "realm_unique_layer_inheritance": "all generated unique identities inherit COMPOUND from the supplied unique-solvent templates; repeatable realm creatures distribute across all six realm layers"
+  }
+}

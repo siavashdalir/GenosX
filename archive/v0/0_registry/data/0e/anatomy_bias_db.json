@@ -1,0 +1,223 @@
+{
+  "schema_version": "0E.1.0",
+  "universal_functional_nodes": [
+    "CORE_CHASSIS",
+    "LOCOMOTION_APPENDAGE",
+    "SENSORY_CLUSTER",
+    "HARVESTER_MANIPULATOR",
+    "METABOLIC_ENGINE",
+    "EXOTIC_CONDUIT"
+  ],
+  "shrinkwrap_hero_archetypes": {
+    "Humanoid": {
+      "symmetry_mode": "BILATERAL",
+      "preferred_limb_pairs": 2,
+      "upright_spine_bias": 0.92,
+      "cranial_elevation_ratio": 0.88,
+      "default_gait_key": "BIPED_ALTERNATING",
+      "emergent_params": { "clavicle_shoulder_span_ratio": 0.28, "supports_module7_tailoring": true }
+    },
+    "Quadruped_Mammal": {
+      "symmetry_mode": "BILATERAL",
+      "preferred_limb_pairs": 2,
+      "upright_spine_bias": 0.15,
+      "cranial_elevation_ratio": 0.62,
+      "default_gait_key": "QUADRUPED_TROT",
+      "emergent_params": { "scapula_swing_weight": 0.75, "supports_tail_counterbalance": true }
+    },
+    "Avian": {
+      "symmetry_mode": "BILATERAL",
+      "preferred_limb_pairs": 2,
+      "upright_spine_bias": 0.45,
+      "cranial_elevation_ratio": 0.78,
+      "default_gait_key": "WING_STROKE_AND_HOP",
+      "emergent_params": { "keel_sternum_lift_anchor": true, "hollow_bone_mass_factor": 0.65 }
+    },
+    "Cetacean": {
+      "symmetry_mode": "BILATERAL",
+      "preferred_limb_pairs": 1,
+      "upright_spine_bias": 0.05,
+      "cranial_elevation_ratio": 0.50,
+      "default_gait_key": "FLUKED_UNDULATION",
+      "emergent_params": { "dorsoventral_spine_wave": true, "streamline_fusiform_target": 0.94 }
+    },
+    "Arthropod": {
+      "symmetry_mode": "BILATERAL",
+      "preferred_limb_pairs": 3,
+      "upright_spine_bias": 0.10,
+      "cranial_elevation_ratio": 0.42,
+      "default_gait_key": "HEXAPOD_TRIPOD",
+      "emergent_params": { "segmented_exoskeleton_plates": true, "low_center_of_mass_ratio": 0.28 }
+    }
+  },
+  "human_host_archetype": {
+    "hero_archetype_id": "Humanoid",
+    "predator_seed_enabled": true,
+    "co_evolution_seed_role": "OMNIVORE_PERSISTENCE_TRACKER",
+    "baseline_stats": {
+      "mass": 70.0,
+      "metabolic_rate": 42.0,
+      "membrane_permeability": 35.0,
+      "toxin_resistance": 30.0,
+      "strength": 48.0,
+      "stamina": 68.0,
+      "flexibility": 55.0,
+      "locomotion_speed": 46.0,
+      "sensory_acuity": 52.0,
+      "reaction_time": 54.0,
+      "perception": 64.0,
+      "evasion": 50.0,
+      "stealth": 40.0,
+      "neuromuscular_coordination": 72.0,
+      "intelligence": 85.0,
+      "deception": 58.0,
+      "charisma_social": 78.0,
+      "realm_resonance": 15.0,
+      "tech_potential": 82.0
+    },
+    "emergent_params": {
+      "bipedal_thermoregulation_stamina_bonus": 0.25,
+      "tool_grip_socket_count": 2
+    }
+  },
+  "bias_modes": {
+    "EARTH_STRICT": {
+      "description": "Enforces familiar terrestrial bilateral anatomy, grounded kinematics, and strict natural proportions.",
+      "topological_attractors": {
+        "bilateral_symmetry_weight": 0.98,
+        "radial_symmetry_allowance": 0.05,
+        "asymmetry_allowance": 0.02,
+        "sensor_above_harvester_weight": 0.95,
+        "min_limb_pairs": 1,
+        "max_limb_pairs": 4,
+        "preferred_limb_pairs": 2,
+        "shrinkwrap_hero_pull_weight": 0.90,
+        "center_of_mass_stability_weight": 0.92
+      },
+      "kinematic_and_grace_attractors": {
+        "gait_phase_offsets": {
+          "BIPED_ALTERNATING": [0.0, 0.5],
+          "QUADRUPED_TROT": [0.0, 0.5, 0.5, 0.0],
+          "QUADRUPED_GALLOP": [0.0, 0.18, 0.55, 0.72],
+          "HEXAPOD_TRIPOD": [0.0, 0.5, 0.0, 0.5, 0.0, 0.5],
+          "FLUKED_UNDULATION": [0.0, 0.25, 0.5, 0.75]
+        },
+        "head_eye_stabilization_weight": 0.92,
+        "spine_s_curve_anticipation_weight": 0.85,
+        "breathing_motion_weight": 0.80,
+        "tail_counterbalance_weight": 0.88,
+        "purity_posture_weights": {
+          "Predation": 0.30,
+          "Evasion": 0.25,
+          "Environmental": 0.15,
+          "Social_Mutual": 0.20,
+          "Realm": 0.10
+        },
+        "beauty_critic_grace_floor": 0.72
+      },
+      "flora_performance_defaults": {
+        "matte_shading_enforced": true,
+        "max_specular_cap": 0.12,
+        "max_fractal_depth": 4,
+        "branch_density_target": 0.45,
+        "lod_billboard_distance_m": 65.0
+      },
+      "emergent_params": {
+        "allow_floating_detached_organs": false,
+        "earth_coevolution_host_active": true
+      }
+    },
+    "RELATABLE_ALIEN": {
+      "description": "Balances readable vertebrate/arthropod posture cues with creative multi-limb and non-terrestrial adaptations.",
+      "topological_attractors": {
+        "bilateral_symmetry_weight": 0.72,
+        "radial_symmetry_allowance": 0.38,
+        "asymmetry_allowance": 0.18,
+        "sensor_above_harvester_weight": 0.68,
+        "min_limb_pairs": 1,
+        "max_limb_pairs": 6,
+        "preferred_limb_pairs": 3,
+        "shrinkwrap_hero_pull_weight": 0.52,
+        "center_of_mass_stability_weight": 0.78
+      },
+      "kinematic_and_grace_attractors": {
+        "gait_phase_offsets": {
+          "BIPED_ALTERNATING": [0.0, 0.5],
+          "QUADRUPED_TROT": [0.0, 0.5, 0.5, 0.0],
+          "QUADRUPED_GALLOP": [0.0, 0.20, 0.58, 0.76],
+          "HEXAPOD_TRIPOD": [0.0, 0.5, 0.0, 0.5, 0.0, 0.5],
+          "FLUKED_UNDULATION": [0.0, 0.30, 0.60, 0.90]
+        },
+        "head_eye_stabilization_weight": 0.74,
+        "spine_s_curve_anticipation_weight": 0.78,
+        "breathing_motion_weight": 0.70,
+        "tail_counterbalance_weight": 0.75,
+        "purity_posture_weights": {
+          "Predation": 0.25,
+          "Evasion": 0.22,
+          "Environmental": 0.18,
+          "Social_Mutual": 0.15,
+          "Realm": 0.20
+        },
+        "beauty_critic_grace_floor": 0.60
+      },
+      "flora_performance_defaults": {
+        "matte_shading_enforced": true,
+        "max_specular_cap": 0.22,
+        "max_fractal_depth": 4,
+        "branch_density_target": 0.40,
+        "lod_billboard_distance_m": 55.0
+      },
+      "emergent_params": {
+        "allow_floating_detached_organs": false,
+        "bioluminescent_sensor_clusters": true
+      }
+    },
+    "UNBIASED_ALIEN": {
+      "description": "Maximizes physically plausible exotic morphologies (radial, asymmetric, fluid/plasma conduits) driven purely by biome constraints.",
+      "topological_attractors": {
+        "bilateral_symmetry_weight": 0.30,
+        "radial_symmetry_allowance": 0.85,
+        "asymmetry_allowance": 0.65,
+        "sensor_above_harvester_weight": 0.25,
+        "min_limb_pairs": 0,
+        "max_limb_pairs": 12,
+        "preferred_limb_pairs": 4,
+        "shrinkwrap_hero_pull_weight": 0.10,
+        "center_of_mass_stability_weight": 0.62
+      },
+      "kinematic_and_grace_attractors": {
+        "gait_phase_offsets": {
+          "BIPED_ALTERNATING": [0.0, 0.5],
+          "QUADRUPED_TROT": [0.0, 0.5, 0.5, 0.0],
+          "QUADRUPED_GALLOP": [0.0, 0.22, 0.60, 0.82],
+          "HEXAPOD_TRIPOD": [0.0, 0.5, 0.0, 0.5, 0.0, 0.5],
+          "FLUKED_UNDULATION": [0.0, 0.20, 0.40, 0.60, 0.80]
+        },
+        "head_eye_stabilization_weight": 0.40,
+        "spine_s_curve_anticipation_weight": 0.60,
+        "breathing_motion_weight": 0.55,
+        "tail_counterbalance_weight": 0.50,
+        "purity_posture_weights": {
+          "Predation": 0.20,
+          "Evasion": 0.20,
+          "Environmental": 0.20,
+          "Social_Mutual": 0.10,
+          "Realm": 0.30
+        },
+        "beauty_critic_grace_floor": 0.48
+      },
+      "flora_performance_defaults": {
+        "matte_shading_enforced": true,
+        "max_specular_cap": 0.28,
+        "max_fractal_depth": 3,
+        "branch_density_target": 0.32,
+        "lod_billboard_distance_m": 45.0
+      },
+      "emergent_params": {
+        "allow_floating_detached_organs": true,
+        "radial_and_spiral_body_plans": true
+      }
+    }
+  }
+}

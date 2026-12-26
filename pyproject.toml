@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "GenosX"
+version = "0.1.0"
+description = "Modular scientific world-generation and evolution pipeline"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "pydantic>=2.7",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+gemini = [
+  "google-genai>=1.0",
+  "google-api-python-client>=2.120",
+  "google-auth>=2.28",
+  "google-auth-httplib2>=0.2",
+  "google-auth-oauthlib>=1.2",
+]
+
+[project.scripts]
+genosx-module3b = "module3b:main"
+
+[tool.setuptools]
+packages = ["module0_registry"]
+py-modules = ["module3b"]
+
+[tool.setuptools.package-dir]
+module0_registry = "modules/0_registry/code/module0_registry"
+"" = "modules/3b_lore/code"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [
+  "modules/0_registry/code",
+  "modules/3b_lore/code",
+  "archive/v0/1_worlds/code",
+  "archive/v0/2_chemistry/code",
+  "archive/v0/3a_evolution/code",
+  "archive/v0/integrations",
+]
+addopts = "-ra"

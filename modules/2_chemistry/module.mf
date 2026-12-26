@@ -1,0 +1,9 @@
+module: 2_chemistry
+name: Chemistry and Realm Generation
+status: build_pending; three-model candidate comparison not yet merged
+purpose: Derive biome chemistry, viable backbones, realm layers and unique solvent registries.
+legacy_reference: archive/v0/2_chemistry
+inputs: Current Module 0 registry plus Module 1 world bundles, joined by world_id and biome_id.
+outputs: biome_chemistries.csv, unique_solvent_registry.csv, world_realm_pair.json.
+rebuild_protocol: Build independent ChatGPT, Gemini and Claude candidates against one frozen input/output contract; run the same Module 1 snapshots, fixtures, tests and reproducibility checks; merge only the strongest validated implementation.
+rule: v0 code is an archived baseline, not the active Module 2 implementation.

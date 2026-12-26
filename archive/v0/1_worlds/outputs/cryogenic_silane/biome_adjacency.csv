@@ -1,0 +1,15 @@
+world_id,from_biome_id,to_biome_id,elevation_delta_m,temp_delta_K,pressure_delta_atm,barrier_difficulty_norm,migration_corridor_type
+cryogenic_silane,cryogenic_silane_b01_deep_trench_basin,cryogenic_silane_b02_lowland_coast,4428.43,-5.3588,-0.35922321,0.195553,STEEP_OROGENIC_PASS
+cryogenic_silane,cryogenic_silane_b02_lowland_coast,cryogenic_silane_b01_deep_trench_basin,-4428.43,5.3588,0.35922321,0.195553,STEEP_OROGENIC_PASS
+cryogenic_silane,cryogenic_silane_b02_lowland_coast,cryogenic_silane_b03_mid_plateau,2026.52,-3.446,-0.10599781,0.091807,COASTAL_GRADIENT
+cryogenic_silane,cryogenic_silane_b03_mid_plateau,cryogenic_silane_b02_lowland_coast,-2026.52,3.446,0.10599781,0.091807,COASTAL_GRADIENT
+cryogenic_silane,cryogenic_silane_b03_mid_plateau,cryogenic_silane_b04_mountain_ridge,2116.23,-4.4516,-0.08415291,0.097862,COASTAL_GRADIENT
+cryogenic_silane,cryogenic_silane_b04_mountain_ridge,cryogenic_silane_b03_mid_plateau,-2116.23,4.4516,0.08415291,0.097862,COASTAL_GRADIENT
+cryogenic_silane,cryogenic_silane_b04_mountain_ridge,cryogenic_silane_b05_alpine_peak,3277.49,-7.4119,-0.09159942,0.15277,COASTAL_GRADIENT
+cryogenic_silane,cryogenic_silane_b05_alpine_peak,cryogenic_silane_b04_mountain_ridge,-3277.49,7.4119,0.09159942,0.15277,COASTAL_GRADIENT
+cryogenic_silane,cryogenic_silane_b05_alpine_peak,cryogenic_silane_b06_upper_atm_canopy,7379.17,1.7965,-0.10509683,0.30921,AERIAL_UPDRAFT
+cryogenic_silane,cryogenic_silane_b06_upper_atm_canopy,cryogenic_silane_b05_alpine_peak,-7379.17,-1.7965,0.10509683,0.30921,AERIAL_UPDRAFT
+cryogenic_silane,cryogenic_silane_b01_deep_trench_basin,cryogenic_silane_b03_mid_plateau,6454.95,-8.8047,-0.46522101,0.28736,STEEP_OROGENIC_PASS
+cryogenic_silane,cryogenic_silane_b03_mid_plateau,cryogenic_silane_b01_deep_trench_basin,-6454.95,8.8047,0.46522101,0.28736,STEEP_OROGENIC_PASS
+cryogenic_silane,cryogenic_silane_b04_mountain_ridge,cryogenic_silane_b06_upper_atm_canopy,10656.66,-5.6155,-0.19669625,0.453596,AERIAL_UPDRAFT
+cryogenic_silane,cryogenic_silane_b06_upper_atm_canopy,cryogenic_silane_b04_mountain_ridge,-10656.66,5.6155,0.19669625,0.453596,AERIAL_UPDRAFT

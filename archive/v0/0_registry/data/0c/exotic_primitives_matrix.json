@@ -1,0 +1,620 @@
+{
+  "schema_version": "0C.1.0",
+  "mass_reference_kg": 50.0,
+  "exotic_primitives": [
+    {
+      "id": "SPATIAL_DISCONTINUITY",
+      "name": "Spatial Discontinuity Fold",
+      "valid_realm_levels": ["AIR", "LIQUID", "SUPERCRITICAL", "PLASMA"],
+      "realm_state_mutations": {
+        "AIR": {
+          "mutation_mode": "PHASE_STEP_BLINK",
+          "range_multiplier": 1.15,
+          "energy_multiplier": 1.0,
+          "mechanical_effect": "Instantaneous point-to-point displacement across low-density gas pockets."
+        },
+        "LIQUID": {
+          "mutation_mode": "CAVITATION_WARP",
+          "range_multiplier": 0.80,
+          "energy_multiplier": 1.25,
+          "mechanical_effect": "Displaces fluid column at exit, generating radial cavitation shock."
+        },
+        "SUPERCRITICAL": {
+          "mutation_mode": "DIFFUSIVE_TUNNEL",
+          "range_multiplier": 1.35,
+          "energy_multiplier": 0.90,
+          "mechanical_effect": "Exploits zero surface tension to slip across density gradients cleanly."
+        },
+        "PLASMA": {
+          "mutation_mode": "FLUX_PINCH_JUMP",
+          "range_multiplier": 1.45,
+          "energy_multiplier": 1.30,
+          "mechanical_effect": "Snaps along magnetic field lines with heightened thermal feedback."
+        }
+      },
+      "energy_floor": 45.0,
+      "entropy_tax": 12.0,
+      "mass_to_range_exponent": -0.50,
+      "base_range_m": 24.0,
+      "purity_cooldown_curve": {
+        "base_cooldown_s": 18.0,
+        "min_cooldown_s": 4.5,
+        "purity_decay_rate": 2.4
+      },
+      "information_precondition": "MAPPED_MEMORY",
+      "biological_backlash": {
+        "type": "ARRIVAL_SHOCKWAVE",
+        "severity_base": 0.55,
+        "overload_penalty_slope": 0.35
+      },
+      "emergent_params": {
+        "requires_spatial_anchor_node": true,
+        "conservation_momentum_preserved": true
+      }
+    },
+    {
+      "id": "OPTICAL_PHASE_SHIFT",
+      "name": "Refractive Optical Phase Shift",
+      "valid_realm_levels": ["AIR", "LIQUID", "SOLID", "COMPOUND", "SUPERCRITICAL"],
+      "realm_state_mutations": {
+        "AIR": {
+          "mutation_mode": "MIRAGE_CLOAK",
+          "range_multiplier": 1.10,
+          "energy_multiplier": 0.95,
+          "mechanical_effect": "Bends visible/IR rays around body silhouette using thermal boundary layer."
+        },
+        "LIQUID": {
+          "mutation_mode": "INDEX_MATCH_STEALTH",
+          "range_multiplier": 1.25,
+          "energy_multiplier": 0.85,
+          "mechanical_effect": "Matches medium refractive index near-perfectly; breaks on fast wake turbulence."
+        },
+        "SOLID": {
+          "mutation_mode": "CRYSTAL_TRANSLUCENCY",
+          "range_multiplier": 0.70,
+          "energy_multiplier": 1.35,
+          "mechanical_effect": "Projects optical camouflage onto surrounding mineral surfaces."
+        },
+        "COMPOUND": {
+          "mutation_mode": "COLLOID_SCATTER_SHROUD",
+          "range_multiplier": 1.0,
+          "energy_multiplier": 1.05,
+          "mechanical_effect": "Diffuses silhouette into ambient colloidal haze."
+        },
+        "SUPERCRITICAL": {
+          "mutation_mode": "OPALESCENT_FLICKER",
+          "range_multiplier": 1.20,
+          "energy_multiplier": 0.90,
+          "mechanical_effect": "Exploits critical opalescence to scramble predator target lock."
+        }
+      },
+      "energy_floor": 18.0,
+      "entropy_tax": 5.0,
+      "mass_to_range_exponent": -0.30,
+      "base_range_m": 12.0,
+      "purity_cooldown_curve": {
+        "base_cooldown_s": 10.0,
+        "min_cooldown_s": 2.0,
+        "purity_decay_rate": 2.0
+      },
+      "information_precondition": "NONE",
+      "biological_backlash": {
+        "type": "SENSORY_SCRAMBLE",
+        "severity_base": 0.30,
+        "overload_penalty_slope": 0.25
+      },
+      "emergent_params": {
+        "reduces_visual_acuity_while_active": 0.25
+      }
+    },
+    {
+      "id": "MASS_INVERSION",
+      "name": "Inertial Mass Tensor Inversion",
+      "valid_realm_levels": ["AIR", "LIQUID", "SOLID", "SUPERCRITICAL", "PLASMA"],
+      "realm_state_mutations": {
+        "AIR": {
+          "mutation_mode": "BUOYANT_NULL_FALL",
+          "range_multiplier": 1.30,
+          "energy_multiplier": 1.0,
+          "mechanical_effect": "Inverts effective gravitational load for rapid vertical ascent."
+        },
+        "LIQUID": {
+          "mutation_mode": "DEPTH_BALLAST_FLIP",
+          "range_multiplier": 1.0,
+          "energy_multiplier": 1.10,
+          "mechanical_effect": "Instantaneous buoyancy reversal from benthic anchor to surface breach."
+        },
+        "SOLID": {
+          "mutation_mode": "SEISMIC_IMPACT_NULL",
+          "range_multiplier": 0.75,
+          "energy_multiplier": 1.30,
+          "mechanical_effect": "Temporarily lightens frame for leap, then restores mass on impact."
+        },
+        "SUPERCRITICAL": {
+          "mutation_mode": "CONVECTION_RIDE",
+          "range_multiplier": 1.20,
+          "energy_multiplier": 0.95,
+          "mechanical_effect": "Matches fluid plume density to ride supercritical updrafts."
+        },
+        "PLASMA": {
+          "mutation_mode": "CHARGE_TO_MASS_SURGE",
+          "range_multiplier": 1.35,
+          "energy_multiplier": 1.15,
+          "mechanical_effect": "Boosts electromagnetic acceleration ratio."
+        }
+      },
+      "energy_floor": 36.0,
+      "entropy_tax": 10.5,
+      "mass_to_range_exponent": -0.55,
+      "base_range_m": 16.0,
+      "purity_cooldown_curve": {
+        "base_cooldown_s": 15.0,
+        "min_cooldown_s": 4.0,
+        "purity_decay_rate": 2.2
+      },
+      "information_precondition": "NONE",
+      "biological_backlash": {
+        "type": "STAMINA_DRAIN",
+        "severity_base": 0.50,
+        "overload_penalty_slope": 0.40
+      },
+      "emergent_params": {
+        "vestibular_disorientation_s": 1.2
+      }
+    },
+    {
+      "id": "COHESION_MEMORY",
+      "name": "Structural Cohesion Shape Memory",
+      "valid_realm_levels": ["SOLID", "LIQUID", "COMPOUND", "PLASMA"],
+      "realm_state_mutations": {
+        "SOLID": {
+          "mutation_mode": "MARTENSITIC_SNAP_HEAL",
+          "range_multiplier": 1.0,
+          "energy_multiplier": 1.10,
+          "mechanical_effect": "Re-knits fractured crystal/exoskeleton plates to stored blueprint."
+        },
+        "LIQUID": {
+          "mutation_mode": "AMALGAM_REFORMATION",
+          "range_multiplier": 1.25,
+          "energy_multiplier": 0.90,
+          "mechanical_effect": "Pulls dispersed metallic or polar droplets back into core body."
+        },
+        "COMPOUND": {
+          "mutation_mode": "GEL_VISCOELASTIC_RETURN",
+          "range_multiplier": 1.15,
+          "energy_multiplier": 0.85,
+          "mechanical_effect": "Rapidly recovers deformed gel/colloid limb geometry."
+        },
+        "PLASMA": {
+          "mutation_mode": "FILAMENT_RECONFINEMENT",
+          "range_multiplier": 1.10,
+          "energy_multiplier": 1.25,
+          "mechanical_effect": "Restores magnetic lattice geometry after arc disruption."
+        }
+      },
+      "energy_floor": 26.0,
+      "entropy_tax": 7.5,
+      "mass_to_range_exponent": -0.25,
+      "base_range_m": 8.0,
+      "purity_cooldown_curve": {
+        "base_cooldown_s": 14.0,
+        "min_cooldown_s": 3.5,
+        "purity_decay_rate": 1.9
+      },
+      "information_precondition": "NONE",
+      "biological_backlash": {
+        "type": "THERMAL_SPIKE",
+        "severity_base": 0.35,
+        "overload_penalty_slope": 0.30
+      },
+      "emergent_params": {
+        "restores_limb_integrity_ratio": 0.45
+      }
+    },
+    {
+      "id": "ENTROPY_SIPHON",
+      "name": "Thermodynamic Entropy Siphon",
+      "valid_realm_levels": ["AIR", "LIQUID", "SOLID", "SUPERCRITICAL", "PLASMA", "COMPOUND"],
+      "realm_state_mutations": {
+        "AIR": {
+          "mutation_mode": "UPDRAFT_HEAT_DRAIN",
+          "range_multiplier": 1.10,
+          "energy_multiplier": 1.0,
+          "mechanical_effect": "Extracts ambient thermal energy from air pocket, creating localized downdraft."
+        },
+        "LIQUID": {
+          "mutation_mode": "FREEZE_SIPHON_SHELL",
+          "range_multiplier": 1.0,
+          "energy_multiplier": 0.95,
+          "mechanical_effect": "Draws latent heat from surrounding fluid, nucleating transient ice/solid crusts."
+        },
+        "SOLID": {
+          "mutation_mode": "PHONON_COOL_DAMP",
+          "range_multiplier": 0.85,
+          "energy_multiplier": 1.15,
+          "mechanical_effect": "Dampens crystal lattice vibration to absorb kinetic impact."
+        },
+        "SUPERCRITICAL": {
+          "mutation_mode": "CONDENSATION_COLLAPSE",
+          "range_multiplier": 1.20,
+          "energy_multiplier": 0.90,
+          "mechanical_effect": "Collapses local supercritical pocket into dense liquid droplets while harvesting energy."
+        },
+        "PLASMA": {
+          "mutation_mode": "ION_RECOMBINATION_TAP",
+          "range_multiplier": 1.40,
+          "energy_multiplier": 0.80,
+          "mechanical_effect": "Harvests free-electron recombination energy directly into metabolic reserve."
+        },
+        "COMPOUND": {
+          "mutation_mode": "SOL_GEL_TRANSITION_DRAIN",
+          "range_multiplier": 1.05,
+          "energy_multiplier": 1.0,
+          "mechanical_effect": "Drains kinetic agitation to stiffen surrounding colloid/gel."
+        }
+      },
+      "energy_floor": 20.0,
+      "entropy_tax": 9.0,
+      "mass_to_range_exponent": -0.35,
+      "base_range_m": 14.0,
+      "purity_cooldown_curve": {
+        "base_cooldown_s": 12.0,
+        "min_cooldown_s": 3.0,
+        "purity_decay_rate": 2.1
+      },
+      "information_precondition": "LINE_OF_SIGHT",
+      "biological_backlash": {
+        "type": "THERMAL_SPIKE",
+        "severity_base": 0.45,
+        "overload_penalty_slope": 0.35
+      },
+      "emergent_params": {
+        "net_energy_recovery_efficiency": 0.68
+      }
+    },
+    {
+      "id": "BOND_LOCK",
+      "name": "Intermolecular Bond Lock",
+      "valid_realm_levels": ["SOLID", "LIQUID", "COMPOUND", "SUPERCRITICAL"],
+      "realm_state_mutations": {
+        "SOLID": {
+          "mutation_mode": "COLD_WELD_CLAMP",
+          "range_multiplier": 0.90,
+          "energy_multiplier": 0.95,
+          "mechanical_effect": "Fuses contacting mineral or carapace surfaces with covalent-like shear strength."
+        },
+        "LIQUID": {
+          "mutation_mode": "SURFACE_TENSION_SNARE",
+          "range_multiplier": 1.15,
+          "energy_multiplier": 1.0,
+          "mechanical_effect": "Hyper-crosslinks solvent H-bonds locally to immobilize prey."
+        },
+        "COMPOUND": {
+          "mutation_mode": "GEL_SOLIDIFY_LOCK",
+          "range_multiplier": 1.20,
+          "energy_multiplier": 0.85,
+          "mechanical_effect": "Freezes colloidal suspension into rigid crystalline trap."
+        },
+        "SUPERCRITICAL": {
+          "mutation_mode": "CLATHRATE_CAGE",
+          "range_multiplier": 1.05,
+          "energy_multiplier": 1.20,
+          "mechanical_effect": "Assembles transient molecular cage around target molecule or organ."
+        }
+      },
+      "energy_floor": 24.0,
+      "entropy_tax": 6.5,
+      "mass_to_range_exponent": -0.30,
+      "base_range_m": 7.5,
+      "purity_cooldown_curve": {
+        "base_cooldown_s": 11.0,
+        "min_cooldown_s": 2.5,
+        "purity_decay_rate": 2.0
+      },
+      "information_precondition": "CONTACT_SCAN",
+      "biological_backlash": {
+        "type": "STAMINA_DRAIN",
+        "severity_base": 0.32,
+        "overload_penalty_slope": 0.28
+      },
+      "emergent_params": {
+        "immobilize_duration_s": 3.5
+      }
+    },
+    {
+      "id": "HARMONIC_PROJECTION",
+      "name": "Coherent Harmonic Wave Projection",
+      "valid_realm_levels": ["AIR", "LIQUID", "SOLID", "SUPERCRITICAL", "COMPOUND"],
+      "realm_state_mutations": {
+        "AIR": {
+          "mutation_mode": "STANDING_ACOUSTIC_WALL",
+          "range_multiplier": 1.15,
+          "energy_multiplier": 1.0,
+          "mechanical_effect": "Forms focused infrasonic pressure barrier or directional concussive beam."
+        },
+        "LIQUID": {
+          "mutation_mode": "HYDRO_SHOCK_FOCAL",
+          "range_multiplier": 1.35,
+          "energy_multiplier": 0.90,
+          "mechanical_effect": "Propagates high-impedance acoustic lance over long aquatic ranges."
+        },
+        "SOLID": {
+          "mutation_mode": "SEISMIC_SHEAR_WAVE",
+          "range_multiplier": 1.40,
+          "energy_multiplier": 1.10,
+          "mechanical_effect": "Transmits shattering Rayleigh/P-waves through crystalline ground."
+        },
+        "SUPERCRITICAL": {
+          "mutation_mode": "DENSITY_RIPPLE_LENS",
+          "range_multiplier": 1.10,
+          "energy_multiplier": 1.05,
+          "mechanical_effect": "Refracts harmonic beam across compressible density pockets."
+        },
+        "COMPOUND": {
+          "mutation_mode": "THIXOTROPIC_LIQUEFY",
+          "range_multiplier": 1.05,
+          "energy_multiplier": 0.95,
+          "mechanical_effect": "Vibrates surrounding gels/colloids to induce sudden fluidization."
+        }
+      },
+      "energy_floor": 22.0,
+      "entropy_tax": 6.0,
+      "mass_to_range_exponent": -0.20,
+      "base_range_m": 22.0,
+      "purity_cooldown_curve": {
+        "base_cooldown_s": 9.0,
+        "min_cooldown_s": 2.0,
+        "purity_decay_rate": 2.1
+      },
+      "information_precondition": "LINE_OF_SIGHT",
+      "biological_backlash": {
+        "type": "SENSORY_SCRAMBLE",
+        "severity_base": 0.28,
+        "overload_penalty_slope": 0.25
+      },
+      "emergent_params": {
+        "resonant_shatter_bonus_vs_solid": 1.45
+      }
+    },
+    {
+      "id": "MAGNETIC_POLARITY_FLIP",
+      "name": "Magneto-Inductive Polarity Inversion",
+      "valid_realm_levels": ["LIQUID", "PLASMA", "SOLID", "COMPOUND", "AIR"],
+      "realm_state_mutations": {
+        "LIQUID": {
+          "mutation_mode": "MHD_THRUST_SURGE",
+          "range_multiplier": 1.15,
+          "energy_multiplier": 0.95,
+          "mechanical_effect": "Pumps conductive/metallic liquid via Lorentz force propulsion or repulsion."
+        },
+        "PLASMA": {
+          "mutation_mode": "RECONNECTION_FLARE",
+          "range_multiplier": 1.50,
+          "energy_multiplier": 1.15,
+          "mechanical_effect": "Triggers magnetic reconnection burst deflecting projectiles and plasma arcs."
+        },
+        "SOLID": {
+          "mutation_mode": "EDDY_BRAKE_REPULSE",
+          "range_multiplier": 0.85,
+          "energy_multiplier": 1.10,
+          "mechanical_effect": "Induces eddy-current repulsion against metallic/ferromagnetic armor."
+        },
+        "COMPOUND": {
+          "mutation_mode": "FERROFLUID_SPIKE_SHIELD",
+          "range_multiplier": 1.25,
+          "energy_multiplier": 0.85,
+          "mechanical_effect": "Erects Rosensweig ferrofluid defensive spines across body surface."
+        },
+        "AIR": {
+          "mutation_mode": "ION_DEFLECTOR_ARC",
+          "range_multiplier": 0.90,
+          "energy_multiplier": 1.25,
+          "mechanical_effect": "Deflects charged aerosols and lightning discharges."
+        }
+      },
+      "energy_floor": 28.0,
+      "entropy_tax": 8.0,
+      "mass_to_range_exponent": -0.35,
+      "base_range_m": 18.0,
+      "purity_cooldown_curve": {
+        "base_cooldown_s": 11.5,
+        "min_cooldown_s": 2.8,
+        "purity_decay_rate": 2.3
+      },
+      "information_precondition": "LINE_OF_SIGHT",
+      "biological_backlash": {
+        "type": "THERMAL_SPIKE",
+        "severity_base": 0.40,
+        "overload_penalty_slope": 0.32
+      },
+      "emergent_params": {
+        "requires_conductive_or_ferromagnetic_organ": true
+      }
+    },
+    {
+      "id": "RESONANCE_AMPLIFY",
+      "name": "Sympathetic Structural Resonance Amplifier",
+      "valid_realm_levels": ["AIR", "LIQUID", "SOLID", "PLASMA", "SUPERCRITICAL", "COMPOUND"],
+      "realm_state_mutations": {
+        "AIR": {
+          "mutation_mode": "VORTEX_CHORUS",
+          "range_multiplier": 1.20,
+          "energy_multiplier": 1.0,
+          "mechanical_effect": "Amplifies wingbeat/acoustic calls across colonial swarm members."
+        },
+        "LIQUID": {
+          "mutation_mode": "CAVITATION_HARMONIC",
+          "range_multiplier": 1.25,
+          "energy_multiplier": 0.95,
+          "mechanical_effect": "Couples pressure waves to multiply kinetic strike damage."
+        },
+        "SOLID": {
+          "mutation_mode": "EIGENFREQUENCY_FRACTURE",
+          "range_multiplier": 1.15,
+          "energy_multiplier": 1.05,
+          "mechanical_effect": "Matches target mineral eigenfrequency to bypass carapace hardness."
+        },
+        "PLASMA": {
+          "mutation_mode": "CYCLOTRON_SYNC",
+          "range_multiplier": 1.35,
+          "energy_multiplier": 1.10,
+          "mechanical_effect": "Synchronizes ionized oscillation for sustained energy projection."
+        },
+        "SUPERCRITICAL": {
+          "mutation_mode": "DENSITY_WAVE_SYNC",
+          "range_multiplier": 1.20,
+          "energy_multiplier": 0.95,
+          "mechanical_effect": "Boosts range and cohesion of adjacent exotic primitives."
+        },
+        "COMPOUND": {
+          "mutation_mode": "COLLOID_PULSE_CASCADE",
+          "range_multiplier": 1.10,
+          "energy_multiplier": 0.90,
+          "mechanical_effect": "Chains mechanical impulses through semi-solid substrates."
+        }
+      },
+      "energy_floor": 25.0,
+      "entropy_tax": 7.0,
+      "mass_to_range_exponent": -0.25,
+      "base_range_m": 20.0,
+      "purity_cooldown_curve": {
+        "base_cooldown_s": 13.0,
+        "min_cooldown_s": 3.2,
+        "purity_decay_rate": 2.0
+      },
+      "information_precondition": "LINE_OF_SIGHT",
+      "biological_backlash": {
+        "type": "SENSORY_SCRAMBLE",
+        "severity_base": 0.36,
+        "overload_penalty_slope": 0.28
+      },
+      "emergent_params": {
+        "colony_swarm_sync_bonus": 0.35
+      }
+    },
+    {
+      "id": "STRUCTURAL_DECODE",
+      "name": "Active Structural & Chemical Decode",
+      "valid_realm_levels": ["AIR", "LIQUID", "SOLID", "PLASMA", "SUPERCRITICAL", "COMPOUND"],
+      "realm_state_mutations": {
+        "AIR": {
+          "mutation_mode": "CHEMO_PLUME_SPECTROMETRY",
+          "range_multiplier": 1.30,
+          "energy_multiplier": 0.90,
+          "mechanical_effect": "Reveals Vulnerability_Vector and metabolic weaknesses from airborne scent/aerosol."
+        },
+        "LIQUID": {
+          "mutation_mode": "IONIC_GRADIENT_TOMOGRAPHY",
+          "range_multiplier": 1.20,
+          "energy_multiplier": 0.95,
+          "mechanical_effect": "Maps internal organ layout and toxin resistance via electric field distortion."
+        },
+        "SOLID": {
+          "mutation_mode": "ACOUSTIC_LATTICE_XRAY",
+          "range_multiplier": 0.85,
+          "energy_multiplier": 1.15,
+          "mechanical_effect": "Pinpoints fracture lines and armor weak spots on contact."
+        },
+        "PLASMA": {
+          "mutation_mode": "SPECTRAL_EMISSION_READ",
+          "range_multiplier": 1.45,
+          "energy_multiplier": 0.85,
+          "mechanical_effect": "Decodes elemental composition and energy reserves remotely."
+        },
+        "SUPERCRITICAL": {
+          "mutation_mode": "SOLVATION_PROBE",
+          "range_multiplier": 1.15,
+          "energy_multiplier": 1.0,
+          "mechanical_effect": "Samples dissolved polymer fragments to expose exotic recipe clues."
+        },
+        "COMPOUND": {
+          "mutation_mode": "SHEAR_RHEOLOGY_SCAN",
+          "range_multiplier": 1.05,
+          "energy_multiplier": 1.0,
+          "mechanical_effect": "Identifies phase-transition thresholds of hybrid enemies/pools."
+        }
+      },
+      "energy_floor": 14.0,
+      "entropy_tax": 4.5,
+      "mass_to_range_exponent": -0.15,
+      "base_range_m": 25.0,
+      "purity_cooldown_curve": {
+        "base_cooldown_s": 8.0,
+        "min_cooldown_s": 1.5,
+        "purity_decay_rate": 2.5
+      },
+      "information_precondition": "CONTACT_SCAN",
+      "biological_backlash": {
+        "type": "STAMINA_DRAIN",
+        "severity_base": 0.18,
+        "overload_penalty_slope": 0.15
+      },
+      "emergent_params": {
+        "reveals_vulnerability_vector": true,
+        "reveals_exotic_recipe_fragment": true
+      }
+    },
+    {
+      "id": "FIELD_TERRAFORM",
+      "name": "Exotic Field State-Terraformer",
+      "valid_realm_levels": ["AIR", "LIQUID", "SOLID", "PLASMA", "SUPERCRITICAL", "COMPOUND"],
+      "realm_state_mutations": {
+        "AIR": {
+          "mutation_mode": "PRESSURE_CONDENSE_CLOUD",
+          "range_multiplier": 1.10,
+          "energy_multiplier": 1.10,
+          "mechanical_effect": "Compresses vapor into dense liquid mist or localized aerosol storm."
+        },
+        "LIQUID": {
+          "mutation_mode": "SUPERCRITICAL_BOIL_POCKET",
+          "range_multiplier": 1.0,
+          "energy_multiplier": 1.15,
+          "mechanical_effect": "Drives solvent pocket across critical boundary into supercritical or crystal state."
+        },
+        "SOLID": {
+          "mutation_mode": "GEL_LIQUEFACTION_ZONE",
+          "range_multiplier": 0.85,
+          "energy_multiplier": 1.25,
+          "mechanical_effect": "Softens crystalline floor into traversable colloidal gel."
+        },
+        "PLASMA": {
+          "mutation_mode": "MAGNETIC_BOTTLE_POCKET",
+          "range_multiplier": 1.25,
+          "energy_multiplier": 1.20,
+          "mechanical_effect": "Stabilizes hostile plasma vortex into breathable/traversable pocket."
+        },
+        "SUPERCRITICAL": {
+          "mutation_mode": "PHASE_SPLIT_POOL",
+          "range_multiplier": 1.20,
+          "energy_multiplier": 1.0,
+          "mechanical_effect": "Splits supercritical fluid into distinct liquid and vapor strata."
+        },
+        "COMPOUND": {
+          "mutation_mode": "FERRO_COLLOID_REORDER",
+          "range_multiplier": 1.15,
+          "energy_multiplier": 1.0,
+          "mechanical_effect": "Reconfigures compound pools between solid gel and fluid suspension."
+        }
+      },
+      "energy_floor": 40.0,
+      "entropy_tax": 11.0,
+      "mass_to_range_exponent": -0.40,
+      "base_range_m": 10.0,
+      "purity_cooldown_curve": {
+        "base_cooldown_s": 20.0,
+        "min_cooldown_s": 5.0,
+        "purity_decay_rate": 2.0
+      },
+      "information_precondition": "LINE_OF_SIGHT",
+      "biological_backlash": {
+        "type": "THERMAL_SPIKE",
+        "severity_base": 0.60,
+        "overload_penalty_slope": 0.42
+      },
+      "emergent_params": {
+        "terraformed_pocket_duration_s": 12.0,
+        "modifies_0b_state_temporarily": true
+      }
+    }
+  ]
+}

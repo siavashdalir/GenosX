@@ -1,0 +1,10 @@
+integration_set: GenosX module boundaries
+version: v0 historical contracts + current Module 0 V3 registry
+0_registry -> 1_worlds: module1_world_engine/m0_adapter.py loads the immutable Module0Snapshot from the current registry data.
+0_registry -> 2_chemistry: module2_chemistry_realm/adapters_m0.py loads the public registry/evaluator API.
+1_worlds -> 2_chemistry: Module1BundleAdapter validates each world_state.json plus its three companion CSV/JSON artifacts.
+0_registry -> 3a_evolution: module3_evolution_engine/m0_adapter.py adapts registry/evaluator symbols.
+1_worlds + 2_chemistry -> 3a_evolution: io_loader.py joins world_state, biome summary, chemistry, realm and unique-solvent artifacts strictly by world_id.
+3a_evolution -> 3b_lore: Module 3B discovers Module 3A output trees and constructs prompt context from the upstream scientific artifacts.
+implementation_rule: Adapters live with the module that owns them; this file is the single map of ownership and data direction, not a second copy of adapter code.
+validation: tests/integration/test_module_boundaries.py checks Module 0 loading, Module 1-to-2 adaptation and Module 1/2-to-3A artifact joins against the archived v0 snapshots.

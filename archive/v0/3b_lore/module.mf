@@ -1,0 +1,6 @@
+module: 3b_lore
+name: Lore and Prompt Generation
+archive: v0
+status: historical output sample; source normalized to modules/3b_lore/code/module3b.py
+outputs: outputs/examples contains small reference CSV/JSON artifacts only.
+excluded: All notebooks, Kaggle runners, large 350 MB run ZIPs and runtime checkpoints.

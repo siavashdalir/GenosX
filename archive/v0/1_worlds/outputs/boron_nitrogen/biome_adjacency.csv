@@ -1,0 +1,15 @@
+world_id,from_biome_id,to_biome_id,elevation_delta_m,temp_delta_K,pressure_delta_atm,barrier_difficulty_norm,migration_corridor_type
+boron_nitrogen,boron_nitrogen_b01_deep_trench_basin,boron_nitrogen_b02_lowland_coast,4424.48,-19.3094,-0.91970957,0.220151,STEEP_OROGENIC_PASS
+boron_nitrogen,boron_nitrogen_b02_lowland_coast,boron_nitrogen_b01_deep_trench_basin,-4424.48,19.3094,0.91970957,0.220151,STEEP_OROGENIC_PASS
+boron_nitrogen,boron_nitrogen_b02_lowland_coast,boron_nitrogen_b03_mid_plateau,1162.52,-5.6298,-0.19705174,0.059142,SHADOWED_VALLEY_CORRIDOR
+boron_nitrogen,boron_nitrogen_b03_mid_plateau,boron_nitrogen_b02_lowland_coast,-1162.52,5.6298,0.19705174,0.059142,SHADOWED_VALLEY_CORRIDOR
+boron_nitrogen,boron_nitrogen_b03_mid_plateau,boron_nitrogen_b04_mountain_ridge,2846.36,-21.597,-0.41853317,0.163036,COASTAL_GRADIENT
+boron_nitrogen,boron_nitrogen_b04_mountain_ridge,boron_nitrogen_b03_mid_plateau,-2846.36,21.597,0.41853317,0.163036,COASTAL_GRADIENT
+boron_nitrogen,boron_nitrogen_b04_mountain_ridge,boron_nitrogen_b05_alpine_peak,4606.25,-23.157,-0.52007182,0.236322,STEEP_OROGENIC_PASS
+boron_nitrogen,boron_nitrogen_b05_alpine_peak,boron_nitrogen_b04_mountain_ridge,-4606.25,23.157,0.52007182,0.236322,STEEP_OROGENIC_PASS
+boron_nitrogen,boron_nitrogen_b05_alpine_peak,boron_nitrogen_b06_upper_atm_canopy,5993.65,-8.889,-0.46437221,0.257935,AERIAL_UPDRAFT
+boron_nitrogen,boron_nitrogen_b06_upper_atm_canopy,boron_nitrogen_b05_alpine_peak,-5993.65,8.889,0.46437221,0.257935,AERIAL_UPDRAFT
+boron_nitrogen,boron_nitrogen_b01_deep_trench_basin,boron_nitrogen_b03_mid_plateau,5587.0,-24.9392,-1.11676131,0.279293,STEEP_OROGENIC_PASS
+boron_nitrogen,boron_nitrogen_b03_mid_plateau,boron_nitrogen_b01_deep_trench_basin,-5587.0,24.9392,1.11676131,0.279293,STEEP_OROGENIC_PASS
+boron_nitrogen,boron_nitrogen_b04_mountain_ridge,boron_nitrogen_b06_upper_atm_canopy,10599.9,-32.046,-0.98444403,0.494257,AERIAL_UPDRAFT
+boron_nitrogen,boron_nitrogen_b06_upper_atm_canopy,boron_nitrogen_b04_mountain_ridge,-10599.9,32.046,0.98444403,0.494257,AERIAL_UPDRAFT
