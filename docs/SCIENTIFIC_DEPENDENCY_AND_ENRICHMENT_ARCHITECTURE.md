@@ -460,3 +460,71 @@ The shared runtime now includes a generic PEE kernel in `core/genosx_core/pee.py
 PEE now defaults to `SQLiteArtifactRegistrar` and registers its output artifact lineage in `SQLiteScientificDependencyGraph`, sharing the same SQLite database. The versioned `SQLiteScientificModelRegistry` stores module-owned scientific model definitions with exact-version resolution. `ScientificChangePropagationEngine.dry_run()` combines SDDG impact traversal with SFMR mappings and proposes actions without executing them. The in-memory registrar remains available for isolated tests; all initial SFMR models remain non-executable pending scientific validation.
 
 EV-02 is registered with the machine-readable `external_production_review` gate. The low-level executor and PEE both require a Claude `production_ready` attestation containing the reviewed commit SHA and require that SHA to match the exact commit selected for execution. No EV-02 execution has been performed as part of this work.
+
+
+## 13. Scientific calibration and coupled-propagation acceptance criteria
+
+This section separates software verification from scientific validation. The current formation and thermal models remain pending. Passing deterministic, mass-ledger, finite-output, Earth-reference or timestep tests is necessary evidence for implementation quality, but it does not establish empirical calibration or validity outside the tested reference case.
+
+### 13.1 Formation-model calibration
+
+The reduced-order disk-growth model must be evaluated against two distinct evidence classes:
+
+1. **Formation-environment constraints:** observed distributions of disk mass, dust/solid mass, characteristic radius, radial structure and lifetime, conditioned where possible on stellar mass, age, multiplicity and environment. Measurement uncertainty, optical depth, opacity assumptions, gas tracers and dust drift must be carried as limitations rather than treated as exact disk masses.
+2. **Mature-system constraints:** completeness- and reliability-corrected occurrence rates and joint distributions of planet radius/mass, orbital period/semimajor axis, host-star properties, multiplicity and system architecture. Detected catalog counts must not be compared directly with intrinsic simulated populations.
+
+A calibration implementation must define a forward observation model for each survey used. For Kepler this includes target-specific detection completeness and catalog reliability; any transit geometry, window function, pipeline recovery and vetting assumptions must be explicit. Calibration data must be split into fitting and held-out evaluation sets, with a documented likelihood or discrepancy metric, posterior/predictive uncertainty, parameter identifiability checks and sensitivity analysis.
+
+The current implementation requires separate scrutiny of its disk priors, midpoint annulus weighting, analytic growth-efficiency law, mass-independent simplified solid-growth prescription, stochastic migration, adjacent mutual-Hill merger screen, provisional mass-radius mapping and randomized atmospheric-pressure proxy. Each approximation must be identified as calibrated, externally constrained, sensitivity-only or uncalibrated. A mass-conserving output is not by itself a realistic planetary population.
+
+Acceptance requires reproducible comparison against independent datasets and benchmarks, documented calibration ranges, held-out predictive performance, uncertainty coverage and explicit out-of-domain behavior. If these conditions are not met, retain `validation_status=pending`.
+
+### 13.2 Thermal-model calibration
+
+The two-reservoir heat-budget model must distinguish conservation bookkeeping, numerical integration accuracy and physical calibration. Its current explicit integration and energy residual test do not independently establish a correct planetary thermal history.
+
+The current core-mantle exchange implementation uses planetary surface area in the exchange-power term. Before physical calibration, the model must either derive a defensible core-mantle boundary area from declared internal structure/densities, or redefine and document the conductance parameter as an effective total coupling with compatible units. It must not label a surface-area approximation as a resolved core-mantle boundary treatment.
+
+Calibration must account for, or explicitly bound, composition-dependent heat capacity, mantle/core mass and geometry, radiogenic isotope inventory and decay chains, secular cooling, core heat flow, mantle convection/tectonic regime, latent heat and phase changes where relevant, and tidal heating histories. Earth reference constraints should include present-day surface heat flow and internal thermal/geochemical/petrological constraints; other terrestrial planets and moons must be independent transfer tests, not assumed Earth-scaled copies.
+
+Numerical acceptance requires timestep refinement against a higher-accuracy reference integration, stability/domain tests over the declared parameter range, independent energy conservation accounting, and convergence/error bounds. Physical acceptance additionally requires multi-observable calibration and held-out planetary cases. Melt and dynamo proxies must remain explicitly proxy-valued until separately validated.
+
+### 13.3 Coupled-solver planning contract
+
+A solver registered with SFMR for SCPE planning must declare, at minimum:
+
+- exact solver ID, semantic version, implementation identity and owning domain;
+- the exact SFMR model/equation versions it couples;
+- state variables with units, dimensions, domains and uncertainty representation;
+- governing equations and dependency graph, including the feedback/coupling rationale;
+- initial conditions and their source/provenance;
+- boundary conditions, forcing histories and spatial/temporal scope;
+- discretization, numerical method, solver controls and deterministic seed policy;
+- absolute/relative tolerances, residual definitions, convergence tests, maximum iterations/time steps and termination criteria;
+- conservation laws and invariant checks with units and acceptance tolerances;
+- missing-input policy, parameter/observation uncertainty treatment and covariance assumptions;
+- failure semantics for invalid domains, singular systems, divergence, stiffness, non-convergence and partial output;
+- output schema, provenance requirements and reproducibility tolerances;
+- validity domain, calibration evidence and independent verification references.
+
+SCPE must identify strongly connected dependency groups and produce an immutable solver plan only when one exact registered solver contract covers the group and all required model versions resolve. It must list unresolved state variables, missing initial/boundary conditions, unsupported edges and unsatisfied invariants. A cycle without a compatible solver remains `unsupported`; it must never be linearized by arbitrary graph order or treated as solved. Solver planning remains review-only and `execution_enabled=false`.
+
+### 13.4 Gravity missing-input and uncertainty contract
+
+Gravity and hydrostatic calculations must distinguish a measured zero from a missing, unknown, invalid or not-applicable value. Required mass, radius, temperature, mean molar mass and atmospheric column mass must never be silently defaulted to zero or an arbitrary physical value. Missing inputs must be named in a structured validation outcome before calculation.
+
+Uncertainty contracts must state whether inputs are standard uncertainties, confidence intervals, distributions or bounds; preserve units and covariance assumptions; and identify when first-order propagation is unsuitable. Independent-input propagation is acceptable only when independence is justified or explicitly declared. Correlated inputs require covariance-aware propagation or a documented ensemble method. Derived pressure-profile uncertainty must be evaluated at requested altitudes rather than inferred solely from surface-pressure uncertainty.
+
+The existing spherical, non-rotating surface-gravity and fixed-column, isothermal hydrostatic formulas remain useful bounded reference calculations. Altitude-dependent gravity, rotation/oblateness, variable temperature/composition, atmospheric mass exchange, escape, condensation and outgassing are separate model capabilities and require their own contracts and validation.
+
+### 13.5 SAR/SDDG durable reconciliation
+
+The current SAR artifact transaction and SDDG lineage transaction are separate. Idempotency makes retry possible but does not guarantee that every committed artifact has a corresponding graph projection after a crash.
+
+Before any canonical publication/execution path is enabled, introduce a durable publication event/outbox written in the same transaction as the SAR artifact revisions. Each event must have a stable idempotency key, immutable payload containing artifact receipts and provenance/source references, schema version, creation time, attempt metadata and explicit pending/applied/retryable/permanent-failure state.
+
+The SDDG projection consumer must apply an event idempotently and record its applied event identity. Where both stores share one SQLite database, graph projection and event acknowledgement should be committed in one database transaction. If a future adapter spans databases or services, retain at-least-once delivery with idempotent projection and explicit reconciliation; do not claim distributed exactly-once semantics.
+
+A reconciliation operation must detect: committed SAR artifacts with no outbox event (legacy/invariant breach), pending events, events whose source artifacts are unavailable, graph nodes/edges missing or conflicting with the event payload, duplicate deliveries and permanently failed projections. Recovery must be resumable, auditable and non-destructive. Publication is complete only when the required SAR revisions and SDDG lineage receipts reconcile; otherwise report an explicit incomplete state. Existing immutable artifact revisions must never be rewritten to hide a partial publication.
+
+No publication executor is authorized by this design section. Implementation and focused crash/replay tests are required before changing the current review-only boundary.
