@@ -130,7 +130,7 @@ The current branch adds:
 - a bounded Earth-analogue climate/spin prior for that candidate, followed by environmental-eligibility and stable surface-H2O acceptance checks;
 - provenance identifying the targeted profile;
 - a latest-state landscape assessment with scenic/hazard candidates and up to eight deterministic world-seed attempts to satisfy both categories;
-- a Module 1 → Module 3A environment handoff (schema 1.1) carrying relative references to the latest `world_state.json`, grid and grid metadata, biome catalogue, tectonic/hydrology tables, geological timescale and the landscape assessment;
+- a Module 1 → Module 3A environment handoff (schema 1.1) carrying relative references to the latest `world_state.json`, grid and grid metadata, biome catalogue/time series, chemical-pocket inventory/history, tectonic/hydrology tables, perturbation records and geological timescale and the landscape assessment;
 - tests for selection, profile bounds and temporal scope;
 - a default configuration that no longer requires canonical six-world mappings.
 
