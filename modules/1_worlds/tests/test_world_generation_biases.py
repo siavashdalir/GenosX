@@ -204,7 +204,7 @@ def test_environment_eligible_handoff_rejects_missing_present_day_region_classes
             }],
         }]
     }
-    with pytest.raises(ValueError, match="failed the required present-day scenic/dangerous region gate"):
+    with pytest.raises(ValueError, match="does not satisfy the required present-day scenic/dangerous region gate"):
         build_environment_eligible_handoff(manifest)
 
 
@@ -217,6 +217,7 @@ def test_environment_eligible_handoff_does_not_require_historical_world_ids():
                 "planet_id": "generated_planet_01",
                 "status": "completed",
                 "world_viability": "VIABLE_LIFE",
+                "world_character_design_bias_status": "met",
                 "output": "generated_system_01/generated_planet_01",
                 "planetary_history_archive": "generated_system_01/generated_planet_01/planetary_evolution.json",
                 "environment_handoff": "generated_system_01/generated_planet_01/module1_environment_handoff.json",
