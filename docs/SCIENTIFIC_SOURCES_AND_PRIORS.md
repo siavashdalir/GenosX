@@ -30,6 +30,14 @@ This file is the human-readable index. Numeric priors belong in Module 0's versi
 - AGU/Wiley, Secular Evolution of Continents and the Earth System (2022): https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2022RG000789
 - Bond & Grasby (2017), On the causes of mass extinctions, Palaeogeography, Palaeoclimatology, Palaeoecology 478, 3–29. DOI: 10.1016/j.palaeo.2016.11.005
 
+
+## Gravity and hydrostatic atmospheric structure
+- NIST, 2022 CODATA recommended values of the fundamental physical constants: Newtonian constant of gravitation (G = 6.67430(15) × 10^{-11} mathrm{m^3,kg^{-1},s^{-2}}): https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=958143
+- Penn State, METEO 300, The Atmosphere's Pressure Structure: Hydrostatic Equilibrium. Derives (dp/dz=-\rho g), the ideal-gas barometric law and scale height: https://courses.ems.psu.edu/meteo300/node/7
+- NASA Technical Reports Server, Planets and Their Satellites (1965), section on hydrostatic atmospheric pressure and scale height: https://ntrs.nasa.gov/api/citations/19650024643/downloads/19650024643.pdf
+
+The Module 1 gravity proof uses these relationships only within a declared spherical/non-rotating gravity approximation and a fixed-column, isothermal, ideal-gas atmosphere. The atmospheric pressure profile is not a substitute for a radiative-convective, escape, condensation or volatile-evolution model.
+
 ## Quantitative examples (Earth/Solar-System calibration only)
 - Solar-system age is approximately 4.6 Ga; oldest CAIs are dated at 4567.30 ± 0.16 Ma (Connelly et al. 2012).
 - NASA describes planetesimal/embryo growth over the first several million years and gas-disk dispersal after a few million years.
