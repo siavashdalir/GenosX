@@ -166,11 +166,11 @@ def sample_impact_events(
             if age <= 0:
                 event_age = 0.0
             else:
-                target = u * decay_integral_myr
+                target = u * flux_integral_myr
                 lo, hi = 0.0, age
                 for _ in range(48):
                     mid = (lo + hi) / 2.0
-                    integral = late_flux_floor * mid + (1.0 - late_flux_floor) * tau * (1.0 - math.exp(-mid / tau))
+                    integral = mid + early_flux_amplitude * (late_flux_floor * mid + (1.0 - late_flux_floor) * tau * (1.0 - math.exp(-mid / tau)))
                     if integral < target: lo = mid
                     else: hi = mid
                 event_age = (lo + hi) / 2.0
