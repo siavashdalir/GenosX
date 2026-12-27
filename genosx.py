@@ -12,7 +12,19 @@ from module0_registry import Module0Registry
 from module1_world_engine.system_runner import generate_systems
 
 
-MODULE_ORDER = ("1", "2", "3a", "3b", "4", "5", "6", "7")
+def _module_sort_key(module_id: str):
+    digits = "".join(ch for ch in module_id if ch.isdigit())
+    suffix = module_id[len(digits):]
+    if not digits:
+        raise ValueError(f"Module ID must start with a number: {module_id!r}")
+    return int(digits), suffix
+
+
+def _ordered_modules(values):
+    ids = [str(x).lower() for x in values]
+    if len(ids) != len(set(ids)):
+        raise ValueError("Module list contains duplicate IDs")
+    return sorted(ids, key=_module_sort_key)
 
 
 def _load_callable(spec: str):
@@ -38,11 +50,12 @@ def run_pipeline(settings: dict[str, Any], *, config_path: str | Path) -> dict[s
     output_root = (base / settings.get("output_dir", "outputs")).resolve()
     output_root.mkdir(parents=True, exist_ok=True)
     snapshot = Module0Registry.require_live_snapshot(module0_dir)
-    selected = [str(x).lower() for x in settings.get("modules", ["1"])]
-    unknown = sorted(set(selected) - set(MODULE_ORDER))
-    if unknown:
-        raise ValueError(f"Unknown module IDs: {unknown}")
-    selected = [x for x in MODULE_ORDER if x in selected]
+    selected = _ordered_modules(settings.get("modules", ["1"]))
+    if "0" in selected:
+        selected.remove("0")  # Module 0 is always bootstrapped first and only once.
+    runtime_settings = dict(settings)
+    if runtime_settings.get("world_template"):
+        runtime_settings["world_template"] = str((base / runtime_settings["world_template"]).resolve())
     context: dict[str, Any] = {
         "settings": settings, "config_path": str(config_file),
         "repository_root": str(base), "output_root": str(output_root),
@@ -54,7 +67,7 @@ def run_pipeline(settings: dict[str, Any], *, config_path: str | Path) -> dict[s
     for module_id in selected:
         if module_id == "1":
             result = generate_systems(
-                settings, output_root / "module1",
+                runtime_settings, output_root / "module1",
                 module0_data_dir=module0_dir,
                 module0_archive_path=(base / settings["module0_archive"])
                 if settings.get("module0_archive") else None,
