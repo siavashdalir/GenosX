@@ -511,7 +511,11 @@ The current model has no gas-envelope accretion or composition-resolved interior
 
 #### 13.1.3 First observational ingestion target: the Lupus ALMA catalogs
 
-The first data-ingestion target is the Lupus ALMA survey series because its published machine-readable tables expose stellar properties, continuum measurements, CO line measurements, derived masses, limits and a smaller resolved-radius subset. The catalogs are available through CDS/VizieR:
+The first data-ingestion target is the Lupus ALMA survey series because its published machine-readable tables expose stellar properties, continuum measurements, CO line measurements, derived masses, limits and a smaller resolved-radius subset.
+
+An offline fixed-width importer is now available at `modules/1_worlds/code/module1_world_engine/calibration/lupus_2016.py` as `load_lupus_2016(directory)`. It joins the three 2016 tables by source name, retains the complete parent selection, distinguishes unobserved targets from observed nondetections, preserves signed continuum measurements and CO limit flags, and records the separate 10% absolute-flux calibration term. It is not called by production generation and does not fit or modify formation priors. CI tests exercise the parser with synthetic fixed-width fixtures; the actual CDS tables have not yet been ingested, so this is not evidence of empirical calibration.
+
+The catalogs are available through CDS/VizieR:
 
 - Ansdell et al. (2016), CDS/VizieR `J/ApJ/828/46`: https://cdsarc.cds.unistra.fr/viz-bin/cat/J/ApJ/828/46
 - Ansdell et al. (2018), CDS/VizieR `J/ApJ/859/21`: https://cdsarc.cds.unistra.fr/viz-bin/cat/J/ApJ/859/21
