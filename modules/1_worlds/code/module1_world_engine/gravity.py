@@ -29,6 +29,7 @@ class HydrostaticProfile:
     scale_height_m: float
     scale_height_sigma_m: float
     surface_pressure_pa: float
+    surface_pressure_sigma_pa: float
     pressure_by_altitude_pa: tuple[tuple[float, float], ...]
     assumption: str = "fixed_atmospheric_column_mass_isothermal_ideal_gas"
 
@@ -106,6 +107,7 @@ def fixed_column_isothermal_profile(
         scale_height_m=scale_height,
         scale_height_sigma_m=scale_height * math.sqrt(relative_h_variance),
         surface_pressure_pa=surface_pressure,
+        surface_pressure_sigma_pa=surface_pressure * math.sqrt(relative_p0_variance),
         pressure_by_altitude_pa=tuple(
             (z, surface_pressure * math.exp(-z / scale_height)) for z in heights
         ),
