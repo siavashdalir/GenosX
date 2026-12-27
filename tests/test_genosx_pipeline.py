@@ -1,4 +1,4 @@
-from genosx import _ordered_modules
+from module1_world_engine.pipeline import ordered_modules as _ordered_modules
 
 
 def test_pipeline_orders_numeric_and_suffixed_module_ids():
