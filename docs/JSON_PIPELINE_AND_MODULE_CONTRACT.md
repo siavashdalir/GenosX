@@ -75,7 +75,7 @@ outputs/
   pipeline_manifest.json
 ```
 
-Each planet directory contains the existing Module 1 world bundle plus `planetary_evolution.json`, which contains the reduced-order thermal states, sampled impact events and candidate geological boundaries. The system file records the stellar/disk/planet population and formation-screen events. The top-level manifest records the master seed, settings hash, Module 0 schema versions and executed modules.
+Each planet directory contains the existing Module 1 world bundle plus `planetary_evolution.json`, which contains the reduced-order thermal states, sampled impact events and candidate geological boundaries. In this sidecar, serialized `age_myr` values are lookback ages in Myr before present: larger values are older, and time-series/event collections are ordered oldest-to-youngest (descending). The thermal solver integrates forward from formation internally; its elapsed coordinate is preserved as `elapsed_myr_since_formation`, while `age_myr` is converted at serialization using `planet_age_myr - elapsed_myr_since_formation`. The root `planet_age_myr` is the planet's total modeled age, not an event timestamp. The system file records the stellar/disk/planet population and formation-screen events. The top-level manifest records the master seed, settings hash, Module 0 schema versions and executed modules.
 
 ## Reproducibility
 
