@@ -65,7 +65,7 @@ If the physical simulation cannot produce both classes for an environmentally el
 ### 2.3 Bias isolation and reproducibility
 
 - Bias settings are explicit, versioned and included in the configuration hash and provenance.
-- Each bias has an independently derived random stream so enabling a visual/world-design bias does not perturb unrelated formation random streams.
+- Each bias has an independently derived random stream so enabling a visual/world-design bias does not perturb unrelated formation random streams. The surface-design retries change `world_design_seed` only; the planet's base seed, physical identity and unrelated random streams remain fixed.
 - Record both the unbiased baseline priors and the conditioned/biased priors.
 - EV-03 must distinguish the intentionally biased Earth-familiar target from the unconditioned synthetic population. Do not pool biased samples into general occurrence summaries without explicit stratification/weighting.
 - Same seed, generator version, configuration and execution environment should reproduce identical outputs. Cross-version similarity is a comparison result, not an exact-reproducibility promise.
