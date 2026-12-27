@@ -63,6 +63,7 @@
                 "planet_id",
                 "system_id",
                 "output",
+                "world_character",
                 "world_viability",
                 "world_character_design_bias_status",
                 "life_presence",
@@ -99,6 +100,10 @@
                   "minLength": 1
                 },
                 "environment_handoff": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "world_character": {
                   "type": "string",
                   "minLength": 1
                 }
