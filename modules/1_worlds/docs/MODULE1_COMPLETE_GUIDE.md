@@ -255,12 +255,13 @@ Run commands from the repository root unless noted otherwise.
 ### 7.1 Install and configure
 
 ```bash
-python -m pip install -e ".[test]"
+python -m pip install -e '.[dev]'
+python -m pip install -e './modules/1_worlds[test]'
 export PYTHONPATH="modules/0_registry/code:modules/1_worlds/code"
 export MODULE0_DATA_DIR="modules/0_registry/data"
 ```
 
-The Module 1 package has its own project metadata under `modules/1_worlds/pyproject.toml`; the repository-level setup may be used where the root project exposes the relevant extras. Do not replace the live Module 0 data with a test stub for release validation.
+The root project installs shared development tools; Module 1's own project metadata installs its package and NumPy/test dependencies. Do not replace the live Module 0 data with a test stub for release validation.
 
 ### 7.2 Run the Module 1 test suite
 
