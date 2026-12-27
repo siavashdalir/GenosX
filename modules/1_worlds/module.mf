@@ -1,14 +1,16 @@
 module: 1_worlds
-name: World Generation
+name: Planetary and World Generation
 status: active
-release: v3.1.0-final-hybrid
-purpose: Deterministic planetary, tectonic, hydrologic, climatic, biome, geologic-cycle, chemistry-candidate, viability and physical niche generation.
-inputs: Strict immutable Module0Snapshot from modules/0_registry/code/module0_registry; canonical fixtures under fixtures/six_worlds.
-outputs: world_state.json, world_geography_grid.npz, biomes_summary.csv, biome_adjacency.csv, biome_period_timeseries.csv, world_geologic_timescale.csv, perturbation histories, chemistry candidate/pool tables, unique_pockets.csv, grid and file manifests.
+release: v3.1.0 with reduced-order system-formation extension
+purpose: Strict Module 0-driven planetary environment generation plus deterministic stellar-system population synthesis and reduced-order thermal/impact histories.
+inputs: Immutable live Module0Snapshot; JSON world template; master seed; stellar/disk/population priors; output settings.
+outputs: Per-planet Module 1 world bundle and planetary_evolution.json; per-system system.json; root generation_manifest.json.
 public_package: code/module1_world_engine
+system_generation: code/module1_world_engine/system_generation.py
+planetary_history: code/module1_world_engine/planetary_history.py
+system_runner: code/module1_world_engine/system_runner.py
 compatibility_facade: code/module1_world_engine/v3_engine.py
-subsystems: planetary, surface_grid, climate, hydrology, geochemistry, biomes, geology, pockets, serialization, worldgen.
+subsystems: planetary, surface_grid, climate, hydrology, geochemistry, biomes, geology, pockets, serialization, worldgen, system_generation, planetary_history, system_runner.
 tests: tests; run with PYTHONPATH=modules/0_registry/code:modules/1_worlds/code MODULE0_DATA_DIR=modules/0_registry/data python -m pytest -q modules/1_worlds/tests
-validation: Strict live Module 0 snapshot required; no registry stubs, injected snapshots, fabricated elemental inventories or synthetic niche cells.
+validation: Strict live Module 0 snapshot required; deterministic population tests and Module 1 bundle validation. System formation and planetary history are reduced-order models; no N-body or fully coupled geophysical solver is claimed.
 reference_outputs: Box GenosX/module_1_final_v3_1/outputs/GenosX_Module1_Selected_Reference_Outputs_v3.1.0.zip
-merge_record: docs/COMPARATIVE_REVIEW.md; validation record: docs/LOCAL_VALIDATION.md
