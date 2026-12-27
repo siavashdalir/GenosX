@@ -143,11 +143,11 @@ def sample_impact_events(
             count = max(0, count - 1)
         else:
             count = max(0, int(round(rng.gauss(expected, math.sqrt(expected)))))
-        multiplicity = max(1, math.ceil(count / max_events_per_bin))
         sampled_count = min(count, max_events_per_bin)
         # Inverse-CDF sampling from a constant floor plus an exponential early
         # bombardment component; ages are measured forward from planet formation.
         for j in range(sampled_count):
+            event_multiplicity = count // sampled_count + (1 if j < count % sampled_count else 0)
             rho = rng.uniform(*asteroid_density_kg_m3)
             velocity = rng.uniform(*velocity_range_m_s)
             angle = math.degrees(math.asin(math.sqrt(rng.random())))
@@ -182,6 +182,6 @@ def sample_impact_events(
                 airburst=airburst, crater_diameter_m=crater,
                 source_prior_id="NASEM_NEO_2019",
                 uncertainty_note="Earth NEO flux scaled by area/focusing and caller population multiplier; early decay is an explicit tunable approximation, not calibrated exoplanet rate.",
-                multiplicity=multiplicity,
+                multiplicity=event_multiplicity,
             ))
     return sorted(events, key=lambda event: event.age_myr, reverse=True)
