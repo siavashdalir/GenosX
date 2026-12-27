@@ -85,6 +85,9 @@ def build_environment_eligible_handoff(
                 "planet_id": planet_id,
                 "system_id": system_id,
                 "output": _safe_relative_path(planet["output"], "planet output"),
+                "world_character": _safe_relative_path(
+                    f"{str(planet['output']).rstrip('/')}/world_character.json", "world character"
+                ),
                 "world_viability": str(planet["world_viability"]),
                 "world_character_design_bias_status": character_status,
                 "life_presence": "NOT_ASSERTED",
