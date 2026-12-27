@@ -509,6 +509,30 @@ The first empirical pass must be restricted to observables the current model act
 
 The current model has no gas-envelope accretion or composition-resolved interior model. Therefore its provisional radius and atmospheric-pressure outputs must be excluded from primary observational likelihoods. It must not be calibrated against the full Kepler radius distribution, gas-giant occurrence, or atmospheric measurements as if those outputs were physically predicted. The present uniform stellar-mass sampler is also not a Galactic stellar-population prior; either condition the comparison on the same host-star sample or introduce a documented stellar selection/initial-mass-function model.
 
+#### 13.1.3 First observational ingestion target: the Lupus ALMA catalogs
+
+The first data-ingestion target is the Lupus ALMA survey series because its published machine-readable tables expose stellar properties, continuum measurements, CO line measurements, derived masses, limits and a smaller resolved-radius subset. The catalogs are available through CDS/VizieR:
+
+- Ansdell et al. (2016), CDS/VizieR `J/ApJ/828/46`: https://cdsarc.cds.unistra.fr/viz-bin/cat/J/ApJ/828/46
+- Ansdell et al. (2018), CDS/VizieR `J/ApJ/859/21`: https://cdsarc.cds.unistra.fr/viz-bin/cat/J/ApJ/859/21
+
+For the 2016 survey, the parent selection contains 93 Lupus disk candidates and ALMA observations cover 89 (reported as 96% completeness for that selected sample). The machine-readable tables provide stellar mass and uncertainty, 890 μm continuum flux and statistical uncertainty, image RMS, fitted continuum geometry, inferred dust mass and uncertainty, and 13CO/C18O line fluxes and uncertainties. Continuum uncertainties are statistical and exclude the separately reported 10% absolute flux-calibration error. The survey reports 62 continuum detections above 3σ, 36 13CO detections and 11 C18O detections. Negative flux measurements and nondetections must not be clipped or discarded.
+
+The 2016 gas table includes line-detection limit flags and model-derived gas-mass mean/lower/upper values. These gas masses are not direct measurements: they are inferred from the Williams et al. (2014) model grid. For sources with 13CO detections but C18O upper limits, the reported lower gas-mass bound is set to zero because isotope-selective photodissociation can be important for low-mass disks. Preserve the line fluxes, flags, and model bounds separately; do not collapse them to one exact gas mass or infer a precise gas-to-dust ratio from a single reported central value.
+
+The 2018 survey provides 95-source continuum and gas tables, plus dust and gas radius measurements for 22 disks. The radius subset is selected for resolved continuum and clear CO emission in multiple velocity channels. Its paired radii are useful for a conditional gas-radius/dust-radius relationship, but are not an unbiased sample of the full disk-radius distribution. Dust and gas radii are physically and observationally distinct; the paper reports gas radii larger on average, with optical-depth effects and dust growth/radial drift discussed as contributors.
+
+Ingestion and calibration rules:
+
+- Join the 2016 and 2018 tables by the published source identifier, retaining the original identifier and any alias/cross-identification rather than normalizing names destructively. Record catalog/table provenance per field.
+- Preserve stellar-mass uncertainties and distance assignments. Do not silently replace the catalog's distances or stellar evolutionary-track estimates with newer values; any Gaia-based revision must be a separate, provenance-tracked field.
+- Preserve measured continuum flux, statistical uncertainty, image RMS, detection status and the 10% absolute calibration systematic as separate fields. If a likelihood combines statistical and calibration uncertainty, document whether the calibration term is shared/correlated across targets rather than treating it as independent noise per object.
+- Preserve reported dust masses as derived quantities with the source's conversion assumptions. Do not relabel them as direct observations. Any model-to-data comparison must expose dust temperature, opacity, optical-depth and distance assumptions as nuisance/systematic terms or use an explicit continuum forward model.
+- Preserve CO isotopologue, transition, line flux, uncertainty, upper-limit flag, model-derived gas-mass interval and abundance/depletion assumptions. CO-inferred gas mass must not be treated as an exact total gas inventory.
+- Preserve the exact radius definition and fit/measurement method. The 2018 22-object resolved subset must not be used as if it were the full 95-object survey.
+- First fit disk dust-mass/continuum constraints conditional on host-star mass, using detections and nondetections with their selection and measurement model. Do not use CO-derived gas masses as a primary likelihood until CO abundance/depletion uncertainty is represented. Do not fit the engine's characteristic disk radius directly to catalog radii until a common radial-profile and measurement mapping is specified.
+- The catalog ingestion itself is a data-preparation step, not evidence that the formation model is calibrated. Keep the SFMR formation model pending until a documented likelihood, fitting/held-out split, posterior predictive checks and independent validation are complete.
+
 ### 13.2 Thermal-model calibration
 
 The two-reservoir heat-budget model must distinguish conservation bookkeeping, numerical integration accuracy and physical calibration. Its current explicit integration and energy residual test do not independently establish a correct planetary thermal history.
