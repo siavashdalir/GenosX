@@ -140,11 +140,13 @@ def test_world_generation_resamples_until_present_day_region_gate_is_met(tmp_pat
         is_earth_target=False, earth_target={},
     )
     assert len(calls) == 2
-    assert calls[0] == 1234 and calls[1] != 1234
+    assert calls[0][0] == calls[1][0] == 1234
+    assert calls[0][1] != calls[1][1]
     assert sampling["status"] == "met"
     assert sampling["attempt_count"] == 2
     assert sampling["selected_attempt_index"] == 1
-    assert chosen_cfg["seed"] == calls[1]
+    assert chosen_cfg["seed"] == 1234
+    assert chosen_cfg["world_design_seed"] == calls[1][1]
     assert result["output_dir"] == output
     assert (output / "attempt.txt").read_text(encoding="utf-8") == "1"
     assert not list(output.parent.glob(".planet.world_attempt_*"))
