@@ -331,7 +331,7 @@ def summarize_ensemble(
                 "spearman": _spearman(xs, ys),
                 "sample_count": len(xs),
                 "missing_count": 0,
-                "excluded_count": 0,
+                "excluded_count": input_system_count - n,
             }
     return {
         "schema_version": "1.2",
@@ -380,7 +380,7 @@ def summarize_ensemble(
         },
         "zero_planet_fraction_sample_count": n,
         "zero_planet_fraction_missing_count": 0,
-        "zero_planet_fraction_excluded_count": 0,
+        "zero_planet_fraction_excluded_count": input_system_count - n,
         "zero_planet_systems": zero_count,
         "zero_planet_fraction": zero_count / n,
         "zero_planet_fraction_wilson_95": _wilson_interval(zero_count, n),
@@ -430,7 +430,7 @@ def summarize_ensemble(
                 row["audit_status"] in {"failed", "incomplete", "invalid_result"} for row in rows
             ),
             "audit_not_run_count": sum(row["audit_status"] == "not_run" for row in rows),
-            "excluded_system_count": 0,
+            "excluded_system_count": input_system_count - n,
             "statistics_population": "unconditioned_generated_systems_only_when_available_otherwise_conditioned_only",
             "input_system_count": input_system_count,
             "conditioned_system_count": len(conditioned_rows),
