@@ -1,12 +1,12 @@
 contract: upstream artifact handoff
 contract_version: 1.1
-M1 output bundle: world_state.json (schema 3.2, including latest-iteration landscape assessment) + biomes_summary.csv + biome_adjacency.csv + unique_pockets.csv + world_geography_grid.npz + grid_manifest.json + tectonic_plates.csv + tectonic_boundaries.csv + hydrology_basins.csv + world_shape_spec.json.
+M1 output bundle: world_state.json (schema 3.2, including latest-iteration landscape assessment) + biomes_summary.csv + biome_adjacency.csv + unique_pockets.csv + world_geography_grid.npz + grid_manifest.json + tectonic_plates.csv + tectonic_boundaries.csv + hydrology_basins.csv + unique_pockets.csv + pocket_history.csv + biome_period_timeseries.csv + biome_adjacency_periods.csv + perturbation_biome_effects.csv + perturbation_events.csv + world_shape_spec.json.
 M1 independent-generation rule: generated stars/disks/planets and reproducible seeds are sufficient inputs; six historical Module 0/v0 worlds are optional reference/test data only and are never required canonical targets or host-system mappings.
 M1 world-design policies: target one physically eligible Earth analogue with stable surface H2O; require both scenic and hazardous places in the latest state of every environmentally eligible world, using recorded bounded deterministic resampling.
 M1-to-M2 static contract: modules/1_worlds/schemas/module1_to_module2_input.schema.json; emitted as module1_to_module2_input.json.
 M1-to-M3A environment contract: modules/1_worlds/schemas/module1_to_module3a_environment.schema.json; emitted as module1_environment_handoff.json.
 M1 history archive: planetary_evolution.json is the complete research/archive record and is not the default downstream payload.
-M1 environment handoff: module1_environment_handoff.json schema 1.1 is the compact abiotic environmental-history input for Module 3A and references the latest world_state.json, spatial grid/metadata, biome catalogue, tectonic/hydrology tables, geological timescale and latest-state landscape assessment.
+M1 environment handoff: module1_environment_handoff.json schema 1.1 is the compact abiotic environmental-history input for Module 3A and references the latest world_state.json, spatial grid/metadata, biome catalogue/time series, chemical-pocket inventory/history, tectonic/hydrology tables, perturbation records and geological timescale and latest-state landscape assessment.
 Life boundary: Module 1 must set life_presence=NOT_ASSERTED. Environmental eligibility is not evidence of abiogenesis, organisms, ecosystems or evolution; Module 3A owns those outcomes.
 M2 output bundle: world_realm_pair.json + biome_chemistries.csv + unique_solvent_registry.csv.
 Join key: world_id; biome-level joins additionally use biome_id.
