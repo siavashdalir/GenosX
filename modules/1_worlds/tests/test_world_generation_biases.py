@@ -140,6 +140,13 @@ def test_earth_familiar_profile_is_a_downstream_biosphere_brief_not_life_asserti
     assert config["world_generation_profile"] == "earth_familiar"
     assert config["biosphere_design_bias"]["activation_condition"] == "only_if_module1_environmentally_eligible"
     assert config["biosphere_design_bias"]["copy_earth_species_verbatim"] is False
+    handoff_schema = json.loads(
+        (Path(__file__).resolve().parents[1] / "schemas" / "module1_environment_handoff.schema.json").read_text(encoding="utf-8")
+    )
+    jsonschema.validate(
+        config["biosphere_design_bias"],
+        handoff_schema["properties"]["biosphere_design_bias"],
+    )
     assert config["planet"]["atm_pressure_atm"] >= 0.8
     assert config["planet"]["atm_pressure_atm"] <= 1.2
 
