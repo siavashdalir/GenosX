@@ -50,7 +50,8 @@
     "All four initial SFMR Module 1 model definitions (formation, thermal, gravity and fixed-column hydrostatic) remain validation_status=pending and executable_authority=false; bounded numerical tests do not constitute full scientific calibration or production authorization",
     "SCPE produces review-only dry-run plans and evaluates a bounded set of declared conditions and spatial/temporal scopes. Coupled-solver contracts are validated for planning only; SCPE does not execute recalculation, run coupled atmosphere/climate solvers or publish world revisions.",
     "Gravity uncertainty currently supports only the declared mass-radius and temperature-mean-molar-mass covariance pairs; cross-pair covariance, altitude-dependent gravity, rotation/oblateness and evolving atmospheric columns are not modeled.",
-    "The thermal model's core_radius_fraction defaults to a provisional Earth-like 0.55 and must be calibrated from planetary-specific interior/composition constraints; it is not inferred from bulk mass and radius."
+    "The thermal model's core_radius_fraction defaults to a provisional Earth-like 0.55 and must be calibrated from planetary-specific interior/composition constraints; it is not inferred from bulk mass and radius.",
+    "Formation planet radii and atmospheric surface pressures remain provisional proxies rather than composition-resolved interior and volatile-evolution calculations; they are not calibration evidence."
   ],
   "next_priorities": [
     "Scientifically calibrate formation and thermal models against independent disk surveys, completeness-corrected exoplanet populations, Earth thermal constraints and independent planetary-interior benchmarks; retain pending status until evidence passes the acceptance criteria",
