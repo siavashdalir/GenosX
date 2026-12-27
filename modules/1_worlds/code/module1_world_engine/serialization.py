@@ -40,6 +40,7 @@ def _world_character_inventory(cfg, biomes, timescale):
             scenic_regions.append({
                 "biome_id": biome["biome_id"],
                 "coordinates": {"latitude_deg": float(biome["lat_deg"]), "longitude_deg": float(biome["lon_deg"])},
+                "spatial_reference": {"grid_file": "world_geography_grid.npz", "cell_map": "biome_index_map", "legend_file": "biome_index_legend.json", "biome_id": biome["biome_id"]},
                 "scenic_score": scenic_score,
                 "feature_tags": scenic_tags,
                 "evidence": {
@@ -79,6 +80,7 @@ def _world_character_inventory(cfg, biomes, timescale):
             dangerous_regions.append({
                 "biome_id": biome["biome_id"],
                 "coordinates": {"latitude_deg": float(biome["lat_deg"]), "longitude_deg": float(biome["lon_deg"])},
+                "spatial_reference": {"grid_file": "world_geography_grid.npz", "cell_map": "biome_index_map", "legend_file": "biome_index_legend.json", "biome_id": biome["biome_id"]},
                 "hazard_score": hazard_score,
                 "feature_tags": hazard_tags,
                 "evidence": {
