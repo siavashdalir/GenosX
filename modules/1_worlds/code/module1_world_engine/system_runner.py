@@ -171,6 +171,7 @@ def generate_systems(
                     handoff = build_downstream_environment_handoff(
                         config=cfg, physics=physics, history=history,
                         output_path=planet_dir / "module1_environment_handoff.json",
+                        final_iteration_landscape_assessment=landscape_assessment,
                     )
                     module_manifest.setdefault("artifacts", {})["planetary_evolution.json"] = {
                         "sha256": _hash_file(planet_dir / "planetary_evolution.json"),
