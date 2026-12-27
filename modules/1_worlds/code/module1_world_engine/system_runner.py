@@ -14,7 +14,7 @@ from .planet_config_builder import build_planet_config
 from .planetary import _physics
 from .planetary_history import build_planetary_history, build_downstream_environment_handoff
 from .seeds import derive_seed
-from .system_generation import generate_system_population
+from .system_generation import generate_planetary_system, generate_system_population
 from .world_biases import select_earth_analogue
 from .worldgen import generate_world
 
@@ -98,11 +98,48 @@ def generate_systems(
         raise ValueError("final-iteration landscape scope must be latest_generated_world_state_only")
     earth_selection = select_earth_analogue(systems, earth_policy)
     if earth_selection["status"] == "unmet":
-        raise ValueError(
-            "The required Earth-analogue world bias could not be satisfied by the "
-            "generated population. Increase the system sample or change the seed; "
-            "the engine will not fabricate or relabel an unsuitable planet."
-        )
+        max_attempts = earth_policy.get("max_target_attempts", 64)
+        target_index = earth_policy.get("target_system_index", 0)
+        if isinstance(max_attempts, bool) or not isinstance(max_attempts, int) or max_attempts < 0:
+            raise ValueError("earth_analogue.max_target_attempts must be a non-negative integer")
+        if isinstance(target_index, bool) or not isinstance(target_index, int) or not 0 <= target_index < len(systems):
+            raise ValueError("earth_analogue.target_system_index must identify a generated system")
+        formation_settings = settings.get("formation", {})
+        targeted_attempts = 0
+        for attempt in range(1, max_attempts + 1):
+            targeted_attempts = attempt
+            target_root_seed = derive_seed(root_seed, "earth_analogue_target", str(attempt))
+            candidate_system = generate_planetary_system(
+                root_seed=target_root_seed,
+                system_index=target_index,
+                settings=formation_settings,
+            )
+            candidate_selection = select_earth_analogue([candidate_system], earth_policy)
+            if candidate_selection.get("selected"):
+                systems[target_index] = candidate_system
+                earth_selection = select_earth_analogue(systems, earth_policy)
+                earth_selection["targeted_system_resampling"] = {
+                    "used": True,
+                    "target_system_index": target_index,
+                    "target_system_id": candidate_system.system_id,
+                    "attempt_count": attempt,
+                    "max_attempts": max_attempts,
+                    "formation_root_seed": target_root_seed,
+                    "selection_is_conditional": True,
+                }
+                break
+        if earth_selection["status"] == "unmet":
+            raise ValueError(
+                "The required Earth-analogue world bias could not be satisfied after "
+                f"{targeted_attempts} targeted formation attempts. Increase the "
+                "attempt limit or population size, or change the seed; the engine "
+                "will not fabricate or relabel an unsuitable planet."
+            )
+    else:
+        earth_selection["targeted_system_resampling"] = {
+            "used": False,
+            "selection_is_conditional": True,
+        }
     earth_target = earth_selection.get("selected") or {}
     earth_target_pair = (earth_target.get("system_id"), earth_target.get("planet_id"))
 
