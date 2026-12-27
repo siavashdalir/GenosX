@@ -1,20 +1,23 @@
 module: 1_worlds
-name: Planetary and World Generation
+name: Independent Planetary and World Generation
 status: active
-release: v3.1.0 with reduced-order system-formation extension
-purpose: Strict Module 0-driven planetary environment generation plus deterministic stellar-system population synthesis and reduced-order thermal/impact histories.
-inputs: Immutable live Module0Snapshot; JSON world template; master seed; stellar/disk/population priors; output settings.
-outputs: Per-planet Module 1 world bundle and planetary_evolution.json; per-system system.json; root generation_manifest.json.
-public_package: code/module1_world_engine
+release: v3.1.0 with independent system-formation and world-design-bias extension
+purpose: Generate complete abiotic planetary worlds independently from seeds, stellar/disk/planet formation and immutable Module 0 chemistry; provide spatial/temporal world artifacts and environmental eligibility for downstream chemistry and biology.
+inputs: Immutable live Module0Snapshot; master seed; stellar/disk/population priors; optional versioned world-generation biases; output settings.
+outputs: Per-planet Module 1 world bundle, world_character.json, planetary_evolution.json, module1_environment_handoff.json, per-system formation/audit records and root generation_manifest.json.
+ordinary_generation: No historical world templates, six-world mappings or canonical IDs required.
+default_biases: One conditionally generated Earth-familiar target; present-day scenic and dangerous region inventories for every environmentally eligible world. Unmet targets are explicit manifest errors, never silently accepted.
+life_boundary: Module 1 reports abiotic environmental eligibility only and always sets life_presence=NOT_ASSERTED. Module 3A owns abiogenesis, organisms, biodiversity and evolution.
 system_generation: code/module1_world_engine/system_generation.py
+world_profile_selection: code/module1_world_engine/planet_config_builder.py
+world_character: code/module1_world_engine/serialization.py; schemas/world_character.schema.json
 planetary_history: code/module1_world_engine/planetary_history.py
 system_runner: code/module1_world_engine/system_runner.py
 ev03_statistics: code/module1_world_engine/ensemble_statistics.py
 resolution_sensitivity: code/module1_world_engine/resolution_analysis.py
 ev03_schemas: schemas/ensemble_summary.schema.json; schemas/ensemble_manifest.schema.json
-ev03_smoke_fixture: fixtures/ensemble/ev03_smoke_formation.json
 compatibility_facade: code/module1_world_engine/v3_engine.py
 subsystems: planetary, surface_grid, climate, hydrology, geochemistry, biomes, geology, pockets, serialization, worldgen, system_generation, planetary_history, system_runner.
 tests: tests; run with PYTHONPATH=modules/0_registry/code:modules/1_worlds/code MODULE0_DATA_DIR=modules/0_registry/data python -m pytest -q modules/1_worlds/tests
-validation: Strict live Module 0 snapshot required for full-world generation; deterministic population tests, per-annulus conservation audits, bundle/hash validation and EV-03 schema/statistics tests. The EV-03 smoke fixture is bounded and synthetic. System formation and planetary history are reduced-order models; no N-body or fully coupled geophysical solver is claimed.
-reference_outputs: Box GenosX/module_1_final_v3_1/outputs/GenosX_Module1_Selected_Reference_Outputs_v3.1.0.zip
+validation: Strict live Module 0 snapshot required for full-world generation; deterministic population tests, per-annulus conservation audits, world bundle/hash validation, current-state feature contracts and EV-03 schema/statistics tests. Formation, climate, geological and history models remain reduced-order and are not observationally calibrated.
+historical_references: Six prior worlds are optional test/reference data only; no reproduction, canonical mapping or production dependency is required.
