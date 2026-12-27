@@ -5,6 +5,9 @@ on:
     paths:
       - 'modules/1_worlds/**'
       - 'modules/0_registry/**'
+      - 'core/**'
+      - 'contracts/**'
+      - 'tests/contracts/**'
       - 'tests/0_registry/**'
       - 'tests/test_genosx_pipeline.py'
       - 'pyproject.toml'
@@ -16,6 +19,9 @@ on:
     paths:
       - 'modules/1_worlds/**'
       - 'modules/0_registry/**'
+      - 'core/**'
+      - 'contracts/**'
+      - 'tests/contracts/**'
       - 'tests/0_registry/**'
       - 'tests/test_genosx_pipeline.py'
       - 'pyproject.toml'
@@ -33,13 +39,13 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install Module 1 test dependencies
-        run: python -m pip install --upgrade pip pytest numpy jsonschema
+        run: python -m pip install --upgrade pip pytest numpy jsonschema pydantic
       - name: Validate project knowledge base
         run: python scripts/validate_project_docs.py
       - name: Compile Module 1
-        run: python -m compileall -q modules/1_worlds/code
+        run: python -m compileall -q core/genosx_core modules/1_worlds/code
       - name: Run Module 0 and Module 1 tests
         env:
-          PYTHONPATH: modules/0_registry/code:modules/1_worlds/code
+          PYTHONPATH: core:modules/0_registry/code:modules/1_worlds/code
           MODULE0_DATA_DIR: modules/0_registry/data
-        run: python -m pytest -q tests/0_registry tests/test_genosx_pipeline.py modules/1_worlds/tests
+        run: python -m pytest -q tests/contracts tests/0_registry tests/test_genosx_pipeline.py modules/1_worlds/tests
