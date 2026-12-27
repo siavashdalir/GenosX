@@ -36,7 +36,7 @@ def _manifest(viability="VIABLE_LIFE"):
 
 
 def test_canonical_handoff_requires_explicit_exact_mapping():
-    with pytest.raises(ValueError, match="explicit canonical_system_map"):
+    with pytest.raises(ValueError, match="exactly the six canonical world IDs"):
         life_enabled_handoff.build_life_enabled_handoff(
             {"systems": []}, required_world_ids=["boron_nitrogen"]
         )
@@ -49,19 +49,19 @@ def test_canonical_handoff_requires_explicit_exact_mapping():
 def test_canonical_handoff_rejects_sterile_or_incomplete_worlds():
     with pytest.raises(ValueError, match="not environmentally eligible"):
         life_enabled_handoff.build_life_enabled_handoff(
-            _manifest("STERILE_WORLD"), required_world_ids=["world_alpha"]
+            _manifest("STERILE_WORLD"), required_world_ids=["boron_nitrogen"]
         )
     broken = _manifest()
     broken["systems"][0]["status"] = "completed_with_errors"
     with pytest.raises(ValueError, match="missing or incomplete"):
         life_enabled_handoff.build_life_enabled_handoff(
-            broken, required_world_ids=["world_alpha"]
+            broken, required_world_ids=["boron_nitrogen"]
         )
 
 
 def test_canonical_handoff_uses_relative_references_and_never_asserts_life():
     result = life_enabled_handoff.build_life_enabled_handoff(
-        _manifest(), required_world_ids=["world_alpha"]
+        _manifest(), required_world_ids=["boron_nitrogen"]
     )
     planet = result["systems"][0]["planets"][0]
     assert result["canonical_world_registry_count"] == 6
@@ -75,7 +75,7 @@ def test_canonical_handoff_uses_relative_references_and_never_asserts_life():
     broken["systems"][0]["planets"][0]["output"] = "/tmp/absolute"
     with pytest.raises(ValueError, match="safe path"):
         life_enabled_handoff.build_life_enabled_handoff(
-            broken, required_world_ids=["world_alpha"]
+            broken, required_world_ids=["boron_nitrogen"]
         )
 
 
