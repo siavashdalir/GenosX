@@ -233,7 +233,8 @@ def test_earth_familiar_profile_is_a_downstream_biosphere_brief_not_life_asserti
     )
     assert config["require_life"] is True
     assert config["preferred_solvent_id"] == "H2O"
-    assert config["world_generation_profile"] == "earth_familiar"
+    assert config["world_generation_profile"] == "earth_familiar_bulk_environment"
+    assert config["world_generation_profile_completeness"]["status"] == "partial_bulk_environmental_profile"
     assert config["biosphere_design_bias"]["activation_condition"] == "only_if_module1_environmentally_eligible"
     assert config["biosphere_design_bias"]["copy_earth_species_verbatim"] is False
     handoff_schema = json.loads(
