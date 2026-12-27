@@ -20,6 +20,21 @@ Build a physically informed, stochastic, reproducible solar-system and planet ev
 14. Architecture/performance — modular solvers, adaptive time stepping, vectorized grids, optional fidelity tiers and stable APIs.
 15. Downstream compatibility — explicit versioned adapters and integration tests for Modules 2, 3A and later consumers.
 
+## Implemented Module 1 scope
+
+The current branch now includes a deterministic reduced-order system-population path:
+
+- Stellar mass, luminosity and age are sampled from configurable ranges.
+- A protoplanetary disk mass and metallicity are sampled; a bounded solid inventory is allocated to planetary embryos.
+- Embryo orbital radii are sampled and perturbed by a reduced-order migration factor.
+- Adjacent embryos are screened for mergers using mutual-Hill spacing; this is a formation heuristic, not direct N-body integration.
+- Each surviving planet is passed through the existing strict Module 1 world generator.
+- A planetary-history sidecar integrates a lumped thermal heat budget, samples atmosphere-coupled impacts from the Module 0 Earth-normalized prior data, and derives candidate geological boundaries from state/event evidence.
+
+The top-level API is module1_world_engine.generate_systems(settings, output_root, module0_data_dir=...). The repository-wide JSON entry point is genosx.run_pipeline(settings, config_path=...), with the CLI genosx generate --config fixtures/generation/default.json.
+
+This is an initial integrated execution path, not the final coupled planetary simulator. The existing spatial world bundle is still generated from present-day configuration, and the new history sidecar does not yet drive every climate, hydrology, tectonic, atmosphere, volatile and geochemical field through time. The thermal solver is lumped; impact rates extrapolate Earth NEO priors with explicit population scaling; system formation is statistical and not N-body. These limits are recorded in each output and must not be described as full physical fidelity.
+
 ## Planetary/system timeline
 The engine must model stages rather than assign a generic age:
 - stellar core formation and disk evolution;
@@ -45,6 +60,15 @@ Use a size-frequency distribution and a time-varying impactor flux, conditioned 
 - Tier 1: coupled time-evolving planetary histories with adaptive event/time steps.
 - Tier 2: selected high-value planets receive higher-resolution grids and detailed regional history.
 Use the same physical contracts across tiers; record the fidelity tier and approximations.
+
+## Remaining integration gates
+
+- Couple star/disk evolution, accretion, migration and collision dynamics to explicit conservation and orbital stability checks.
+- Replace mutual-Hill merger screening with validated dynamical integration for the higher fidelity tier.
+- Couple thermal state, atmosphere/volatile inventory, magnetic field, tectonics, climate, hydrology, surface evolution and geochemistry through an event-aware adaptive solver.
+- Make time-dependent environmental states the source of the canonical geological hierarchy and spatial history, rather than retaining the current legacy timescale as the primary consumer-facing history.
+- Calibrate system population, impacts, thermal evolution and geological transition detection against observational ensembles with uncertainty propagation.
+- Connect registered Module 2+ adapters to the JSON pipeline and verify each module's input/output contract end-to-end.
 
 ## Acceptance gates
 - A single command generates N systems from Module 0 and seed.
