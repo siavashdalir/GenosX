@@ -229,6 +229,20 @@ def build_downstream_environment_handoff(
             "impact_event_ids": [str(x["event_id"]) for x in epoch_impacts],
         })
 
+    world_character = config.get("world_character") or {
+        "schema_version": "1.0",
+        "scope": "present_day_current_state_only",
+        "current_period_id": None,
+        "environmentally_eligible": False,
+        "bias_enabled": False,
+        "requires_scenic_and_dangerous_regions": False,
+        "design_bias_status": "not_required",
+        "beautiful_regions": [],
+        "terrifying_regions": [],
+        "prior_epochs_backfilled": False,
+        "interpretation": "No current-state world-character inventory was supplied to this handoff builder.",
+        "limitations": ["World-character classification was not supplied for this handoff."],
+    }
     result = {
         "schema_version": "1.0",
         "handoff_type": "module1_to_module3a_environment",
@@ -250,7 +264,7 @@ def build_downstream_environment_handoff(
             "stellar_mass_solar": float(config.get("star", {}).get("mass_solar", 0.0)),
             "stellar_luminosity_solar": float(config.get("star", {}).get("luminosity_solar", 0.0)),
         },
-        "present_day_world_character": config.get("world_character", {}),
+        "present_day_world_character": world_character,
         "biosphere_design_bias": config.get("biosphere_design_bias"),
         "geological_epochs": epochs,
         "transition_boundaries": [{
