@@ -498,6 +498,17 @@ The current default profile is `fixtures/generation/default.json`. Its priors ar
 
 The calibration sequence must therefore be hierarchical: first fit the disk population and its measurement model; next test annulus mass allocation and resolution behavior; then calibrate growth and migration against physically resolved or published population-synthesis benchmarks; then validate the post-formation architecture against completeness-corrected observed systems. Composition-dependent mass-radius and volatile/atmosphere models are separate calibration targets and must not be used to conceal formation-model mismatch.
 
+#### 13.1.2 Calibration observables, dataset order and exclusions
+
+The first empirical pass must be restricted to observables the current model actually predicts:
+
+1. **Disk stage:** host-star mass, disk gas/dust mass with measurement-model metadata, characteristic radius/continuum size, radial dust profile where available, and disk fraction/lifetime versus stellar mass and age. Preserve the distinction between directly measured dust emission and inferred total gas-plus-dust mass. Opacity, temperature, optical depth, dust drift, gas tracers and gas-to-dust conversion are nuisance/uncertainty terms, not exact corrections.
+2. **Growth/resolution stage:** annulus solid-mass allocation, total solid budget, embryo-mass distribution, resolution-cap frequency and convergence of population summaries under radial-resolution refinement. This is numerical/model-structure verification, not observational calibration.
+3. **Formation-dynamics stage:** planet multiplicity, semimajor-axis/period distributions, adjacent period ratios and mutual-Hill spacing, with comparison to independently generated population-synthesis/N-body benchmarks. Do not treat the current eight-mutual-Hill-radius merger screen as a validated physical outcome model.
+4. **Observed exoplanet stage:** only after a survey-specific forward observation model exists. For Kepler, apply target-level transit detection completeness, observing window and catalog reliability/vetting effects. Restrict stellar mass, age and planet class to a declared overlap between the synthetic model and survey sample.
+
+The current model has no gas-envelope accretion or composition-resolved interior model. Therefore its provisional radius and atmospheric-pressure outputs must be excluded from primary observational likelihoods. It must not be calibrated against the full Kepler radius distribution, gas-giant occurrence, or atmospheric measurements as if those outputs were physically predicted. The present uniform stellar-mass sampler is also not a Galactic stellar-population prior; either condition the comparison on the same host-star sample or introduce a documented stellar selection/initial-mass-function model.
+
 ### 13.2 Thermal-model calibration
 
 The two-reservoir heat-budget model must distinguish conservation bookkeeping, numerical integration accuracy and physical calibration. Its current explicit integration and energy residual test do not independently establish a correct planetary thermal history.
@@ -525,7 +536,15 @@ The first thermal correction is registered as `module1.thermal.two_reservoir_hea
 
 Next, replace the single decay law with isotope-resolved heating where abundance and reservoir-partitioning inputs are available; otherwise retain an explicitly named aggregate approximation. Establish an independently accounted Earth energy budget and compare the numerical solver with a higher-accuracy reference integration over the declared parameter domain. Only after these steps should surface heat-loss and core-mantle exchange parameters be fitted to multiple independent observables. Do not tune a single parameter set to surface heat flow alone.
 
-### 13.3 Coupled-solver planning contract
+#### 13.2.2 Thermal benchmark order
+
+- **Energy-budget closure:** independently reconcile surface heat loss, radiogenic production, core-to-mantle heat flow, secular cooling and any included tidal power. Earth provides a useful benchmark, but published radiogenic and core heat-flow estimates have substantial uncertainty and must be represented as ranges/distributions rather than a single exact target.
+- **Source-history calibration:** derive or sample isotope-specific U-238, U-235, Th-232 and K-40 heating from explicit abundances and reservoir partitioning. If short-lived radionuclides are represented, model their early-time contribution separately and state the formation-time reference.
+- **Thermal trajectory calibration:** compare mantle potential-temperature history, core/mantle temperature constraints, present-day surface heat flow, core heat flow, geochemical/petrological constraints and independent paleothermal indicators. The model must reproduce a joint evidence envelope, not merely one endpoint.
+- **Numerical verification:** compare the explicit integrator with a higher-accuracy independent solver, perform timestep refinement over the full declared parameter range, and report global error/convergence diagnostics.
+- **Transfer validation:** evaluate other terrestrial planets and moons only with independently justified composition, structure, radiogenic inventory, tidal history and tectonic-regime assumptions. Do not transfer the Earth parameter set unchanged.
+
+
 
 A solver registered with SFMR for SCPE planning must declare, at minimum:
 
