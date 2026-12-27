@@ -2,6 +2,7 @@
 from __future__ import annotations
 from ._shared import *
 from .geology import _period_tables
+from .world_biases import assess_final_iteration_landscapes
 
 def _serialize_bundle(out: Path, cfg, physics, grid, climate, hydro, biomes, surface_map, adjacency, plates, timescale, pockets, pocket_history, budget, provenance, seeds, assumptions, viability, nudges_applied=None):
     out.mkdir(parents=True,exist_ok=True)
@@ -35,9 +36,12 @@ def _serialize_bundle(out: Path, cfg, physics, grid, climate, hydro, biomes, sur
     # Fix current period expression separately, maintaining no temporal data leakage.
     timeline_summary['current_period_id']=next((n['node_id'] for n in timescale['nodes'] if n['level']=="PERIOD" and n['is_current']),
   next((n['node_id'] for n in timescale['nodes'] if n['level']=="EON" and n['is_current']),""))
-    world_state={"schema_version":"3.1","world_id":cfg.world_id,"seed":cfg.seed,
-      "world_viability":("NUDGED_VIABLE" if timescale['abiotic_to_biotic_gate'] and nudges_applied else ("VIABLE_LIFE" if timescale['abiotic_to_biotic_gate'] else "STERILE_WORLD")),
+    world_viability = ("NUDGED_VIABLE" if timescale['abiotic_to_biotic_gate'] and nudges_applied else ("VIABLE_LIFE" if timescale['abiotic_to_biotic_gate'] else "STERILE_WORLD"))
+    final_landscapes = assess_final_iteration_landscapes(biomes, world_viability)
+    world_state={"schema_version":"3.2","world_id":cfg.world_id,"seed":cfg.seed,
+      "world_viability":world_viability,
       "environmental_eligibility":("ELIGIBLE" if timescale['abiotic_to_biotic_gate'] else "NOT_ESTABLISHED"),
+      "final_iteration_landscape_assessment":final_landscapes,
       "world_viability_semantics":"environmental_eligibility_only",
       "life_presence":"NOT_ASSERTED",
       "module0_fallback_active":False,"planetary_globals":globals_out,"biomes":state_biomes,"emergent_params":{"biome_count":len(biomes),"surface_biome_count":sum(b['vertical_layer']=="SURFACE" for b in biomes),
