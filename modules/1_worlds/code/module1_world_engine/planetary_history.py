@@ -240,6 +240,17 @@ def build_downstream_environment_handoff(
             "artifact": "world_state.json",
             "artifact_role": "latest abiotic world state and biome catalogue",
             "schema_version": "3.2",
+            "spatial_artifacts": [
+                {"artifact": "world_geography_grid.npz", "role": "latest gridded planetary surface and environmental fields"},
+                {"artifact": "grid_manifest.json", "role": "grid coordinates, dimensions, units and field metadata"},
+                {"artifact": "world_shape_spec.json", "role": "planetary dimensions, relief and hydrologic summary"},
+                {"artifact": "biomes_summary.csv", "role": "latest spatial biome catalogue and local environmental properties"},
+                {"artifact": "tectonic_plates.csv", "role": "plate geometry and kinematic proxies"},
+                {"artifact": "tectonic_boundaries.csv", "role": "tectonic boundary locations and process proxies"},
+                {"artifact": "hydrology_basins.csv", "role": "basin geometry and solvent-volume summaries"},
+                {"artifact": "world_geologic_timescale.csv", "role": "ordered geological hierarchy and current-period markers"},
+                {"artifact": "perturbation_events.csv", "role": "time-indexed planetary perturbation records"},
+            ],
             "final_iteration_landscape_assessment": final_iteration_landscape_assessment or {
                 "status": "not_provided",
                 "scope": "latest_generated_world_state_only",
