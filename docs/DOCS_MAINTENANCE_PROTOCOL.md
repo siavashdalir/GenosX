@@ -1,67 +1,48 @@
-# Documentation Maintenance Protocol
+# Documentation Maintenance
 
-## Non-negotiable rule
-Documentation is a maintained subsystem of GenosX. Every code generation, simulation generation, research update, algorithm change, schema change, test change, release or workflow change must trigger a documentation impact review. Documentation updates belong in the same branch and PR as the work they describe.
+## Principle
+GenosX documentation describes the current system. It is a maintained knowledge base, not a journal of edits. When implementation or understanding changes, revise the relevant existing section directly. Do not append dated update entries, numbered change records, session summaries or duplicate versions of the same explanation.
 
-## What must be updated
+## How to update a document
+1. Find the existing section that owns the subject.
+2. Read the whole section and the related source, tests, contracts and scientific references.
+3. Rewrite that section so it accurately describes the current behavior and rationale.
+4. Remove obsolete claims, superseded algorithms, stale paths and contradictory examples.
+5. Update cross-references, tables, equations, examples and diagrams affected by the change.
+6. Add a new section only if the subject has no suitable existing home.
+7. Check that the updated document agrees with source code, tests and schemas.
 
-| Change type | Required updates |
+Preserve useful headings and numbering. For example, if section `3.1` describes the old impact model, replace its contents with the current impact model; do not add `3.1.1 Update 14` or a dated paragraph explaining that the section was changed.
+
+## Which canonical document owns each subject
+| Subject that changed | Edit the current authoritative location |
 |---|---|
-| Every simulation run (success/failure/partial) | run record, project state, output manifest/checksums, validation status |
-| New or changed algorithm | domain/algorithm guide, relevant ADR if decision is durable, module README/API docs, changelog |
-| Scientific parameter/source | Module 0 source metadata, scientific source index, domain guide, uncertainty/applicability notes, tests |
-| Input/output/schema/API change | schema/contract, examples, migration notes, downstream compatibility docs/tests, changelog |
-| New module/subsystem | handout, master plan, module README/manifest, knowledge index, dependency map |
-| Prompt workflow change | prompt playbook, RAG guide, reusable prompt template |
-| Directory/repository workflow change | RAG guide, handout, knowledge index and CI/docs checks |
-| Bug fix or validation change | tests, relevant docs if behavior/limitations changed, work log |
-| Release/merge | changelog, release notes, project state, source/output provenance |
+| Project purpose, module boundaries, overall workflow | `docs/GENOSX_HANDOUT.md` |
+| Target architecture, subsystem responsibilities and roadmap | `docs/PLANETARY_EVOLUTION_MASTER_PLAN.md` |
+| Scientific evidence, numeric priors and applicability | `docs/SCIENTIFIC_SOURCES_AND_PRIORS.md` and the owning Module 0 data documentation |
+| Algorithm, physical assumptions, model limits and domain behavior | The relevant domain guide and module README |
+| Public inputs, outputs and compatibility | The owning contract/schema and API documentation |
+| Long-lived architecture choice | The relevant ADR or existing architecture section |
+| Prompt construction and agent handoff | `docs/PROMPT_ENGINEERING_PLAYBOOK.md` |
+| Retrieval paths and working procedure | `docs/PROJECT_RAG_GUIDE.md` and `docs/knowledge_index.json` |
+| Current progress, actual capabilities, blockers and next priorities | `fixtures/project_state.json` |
 
-## Per-generation lifecycle
-1. **Prepare:** allocate run ID; capture git commit, config, seed, registry snapshot hash, schema versions and environment.
-2. **Execute:** store outputs outside modules; preserve deterministic random-stream metadata.
-3. **Validate:** record tests, physical invariants, statistical calibration, schema validation and downstream contract results.
-4. **Record:** write immutable run record and checksums. If outputs are large, upload them to Box and store the exact folder/file IDs and checksums in Git.
-5. **Interpret:** update domain guides only when the run reveals a new result, calibration shift, limitation or model change. Do not rewrite stable background text for every routine run.
-6. **Synchronize:** update project state, changelog/work log where applicable and knowledge index if retrieval structure changed.
-7. **Review:** ensure docs do not claim more than the code/tests/results demonstrate.
+## Simulation outputs
+Generated artifacts must carry enough provenance to be interpreted and reproduced: configuration, seed, code revision, Module 0 snapshot/prior version, schema version, output checksums and validation results. Store this information in the output's own manifest beside the generated data. Do not create a separate documentation run record for every generation, and do not add a documentation entry just to report that a run happened.
 
-## Required run record fields
-- run ID and timestamp (UTC);
-- status: planned/running/succeeded/failed/partial;
-- command and normalized configuration;
-- requested and actual system/planet counts;
-- master seed and random-stream derivation;
-- Git commit and dirty-tree state;
-- Module 0 registry version, snapshot hash and source-prior version;
-- Module 1/API/schema version and fidelity tier;
-- runtime/dependency/platform information;
-- outputs, checksums, storage locations and Box identifiers;
-- validation suite names, exact commands, pass/fail counts and report locations;
-- warnings, approximations, failures and known limitations;
-- next actions and links to relevant docs/ADRs.
+Update the relevant domain documentation only when a run changes the supported scientific interpretation, calibration, model assumptions, algorithm behavior or known limitations. Update `fixtures/project_state.json` only when the project's actual capabilities, blockers or priorities change.
 
 ## Documentation quality standard
-- Explain both **what** the system does and **why** it does it.
+- Explain what the current system does and why it does it.
 - Distinguish implemented behavior from planned behavior.
 - State assumptions, units, coordinate/time conventions, validity ranges and uncertainty.
-- Link each scientific claim to a source ID and bibliographic entry.
+- Link scientific claims to source IDs and bibliographic entries.
 - Include diagrams or pseudocode where they materially clarify complex pipelines.
 - Prefer focused domain guides over one enormous document.
-- Use stable IDs and relative repository links.
-- Date/version documents when their contents are release-specific.
-- Remove stale statements in the same change that makes them stale.
-- Never copy transient chat history into canonical docs; extract durable decisions and verified facts.
+- Use stable relative repository links.
+- Remove stale statements in the same edit that makes them stale.
+- Do not copy transient chat history into canonical docs; retain only durable knowledge that helps implement, validate or use the system.
+- Avoid update logs, change-number headings, duplicated historical descriptions and prose whose only purpose is to narrate edits.
 
-## Documentation review gate
-A PR is not ready when:
-- code and docs disagree;
-- changed interfaces lack schema/API updates;
-- scientific numbers lack source/applicability/uncertainty;
-- generated outputs lack a run record;
-- a prompt/playbook references nonexistent paths;
-- project state or retrieval index points to stale files;
-- validation is described as successful without actual evidence.
-
-## Ownership
-The author of a code/data/generation change owns its documentation updates. The reviewer checks accuracy and completeness. The project RAG guide defines process; module contracts define interfaces; source code/tests define implemented behavior.
+## Review gate
+Documentation is ready when it accurately describes the current code, interfaces, scientific evidence, outputs and workflows; relevant links resolve; and no obsolete description remains alongside the new one. CI checks structural consistency, while the author and reviewer check technical accuracy.
