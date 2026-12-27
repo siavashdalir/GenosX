@@ -148,7 +148,10 @@ def _normalise_systems(systems: Iterable[Any]) -> list[dict[str, Any]]:
         disk_mass = _number(disk.get("initial_mass_solar"), f"{system_id}.disk.initial_mass_solar")
         disk_solids = _number(disk.get("solid_mass_earth"), f"{system_id}.disk.solid_mass_earth")
         lifetime = _number(disk.get("lifetime_myr"), f"{system_id}.disk.lifetime_myr")
-        if star_mass <= 0 or disk_mass < 0 or disk_solids < 0 or lifetime < 0:
+        characteristic_radius = _number(
+            disk.get("characteristic_radius_au"), f"{system_id}.disk.characteristic_radius_au"
+        )
+        if star_mass <= 0 or disk_mass < 0 or disk_solids < 0 or lifetime < 0 or characteristic_radius <= 0:
             raise ValueError(f"{system_id} has negative or non-positive stellar/disk properties")
         normalised_planets = []
         for index, planet in enumerate(planets):
@@ -188,6 +191,7 @@ def _normalise_systems(systems: Iterable[Any]) -> list[dict[str, Any]]:
             "disk_mass_solar": disk_mass,
             "disk_solid_mass_earth": disk_solids,
             "disk_lifetime_myr": lifetime,
+            "disk_characteristic_radius_au": characteristic_radius,
             "planet_count": len(normalised_planets),
             "zero_planet_system": len(normalised_planets) == 0,
             "total_planet_mass_earth": sum(p["mass_earth"] for p in normalised_planets),
@@ -322,10 +326,14 @@ def summarize_ensemble(
             "planets_per_system": _distribution(count_values, bins=histogram_bins),
             "total_planet_mass_earth": _distribution([r["total_planet_mass_earth"] for r in rows], bins=histogram_bins),
             "stellar_mass_solar": _distribution([r["star_mass_solar"] for r in rows], bins=histogram_bins),
+            "stellar_age_myr": _distribution([r["star_age_myr"] for r in rows], bins=histogram_bins),
             "metallicity_dex": _distribution([r["metallicity_dex"] for r in rows], bins=histogram_bins),
             "disk_mass_solar": _distribution([r["disk_mass_solar"] for r in rows], bins=histogram_bins),
             "disk_solid_mass_earth": _distribution([r["disk_solid_mass_earth"] for r in rows], bins=histogram_bins),
             "disk_lifetime_myr": _distribution([r["disk_lifetime_myr"] for r in rows], bins=histogram_bins),
+            "disk_characteristic_radius_au": _distribution(
+                [r["disk_characteristic_radius_au"] for r in rows], bins=histogram_bins
+            ),
         },
         "planet_weighted": {
             "planet_mass_earth": _distribution(mass_values, bins=histogram_bins),

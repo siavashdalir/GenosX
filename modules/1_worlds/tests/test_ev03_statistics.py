@@ -19,7 +19,8 @@ def sample_systems():
             "system_id": "s1", "seed": 11,
             "star": {"mass_solar": 1.0, "age_myr": 4500.0},
             "disk": {"initial_mass_solar": 0.03, "solid_mass_earth": 99.0,
-                     "metallicity_dex": 0.0, "lifetime_myr": 3.0},
+                     "metallicity_dex": 0.0, "lifetime_myr": 3.0,
+                     "characteristic_radius_au": 50.0},
             "planets": [
                 {"planet_id": "s1p1", "mass_earth": 1.0, "radius_earth": 1.0, "orbital_au": 1.0},
                 {"planet_id": "s1p2", "mass_earth": 2.0, "radius_earth": 1.2, "orbital_au": 2.0},
@@ -29,14 +30,16 @@ def sample_systems():
             "system_id": "s2", "seed": 12,
             "star": {"mass_solar": 0.8, "age_myr": 2000.0},
             "disk": {"initial_mass_solar": 0.01, "solid_mass_earth": 20.0,
-                     "metallicity_dex": -0.2, "lifetime_myr": 1.5},
+                     "metallicity_dex": -0.2, "lifetime_myr": 1.5,
+                     "characteristic_radius_au": 30.0},
             "planets": [],
         },
         {
             "system_id": "s3", "seed": 13,
             "star": {"mass_solar": 1.2, "age_myr": 7000.0},
             "disk": {"initial_mass_solar": 0.06, "solid_mass_earth": 150.0,
-                     "metallicity_dex": 0.3, "lifetime_myr": 5.0},
+                     "metallicity_dex": 0.3, "lifetime_myr": 5.0,
+                     "characteristic_radius_au": 80.0},
             "planets": [
                 {"planet_id": "s3p1", "mass_earth": 0.5, "radius_earth": 0.8, "orbital_au": 0.5},
             ],
@@ -56,6 +59,8 @@ def test_ev03_counts_zero_planet_systems_and_separates_weighting():
     assert result["multiplicity_distribution_system_weighted"] == {"0": 1, "1": 1, "2": 1}
     assert result["system_weighted"]["planets_per_system"]["sample_count"] == 3
     assert result["planet_weighted"]["planet_mass_earth"]["sample_count"] == 3
+    assert result["system_weighted"]["stellar_age_myr"]["sample_count"] == 3
+    assert result["system_weighted"]["disk_characteristic_radius_au"]["sample_count"] == 3
     assert result["quality"]["calibrated_occurrence_claim_permitted"] is False
 
 
