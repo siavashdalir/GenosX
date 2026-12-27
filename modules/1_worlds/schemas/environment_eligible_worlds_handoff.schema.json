@@ -31,7 +31,7 @@
                 "system_id": {"type": "string", "minLength": 1},
                 "output": {"type": "string", "minLength": 1},
                 "world_viability": {"enum": ["VIABLE_LIFE", "NUDGED_VIABLE"]},
-                "world_character_design_bias_status": {"enum": ["not_required", "met"]},
+                "world_character_design_bias_status": {"const": "met"},
                 "life_presence": {"const": "NOT_ASSERTED"},
                 "planetary_history_archive": {"type": "string", "minLength": 1},
                 "environment_handoff": {"type": "string", "minLength": 1}
