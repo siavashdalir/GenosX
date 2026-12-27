@@ -38,7 +38,7 @@ This is a familiarity bias, not a claim of an exact Earth clone. In particular, 
 
 Every generated world receives a `final_iteration_landscape_assessment` in `world_state.json`. It identifies beautiful/scenic and terrifying/hazardous surface-biome candidates using explicit physical evidence such as relief, solvent presence/depth, cloud/moisture proxy, temperature, geothermal flux, radiation and wind shear.
 
-For environmentally eligible worlds, the assessment reports whether both categories are present. A missing category is reported as `needs_generation_review`; it is not silently fabricated. This assessment applies only to the latest generated world state. It does not retroactively label earlier eons or eras as having the same landscapes.
+For environmentally eligible worlds, the assessment reports whether both categories are present. A missing category is reported as `needs_generation_review`; the system runner then marks that planet generation as failed and does not produce a successful history/biology handoff for it. It is not silently fabricated. The Module 1 → Module 3A handoff (schema 1.1) carries a reference to the latest `world_state.json` and the landscape assessment so downstream biology can use the same current-state evidence. This assessment applies only to the latest generated world state. It does not retroactively label earlier eons or eras as having the same landscapes.
 
 The labels are procedural presentation descriptors, not objective aesthetic measurements. A terrifying place is not automatically biologically uninhabitable.
 
