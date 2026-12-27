@@ -108,7 +108,6 @@ def run_population_preview(
         "schema_version": "1.0",
         "preview_type": "system_population_only",
         "production_generation": False,
-        "canonical_mapping_status": "not_assigned",
         "root_seed": root_seed,
         "requested_system_count": requested_count,
         "generated_system_count": len(systems),
@@ -125,6 +124,7 @@ def run_population_preview(
                 "disk": system.disk,
                 "planet_count": len(system.planets),
                 "planets": [planet.to_dict() for planet in system.planets],
+                "formation_events": list(system.formation_events),
             }
             for system in systems
         ],
@@ -132,7 +132,8 @@ def run_population_preview(
             "Population-only preview; no Module 1 planetary worlds were generated.",
             "No planetary histories, environmental handoffs or downstream artifacts were created.",
             "Planet counts and properties are reduced-order synthetic outcomes, not observationally calibrated predictions.",
-            "Canonical scenario identities are not assigned automatically; mappings require explicit review.",
+            "Historical reference worlds are not required or mapped by this preview.",
+            "Earth-familiar conditioning is an intentional sample bias and must not be treated as an unconditioned population result.",
         ],
     }
     destination = Path(output_path).expanduser().resolve()
