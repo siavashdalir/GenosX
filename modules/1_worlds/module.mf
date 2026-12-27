@@ -10,6 +10,7 @@ system_generation: code/module1_world_engine/system_generation.py
 planetary_history: code/module1_world_engine/planetary_history.py
 system_runner: code/module1_world_engine/system_runner.py
 ev03_statistics: code/module1_world_engine/ensemble_statistics.py
+resolution_sensitivity: code/module1_world_engine/resolution_analysis.py
 ev03_schemas: schemas/ensemble_summary.schema.json; schemas/ensemble_manifest.schema.json
 ev03_smoke_fixture: fixtures/ensemble/ev03_smoke_formation.json
 compatibility_facade: code/module1_world_engine/v3_engine.py

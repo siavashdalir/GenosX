@@ -54,3 +54,5 @@ PYTHONPATH=modules/1_worlds/code python -m module1_world_engine.ensemble_statist
 ```
 
 This command is for software validation only. It does not run the EV-02 production batch, regenerate the six historical Module 0/v0 worlds, or perform EV-04/EV-05 observational comparison.
+
+The EV-02 disk-resolution sensitivity helper is available as `module1_world_engine.resolution_analysis.analyze_resolution_sensitivity`; it reports deterministic changes across radial discretizations and does not claim physical convergence.
