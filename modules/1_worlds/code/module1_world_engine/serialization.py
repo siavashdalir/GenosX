@@ -239,14 +239,20 @@ def _serialize_bundle(out: Path, cfg, physics, grid, climate, hydro, biomes, sur
     # Versioned static-world handoff for Module 2. References are package-relative;
     # downstream modules must not infer life from environmental eligibility.
     module2_contract={
-      "schema_version":"1.0","contract_type":"module1_to_module2_static_world",
+      "schema_version":"1.1","contract_type":"module1_to_module2_static_world",
       "world_id":cfg.world_id,"life_presence":"NOT_ASSERTED",
       "world_viability_semantics":"environmental_eligibility_only",
       "artifact_refs":{
-        "world_state":"world_state.json","biomes_summary":"biomes_summary.csv",
+        "world_state":"world_state.json","world_character":"world_character.json","biomes_summary":"biomes_summary.csv",
         "biome_adjacency":"biome_adjacency.csv","unique_pockets":"unique_pockets.csv",
         "world_geography_grid":"world_geography_grid.npz","grid_manifest":"grid_manifest.json",
         "module1_manifest":"module1_manifest.json"},
+      "world_generation_provenance":{
+        "world_seed":int(cfg.seed),
+        "world_design_seed":int(cfg.raw.get("world_design_seed", cfg.seed)),
+        "profile":str(cfg.raw.get("world_generation_profile","unbiased")),
+        "biases":cfg.raw.get("world_generation_biases",{}),
+      },
       "module1_provenance":{"release":str(cfg.raw.get("module1_version","3.2.0-independent-worlds")),
         "module0":provenance}}
     _atomic_json(out/"module1_to_module2_input.json",module2_contract)
