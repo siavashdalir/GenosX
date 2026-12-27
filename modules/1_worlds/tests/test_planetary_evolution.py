@@ -57,3 +57,34 @@ def test_impact_history_is_bounded_deterministic_and_preserves_multiplicity():
     assert first == second
     assert len(first) <= 6 * 12
     assert all(event.multiplicity >= 1 for event in first)
+
+
+
+def test_integrated_planetary_history_exports_provenance_and_time_order(tmp_path):
+    from types import SimpleNamespace
+    from module1_world_engine.planetary_history import build_planetary_history
+
+    snapshot = SimpleNamespace(
+        s0a=SimpleNamespace(schema_version="0A.3.0"),
+        s0b=SimpleNamespace(schema_version="0B.3.0", planetary_priors={}),
+        s0c=SimpleNamespace(schema_version="0C.3.0"),
+        s0d=SimpleNamespace(schema_version="0D.1.0"),
+        s0e=SimpleNamespace(schema_version="0E.3.0"),
+        s0f=SimpleNamespace(schema_version="0F.1.0"),
+    )
+    output = tmp_path / "planetary_evolution.json"
+    result = build_planetary_history(
+        config={"planet_age_myr": 20.0, "planet": {}},
+        physics={
+            "mass_kg": 5.97e24, "radius_m": 6.37e6, "gravity_g": 1.0,
+            "base_surface_pressure_atm": 1.0, "internal_heat_index": 1.0,
+            "tidal_heating_index": 0.0, "equilibrium_temp_greenhouse_K": 288.0,
+        },
+        snapshot=snapshot, seed=99, output_path=output,
+    )
+    assert output.is_file()
+    assert result["root_subseed"] == 99
+    assert result["time_direction"].startswith("age_myr_before_present")
+    ages = [row["age_myr"] for row in result["thermal_states"]]
+    assert ages == sorted(ages, reverse=True)
+    assert result["module0_schema_versions"]["0B"] == "0B.3.0"
