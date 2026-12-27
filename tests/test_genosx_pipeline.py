@@ -50,12 +50,13 @@ def test_population_preview_is_population_only_and_writes_deterministic_records(
 
     monkeypatch.setattr(pipeline, "generate_system_population", fake_population)
     output = tmp_path / "preview" / "population.json"
-    settings = {"seed": 123, "systems": 1, "canonical_mode": True, "formation": {"test": True}}
+    settings = {"seed": 123, "systems": 1, "formation": {"test": True}}
     result = pipeline.run_population_preview(settings, output_path=output)
 
     assert result["preview_type"] == "system_population_only"
     assert result["production_generation"] is False
-    assert result["canonical_mapping_status"] == "not_assigned"
+    assert "canonical_mapping_status" not in result
+    assert result["world_generation_biases"] == {}
     assert result["generated_system_count"] == 1
     assert result["systems"][0]["planets"][0]["planet_id"] == "system_0001_planet_01"
     assert "environment_handoff" not in result["systems"][0]
