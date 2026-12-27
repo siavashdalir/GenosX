@@ -1,7 +1,7 @@
 # Machine-Readable Contracts and Capability Registries
 
 ## Status
-Initial contracts, shared capability executor and PEE orchestration kernel implemented. SDDG, SFMR, persistent SAR and SCPE remain incomplete.
+Initial contracts, shared capability executor, PEE orchestration kernel and SQLite-backed persistent SAR adapter implemented. SDDG runtime, SFMR runtime resolution and SCPE remain incomplete.
 
 ## Ownership
 Module 0 owns 0A-0F domain semantics and its snapshot contract. Module 1 owns planetary generation, world/history schemas and its EV validation work packages. The root registry indexes module-owned declarations; it does not redefine domain science. EV-01, EV-02 and EV-03 are Module 1 Ensemble Validation capabilities, not separate modules.
@@ -23,7 +23,7 @@ Stable identifiers and exact versions; duplicate/ownership/dependency/reference 
 Module 0 live snapshot loader; Module 1 system and single-system generation; EV-01 catalogue sizing; EV-02 formation audit; EV-03 ensemble diagnostics.
 
 ## Current runtime behavior
-Module 0 live-snapshot bootstrap and Module 1 generation use registered adapters. Module 1 generation is orchestrated through PEE and its pipeline manifest records content hashes and provenance receipts. The initial registrar is in-memory only; it is not persistent SAR. PEE currently handles registered JSON-compatible capabilities and requires explicit dependency results. It does not yet query SDDG, resolve SFMR models, plan SCPE recomputation or invoke external enrichment providers.
+Module 0 live-snapshot bootstrap and Module 1 generation use registered adapters. Module 1 generation is orchestrated through PEE and its pipeline manifest records persistent SAR artifact receipts and provenance. PEE defaults to the SQLite-backed SAR adapter at `.genosx/sar.sqlite3`, configurable with `GENOSX_SAR_PATH`; the in-memory registrar remains available as an explicit test adapter. SAR stores immutable JSON-compatible artifact revisions, supports lookup by artifact ID/content hash and verifies content integrity. PEE records input fingerprints, output contract references and available source/model/code provenance. PEE still requires explicit dependency results and does not yet query SDDG, resolve SFMR models, plan SCPE recomputation or invoke external enrichment providers.
 
 EV-02 carries an `external_production_review` execution gate. Both PEE and the low-level executor require a Claude `production_ready` attestation tied to the exact code commit SHA. EV-02 must not be executed until that review exists and matches the selected commit.
 
