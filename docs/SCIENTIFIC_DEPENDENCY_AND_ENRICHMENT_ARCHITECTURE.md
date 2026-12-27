@@ -321,6 +321,8 @@ The shared runtime provides `core/genosx_core/scpe.py` with `ScientificChangePro
 
 The result is an immutable review plan. It always has `execution_enabled=false`; it does not modify graph nodes, artifacts or world revisions. Models still awaiting scientific validation produce review-required actions, never executable recomputation. Hypothetical changes are labeled as hypothetical branches.
 
+Affected strongly connected components are now inspected for a declared `coupled_solver_model_id` and exact version on their member-node metadata. SCPE resolves that exact SFMR entry and checks that its registered solver contract covers the component's internal governing-model edges, state variables, and source nodes for initial and boundary conditions. It returns a review-only coupled solver plan with explicit `planned`, `missing_inputs` or `unsupported` status. This is contract validation and scheduling intent only: it does not execute a solver, assess numerical convergence, or certify scientific validity. No production coupled solver is currently registered in the Module 1 catalog, so undeclared or incomplete feedback groups remain unsupported.
+
 The initial scope evaluator interprets explicit equality conditions, entity/region scopes and bounded Myr intervals. A proven condition mismatch, disjoint region set or disjoint time interval excludes that edge from the affected traversal. A global or full-history scope is included. Missing context and unrecognized scope shapes are conservatively included and reported as warnings; they are never silently treated as non-applicable. This is a bounded metadata evaluator, not a geospatial overlay engine or a scientific condition solver.
 
 
