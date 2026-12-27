@@ -19,6 +19,7 @@ This is the entry point for any agent or contributor resuming GenosX. Read this 
 - Current project status and compact fixtures: root `fixtures/`.
 - Generated simulation outputs: root `outputs/`; never store bulky generated worlds inside a module.
 - Architecture, domain explanations, operating instructions and prompt guidance: root `docs/`.
+- JSON-driven whole-project orchestration and module adapter contract: `docs/JSON_PIPELINE_AND_MODULE_CONTRACT.md`.
 
 ## Documentation is the live knowledge base
 **Edit the existing canonical section when knowledge changes. Do not append dated change entries, numbered update records, session histories or duplicate explanations.** If a new result changes the content of section 3.1, revise section 3.1 in place so it describes the current model. Remove obsolete statements, assumptions and examples in the same edit. Add a new section only when the subject genuinely has no appropriate home.
@@ -26,7 +27,7 @@ This is the entry point for any agent or contributor resuming GenosX. Read this 
 Each document should explain the current state of its subject: purpose, implementation, rationale, equations/algorithms, inputs and outputs, assumptions, limits, evidence and relevant code/tests. Keep the document's existing organization and numbering stable where possible; renumber only when the structure itself changes.
 
 ### Documentation ownership and update rules
-- Algorithm or behavior change: edit the relevant domain/algorithm guide and module README/API documentation.
+- Algorithm or behavior change: edit the relevant domain/algorithm guide and module README/API documentation. For cross-module execution changes, also revise `JSON_PIPELINE_AND_MODULE_CONTRACT.md` and the top-level handout.
 - Scientific value or source change: edit the relevant scientific-source entry and the affected Module 0 data description; include units, applicability, uncertainty and source.
 - Input/output/schema/API change: edit the owning contract/schema and its examples and compatibility guidance.
 - Architecture decision: update the relevant architecture section or ADR only when a durable decision needs a dedicated record.
