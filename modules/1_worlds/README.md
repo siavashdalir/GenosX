@@ -56,3 +56,20 @@ PYTHONPATH=modules/1_worlds/code python -m module1_world_engine.ensemble_statist
 This command is for software validation only. It does not run the EV-02 production batch, regenerate the six historical Module 0/v0 worlds, or perform EV-04/EV-05 observational comparison.
 
 The EV-02 disk-resolution sensitivity helper is available as `module1_world_engine.resolution_analysis.analyze_resolution_sensitivity`; it reports deterministic changes across radial discretizations and does not claim physical convergence.
+
+### Preview the emergent system population (no world generation)
+
+Before preparing the six canonical system/planet mappings, inspect a deterministic
+population-only preview:
+
+```bash
+python genosx.py preview-systems \
+  --config fixtures/generation/default.json \
+  --output outputs/canonical_population_preview.json
+```
+
+This lists each generated host star, disk and emergent planet ID/properties.
+It does not bootstrap Module 0 or generate Module 1 worlds, histories or
+environment handoffs. The preview marks canonical mappings as unassigned.
+Review its records before explicitly filling `canonical_system_map`; do not
+infer scenario identity from a generated planet's position or label.
