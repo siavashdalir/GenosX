@@ -106,6 +106,92 @@ def test_production_runner_accepts_independent_generation_without_canonical_map(
     assert result["system_count"] == 1
 
 
+def test_world_generation_resamples_until_present_day_region_gate_is_met(tmp_path, monkeypatch):
+    from module1_world_engine import system_runner
+
+    calls = []
+
+    def fake_generate_world(config, output_dir, **kwargs):
+        attempt = len(calls)
+        calls.append(config["seed"])
+        output_dir.mkdir(parents=True, exist_ok=True)
+        (output_dir / "attempt.txt").write_text(str(attempt), encoding="utf-8")
+        status = "unmet" if attempt == 0 else "met"
+        return {
+            "world_viability": "VIABLE_LIFE",
+            "world_state": {
+                "world_character": {
+                    "design_bias_status": status,
+                    "beautiful_regions": [{"scenic_score": 0.6}],
+                    "terrifying_regions": [{"hazard_score": 0.7}],
+                },
+                "biomes": [],
+            },
+            "output_dir": output_dir,
+        }
+
+    monkeypatch.setattr(system_runner, "generate_world", fake_generate_world)
+    cfg = {"seed": 1234, "provenance": {}}
+    output = tmp_path / "system" / "planet"
+    chosen_cfg, result, sampling = system_runner._generate_world_with_design_bias(
+        cfg, output, snapshot=SimpleNamespace(), module0_data_dir=tmp_path,
+        module0_archive_path=None,
+        world_biases={"present_day_scenic_and_dangerous_regions": {"enabled": True, "max_attempts": 3}},
+        is_earth_target=False, earth_target={},
+    )
+    assert len(calls) == 2
+    assert calls[0] == 1234 and calls[1] != 1234
+    assert sampling["status"] == "met"
+    assert sampling["attempt_count"] == 2
+    assert sampling["selected_attempt_index"] == 1
+    assert chosen_cfg["seed"] == calls[1]
+    assert result["output_dir"] == output
+    assert (output / "attempt.txt").read_text(encoding="utf-8") == "1"
+    assert not list(output.parent.glob(".planet.world_attempt_*"))
+
+
+def test_earth_familiar_world_sampling_requires_stable_surface_water(tmp_path, monkeypatch):
+    from module1_world_engine import system_runner
+
+    calls = []
+
+    def fake_generate_world(config, output_dir, **kwargs):
+        attempt = len(calls)
+        calls.append(config["seed"])
+        output_dir.mkdir(parents=True, exist_ok=True)
+        water_ratio = 0.05 if attempt == 0 else 0.25
+        return {
+            "world_viability": "VIABLE_LIFE",
+            "world_state": {
+                "world_character": {
+                    "design_bias_status": "met",
+                    "beautiful_regions": [{"scenic_score": 0.8}],
+                    "terrifying_regions": [{"hazard_score": 0.6}],
+                },
+                "biomes": [{
+                    "vertical_layer": "SURFACE",
+                    "solvent_id": "H2O",
+                    "solvent_depth_ratio": water_ratio,
+                }],
+            },
+            "output_dir": output_dir,
+        }
+
+    monkeypatch.setattr(system_runner, "generate_world", fake_generate_world)
+    cfg = {"seed": 5678, "provenance": {}}
+    output = tmp_path / "system" / "earth_target"
+    chosen_cfg, result, sampling = system_runner._generate_world_with_design_bias(
+        cfg, output, snapshot=SimpleNamespace(), module0_data_dir=tmp_path,
+        module0_archive_path=None,
+        world_biases={"present_day_scenic_and_dangerous_regions": {"enabled": True, "max_attempts": 3}},
+        is_earth_target=True, earth_target={"minimum_water_depth_ratio": 0.10},
+    )
+    assert len(calls) == 2
+    assert sampling["status"] == "met"
+    assert sampling["selected_attempt_index"] == 1
+    assert result["world_state"]["biomes"][0]["solvent_depth_ratio"] == 0.25
+
+
 def test_earth_familiarity_score_rejects_out_of_envelope_planet():
     planet = SimpleNamespace(mass_earth=4.0, radius_earth=1.6, orbital_au=1.0)
     system = SimpleNamespace(star={"mass_solar": 1.0, "luminosity_solar": 1.0, "age_myr": 5000.0})
