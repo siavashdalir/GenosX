@@ -58,7 +58,7 @@ The regions must be spatially grounded in generated data. Their descriptions and
 
 Examples of scenic classifications include dramatic mountain ranges, coastlines/archipelagos, large river systems/deltas, unusual but physically supported ice/solvent landscapes, canyons and atmospheric/cloud phenomena. Examples of dangerous classifications include active volcanic/geothermal regions, extreme thermal zones, deep trenches, severe storms/wind corridors, high-radiation regions, unstable terrain and extreme pressure environments. These are examples, not guaranteed features on every planet.
 
-The output must include a present-day spatial feature inventory with region/biome/cell references, classification, supporting metrics, severity/confidence and provenance. A descriptive adjective alone is insufficient.
+The output must include a present-day spatial feature inventory with region/biome/cell references, classification, supporting metrics, severity/confidence and provenance. Region references resolve through `world_geography_grid.npz`, `biome_index_legend.json` and `grid_manifest.json`. The generated-world environmental-eligibility handoff must reject an otherwise eligible world whose required present-day region gate is unmet. A descriptive adjective alone is insufficient.
 
 If the physical simulation cannot produce both classes for an environmentally eligible world, the run must record a failed/unmet design-bias gate rather than fabricate features or silently mark the world fully compliant.
 
