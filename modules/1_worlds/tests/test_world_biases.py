@@ -120,6 +120,7 @@ def test_environment_handoff_carries_latest_world_state_and_validates_schema(tmp
     result = build_downstream_environment_handoff(
         config={
             "world_id": "test_world",
+            "world_profile": "earth_analogue",
             "planet": {"mass_earth": 1.0, "radius_earth": 1.0, "orbital_au": 1.0},
             "star": {"mass_solar": 1.0, "luminosity_solar": 1.0},
         },
@@ -138,6 +139,7 @@ def test_environment_handoff_carries_latest_world_state_and_validates_schema(tmp
     jsonschema.validate(result, schema)
     assert result["schema_version"] == "1.1"
     assert result["latest_world_state"]["artifact"] == "world_state.json"
+    assert result["latest_world_state"]["world_profile"] == "earth_analogue"
     spatial_names = {item["artifact"] for item in result["latest_world_state"]["spatial_artifacts"]}
     assert {"world_geography_grid.npz", "grid_manifest.json", "biomes_summary.csv", "tectonic_plates.csv", "hydrology_basins.csv"} <= spatial_names
     assert result["latest_world_state"]["final_iteration_landscape_assessment"]["status"] == "passed"
