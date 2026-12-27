@@ -1,10 +1,10 @@
 contract: upstream artifact handoff
 contract_version: 1.2
 M1 output bundle: world_state.json + world_character.json + biomes_summary.csv + biome_adjacency.csv + unique_pockets.csv + world_geography_grid.npz + grid_manifest.json.
-M1-to-M2 static contract: modules/1_worlds/schemas/module1_to_module2_input.schema.json; emitted as module1_to_module2_input.json.
+M1-to-M2 static contract v1.1: modules/1_worlds/schemas/module1_to_module2_input.schema.json; emitted as module1_to_module2_input.json with world_character artifact reference and world_seed/world_design_seed/profile/bias provenance.
 M1-to-M3A environment contract: modules/1_worlds/schemas/module1_to_module3a_environment.schema.json; emitted as module1_environment_handoff.json.
 M1 history archive: planetary_evolution.json is the detailed research/archive record; it is not a substitute for validated time-dependent environmental fields.
-M1 environment handoff: module1_environment_handoff.json carries abiotic environmental epochs, current-state world-character evidence, profile provenance and optional downstream biosphere design intent.
+M1 environment handoff v1.2: module1_environment_handoff.json carries abiotic environmental epochs, current-state world-character evidence, world/design seeds, profile and sampling provenance, and optional downstream biosphere design intent.
 Life boundary: Module 1 must set life_presence=NOT_ASSERTED. Environmental eligibility is not evidence of abiogenesis, organisms, ecosystems or evolution; Module 3A owns those outcomes.
 World-character boundary: scenic and dangerous region labels are derived from current-state spatial/environmental evidence only. They are not copied into previous eons or epochs.
 Earth-familiar biosphere intent: Module 1 may pass a preference brief for familiar ecological roles (including lion-like terrestrial predators and orca-like marine megafauna) plus novel lineages. Module 3A must generate organisms only when compatible with the received environment; no Earth species are copied or asserted by Module 1.
