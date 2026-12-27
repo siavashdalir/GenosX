@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GenosX generated environment-eligible worlds handoff",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "handoff_type", "historical_reference_dependency", "selected_world_count", "system_count", "planet_count", "systems", "contract"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "handoff_type": {"const": "environment_eligible_generated_worlds"},
+    "historical_reference_dependency": {"const": false},
+    "selected_world_count": {"type": "integer", "minimum": 0},
+    "system_count": {"type": "integer", "minimum": 0},
+    "planet_count": {"type": "integer", "minimum": 0},
+    "systems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["system_id", "planet_count_selected", "planets"],
+        "properties": {
+          "system_id": {"type": "string", "minLength": 1},
+          "planet_count_selected": {"type": "integer", "minimum": 1},
+          "planets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["planet_id", "system_id", "output", "world_viability", "world_character_design_bias_status", "life_presence", "planetary_history_archive", "environment_handoff"],
+              "properties": {
+                "planet_id": {"type": "string", "minLength": 1},
+                "system_id": {"type": "string", "minLength": 1},
+                "output": {"type": "string", "minLength": 1},
+                "world_viability": {"enum": ["VIABLE_LIFE", "NUDGED_VIABLE"]},
+                "world_character_design_bias_status": {"enum": ["not_required", "met"]},
+                "life_presence": {"const": "NOT_ASSERTED"},
+                "planetary_history_archive": {"type": "string", "minLength": 1},
+                "environment_handoff": {"type": "string", "minLength": 1}
+              }
+            }
+          }
+        }
+      }
+    },
+    "contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["selection_uses_generated_environmental_eligibility", "historical_world_ids_or_canonical_mappings_required", "life_presence_is_never_asserted_by_module1", "provenance_and_environment_handoff_are_required"],
+      "properties": {
+        "selection_uses_generated_environmental_eligibility": {"const": true},
+        "historical_world_ids_or_canonical_mappings_required": {"const": false},
+        "life_presence_is_never_asserted_by_module1": {"const": true},
+        "provenance_and_environment_handoff_are_required": {"const": true}
+      }
+    }
+  }
+}
