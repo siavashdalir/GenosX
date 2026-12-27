@@ -64,9 +64,9 @@ def build_environment_eligible_handoff(
     selected = []
     seen_ids: set[str] = set()
     for system in generation_manifest.get("systems", []):
-        if system.get("status") != "completed":
-            continue
         system_id = str(system.get("system_id", ""))
+        if not system_id:
+            raise ValueError("generated system_id is missing")
         for planet in system.get("planets", []):
             planet_id = str(planet.get("planet_id", ""))
             if not planet_id or planet_id in seen_ids:
