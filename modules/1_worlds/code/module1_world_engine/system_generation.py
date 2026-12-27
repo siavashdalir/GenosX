@@ -194,6 +194,16 @@ def generate_planetary_system(
         if embryo_mass < minimum_embryo:
             continue
         embryos.append((mid, embryo_mass))
+        events.append({
+            "event_id": f"{sid}_embryo_{len(embryos):03d}",
+            "event_type": "LOCAL_ANNULUS_EMBRYO_GROWTH",
+            "annulus_index": index,
+            "annulus_solid_mass_earth": annulus_mass,
+            "embryo_mass_earth": embryo_mass,
+            "unaccreted_local_solids_earth": max(0.0, annulus_mass - embryo_mass),
+            "initial_orbit_au": mid,
+            "growth_efficiency": growth_efficiency,
+        })
         if len(embryos) >= max_embryos:
             events.append({
                 "event_id": f"{sid}_resolution_cap",
@@ -275,6 +285,28 @@ def generate_planetary_system(
             formation_stage="POST_DISK_GROWTH_AND_HILL_MERGER_SCREEN",
         ))
 
+    embryo_total_mass = sum(mass for _, mass in embryos)
+    surviving_total_mass = sum(p.mass_earth for p in planets)
+    unaccreted_annulus_solids = sum(
+        float(event.get("unaccreted_local_solids_earth", 0.0))
+        for event in events
+        if event.get("event_type") == "LOCAL_ANNULUS_EMBRYO_GROWTH"
+    )
+    # If the embryo resolution cap stops annulus processing, the unvisited
+    # fraction is explicitly unresolved rather than silently called accreted.
+    accounted_solids = embryo_total_mass + unaccreted_annulus_solids
+    unprocessed_solids = max(0.0, solid_mass - accounted_solids)
+    events.insert(0, {
+        "event_id": f"{sid}_mass_budget",
+        "event_type": "SOLID_MASS_BUDGET",
+        "initial_solid_mass_earth": solid_mass,
+        "embryo_mass_before_mergers_earth": embryo_total_mass,
+        "surviving_planet_mass_earth": surviving_total_mass,
+        "unaccreted_local_solids_earth": unaccreted_annulus_solids,
+        "unprocessed_or_unresolved_solids_earth": unprocessed_solids,
+        "merger_mass_residual_earth": embryo_total_mass - surviving_total_mass,
+        "mass_accounting_complete": len(embryos) < max_embryos,
+    })
     events.insert(0, {
         "event_id": f"{sid}_disk_initial_conditions",
         "event_type": "DISK_INITIAL_CONDITIONS",
