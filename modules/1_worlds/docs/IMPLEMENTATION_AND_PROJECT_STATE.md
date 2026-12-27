@@ -142,7 +142,7 @@ The test suite covers deterministic candidate selection, physical-limit rejectio
 
 **Interpretation:** passing tests demonstrate software behavior against the implemented contracts and fixtures. They do not demonstrate that the default production seed actually generates a successful Earth analogue or that every generated life-eligible world naturally satisfies the landscape requirement.
 
-The documentation changes associated with this report are subsequent documentation-only commits. Their own CI status must be checked separately before describing the final documentation commit as CI-validated.
+The report and the documentation updates preceding its creation were included in GitHub Actions workflow run #470 (run ID `52144606786`) on commit `472eba1f038b5ead83f6a1a5467db114449c6e22`. That run passed documentation/knowledge-base validation, compilation and the configured test suite: **209 passed in 18.77 seconds**. The final report wording update is documentation-only; its own commit is newer than the run above and must not be described as separately CI-tested unless a later workflow confirms it.
 
 ## 5. Current project state
 
