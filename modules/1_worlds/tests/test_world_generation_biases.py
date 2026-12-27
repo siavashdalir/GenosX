@@ -159,6 +159,7 @@ def test_world_character_inventory_is_present_day_only_and_requires_both_classes
     assert result["prior_epochs_backfilled"] is False
     assert result["beautiful_regions"][0]["biome_id"] == "world::mountains"
     assert result["terrifying_regions"][0]["biome_id"] == "world::volcanic"
+    assert result["beautiful_regions"][0]["spatial_reference"]["grid_file"] == "world_geography_grid.npz"
 
 
 def test_environment_eligible_handoff_does_not_require_historical_world_ids():
