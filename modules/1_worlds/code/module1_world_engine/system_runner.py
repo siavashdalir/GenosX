@@ -10,7 +10,7 @@ from module0_registry import Module0Registry
 from ._shared import _hash_file, WorldGenerationConfig
 from .ensemble_audit import audit_system
 from .life_enabled_handoff import validate_canonical_system_map
-from .planet_config_builder import build_planet_config
+from .planet_config_builder import build_planet_config, select_earth_familiar_planet
 from .planetary import _physics
 from .planetary_history import build_planetary_history, build_downstream_environment_handoff
 from .seeds import derive_seed
@@ -73,10 +73,18 @@ def generate_systems(
         if "canonical_system_map" in settings else None
     )
     snapshot = snapshot or Module0Registry.require_live_snapshot(module0_data_dir)
+    formation_settings = dict(settings.get("formation", {}))
+    world_biases = dict(settings.get("world_generation_biases", {}))
+    earth_target = dict(world_biases.get("earth_familiar_world", {}))
+    if earth_target.get("enabled", False):
+        population_settings = dict(formation_settings.get("population", {}))
+        population_settings["earth_familiar_target"] = earth_target
+        formation_settings["population"] = population_settings
     systems = generate_system_population(
         count=count, root_seed=root_seed,
-        settings=settings.get("formation", {}),
+        settings=formation_settings,
     )
+    earth_selection = select_earth_familiar_planet(systems, earth_target) if earth_target.get("enabled", False) else None
     if canonical_map is not None:
         _validate_canonical_map_targets(canonical_map, systems)
     out = Path(output_root).expanduser().resolve()
@@ -105,12 +113,19 @@ def generate_systems(
             for planet in system.planets:
                 planet_dir = system_dir / planet.planet_id
                 try:
+                    is_earth_target = bool(
+                        earth_selection
+                        and earth_selection.get("status") == "selected"
+                        and earth_selection.get("system_id") == str(system.system_id)
+                        and earth_selection.get("planet_id") == str(planet.planet_id)
+                    )
                     cfg = build_planet_config(
                         planet=planet,
                         system=system,
                         root_seed=root_seed,
                         server_id=str(settings.get("server_id", "genosx")),
                         snapshot=snapshot,
+                        world_profile="earth_familiar" if is_earth_target else None,
                     )
                     result = generate_world(
                         cfg, planet_dir, snapshot=snapshot,
@@ -161,6 +176,9 @@ def generate_systems(
                         "output": planet_dir.relative_to(out).as_posix(),
                         "world_viability": result["world_viability"],
                         "life_presence": "NOT_ASSERTED",
+                        "world_generation_profile": "earth_familiar" if is_earth_target else "unbiased",
+                        "earth_familiarity_score": earth_selection.get("score") if is_earth_target and earth_selection else None,
+                        "biosphere_design_bias": cfg.get("biosphere_design_bias"),
                         "thermal_state_count": len(history["thermal_states"]),
                         "impact_record_count": len(history["impact_events"]),
                         "environment_epoch_count": len(handoff["geological_epochs"]),
@@ -208,7 +226,8 @@ def generate_systems(
         for system in results for planet in system["planets"]
     )
     failed_systems = sum(item["status"] in {"failed", "failed_formation_audit"} for item in results)
-    manifest_status = "completed" if all(item["status"] == "completed" for item in results) else "completed_with_errors"
+    earth_target_unmet = bool(earth_target.get("enabled", False) and (not earth_selection or earth_selection.get("status") != "selected"))
+    manifest_status = "completed" if all(item["status"] == "completed" for item in results) and not earth_target_unmet else "completed_with_errors"
     manifest = {
         "schema_version": "1.2",
         "root_seed": root_seed,
@@ -227,6 +246,9 @@ def generate_systems(
         "formation_model": "reduced_order_disk_growth_v2",
         "planet_count_semantics": "emergent_after_disk_growth_and_merger_screen",
         "path_reference_root": ".",
+        "world_generation_biases": world_biases,
+        "earth_familiar_target": earth_selection or {"status": "disabled"},
+        "earth_familiar_target_unmet": earth_target_unmet,
         "canonical_system_map": canonical_map or {},
         "systems": results,
         "status": manifest_status,
