@@ -130,6 +130,7 @@ The current branch adds:
 - a bounded Earth-analogue climate/spin prior for that candidate;
 - provenance identifying the targeted profile;
 - a latest-state landscape assessment with scenic/hazard candidates;
+- a Module 1 → Module 3A environment handoff (schema 1.1) carrying a relative reference to the latest `world_state.json` and the landscape assessment;
 - tests for selection, profile bounds and temporal scope;
 - a default configuration that no longer requires canonical six-world mappings.
 
