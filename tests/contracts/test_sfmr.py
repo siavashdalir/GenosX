@@ -20,7 +20,7 @@ def test_sfmr_loads_module_owned_models_with_exact_versions(tmp_path):
     model = registry.resolve("module1.thermal.two_reservoir_heat_budget", "1.0.0")
     assert model.executable_authority is False
     assert model.validation_status == "pending"
-    assert registry.list_versions(model.model_id) == ["1.0.0"]
+    assert registry.list_versions(model.model_id) == ["1.0.0", "1.1.0"]
     assert registry.models_for_capability("module1.systems.generate")
 
 
