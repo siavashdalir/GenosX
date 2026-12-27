@@ -121,3 +121,16 @@ The existing world generator still builds its present-day spatial environment an
 ## Failure behavior
 
 The orchestrator fails closed for invalid JSON, missing Module 0 data, non-live registry snapshots, invalid system/planet settings, missing module adapters, adapter exceptions, non-JSON results and invalid module outputs. Population generation also rejects the legacy fixed planet-count bounds and any `world_template` setting. A failed stage must not be reported as a completed pipeline. The final pipeline manifest is written only after all selected modules return successfully.
+
+
+## Initial game-world budget and progressive discovery
+
+For the first game phase, the six designated life-enabled systems are the only systems that require full planetary-world generation. The initial universe may additionally contain a lightweight sky catalogue. The current provisional sizing target is 24 visible systems per canonical world's sky field, giving 144 catalogue entries for six canonical systems (six full plus 138 lightweight). The calculator exposes this as a configurable presentation target, not a scientific occurrence estimate.
+
+Unrelated sky catalogue stars do not contribute to an individual planet's impact flux. Each canonical world's impact history is derived from its host-system architecture and dynamical impactor reservoirs. Additional local companions or shared reservoirs must be represented as explicit physical components, not as arbitrary background stars.
+
+A newly observed system is generated progressively: first its star and compact system summary, then orbital/planet properties, and only when required the full planetary environment. If evidence and game rules promote a discovered planet to life-enabled status, it is generated from scratch with its own seed, provenance and complete Module 1 artifacts.
+
+For downstream modules, pass a separate compact canonical-life-world handoff containing identifiers, viability information, schema/provenance and artifact references. Do not duplicate large spatial grids, climate arrays or planetary-history payloads into that handoff; keep them in canonical storage and provide resolvable references.
+
+The EV-02 formation audit writes per-annulus embryo growth and unaccreted-solid records, explicit unresolved material when a numerical embryo cap truncates annulus processing, and a system-level solid/merger mass budget. A resolution-capped system must be marked incomplete and must not be represented as fully conserved/resolved.
