@@ -46,3 +46,9 @@ Module 0 owns canonical scientific registries, empirical priors, units, provenan
 - explicit uncertainty propagation and provenance;
 - cross-module schema and compatibility tests;
 - sterile worlds remain sterile unless the configured chemistry and environmental gates pass.
+
+
+## Project knowledge and documentation lifecycle
+The GenosX repository documentation is the maintained operational memory and prompt-engineering knowledge base. Agents must start from `docs/PROJECT_RAG_GUIDE.md`, follow `docs/knowledge_index.json`, and read the current `fixtures/project_state.json` before acting. Substantial prompts must follow `docs/PROMPT_ENGINEERING_PLAYBOOK.md`.
+
+Every generation attempt (successful, failed or partial) requires an immutable run record under `fixtures/runs/<run_id>/`, with configuration, seeds, source/code/schema versions, outputs/checksums and validation evidence. Every meaningful implementation, research, schema, algorithm, test or workflow change requires a documentation impact review and synchronized updates in the same branch/PR. Update the relevant domain guide, ADR, schema/API docs, changelog, work log, project state and machine-readable knowledge index as applicable. See `docs/DOCS_MAINTENANCE_PROTOCOL.md` for the mandatory lifecycle.
