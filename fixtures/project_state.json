@@ -23,7 +23,9 @@
     "Pipeline manifests now include content hashes and provenance receipts from the initial in-memory artifact registrar",
     "EV-02 execution is fail-closed behind a Claude production-readiness attestation bound to the exact reviewed commit SHA",
     "Persistent SQLite-backed Scientific Artifact Registry with deterministic logical artifact IDs, immutable content revisions, idempotent registration, content-hash lookup and integrity verification",
-    "PEE defaults to persistent SAR and records input fingerprints, output contract references and available provenance metadata"
+    "PEE defaults to persistent SAR and records input fingerprints, output contract references and available provenance metadata",
+    "Persistent SQLite-backed SDDG with typed immutable nodes/edges, upstream/downstream traversal, transitive impact queries and feedback-cycle detection",
+    "PEE registers input-fingerprint and output-artifact lineage in SDDG; Module 1 pipeline manifests include lineage receipts"
   ],
   "known_limitations": [
     "Module 1 system formation is statistical and does not yet use direct N-body or hydrodynamic disk integration",
@@ -32,12 +34,11 @@
     "Candidate geological boundaries are heuristic and do not yet replace the legacy Module 0 slot/archetype timescale in all output consumers",
     "Modules 2 and later require explicit executor adapters before they can be run by the whole-project orchestrator",
     "Earlier six-world outputs are reference data and not a fresh full regeneration from the final modularized Module 1 source",
-    "The PEE kernel does not yet perform SDDG graph queries, SFMR formula/model resolution, SCPE impact analysis, coupled solver scheduling or external enrichment-provider execution",
     "EV-02 is intentionally blocked until Claude reviews the production implementation and approves the exact code commit",
-    "Initial SAR persists JSON-compatible payloads in SQLite; external object storage, distributed persistence and graph-linked lineage queries are not yet implemented"
+    "Initial SAR persists JSON-compatible payloads in SQLite; external object storage, distributed persistence and graph-linked lineage queries are not yet implemented",
+    "Initial SDDG persists typed graph lineage and supports dependency/impact traversal, but scientific interpretation of spatial/temporal scopes, conditional propagation and atomic SAR+SDDG publication remain incomplete"
   ],
   "next_priorities": [
-    "Implement SDDG runtime graph registration and dependency/impact queries",
     "Implement SFMR versioned scientific formula/model definitions and parameter provenance",
     "Implement SCPE dry-run impact and recomputation plans, including unaffected-artifact reuse",
     "Expand PEE to consume SDDG/SFMR/SCPE services and controlled enrichment providers",
