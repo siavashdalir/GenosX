@@ -58,6 +58,7 @@ class ScientificImpactPlan(BaseModel):
     missing_model_references: tuple[str, ...]
     actions: tuple[ProposedPropagationAction, ...]
     warnings: tuple[str, ...] = ()
+    scope_decisions: tuple[str, ...] = ()
 
 
 class ScientificChangePropagationEngine:
@@ -68,20 +69,102 @@ class ScientificChangePropagationEngine:
         self.graph = graph
         self.model_registry = model_registry
 
+    @staticmethod
+    def _edge_applies(edge: dict[str, Any], scope: dict[str, Any]) -> tuple[bool, str]:
+        """Evaluate only explicit scope semantics; unknown metadata is included conservatively."""
+        decisions = []
+        conditions = edge.get("conditions", {})
+        supplied_conditions = scope.get("conditions", {})
+        for key, expected in sorted(conditions.items()):
+            if key not in supplied_conditions:
+                decisions.append(f"condition {key}: unknown; conservatively included")
+            elif supplied_conditions[key] != expected:
+                return False, f"condition {key}: excluded by explicit mismatch"
+            else:
+                decisions.append(f"condition {key}: matched")
+
+        spatial = edge.get("spatial_scope", {})
+        if spatial:
+            kind = spatial.get("kind")
+            if kind == "global":
+                decisions.append("spatial scope: global")
+            elif spatial.get("entity_id") is not None:
+                requested_entity = scope.get("entity_id")
+                if requested_entity is None:
+                    decisions.append("spatial entity scope: unknown; conservatively included")
+                elif requested_entity != spatial["entity_id"]:
+                    return False, "spatial entity scope: excluded by entity mismatch"
+                else:
+                    decisions.append("spatial entity scope: matched")
+            elif spatial.get("region_ids") is not None:
+                requested_regions = scope.get("region_ids")
+                if requested_regions is None:
+                    decisions.append("spatial region scope: unknown; conservatively included")
+                elif not set(spatial["region_ids"]).intersection(requested_regions):
+                    return False, "spatial region scope: excluded by disjoint regions"
+                else:
+                    decisions.append("spatial region scope: intersects requested regions")
+            else:
+                decisions.append("spatial scope: unsupported shape; conservatively included")
+
+        temporal = edge.get("temporal_scope", {})
+        if temporal:
+            if temporal.get("kind") == "full_history":
+                decisions.append("temporal scope: full history")
+            elif "start_myr" in temporal and "end_myr" in temporal:
+                requested = scope.get("temporal_interval_myr")
+                if requested is None:
+                    decisions.append("temporal interval: unknown; conservatively included")
+                else:
+                    left, right = sorted((float(requested[0]), float(requested[1])))
+                    edge_left, edge_right = sorted((float(temporal["start_myr"]), float(temporal["end_myr"])))
+                    if right < edge_left or left > edge_right:
+                        return False, "temporal interval: excluded by disjoint intervals"
+                    decisions.append("temporal interval: intersects requested interval")
+            else:
+                decisions.append("temporal scope: unsupported shape; conservatively included")
+        return True, "; ".join(decisions) if decisions else "unscoped dependency: included"
+
     def dry_run(self, request: ScientificChangeRequest | dict[str, Any]) -> ScientificImpactPlan:
         req = request if isinstance(request, ScientificChangeRequest) else ScientificChangeRequest.model_validate(request)
         root = self.graph.get_node(req.target_node_id)
-        affected = self.graph.impact_query(req.target_node_id)
-        affected_ids = {node["node_id"] for node in affected}
+        scope_decisions: list[str] = []
+        scope_warnings: set[str] = set()
+        active_edge_ids: set[str] = set()
+        affected_by_id: dict[str, dict[str, Any]] = {}
+        frontier = [req.target_node_id]
+        visited = {req.target_node_id}
+        while frontier:
+            current = frontier.pop(0)
+            for edge in self.graph.edges_for(current, "downstream"):
+                applies, decision = self._edge_applies(edge, req.scope)
+                scope_decisions.append(f"{edge['edge_id']}: {decision}")
+                if "unknown" in decision or "unsupported shape" in decision or "conservatively included" in decision:
+                    scope_warnings.add("Some dependency scopes are unknown or unsupported; those edges were conservatively included.")
+                if not applies:
+                    continue
+                active_edge_ids.add(edge["edge_id"])
+                target = edge["target_node_id"]
+                if target not in visited:
+                    visited.add(target)
+                    node = self.graph.get_node(target)
+                    affected_by_id[target] = node
+                    frontier.append(target)
+
+        affected = [affected_by_id[key] for key in sorted(affected_by_id)]
+        affected_ids = set(affected_by_id)
         affected_artifacts = sorted(
             node["artifact_id"] for node in affected if node.get("artifact_id")
         )
         actions: list[ProposedPropagationAction] = []
         missing_models: set[str] = set()
-        warnings: list[str] = []
+        warnings: list[str] = sorted(scope_warnings)
 
         for node in affected:
-            incoming = self.graph.edges_for(node["node_id"], "upstream")
+            incoming = [
+                edge for edge in self.graph.edges_for(node["node_id"], "upstream")
+                if edge["edge_id"] in active_edge_ids
+            ]
             models = {}
             for edge in incoming:
                 relationship_id = edge.get("relationship_id")
@@ -172,4 +255,5 @@ class ScientificChangePropagationEngine:
             missing_model_references=tuple(sorted(missing_models)),
             actions=tuple(actions),
             warnings=tuple(warnings),
+            scope_decisions=tuple(scope_decisions),
         )
