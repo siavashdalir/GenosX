@@ -230,3 +230,13 @@ generation profile explicitly sets `canonical_mode: true`. It remains
 intentionally incomplete until its six verified system/planet mappings are
 supplied. Running it without that mapping must stop before population
 generation; do not add guessed IDs to make the configuration pass.
+
+
+Before creating any world bundles, the system runner resolves every supplied
+canonical system/planet pair against the actual generated population. Missing
+systems, missing planets and duplicate planet matches stop the run before
+expensive planetary generation or manifest creation. This establishes
+referential integrity only; it does not prove that a generated planet is
+scientifically equivalent to a historical named scenario. That semantic
+relationship must remain explicit in the canonical mapping's provenance and
+must not be inferred from matching labels.
