@@ -91,3 +91,51 @@ def test_sterile_world_does_not_claim_life_or_require_life_enabled_landscape_bal
     assert result["environmentally_eligible_world"] is False
     assert result["status"] == "passed"
     assert result["both_landscape_types_present"] is False
+
+
+
+def test_environment_handoff_carries_latest_world_state_and_validates_schema(tmp_path):
+    import json
+    from pathlib import Path
+
+    import jsonschema
+    from module1_world_engine.planetary_history import build_downstream_environment_handoff
+
+    assessment = assess_final_iteration_landscapes(
+        [{
+            "biome_id": "coast", "vertical_layer": "SURFACE",
+            "relief_archetype": "LOWLAND_COAST", "solvent_id": "H2O",
+            "cloud_condensation_index": 0.8, "geothermal_flux": 0.1,
+            "radiation_flux": 0.2, "wind_shear": 0.1,
+            "temp_mean_K": 290.0, "solvent_depth_ratio": 0.4,
+        }, {
+            "biome_id": "trench", "vertical_layer": "SURFACE",
+            "relief_archetype": "DEEP_TRENCH_BASIN", "solvent_id": "H2O",
+            "cloud_condensation_index": 0.1, "geothermal_flux": 1.0,
+            "radiation_flux": 1.0, "wind_shear": 0.9,
+            "temp_mean_K": 370.0, "solvent_depth_ratio": 1.0,
+        }],
+        "VIABLE_LIFE",
+    )
+    result = build_downstream_environment_handoff(
+        config={
+            "world_id": "test_world",
+            "planet": {"mass_earth": 1.0, "radius_earth": 1.0, "orbital_au": 1.0},
+            "star": {"mass_solar": 1.0, "luminosity_solar": 1.0},
+        },
+        physics={"gravity_g": 1.0},
+        history={
+            "planet_age_myr": 100.0, "thermal_states": [], "impact_events": [],
+            "geological_boundaries": [], "schema_version": "1.0", "model": "test",
+            "environment_field_quality": {}, "root_subseed": 7,
+            "module0_schema_versions": {},
+        },
+        output_path=tmp_path / "module1_environment_handoff.json",
+        final_iteration_landscape_assessment=assessment,
+    )
+    schema_path = Path(__file__).resolve().parents[1] / "schemas" / "module1_environment_handoff.schema.json"
+    schema = json.loads(schema_path.read_text())
+    jsonschema.validate(result, schema)
+    assert result["schema_version"] == "1.1"
+    assert result["latest_world_state"]["artifact"] == "world_state.json"
+    assert result["latest_world_state"]["final_iteration_landscape_assessment"]["status"] == "passed"
