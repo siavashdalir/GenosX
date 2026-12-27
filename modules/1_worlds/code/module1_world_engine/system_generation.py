@@ -113,23 +113,49 @@ def generate_planetary_system(
     mstar_max = float(star_cfg.get("mass_solar_max", 1.35))
     if not 0 < mstar_min <= mstar_max:
         raise ValueError("stellar mass bounds must satisfy 0 < min <= max")
-    mstar = rng.uniform(mstar_min, mstar_max)
+    earth_target = population_cfg.get("earth_familiar_target", {})
+    earth_target_enabled = bool(earth_target.get("enabled", False)) and system_index == int(earth_target.get("system_index", 0))
+    if earth_target_enabled:
+        target_min = max(mstar_min, float(earth_target.get("stellar_mass_min_solar", 0.90)))
+        target_max = min(mstar_max, float(earth_target.get("stellar_mass_max_solar", 1.10)))
+        if target_min > target_max:
+            raise ValueError("Earth-familiar target stellar-mass range does not intersect formation bounds")
+        mstar = rng.uniform(target_min, target_max)
+    else:
+        mstar = rng.uniform(mstar_min, mstar_max)
     # Main-sequence scaling; evolved-star luminosity evolution is not modelled here.
     luminosity = mstar ** float(star_cfg.get("mass_luminosity_exponent", 3.5))
     age_min = float(star_cfg.get("age_myr_min", 1000.0))
     age_max = float(star_cfg.get("age_myr_max", 10000.0))
     if age_min <= 0 or age_max < age_min:
         raise ValueError("stellar age bounds must satisfy 0 < min <= max")
-    age = rng.uniform(age_min, age_max)
+    if earth_target_enabled:
+        target_age_min = max(age_min, float(earth_target.get("stellar_age_min_myr", 2500.0)))
+        target_age_max = min(age_max, float(earth_target.get("stellar_age_max_myr", 9000.0)))
+        if target_age_min > target_age_max:
+            raise ValueError("Earth-familiar target stellar-age range does not intersect formation bounds")
+        age = rng.uniform(target_age_min, target_age_max)
+    else:
+        age = rng.uniform(age_min, age_max)
 
     ratio_min = float(disk_cfg.get("mass_ratio_min", 0.005))
     ratio_max = float(disk_cfg.get("mass_ratio_max", 0.10))
-    disk_ratio = _log_uniform(rng, ratio_min, ratio_max)
+    if earth_target_enabled:
+        target_ratio_min = max(ratio_min, float(earth_target.get("disk_mass_ratio_min", 0.02)))
+        target_ratio_max = min(ratio_max, float(earth_target.get("disk_mass_ratio_max", 0.10)))
+        if target_ratio_min > target_ratio_max:
+            raise ValueError("Earth-familiar target disk-mass range does not intersect formation bounds")
+        disk_ratio = _log_uniform(rng, target_ratio_min, target_ratio_max)
+    else:
+        disk_ratio = _log_uniform(rng, ratio_min, ratio_max)
     disk_mass_solar = disk_ratio * mstar
     disk_mass_earth = disk_mass_solar * SOLAR_TO_EARTH_MASS
-    metallicity = rng.gauss(
-        float(disk_cfg.get("metallicity_mean_dex", 0.0)),
-        float(disk_cfg.get("metallicity_sigma_dex", 0.2)),
+    metallicity = (
+        rng.gauss(0.0, float(earth_target.get("metallicity_sigma_dex", 0.10)))
+        if earth_target_enabled else rng.gauss(
+            float(disk_cfg.get("metallicity_mean_dex", 0.0)),
+            float(disk_cfg.get("metallicity_sigma_dex", 0.2)),
+        )
     )
     dust_to_gas = float(disk_cfg.get("dust_to_gas_ratio", 0.01))
     if not 0 < dust_to_gas < 0.2:
@@ -166,6 +192,18 @@ def generate_planetary_system(
         for i in range(annulus_count + 1)
     ]
     weights = _annulus_weights(edges, exponent, characteristic_radius)
+    if earth_target_enabled:
+        # Conditional formation prior: concentrate some of the existing solid
+        # inventory near the temperate-insolation orbit without creating mass.
+        target_orbit = math.sqrt(max(luminosity, 1e-8))
+        target_width = max(0.12, float(earth_target.get("orbital_bias_width_au", 0.45)))
+        target_strength = max(0.0, float(earth_target.get("orbital_bias_strength", 3.0)))
+        weights = [
+            weight * (1.0 + target_strength * math.exp(-0.5 * ((math.sqrt(lo * hi) - target_orbit) / target_width) ** 2))
+            for lo, hi, weight in zip(edges[:-1], edges[1:], weights)
+        ]
+        weight_total = sum(weights)
+        weights = [weight / weight_total for weight in weights]
     snow_line = 2.7 * math.sqrt(max(luminosity, 1e-8))
     snow_line_enhancement = float(disk_cfg.get("snow_line_solid_enhancement", 2.0))
     if snow_line_enhancement <= 0:
@@ -188,6 +226,8 @@ def generate_planetary_system(
     embryos: list[tuple[float, float]] = []
     resolution_cap_reached = False
     migration_sigma = float(population_cfg.get("migration_log_sigma", 0.08))
+    if earth_target_enabled:
+        migration_sigma *= float(earth_target.get("migration_sigma_scale", 0.35))
     if migration_sigma < 0:
         raise ValueError("population.migration_log_sigma cannot be negative")
 
@@ -346,6 +386,20 @@ def generate_planetary_system(
         and math.isclose(annulus_total_mass, solid_mass, rel_tol=1e-10, abs_tol=1e-10)
         and not resolution_cap_reached
     )
+    if earth_target_enabled:
+        events.append({
+            "event_id": f"{sid}_earth_familiar_conditioning",
+            "event_type": "EARTH_FAMILIAR_CONDITIONAL_FORMATION_PRIOR",
+            "status": "CONDITIONED_PRIOR_NOT_WORLD_MATCH_PROOF",
+            "target_stellar_mass_solar": [target_min, target_max],
+            "target_stellar_age_myr": [target_age_min, target_age_max],
+            "target_disk_mass_ratio": [target_ratio_min, target_ratio_max],
+            "target_insolation_orbit_au": math.sqrt(max(luminosity, 1e-8)),
+            "orbital_bias_width_au": target_width,
+            "orbital_bias_strength": target_strength,
+            "solid_inventory_conserved": True,
+            "note": "The target conditions the system formation prior; final planet suitability is independently scored after formation.",
+        })
     events.insert(0, {
         "event_id": f"{sid}_mass_budget",
         "event_type": "SOLID_MASS_BUDGET",
