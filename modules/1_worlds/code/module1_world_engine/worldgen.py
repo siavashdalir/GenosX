@@ -148,7 +148,7 @@ def _promote_staged_output(stage: str | Path, output: str | Path) -> None:
 def validate_world_output(path: str | Path) -> dict[str,Any]:
     root=Path(path)
     required=[
-      'world_state.json','biomes_summary.csv','biome_adjacency.csv','unique_pockets.csv',
+      'world_state.json','world_character.json','biomes_summary.csv','biome_adjacency.csv','unique_pockets.csv',
       'world_geography_grid.npz','grid_manifest.json','module1_manifest.json',
       'world_geologic_timescale.csv','perturbation_events.csv','perturbation_biome_effects.csv',
       'biome_period_timeseries.csv','biome_adjacency_periods.csv','pocket_history.csv'
@@ -178,10 +178,17 @@ def validate_world_output(path: str | Path) -> dict[str,Any]:
     if not expected_declared.issubset(declared_names):
         raise ValueError(f"Output manifest omits required artifacts: {sorted(expected_declared-declared_names)}")
     ws=_read_json(root/'world_state.json')
-    if ws.get('schema_version')!='3.1' or ws.get('module0_fallback_active') is not False:
+    if ws.get('schema_version')!='3.2' or ws.get('module0_fallback_active') is not False:
         raise ValueError('Invalid world_state schema/provenance flags')
     if ws.get('world_viability') not in ('VIABLE_LIFE','STERILE_WORLD','NUDGED_VIABLE'):
         raise ValueError('Invalid world_viability')
+    character = _read_json(root/'world_character.json')
+    if ws.get('world_character') != character:
+        raise ValueError('world_character.json differs from world_state world_character payload')
+    if character.get('scope') != 'present_day_current_state_only' or character.get('prior_epochs_backfilled') is not False:
+        raise ValueError('World character features must be present-day-only and cannot backfill prior epochs')
+    if character.get('environmentally_eligible') != (ws.get('environmental_eligibility') == 'ELIGIBLE'):
+        raise ValueError('World character eligibility does not match world_state')
     ids=[b['biome_id'] for b in ws['biomes']]
     if len(ids)!=len(set(ids)) or not 12<=len(ids)<=20:
         raise ValueError('Biome count/IDs violate v3 contract')
