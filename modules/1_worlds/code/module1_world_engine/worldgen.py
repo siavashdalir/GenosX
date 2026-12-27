@@ -170,10 +170,10 @@ def validate_world_output(path: str | Path) -> dict[str,Any]:
         artifact=root/name
         if not artifact.is_file():
             raise ValueError(f"Declared output artifact is missing: {name}")
-        if artifact.stat().st_size != int(item.get("bytes", -1)):
-            raise ValueError(f"Output artifact byte count mismatch: {name}")
         if _hash_file(artifact) != str(item.get("sha256", "")):
             raise ValueError(f"Output artifact SHA-256 mismatch: {name}")
+        if artifact.stat().st_size != int(item.get("bytes", -1)):
+            raise ValueError(f"Output artifact byte count mismatch: {name}")
     expected_declared=set(required)-{"module1_manifest.json"}
     if not expected_declared.issubset(declared_names):
         raise ValueError(f"Output manifest omits required artifacts: {sorted(expected_declared-declared_names)}")
