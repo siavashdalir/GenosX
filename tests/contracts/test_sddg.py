@@ -36,6 +36,8 @@ def test_sddg_persists_typed_edges_and_dependency_traversal(tmp_path):
         "artifact:world", "datum:gravity"
     ]
     assert reopened.edges_for("datum:gravity", "both")
+    assert [node["node_id"] for node in reopened.direct_dependencies("datum:gravity")] == ["source:mass"]
+    assert [node["node_id"] for node in reopened.direct_dependents("datum:gravity")] == ["artifact:world"]
 
 
 def test_sddg_rejects_missing_nodes_and_immutable_identity_conflicts(tmp_path):
