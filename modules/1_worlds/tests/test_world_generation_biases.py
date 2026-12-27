@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import pytest
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -34,7 +35,25 @@ def test_default_population_generates_a_deterministic_earth_familiar_candidate()
     selected_again = select_earth_familiar_planet(second, target)
 
     assert selected is not None
-    assert selected["status"] == "selected", json.dumps(selected, indent=2)
+    target_system = next(system for system in first if system.system_id == "system_0001")
+    diagnostic = {
+        "selection": selected,
+        "planets": [
+            {
+                "planet_id": p.planet_id,
+                "mass_earth": p.mass_earth,
+                "radius_earth": p.radius_earth,
+                "orbital_au": p.orbital_au,
+                "insolation_earth": target_system.star["luminosity_solar"] / (p.orbital_au ** 2),
+            }
+            for p in target_system.planets
+        ],
+        "trap_events": [
+            event for event in target_system.formation_events
+            if "EARTH_FAMILIAR" in event.get("event_type", "")
+        ],
+    }
+    assert selected["status"] == "selected", json.dumps(diagnostic, indent=2)
     assert selected["system_id"] == "system_0001"
     assert selected["metrics"]["insolation_earth"] >= target["insolation_min_earth"]
     assert selected["metrics"]["insolation_earth"] <= target["insolation_max_earth"]
