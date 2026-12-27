@@ -2,8 +2,8 @@
 
 ## Status and authority
 
-**Status:** Accepted architectural direction; specification only.  
-**Implementation status:** Not implemented as a shared runtime architecture.
+**Status:** Accepted architecture with an initial persistent SAR runtime implementation.  
+**Implementation status:** SQLite-backed SAR persistence and PEE integration are implemented. SDDG, SFMR runtime resolution and SCPE remain architectural specifications.
 
 This document defines the target cross-GenosX architecture for tracking scientific data relationships, registering equations and scientific models, analyzing changes, propagating recalculation, and progressively enriching existing generated artifacts. It is not evidence that the runtime services, schemas, graph persistence, or automatic propagation described here already exist.
 
@@ -212,6 +212,21 @@ The registry records at least:
 - creation time and supersession relationship.
 
 Artifacts are immutable once published as a revision. A correction or enrichment creates a new artifact revision and a new world/run revision that references it. Old artifacts remain addressable for audit and reproducibility.
+
+### 5.1 Initial runtime implementation
+
+The shared runtime provides `core/genosx_core/sar.py` with `SQLiteArtifactRegistrar`, implementing the existing PEE `ArtifactRegistrar` protocol.
+
+- SQLite stores JSON-compatible payloads, content hashes, logical identity, immutable revision number, producer capability/version, provenance and creation time.
+- Logical identity is independent of the database path and is derived from entity/world identity, capability ID/version and output port.
+- Artifact IDs are deterministic for a logical identity, revision and content hash.
+- Re-registering content identical to the latest revision is idempotent; changed content appends a revision and never overwrites the prior payload.
+- The adapter supports lookup by artifact ID and content hash, revision listing, and SHA-256 integrity verification.
+- PEE uses the persistent adapter by default. Set `GENOSX_SAR_PATH` to select the database location; otherwise it uses `.genosx/sar.sqlite3`.
+- PEE receipts contain artifact metadata rather than copying payloads into the pipeline manifest. Payload retrieval is performed through SAR.
+- PEE provenance records input fingerprints, output contract references, seed/configuration data and any supplied entity, source-artifact, model-version and code-revision metadata.
+
+The initial implementation deliberately accepts JSON-compatible payloads only. It does not yet provide external object/blob storage, distributed concurrency, graph queries, automatic retention policies or atomic publication across multiple storage systems. SQLite is the first persistent adapter, not a restriction on the future SAR interface.
 
 ## 6. Scientific Change Propagation Engine (SCPE)
 
