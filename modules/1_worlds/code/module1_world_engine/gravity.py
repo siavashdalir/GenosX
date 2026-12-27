@@ -98,7 +98,9 @@ def fixed_column_isothermal_profile(
     """Compute an isothermal ideal-gas profile under fixed atmospheric column mass.
 
     P(0)=column_mass*g and P(z)=P(0)*exp(-z/H), H=R*T/(mu*g).
-    Uncertainties are independent first-order propagation; covariance is omitted.
+    First-order propagation includes declared mass-radius and temperature-molar-mass
+    covariance pairs. Cross-covariance between those pairs and column mass is omitted.
+    Pressure uncertainty is evaluated at each requested altitude.
     """
     required = (
         ("mass_kg", mass_kg), ("radius_m", radius_m), ("temperature_k", temperature_k),
