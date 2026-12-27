@@ -2,7 +2,7 @@ contract: upstream artifact handoff
 contract_version: 1.1
 M1 output bundle: world_state.json (schema 3.2, including latest-iteration landscape assessment) + biomes_summary.csv + biome_adjacency.csv + unique_pockets.csv + world_geography_grid.npz + grid_manifest.json + tectonic_plates.csv + tectonic_boundaries.csv + hydrology_basins.csv + unique_pockets.csv + pocket_history.csv + biome_period_timeseries.csv + biome_adjacency_periods.csv + perturbation_biome_effects.csv + perturbation_events.csv + world_shape_spec.json.
 M1 independent-generation rule: generated stars/disks/planets and reproducible seeds are sufficient inputs; six historical Module 0/v0 worlds are optional reference/test data only and are never required canonical targets or host-system mappings.
-M1 world-design policies: target one physically eligible Earth analogue with stable surface H2O; require both scenic and hazardous places in the latest state of every environmentally eligible world, using recorded bounded deterministic resampling.
+M1 world-design policies: target one physically eligible Earth analogue with stable surface H2O, 0.45–0.85 hydrologic coverage and 250–315 K area-weighted mean surface temperature; require both scenic and hazardous places in the latest state of every environmentally eligible world, using recorded bounded deterministic resampling.
 M1-to-M2 static contract: modules/1_worlds/schemas/module1_to_module2_input.schema.json; emitted as module1_to_module2_input.json.
 M1-to-M3A environment contract: modules/1_worlds/schemas/module1_to_module3a_environment.schema.json; emitted as module1_environment_handoff.json.
 M1 history archive: planetary_evolution.json is the complete research/archive record and is not the default downstream payload.
