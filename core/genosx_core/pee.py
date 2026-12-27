@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from .executor import CapabilityExecutionError, CapabilityExecutor, ProductionReadinessApproval
 from .registry import CapabilityRegistry, PayloadValidationError
 from .sar import SQLiteArtifactRegistrar
+from .sddg import SQLiteScientificDependencyGraph
 
 def _json_default(value: Any):
     """Serialize supported domain objects deterministically for provenance fingerprints."""
@@ -95,12 +96,18 @@ class InMemoryArtifactRegistrar:
 class ProgressiveEnrichmentEngine:
     """Generic PEE orchestration; scientific semantics stay in module adapters."""
     def __init__(self, registry: CapabilityRegistry, executor: CapabilityExecutor | None = None,
-                 artifact_registrar: ArtifactRegistrar | None = None):
+                 artifact_registrar: ArtifactRegistrar | None = None,
+                 dependency_graph: SQLiteScientificDependencyGraph | None = None):
         self.registry = registry
         self.executor = executor or CapabilityExecutor(registry)
         self.artifact_registrar = artifact_registrar or SQLiteArtifactRegistrar(
             os.environ.get("GENOSX_SAR_PATH", ".genosx/sar.sqlite3")
         )
+        self.dependency_graph = dependency_graph
+        if self.dependency_graph is None and hasattr(self.artifact_registrar, "database_path"):
+            self.dependency_graph = SQLiteScientificDependencyGraph(
+                self.artifact_registrar.database_path
+            )
 
     @staticmethod
     def _request(value: EnrichmentRequest | dict[str, Any]) -> EnrichmentRequest:
@@ -192,6 +199,18 @@ class ProgressiveEnrichmentEngine:
             outputs=outputs,
             provenance=provenance,
         )
+        lineage = None
+        if self.dependency_graph is not None:
+            source_artifacts = []
+            for artifact_id in provenance["source_artifact_ids"]:
+                if not hasattr(self.artifact_registrar, "get"):
+                    raise ArtifactRegistrationError(
+                        "Source artifact lineage requires an artifact registrar with get()."
+                    )
+                source_artifacts.append(self.artifact_registrar.get(artifact_id))
+            lineage = self.dependency_graph.register_enrichment(
+                artifacts=artifacts, provenance=provenance, source_artifacts=source_artifacts
+            )
         return {
             "request_id": req.request_id,
             "status": "completed",
@@ -201,4 +220,6 @@ class ProgressiveEnrichmentEngine:
             "artifacts": artifacts,
             "provenance": provenance,
             "artifact_registry": getattr(self.artifact_registrar, "registry_name", type(self.artifact_registrar).__name__),
+            "dependency_graph": getattr(self.dependency_graph, "registry_name", None),
+            "lineage": lineage,
         }
