@@ -1,8 +1,7 @@
-"""Build a strict canonical environmental-eligibility handoff.
+"""Legacy six-reference selection API; new generation should use build_environment_eligible_handoff.
 
-Module 1 never asserts that life exists. This selection record only identifies
-explicitly mapped canonical worlds whose Module 1 environment passed the
-declared eligibility check. Abiogenesis and life remain downstream decisions.
+This compatibility function is retained for historical reference tests only.
+It is not part of ordinary production generation or EV-02.
 """
 from __future__ import annotations
 
@@ -51,6 +50,73 @@ def _safe_relative_path(value: Any, field: str) -> str:
     if path.is_absolute() or not path.parts or any(part in {"..", ""} for part in path.parts):
         raise ValueError(f"{field} must be a safe path relative to the generation root")
     return path.as_posix()
+
+
+def build_environment_eligible_handoff(
+    generation_manifest: dict[str, Any],
+    *,
+    required_planet_ids: list[str] | None = None,
+) -> dict[str, Any]:
+    """Select completed, environmentally eligible generated worlds without historical IDs."""
+    required = None if required_planet_ids is None else list(required_planet_ids)
+    if required is not None and (not required or len(required) != len(set(required))):
+        raise ValueError("required_planet_ids must be non-empty and unique when supplied")
+    selected = []
+    seen_ids: set[str] = set()
+    for system in generation_manifest.get("systems", []):
+        if system.get("status") != "completed":
+            continue
+        system_id = str(system.get("system_id", ""))
+        for planet in system.get("planets", []):
+            planet_id = str(planet.get("planet_id", ""))
+            if not planet_id or planet_id in seen_ids:
+                raise ValueError(f"generated planet_id is missing or duplicated: {planet_id!r}")
+            seen_ids.add(planet_id)
+            if planet.get("status") != "completed":
+                continue
+            if str(planet.get("world_viability", "")) not in _ELIGIBLE_STATUSES:
+                continue
+            selected.append({
+                "planet_id": planet_id,
+                "system_id": system_id,
+                "output": _safe_relative_path(planet["output"], "planet output"),
+                "world_viability": str(planet["world_viability"]),
+                "life_presence": "NOT_ASSERTED",
+                "planetary_history_archive": _safe_relative_path(
+                    planet["planetary_history_archive"], "planetary history archive"
+                ),
+                "environment_handoff": _safe_relative_path(
+                    planet["environment_handoff"], "environment handoff"
+                ),
+            })
+    if required is not None:
+        by_id = {item["planet_id"]: item for item in selected}
+        missing = sorted(set(required) - set(by_id))
+        if missing:
+            raise ValueError(f"required generated planets are missing, incomplete or not environmentally eligible: {missing}")
+        selected = [by_id[planet_id] for planet_id in required]
+    return {
+        "schema_version": "1.0",
+        "handoff_type": "environment_eligible_generated_worlds",
+        "historical_reference_dependency": False,
+        "selected_world_count": len(selected),
+        "system_count": len({item["system_id"] for item in selected}),
+        "planet_count": len(selected),
+        "systems": [
+            {
+                "system_id": system_id,
+                "planet_count_selected": sum(item["system_id"] == system_id for item in selected),
+                "planets": [item for item in selected if item["system_id"] == system_id],
+            }
+            for system_id in sorted({item["system_id"] for item in selected})
+        ],
+        "contract": {
+            "selection_uses_generated_environmental_eligibility": True,
+            "historical_world_ids_or_canonical_mappings_required": False,
+            "life_presence_is_never_asserted_by_module1": True,
+            "provenance_and_environment_handoff_are_required": True,
+        },
+    }
 
 
 def build_life_enabled_handoff(
