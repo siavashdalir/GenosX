@@ -40,6 +40,8 @@ def test_sterile_worlds_never_claim_biotic_realization(world_id, six_world_outpu
     output = six_world_outputs[world_id]
     ws = json.loads((output / "world_state.json").read_text())
     assert ws["world_viability"] == "STERILE_WORLD"
+    assert ws["timescale_summary"]["legacy_structural_timeline"] is True
+    assert ws["timescale_summary"]["legacy_structural_timeline_role"] == "compatibility_only_not_authoritative"
     rows = read_csv(output / "world_geologic_timescale.csv")
     assert rows and all(r["biotic_realized"].lower() == "false" for r in rows)
 

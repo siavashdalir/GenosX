@@ -28,7 +28,10 @@ def _serialize_bundle(out: Path, cfg, physics, grid, climate, hydro, biomes, sur
     timeline_summary={"eon_count":sum(n['level']=="EON" for n in timescale['nodes']),"era_count":sum(n['level']=="ERA" for n in timescale['nodes']),
       "period_count":sum(n['level']=="PERIOD" for n in timescale['nodes']),"duration_myr":sum(n['duration_myr'] for n in timescale['nodes'] if n['level']=="EON"),
       "abiotic_to_biotic_gate":timescale['abiotic_to_biotic_gate'],"gate_metrics":timescale['gate_metrics'],
-      "gate_semantics":"environmental_potential_only_not_evidence_of_life","current_period_id":""}
+      "gate_semantics":"environmental_potential_only_not_evidence_of_life",
+      "legacy_structural_timeline":True,
+      "legacy_structural_timeline_role":"compatibility_only_not_authoritative",
+      "current_period_id":""}
     # Fix current period expression separately, maintaining no temporal data leakage.
     timeline_summary['current_period_id']=next((n['node_id'] for n in timescale['nodes'] if n['level']=="PERIOD" and n['is_current']),
   next((n['node_id'] for n in timescale['nodes'] if n['level']=="EON" and n['is_current']),""))
@@ -140,6 +143,7 @@ def _serialize_bundle(out: Path, cfg, physics, grid, climate, hydro, biomes, sur
       "seed_tree":seeds,"module0_provenance":provenance,"module0_fallback_active":False,"files":files,
       "contract_conflicts_and_resolutions":[{"conflict":"ACCRETION_ABIOTIC archetype lists eras while Eon slot forbids eras","resolution":"slot.era_bearing=false wins; accretion Eon is a single timeslice"},
         {"conflict":"Legacy COMPLEX_BIOSPHERE slot could be misread as proof of life","resolution":"biotic_realized is always false; Module 1 exports environmental eligibility only and Module 3A owns life emergence"},
+        {"conflict":"Legacy slot-based geological timescale could be mistaken for causal history","resolution":"Retained as compatibility-only structural output; planetary_evolution.json and module1_environment_handoff.json are the authoritative age-based environmental records"},
         {"conflict":"Two prompts name some output files differently","resolution":"PROMPT_Module1_v3_FINAL.md is authoritative: world_geography_grid.npz and grid_manifest.json"}],
       "assumptions":assumptions,"pocket_budget":budget,"nudges_applied":list(nudges_applied or []),"runtime_environment":{"platform":platform.platform()}}
     _atomic_json(out/"module1_manifest.json",manifest)
