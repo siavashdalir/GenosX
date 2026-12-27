@@ -1,4 +1,4 @@
-"""Repository-wide JSON pipeline runner; Module 0 is the mandatory bootstrap."""
+"""Repository-wide JSON pipeline runner using the shared capability registry."""
 from __future__ import annotations
 
 import argparse
@@ -8,8 +8,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from module0_registry import Module0Registry
-from .system_runner import generate_systems
+from genosx_core import CapabilityExecutor, CapabilityRegistry
 from .system_generation import generate_system_population
 
 
@@ -142,28 +141,43 @@ def run_pipeline(settings: dict[str, Any], *, config_path: str | Path) -> dict[s
         json.dumps(settings, indent=2, sort_keys=True, allow_nan=False) + "\n",
         encoding="utf-8",
     )
-    snapshot = Module0Registry.require_live_snapshot(module0_dir)
+
+    registry = CapabilityRegistry.load(base / "contracts" / "registry.json")
+    executor = CapabilityExecutor(registry)
+    bootstrap = executor.execute(
+        "module0.snapshot.load_live",
+        {"data_root": str(module0_dir)},
+        version="1.0.0",
+    )
+    snapshot = bootstrap["snapshot"]
+
     selected = ordered_modules(settings.get("modules", ["1"]))
     if "0" in selected:
         selected.remove("0")
     runtime_settings = dict(settings)
     if runtime_settings.get("world_template"):
         runtime_settings["world_template"] = str((base / runtime_settings["world_template"]).resolve())
+    runtime_settings.setdefault("seed", 42)
+    runtime_settings.setdefault("systems", 1)
+    runtime_settings.setdefault("formation", {})
+
     context: dict[str, Any] = {
         "settings": settings, "config_path": str(config_file),
         "repository_root": str(base), "output_root": str(output_root),
         "module0": snapshot, "module0_data_dir": str(module0_dir),
+        "module0_archive_path": (base / settings["module0_archive"])
+        if settings.get("module0_archive") else None,
         "root_seed": int(settings.get("seed", 42)), "module_results": {},
     }
     executors = settings.get("module_executors", {})
     for module_id in selected:
         if module_id == "1":
-            result = generate_systems(
-                runtime_settings, output_root / "module1",
-                module0_data_dir=module0_dir, snapshot=snapshot,
-                module0_archive_path=(base / settings["module0_archive"])
-                if settings.get("module0_archive") else None,
-            )
+            result = executor.execute(
+                "module1.systems.generate",
+                {"generation_request": runtime_settings, "module0_snapshot": snapshot},
+                context=context,
+                version="1.0.0",
+            )["generation_manifest"]
         else:
             spec = executors.get(module_id)
             if not spec:

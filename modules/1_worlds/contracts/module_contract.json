@@ -73,7 +73,7 @@
           "required": true
         }
       ],
-      "implementation": "module1_world_engine.system_runner:generate_systems",
+      "implementation": "module1_world_engine.capability_adapters:generate_systems",
       "validation": [
         "Formation audits gate world generation."
       ],
@@ -106,7 +106,7 @@
           }
         }
       ],
-      "implementation": "module1_world_engine.system_generation:generate_planetary_system",
+      "implementation": "module1_world_engine.capability_adapters:generate_single_system",
       "tags": [
         "module1",
         "formation"
@@ -136,7 +136,7 @@
           }
         }
       ],
-      "implementation": "module1_world_engine.ensemble_sizing:calculate_system_requirements",
+      "implementation": "module1_world_engine.capability_adapters:calculate_catalogue_sizing",
       "tags": [
         "EV-01",
         "ensemble-validation"
@@ -166,7 +166,7 @@
           }
         }
       ],
-      "implementation": "module1_world_engine.ensemble_audit:audit_system",
+      "implementation": "module1_world_engine.capability_adapters:audit_formation",
       "tags": [
         "EV-02",
         "ensemble-validation"
@@ -196,7 +196,7 @@
           }
         }
       ],
-      "implementation": "module1_world_engine.ensemble_statistics:summarize_ensemble",
+      "implementation": "module1_world_engine.capability_adapters:summarize_ensemble",
       "tags": [
         "EV-03",
         "ensemble-validation"

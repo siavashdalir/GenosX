@@ -12,3 +12,8 @@ validation: tests/integration/test_module_boundaries.py checks Module 0 loading,
 shared_contract_registry: contracts/registry.json
 registry_runtime: core/genosx_core/registry.py
 contract_ownership: Module-owned contracts remain authoritative; the root registry indexes and validates them without taking ownership of domain science.
+
+execution_runtime: core/genosx_core/executor.py
+adapter_protocol: execute(*, inputs: dict, context: dict) -> dict
+pipeline_registry_dispatch: Module 0 live snapshot bootstrap and Module 1 generation use contracts/registry.json and the shared CapabilityExecutor.
+EV-02_execution_gate: Do not execute until an independent Claude production-readiness review explicitly confirms readiness.

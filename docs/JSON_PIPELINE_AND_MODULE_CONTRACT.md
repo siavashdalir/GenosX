@@ -157,3 +157,18 @@ The current JSON pipeline provides ordered module execution, shared context, exp
 The target cross-module architecture is specified in [Scientific Dependency, Formula Registry and Progressive Enrichment Architecture](SCIENTIFIC_DEPENDENCY_AND_ENRICHMENT_ARCHITECTURE.md), and its required module practices are defined in [Generation Module Guidelines](GENERATION_MODULE_GUIDELINES.md).
 
 Until implementation is demonstrated by code, machine-readable contracts, runtime artifact lineage, impact-analysis tests and enrichment tests, modules must not claim automatic scientific dependency propagation or progressive enrichment. Existing module adapters continue to use the contracts documented above; this architecture specification does not silently change current runtime behavior.
+
+## Registered capability adapter contract
+
+The shared registry is the canonical discovery and dispatch path for capabilities declared in module-owned contracts. Every registered implementation uses the common adapter signature:
+
+```python
+def execute(*, inputs: dict, context: dict) -> dict:
+    ...
+```
+
+The adapter receives its declared input-port object plus orchestrator context and returns an object keyed by declared output-port names. The shared executor resolves the exact registered version, validates required and unknown ports and JSON-Schema-backed payloads, imports the implementation only at explicit execution time, invokes it, enforces JSON-safe schema-backed outputs and validates the output contract. Domain-contract ports are validated by the owning module and are not coerced into generic JSON.
+
+Module 0 live-snapshot bootstrap and Module 1 production generation now use this dispatch path. The existing module_executors context-callable hook remains a compatibility bridge for modules not yet migrated; new capabilities must be registered and use the common adapter signature. The executor does not discover arbitrary Python functions or import unregistered code.
+
+EV-02 is registered and has an adapter, but execution remains gated on an independent Claude production-readiness review. Do not run EV-02 until that review explicitly confirms readiness.

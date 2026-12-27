@@ -47,7 +47,7 @@
           }
         }
       ],
-      "implementation": "module0_registry.registry:Module0Registry.require_live_snapshot",
+      "implementation": "module0_registry.capability_adapters:load_live_snapshot",
       "deterministic": true,
       "validation": [
         "Strict loader requires ready_immutable, no fallback and zero cross-reference warnings."

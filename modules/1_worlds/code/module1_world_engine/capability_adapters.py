@@ -1,0 +1,56 @@
+"""Standard GenosX capability adapters owned by Module 1."""
+from __future__ import annotations
+from pathlib import Path
+from typing import Any
+
+def generate_systems(*, inputs: dict[str, Any], context: dict[str, Any]) -> dict[str, Any]:
+    from .system_runner import generate_systems as run
+    settings = dict(inputs["generation_request"])
+    manifest = run(
+        settings,
+        Path(context["output_root"]) / "module1",
+        module0_data_dir=context["module0_data_dir"],
+        module0_archive_path=context.get("module0_archive_path"),
+        snapshot=inputs["module0_snapshot"],
+    )
+    return {"generation_manifest": manifest}
+
+def generate_single_system(*, inputs: dict[str, Any], context: dict[str, Any]) -> dict[str, Any]:
+    from .system_generation import generate_planetary_system
+    request = inputs["request"]
+    system = generate_planetary_system(
+        root_seed=request["root_seed"],
+        system_index=request["system_index"],
+        settings=request["settings"],
+    )
+    return {"planetary_system": system.to_dict()}
+
+def calculate_catalogue_sizing(*, inputs: dict[str, Any], context: dict[str, Any]) -> dict[str, Any]:
+    from .ensemble_sizing import calculate_system_requirements
+    request = dict(inputs["sizing_request"])
+    canonical = request.pop("canonical_life_enabled_systems")
+    return {"sizing_result": calculate_system_requirements(canonical, **request).to_dict()}
+
+def audit_formation(*, inputs: dict[str, Any], context: dict[str, Any]) -> dict[str, Any]:
+    """EV-02 adapter. Execution is gated on independent production-readiness review."""
+    from .ensemble_audit import audit_system
+    from .system_generation import PlanetSeed, PlanetarySystem
+    value = inputs["planetary_system"]
+    if isinstance(value, dict):
+        planets = tuple(PlanetSeed(**planet) for planet in value["planets"])
+        value = PlanetarySystem(
+            system_id=value["system_id"],
+            seed=value["seed"],
+            star=value["star"],
+            disk=value["disk"],
+            planets=planets,
+            formation_events=tuple(value["formation_events"]),
+            model=value.get("formation_model", "reduced_order_disk_growth_v2"),
+        )
+    return {"audit_result": audit_system(value)}
+
+def summarize_ensemble(*, inputs: dict[str, Any], context: dict[str, Any]) -> dict[str, Any]:
+    from .ensemble_statistics import summarize_ensemble as summarize
+    request = dict(inputs["ensemble_request"])
+    systems = request.pop("systems")
+    return {"ensemble_summary": summarize(systems, **request)}

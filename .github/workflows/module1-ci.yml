@@ -43,7 +43,7 @@ jobs:
       - name: Validate project knowledge base
         run: python scripts/validate_project_docs.py
       - name: Compile Module 1
-        run: python -m compileall -q core/genosx_core modules/1_worlds/code
+        run: python -m compileall -q core/genosx_core modules/0_registry/code modules/1_worlds/code
       - name: Run Module 0 and Module 1 tests
         env:
           PYTHONPATH: core:modules/0_registry/code:modules/1_worlds/code
