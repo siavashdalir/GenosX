@@ -106,4 +106,4 @@ def test_earth_analogue_profile_narrows_only_climate_and_spin_priors():
     assert cfg["planet"]["radius_earth"] == 1.0
     assert cfg["planet"]["orbital_au"] == 1.0
     assert cfg["planet"]["atm_pressure_atm"] == 1.0
-    assert cfg["provenance"]["properties"]["world_profile"] if "world_profile" in cfg["provenance"]["properties"] else cfg["provenance"]["world_profile"] == "earth_analogue"
+    assert cfg["provenance"]["world_profile"] == "earth_analogue"
