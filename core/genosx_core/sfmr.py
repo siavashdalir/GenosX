@@ -42,6 +42,7 @@ class ScientificModelDefinition(BaseModel):
     parameters: dict[str, Any] = Field(default_factory=dict)
     uncertainty_method: str = "not_declared"
     references: tuple[str, ...] = ()
+    capability_ids: tuple[str, ...] = ()
     implementation_ref: str | None = None
     implementation_blob_sha: str | None = Field(default=None, pattern=r"^[0-9a-f]{40}$")
     validation_tests: tuple[str, ...] = ()
@@ -144,7 +145,13 @@ class SQLiteScientificModelRegistry:
                 "SELECT version FROM sfmr_models WHERE model_id=? ORDER BY version",
                 (model_id,),
             ).fetchall()
-        return [row[0] for row in rows]
+        return sorted((row[0] for row in rows), key=lambda value: tuple(int(part) for part in value.split(".")))
+
+    def models_for_capability(self, capability_id: str) -> list[ScientificModelDefinition]:
+        with sqlite3.connect(self.database_path, timeout=30.0) as db:
+            rows = db.execute("SELECT definition_json FROM sfmr_models ORDER BY model_id, version").fetchall()
+        models = [ScientificModelDefinition.model_validate_json(row[0]) for row in rows]
+        return [model for model in models if capability_id in model.capability_ids]
 
     def content_hash(self, model_id: str, version: str) -> str:
         with sqlite3.connect(self.database_path, timeout=30.0) as db:
