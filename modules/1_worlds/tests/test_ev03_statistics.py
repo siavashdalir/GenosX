@@ -79,9 +79,10 @@ def test_ev03_correlations_are_reported_without_causal_claims():
         sample_systems(), root_seed=44, configuration_sha256="abc",
         bootstrap_replicates=20,
     )
-    assert "disk_mass_solar" in result["system_level_correlations_pearson"]
+    assert "disk_mass_solar" in result["system_level_correlations"]
+    assert result["system_level_correlations"]["disk_mass_solar"]["planet_count"]["spearman"] is not None
     assert result["system_level_correlations_pearson"]["disk_mass_solar"]["planet_count"]["coefficient"] is not None
-    assert result["system_level_correlations_pearson"]["disk_mass_solar"]["planet_count"]["sample_count"] == 3
+    assert result["system_level_correlations"]["disk_mass_solar"]["planet_count"]["sample_count"] == 3
     assert result["limitations"]
 
 
