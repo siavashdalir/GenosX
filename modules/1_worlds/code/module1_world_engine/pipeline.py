@@ -45,6 +45,11 @@ def run_pipeline(settings: dict[str, Any], *, config_path: str | Path) -> dict[s
     module0_dir = (base / settings.get("module0_data_dir", "modules/0_registry/data")).resolve()
     output_root = (base / settings.get("output_dir", "outputs")).resolve()
     output_root.mkdir(parents=True, exist_ok=True)
+    settings_copy = output_root / "generation_settings.json"
+    settings_copy.write_text(
+        json.dumps(settings, indent=2, sort_keys=True, allow_nan=False) + "\n",
+        encoding="utf-8",
+    )
     snapshot = Module0Registry.require_live_snapshot(module0_dir)
     selected = ordered_modules(settings.get("modules", ["1"]))
     if "0" in selected:
@@ -81,6 +86,7 @@ def run_pipeline(settings: dict[str, Any], *, config_path: str | Path) -> dict[s
     summary = {
         "schema_version": "1.0", "status": "completed",
         "root_seed": context["root_seed"], "configuration_sha256": digest,
+        "settings_file": "generation_settings.json",
         "executed_modules": ["0", *selected],
         "module0_schema_versions": {
             "0A": snapshot.s0a.schema_version, "0B": snapshot.s0b.schema_version,
