@@ -229,16 +229,18 @@
         "mass_kg": "finite positive",
         "radius_m": "finite positive"
       },
-      "uncertainty_method": "Independent first-order propagation: sigma_g/g = sqrt((sigma_M/M)^2 + (2 sigma_R/R)^2); covariance is not represented.",
+      "uncertainty_method": "First-order propagation with optional mass-radius covariance; independence is assumed when covariance is zero.",
       "references": [
         "https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=958143",
         "docs/SCIENTIFIC_DEPENDENCY_AND_ENRICHMENT_ARCHITECTURE.md"
       ],
       "implementation_ref": "module1_world_engine.gravity:calculate_surface_gravity",
-      "implementation_blob_sha": "1fcb19e5d29f16d59319b3c752d71907ff407ce5",
+      "implementation_blob_sha": "0505850a2b8c10345d8c63c29657c2eaa4cf6558",
       "validation_tests": [
         "modules/1_worlds/tests/test_gravity.py::test_surface_gravity_matches_earth_reference_and_inverse_square_scaling",
-        "modules/1_worlds/tests/test_gravity.py::test_gravity_uncertainty_uses_mass_and_twice_radius_sensitivity"
+        "modules/1_worlds/tests/test_gravity.py::test_gravity_uncertainty_uses_mass_and_twice_radius_sensitivity",
+        "modules/1_worlds/tests/test_gravity.py::test_gravity_reports_missing_inputs_without_defaulting_them",
+        "modules/1_worlds/tests/test_gravity.py::test_gravity_uncertainty_accounts_for_declared_mass_radius_covariance"
       ],
       "validation_status": "pending",
       "executable_authority": false,
@@ -305,6 +307,11 @@
           "name": "surface_pressure_sigma_pa",
           "type": "number",
           "unit": "Pa"
+        },
+        {
+          "name": "pressure_sigma_by_altitude_pa",
+          "type": "array",
+          "unit": "Pa"
         }
       ],
       "units": {
@@ -326,17 +333,19 @@
         "atmospheric_column_mass_kg_m2": "finite positive",
         "altitude_m": "finite non-negative"
       },
-      "uncertainty_method": "Independent first-order propagation for gravity, scale height and surface pressure; covariance and uncertainty in the altitude profile are not represented.",
+      "uncertainty_method": "First-order altitude-specific pressure uncertainty including declared mass-radius and temperature-molar-mass covariance pairs; cross-pair covariance is omitted.",
       "references": [
         "https://courses.ems.psu.edu/meteo300/node/7",
         "https://ntrs.nasa.gov/api/citations/19650024643/downloads/19650024643.pdf",
         "docs/SCIENTIFIC_DEPENDENCY_AND_ENRICHMENT_ARCHITECTURE.md"
       ],
       "implementation_ref": "module1_world_engine.gravity:fixed_column_isothermal_profile",
-      "implementation_blob_sha": "1fcb19e5d29f16d59319b3c752d71907ff407ce5",
+      "implementation_blob_sha": "0505850a2b8c10345d8c63c29657c2eaa4cf6558",
       "validation_tests": [
         "modules/1_worlds/tests/test_gravity.py::test_fixed_column_hydrostatic_profile_responds_to_gravity_consistently",
-        "modules/1_worlds/tests/test_gravity.py::test_fixed_column_profile_uncertainty_is_finite_and_deterministic"
+        "modules/1_worlds/tests/test_gravity.py::test_fixed_column_profile_uncertainty_is_finite_and_deterministic",
+        "modules/1_worlds/tests/test_gravity.py::test_gravity_reports_missing_inputs_without_defaulting_them",
+        "modules/1_worlds/tests/test_gravity.py::test_hydrostatic_profile_propagates_correlated_uncertainty_by_altitude"
       ],
       "validation_status": "pending",
       "executable_authority": false,
