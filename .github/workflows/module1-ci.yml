@@ -5,6 +5,10 @@ on:
     paths:
       - 'modules/1_worlds/**'
       - 'modules/0_registry/**'
+      - 'tests/0_registry/**'
+      - 'pyproject.toml'
+      - 'fixtures/**'
+      - 'docs/**'
       - '.github/workflows/module1-ci.yml'
   pull_request:
     paths:
