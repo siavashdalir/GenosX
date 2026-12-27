@@ -27,7 +27,11 @@
     "Persistent SQLite-backed SDDG with typed immutable nodes/edges, upstream/downstream traversal, transitive impact queries and feedback-cycle detection",
     "PEE registers input-fingerprint and output-artifact lineage in SDDG; Module 1 pipeline manifests include lineage receipts",
     "Versioned immutable SQLite SFMR registry with exact-version resolution and module-owned initial Module 1 model definitions",
-    "SCPE dry-run impact planner using SDDG traversal and SFMR model/capability mappings; identifies proposed actions, unsupported dependencies and reusable artifacts without executing changes"
+    "SCPE dry-run impact planner using SDDG traversal and SFMR model/capability mappings; identifies proposed actions, unsupported dependencies and reusable artifacts without executing changes",
+    "Module 1 bounded Newtonian spherical surface-gravity calculation with first-order independent input-uncertainty propagation",
+    "Module 1 fixed-column isothermal ideal-gas hydrostatic profile with scale height, altitude pressure and bounded uncertainty propagation",
+    "SCPE conservative evaluation of declared conditional, entity/region and Myr-interval scopes; proven-disjoint edges are excluded and unknown scopes are included with warnings",
+    "Bounded test-fixture proof of mass/radius to gravity to atmospheric scale-height/pressure impact, unsupported coupled-atmosphere reporting and unaffected-artifact reuse"
   ],
   "known_limitations": [
     "Module 1 system formation is statistical and does not yet use direct N-body or hydrodynamic disk integration",
@@ -38,15 +42,15 @@
     "Earlier six-world outputs are reference data and not a fresh full regeneration from the final modularized Module 1 source",
     "EV-02 is intentionally blocked until Claude reviews the production implementation and approves the exact code commit",
     "Initial SAR persists JSON-compatible payloads in SQLite; external object storage and distributed persistence are not yet implemented. PEE records related lineage in SDDG, but SAR and SDDG publication is not one atomic transaction.",
-    "Initial SDDG persists typed graph lineage and supports dependency/impact traversal, but scientific interpretation of spatial/temporal scopes, conditional propagation and atomic SAR+SDDG publication remain incomplete",
-    "Initial SFMR Module 1 model definitions are registered but remain validation_status=pending and executable_authority=false; no registered model is authorized for recomputation",
-    "SCPE currently produces review-only dry-run plans; it does not execute recalculation, interpret spatial/temporal scopes automatically or publish world revisions"
+    "Initial SDDG persists typed graph lineage and supports dependency/impact traversal, feedback detection and scope metadata. SCPE now evaluates explicit equality conditions, entity/region scopes and Myr intervals conservatively; complex geospatial predicates, arbitrary condition solvers and atomic SAR+SDDG publication remain incomplete",
+    "All four initial SFMR Module 1 model definitions (formation, thermal, gravity and fixed-column hydrostatic) remain validation_status=pending and executable_authority=false; bounded numerical tests do not constitute full scientific calibration or production authorization",
+    "SCPE produces review-only dry-run plans and evaluates a bounded set of declared conditions and spatial/temporal scopes. It does not execute recalculation, run coupled atmosphere/climate solvers or publish world revisions"
   ],
   "next_priorities": [
+    "Validate and calibrate the four initial SFMR models against independent scientific references and observational/benchmark datasets before granting any executable authority",
+    "Design registered coupled atmospheric/volatile solver semantics and extend SCPE impact planning beyond the fixed-column hydrostatic proof",
     "Validate the initial SFMR Module 1 model definitions with focused scientific tests and evidence before granting any executable authority",
-    "Extend SCPE with conditional/spatial/temporal scope evaluation and validated coupled-solver planning",
     "Expand PEE to consume SDDG/SFMR/SCPE services and controlled enrichment providers",
-    "Add a bounded end-to-end dependency propagation proof on a test fixture",
     "Couple thermal, atmospheric/volatile, magnetic, tectonic, climate, hydrology and geochemical state in an event-aware adaptive planetary solver",
     "Replace mutual-Hill merger screening with calibrated dynamical integration at higher fidelity",
     "Derive canonical geological hierarchy and time-dependent spatial outputs from the coupled state/event history",
