@@ -1,14 +1,13 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "project": "GenosX",
-  "purpose": "Repository-grounded retrieval and operational memory for scientific research, prompt engineering, implementation, simulation generation and project continuation.",
+  "purpose": "Repository-grounded retrieval of current scientific, architectural, implementation, prompt and project-state knowledge.",
   "retrieval_order": [
     "docs/PROJECT_RAG_GUIDE.md",
     "docs/GENOSX_HANDOUT.md",
     "fixtures/project_state.json",
-    "docs/knowledge_index.json",
     "docs/PLANETARY_EVOLUTION_MASTER_PLAN.md",
-    "docs/DOCS_MAINTENANCE_PROTOCOL.md",
+    "docs/SCIENTIFIC_SOURCES_AND_PRIORS.md",
     "docs/PROMPT_ENGINEERING_PLAYBOOK.md"
   ],
   "authoritative_sources": [
@@ -16,7 +15,8 @@
     "module manifests",
     "versioned contracts and schemas",
     "automated tests",
-    "scientific source records"
+    "scientific source records",
+    "generated-output manifests"
   ],
   "layers": {
     "orientation": [
@@ -39,18 +39,15 @@
       "docs/PROMPT_ENGINEERING_PLAYBOOK.md",
       "docs/prompts/"
     ],
-    "operations": [
-      "docs/DOCS_MAINTENANCE_PROTOCOL.md",
-      "docs/CHANGELOG.md",
-      "docs/WORK_LOG.md"
-    ],
-    "execution_state": [
-      "fixtures/project_state.json",
-      "fixtures/runs/"
+    "current_state": [
+      "fixtures/project_state.json"
     ],
     "fixtures": [
       "fixtures/README.md",
       "fixtures/scenarios/"
+    ],
+    "outputs": [
+      "outputs/"
     ]
   },
   "routing": [
@@ -98,14 +95,14 @@
         "generation config",
         "Module 0 snapshot",
         "Module 1 API",
-        "docs/DOCS_MAINTENANCE_PROTOCOL.md"
+        "relevant domain documentation"
       ]
     },
     {
       "intent": "publish_outputs",
       "read": [
         "docs/PROJECT_RAG_GUIDE.md",
-        "run record schema",
+        "output manifest requirements",
         "Box policy"
       ]
     },
@@ -113,18 +110,18 @@
       "intent": "resume_work",
       "read": [
         "fixtures/project_state.json",
-        "latest fixtures/runs/*/run_record.json",
-        "docs/WORK_LOG.md",
-        "open PRs and CI"
+        "current source/docs",
+        "open PRs and latest CI"
       ]
     }
   ],
   "maintenance": {
-    "update_on_every_generation": true,
-    "same_branch_as_code": true,
-    "required_run_record": "fixtures/runs/<run_id>/run_record.json",
-    "required_state": "fixtures/project_state.json",
-    "update_index_when_paths_or_knowledge_routes_change": true
-  },
-  "last_reviewed": "2026-12-27"
+    "documentation_style": "revise_existing_sections_in_place",
+    "append_change_logs": false,
+    "per_generation_documentation_records": false,
+    "output_provenance": "manifest_beside_generated_artifacts",
+    "update_project_state": "only_when_current_capabilities_blockers_or_priorities_change",
+    "update_index": "when_paths_or_retrieval_routes_change",
+    "same_branch_as_code": true
+  }
 }
