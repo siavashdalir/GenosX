@@ -21,6 +21,8 @@ Preserve useful headings and numbering. For example, if section `3.1` describes 
 | Target architecture, subsystem responsibilities and roadmap | `docs/PLANETARY_EVOLUTION_MASTER_PLAN.md` |
 | Scientific evidence, numeric priors and applicability | `docs/SCIENTIFIC_SOURCES_AND_PRIORS.md` and the owning Module 0 data documentation |
 | Algorithm, physical assumptions, model limits and domain behavior | The relevant domain guide and module README |
+| Cross-module scientific dependencies, formula/model registry, change propagation and enrichment architecture | `docs/SCIENTIFIC_DEPENDENCY_AND_ENRICHMENT_ARCHITECTURE.md` |
+| Generation-module documentation and implementation requirements | `docs/GENERATION_MODULE_GUIDELINES.md` and the owning module's generation guide |
 | Public inputs, outputs and compatibility | The owning contract/schema and API documentation |
 | Long-lived architecture choice | The relevant ADR or existing architecture section |
 | Prompt construction and agent handoff | `docs/PROMPT_ENGINEERING_PLAYBOOK.md` |
