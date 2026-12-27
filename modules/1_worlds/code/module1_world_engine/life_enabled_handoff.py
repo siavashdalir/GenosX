@@ -1,9 +1,23 @@
-"""Create separate minimal handoff records for life-enabled worlds."""
+"""Build a strict canonical environmental-eligibility handoff.
+
+Module 1 never asserts that life exists. This selection record only identifies
+explicitly mapped canonical worlds whose Module 1 environment passed the
+declared eligibility check. Abiogenesis and life remain downstream decisions.
+"""
 from __future__ import annotations
 
-import json
-from pathlib import Path
+from pathlib import PurePosixPath
 from typing import Any
+
+
+_ELIGIBLE_STATUSES = {"VIABLE_LIFE", "NUDGED_VIABLE"}
+
+
+def _safe_relative_path(value: Any, field: str) -> str:
+    path = PurePosixPath(str(value))
+    if path.is_absolute() or not path.parts or any(part in {"..", ""} for part in path.parts):
+        raise ValueError(f"{field} must be a safe path relative to the generation root")
+    return path.as_posix()
 
 
 def build_life_enabled_handoff(
@@ -11,47 +25,74 @@ def build_life_enabled_handoff(
     *,
     required_world_ids: list[str],
 ) -> dict[str, Any]:
-    """Extract only canonical life-enabled systems and per-planet downstream refs.
+    """Select exactly the explicitly mapped, completed, environmentally eligible canonical worlds."""
+    canonical_map = generation_manifest.get("canonical_system_map")
+    if not isinstance(canonical_map, dict) or not canonical_map:
+        raise ValueError("generation manifest must provide an explicit canonical_system_map")
+    required = list(required_world_ids)
+    if not required or len(required) != len(set(required)):
+        raise ValueError("required_world_ids must be non-empty and unique")
+    if set(required) != set(canonical_map):
+        raise ValueError("required_world_ids must exactly match canonical_system_map keys")
 
-    This expects full world generation to have completed for the selected
-    systems. It does not copy spatial grids, climate arrays or large world
-    artifacts into the compact handoff.
-    """
+    systems = generation_manifest.get("systems", [])
+    by_system = {str(system.get("system_id")): system for system in systems}
     selected = []
-    for system in generation_manifest.get("systems", []):
-        planets = []
-        for planet in system.get("planets", []):
-            if planet.get("planet_id") in required_world_ids:
-                planets.append({
-                    "planet_id": planet["planet_id"],
-                    "output": planet["output"],
-                    "world_viability": planet.get("world_viability"),
-                    "planetary_history_archive": str(
-                        Path(planet["output"]) / "planetary_evolution.json"
-                    ),
-                    "environment_handoff": str(
-                        Path(planet["output"]) / "module1_environment_handoff.json"
-                    ),
-                })
-        if planets:
-            selected.append({
-                "system_id": system["system_id"],
-                "system_output": system["output"],
-                "planet_count_selected": len(planets),
-                "planets": planets,
-            })
-    found = {p["planet_id"] for s in selected for p in s["planets"]}
-    missing = sorted(set(required_world_ids) - found)
-    if missing:
-        raise ValueError(f"Required life-enabled worlds missing from manifest: {missing}")
+    for world_id in required:
+        mapping = canonical_map[world_id]
+        if not isinstance(mapping, dict):
+            raise ValueError(f"canonical mapping for {world_id} must be an object")
+        system_id = str(mapping.get("system_id", ""))
+        planet_id = str(mapping.get("planet_id", world_id))
+        if not system_id or not planet_id:
+            raise ValueError(f"canonical mapping for {world_id} needs system_id and planet_id")
+        system = by_system.get(system_id)
+        if system is None or system.get("status") != "completed":
+            raise ValueError(f"canonical system {system_id} is missing or incomplete")
+        planets = [
+            planet for planet in system.get("planets", [])
+            if str(planet.get("planet_id")) == planet_id
+        ]
+        if len(planets) != 1:
+            raise ValueError(f"canonical planet {planet_id} is missing or duplicated in {system_id}")
+        planet = planets[0]
+        if planet.get("status") != "completed":
+            raise ValueError(f"canonical planet {planet_id} did not complete generation")
+        viability = str(planet.get("world_viability", ""))
+        if viability not in _ELIGIBLE_STATUSES:
+            raise ValueError(f"canonical planet {planet_id} is not environmentally eligible")
+        selected.append({
+            "planet_id": planet_id,
+            "system_id": system_id,
+            "output": _safe_relative_path(planet["output"], "planet output"),
+            "world_viability": viability,
+            "life_presence": "NOT_ASSERTED",
+            "planetary_history_archive": _safe_relative_path(
+                planet["planetary_history_archive"], "planetary history archive"
+            ),
+            "environment_handoff": _safe_relative_path(
+                planet["environment_handoff"], "environment handoff"
+            ),
+        })
+
     return {
-        "schema_version": "1.0",
-        "handoff_type": "canonical_life_enabled_worlds",
+        "schema_version": "1.1",
+        "handoff_type": "canonical_environment_eligible_worlds",
         "full_worlds_only": True,
-        "system_count": len(selected),
-        "planet_count": len(required_world_ids),
-        "systems": selected,
+        "system_count": len({item["system_id"] for item in selected}),
+        "planet_count": len(selected),
+        "systems": [
+            {
+                "system_id": system_id,
+                "planet_count_selected": sum(item["system_id"] == system_id for item in selected),
+                "planets": [item for item in selected if item["system_id"] == system_id],
+            }
+            for system_id in sorted({item["system_id"] for item in selected})
+        ],
         "contract": {
+            "canonical_mapping_is_explicit_and_required": True,
+            "only_completed_environmentally_eligible_worlds_are_selected": True,
+            "life_presence_is_never_asserted_by_module1": True,
             "downstream_should_load_world_artifacts_by_reference": True,
             "do_not_duplicate_spatial_or_climate_payloads": True,
             "provenance_and_environment_handoff_are_required": True,

@@ -1,4 +1,4 @@
-"""Module 1 system-level orchestration over Module 0 and planetary solvers."""
+"""Audited system-level orchestration over Module 0 and planetary solvers."""
 from __future__ import annotations
 
 import hashlib
@@ -7,9 +7,10 @@ from pathlib import Path
 from typing import Any
 
 from module0_registry import Module0Registry
-from .planetary import _physics
-from ._shared import _hash_file
+from ._shared import _hash_file, WorldGenerationConfig
+from .ensemble_audit import audit_system
 from .planet_config_builder import build_planet_config
+from .planetary import _physics
 from .planetary_history import build_planetary_history, build_downstream_environment_handoff
 from .seeds import derive_seed
 from .system_generation import generate_system_population
@@ -21,10 +22,12 @@ def generate_systems(
     module0_data_dir: str | Path, module0_archive_path: str | Path | None = None,
     snapshot: Any | None = None,
 ) -> dict[str, Any]:
-    """Generate systems whose planet populations emerge from disk formation.
+    """Generate systems with enforced formation audits and per-planet outcomes.
 
-    Population mode intentionally rejects world_template: scenario fixtures are
-    standalone inputs to generate_world and are never inherited by this path.
+    A resolution-capped or failed formation audit is recorded and blocks world
+    generation for that system. A planet-level exception is recorded without
+    falsely marking the complete batch successful. Output references are
+    relative to the generation root so the result can be moved as one package.
     """
     if settings.get("world_template"):
         raise ValueError(
@@ -38,99 +41,134 @@ def generate_systems(
         count=count, root_seed=root_seed,
         settings=settings.get("formation", {}),
     )
-    out = Path(output_root)
+    out = Path(output_root).expanduser().resolve()
     out.mkdir(parents=True, exist_ok=True)
-    results = []
-    from ._shared import WorldGenerationConfig
+    results: list[dict[str, Any]] = []
 
     for system in systems:
         system_dir = out / system.system_id
         system_dir.mkdir(parents=True, exist_ok=True)
-        planet_results = []
-        for planet in system.planets:
-            cfg = build_planet_config(
-                planet=planet,
-                system=system,
-                root_seed=root_seed,
-                server_id=str(settings.get("server_id", "genosx")),
-                snapshot=snapshot,
+        audit = audit_system(system)
+        planet_results: list[dict[str, Any]] = []
+        if not audit["embryo_mass_ledger_complete"]:
+            system_status = "failed_formation_audit"
+        else:
+            for planet in system.planets:
+                cfg = build_planet_config(
+                    planet=planet,
+                    system=system,
+                    root_seed=root_seed,
+                    server_id=str(settings.get("server_id", "genosx")),
+                    snapshot=snapshot,
+                )
+                planet_dir = system_dir / planet.planet_id
+                try:
+                    result = generate_world(
+                        cfg, planet_dir, snapshot=snapshot,
+                        module0_data_dir=module0_data_dir,
+                        module0_archive_path=module0_archive_path,
+                    )
+                    physics = _physics(WorldGenerationConfig.from_dict(cfg))
+                    history = build_planetary_history(
+                        config=cfg, physics=physics, snapshot=snapshot,
+                        seed=derive_seed(root_seed, system.system_id, planet.planet_id, "history"),
+                        output_path=planet_dir / "planetary_evolution.json",
+                    )
+                    module_manifest_path = planet_dir / "module1_manifest.json"
+                    module_manifest = json.loads(module_manifest_path.read_text(encoding="utf-8"))
+                    handoff = build_downstream_environment_handoff(
+                        config=cfg, physics=physics, history=history,
+                        output_path=planet_dir / "module1_environment_handoff.json",
+                    )
+                    module_manifest.setdefault("artifacts", {})["planetary_evolution.json"] = {
+                        "sha256": _hash_file(planet_dir / "planetary_evolution.json"),
+                        "schema_version": history["schema_version"],
+                        "role": "complete_planetary_history_archive",
+                        "downstream_default": False,
+                    }
+                    module_manifest.setdefault("artifacts", {})["module1_environment_handoff.json"] = {
+                        "sha256": _hash_file(planet_dir / "module1_environment_handoff.json"),
+                        "schema_version": handoff["schema_version"],
+                        "role": "compact_downstream_environment_contract",
+                        "downstream_default": True,
+                    }
+                    module_manifest["planetary_history"] = {
+                        "model": history["model"],
+                        "root_subseed": history["root_subseed"],
+                        "planet_age_myr": history["planet_age_myr"],
+                        "module0_schema_versions": history["module0_schema_versions"],
+                        "authoritative_for_downstream": True,
+                    }
+                    module_manifest["configuration_provenance"] = cfg["provenance"]
+                    temp_manifest = module_manifest_path.with_suffix(".json.tmp")
+                    temp_manifest.write_text(
+                        json.dumps(module_manifest, indent=2, allow_nan=False) + "\n",
+                        encoding="utf-8",
+                    )
+                    temp_manifest.replace(module_manifest_path)
+                    planet_results.append({
+                        "planet_id": planet.planet_id,
+                        "status": "completed",
+                        "output": planet_dir.relative_to(out).as_posix(),
+                        "world_viability": result["world_viability"],
+                        "life_presence": "NOT_ASSERTED",
+                        "thermal_state_count": len(history["thermal_states"]),
+                        "impact_record_count": len(history["impact_events"]),
+                        "environment_epoch_count": len(handoff["geological_epochs"]),
+                        "planetary_history_archive": (planet_dir / "planetary_evolution.json").relative_to(out).as_posix(),
+                        "environment_handoff": (planet_dir / "module1_environment_handoff.json").relative_to(out).as_posix(),
+                    })
+                except Exception as exc:
+                    planet_results.append({
+                        "planet_id": planet.planet_id,
+                        "status": "failed",
+                        "output": planet_dir.relative_to(out).as_posix(),
+                        "error_type": type(exc).__name__,
+                        "error": str(exc),
+                    })
+            system_status = (
+                "completed" if all(item["status"] == "completed" for item in planet_results)
+                else ("completed_with_errors" if any(item["status"] == "completed" for item in planet_results)
+                      else "failed")
             )
-            planet_dir = system_dir / planet.planet_id
-            result = generate_world(
-                cfg, planet_dir, snapshot=snapshot,
-                module0_data_dir=module0_data_dir,
-                module0_archive_path=module0_archive_path,
-            )
-            physics = _physics(WorldGenerationConfig.from_dict(cfg))
-            history = build_planetary_history(
-                config=cfg, physics=physics, snapshot=snapshot,
-                seed=derive_seed(root_seed, system.system_id, planet.planet_id, "history"),
-                output_path=planet_dir / "planetary_evolution.json",
-            )
-            module_manifest_path = planet_dir / "module1_manifest.json"
-            module_manifest = json.loads(module_manifest_path.read_text(encoding="utf-8"))
-            handoff = build_downstream_environment_handoff(
-                config=cfg,
-                physics=physics,
-                history=history,
-                output_path=planet_dir / "module1_environment_handoff.json",
-            )
-            module_manifest.setdefault("artifacts", {})["planetary_evolution.json"] = {
-                "sha256": _hash_file(planet_dir / "planetary_evolution.json"),
-                "schema_version": history["schema_version"],
-                "role": "complete_planetary_history_archive",
-                "downstream_default": False,
-            }
-            module_manifest.setdefault("artifacts", {})["module1_environment_handoff.json"] = {
-                "sha256": _hash_file(planet_dir / "module1_environment_handoff.json"),
-                "schema_version": handoff["schema_version"],
-                "role": "compact_downstream_environment_contract",
-                "downstream_default": True,
-            }
-            module_manifest["planetary_history"] = {
-                "model": history["model"],
-                "root_subseed": history["root_subseed"],
-                "module0_schema_versions": history["module0_schema_versions"],
-            }
-            module_manifest["configuration_provenance"] = cfg["provenance"]
-            temp_manifest = module_manifest_path.with_suffix(".json.tmp")
-            temp_manifest.write_text(
-                json.dumps(module_manifest, indent=2, allow_nan=False) + "\n",
-                encoding="utf-8",
-            )
-            temp_manifest.replace(module_manifest_path)
-            planet_results.append({
-                "planet_id": planet.planet_id,
-                "output": str(planet_dir),
-                "world_viability": result["world_viability"],
-                "thermal_state_count": len(history["thermal_states"]),
-                "impact_record_count": len(history["impact_events"]),
-                "environment_epoch_count": len(handoff["geological_epochs"]),
-                "environment_handoff": str(planet_dir / "module1_environment_handoff.json"),
-            })
         system_payload = system.to_dict()
+        system_payload["formation_audit"] = audit
         system_payload["planet_outputs"] = planet_results
-        system_file = system_dir / "system.json"
-        system_file.write_text(
+        system_payload["generation_status"] = system_status
+        (system_dir / "system.json").write_text(
             json.dumps(system_payload, indent=2, allow_nan=False) + "\n",
             encoding="utf-8",
         )
         results.append({
             "system_id": system.system_id,
-            "planet_count": len(planet_results),
-            "output": str(system_dir),
+            "status": system_status,
+            "formation_audit": audit,
+            "requested_planet_count": len(system.planets),
+            "planet_count": sum(item["status"] == "completed" for item in planet_results),
+            "output": system_dir.relative_to(out).as_posix(),
             "planets": planet_results,
         })
 
     config_hash = hashlib.sha256(
-        json.dumps(settings, sort_keys=True).encode()
+        json.dumps(settings, sort_keys=True, separators=(",", ":")).encode()
     ).hexdigest()
-    total_planets = sum(item["planet_count"] for item in results)
+    generated_planets = sum(item["planet_count"] for item in results)
+    requested_planets = sum(item["requested_planet_count"] for item in results)
+    failed_planets = sum(
+        planet["status"] == "failed"
+        for system in results for planet in system["planets"]
+    )
+    failed_systems = sum(item["status"] in {"failed", "failed_formation_audit"} for item in results)
+    manifest_status = "completed" if all(item["status"] == "completed" for item in results) else "completed_with_errors"
     manifest = {
-        "schema_version": "1.1",
+        "schema_version": "1.2",
         "root_seed": root_seed,
         "system_count": count,
-        "total_planet_count": total_planets,
+        "completed_system_count": sum(item["status"] == "completed" for item in results),
+        "total_planet_count": generated_planets,
+        "requested_planet_count": requested_planets,
+        "failed_system_count": failed_systems,
+        "failed_planet_count": failed_planets,
         "configuration_sha256": config_hash,
         "module0_schema_versions": {
             "0A": snapshot.s0a.schema_version, "0B": snapshot.s0b.schema_version,
@@ -139,8 +177,10 @@ def generate_systems(
         },
         "formation_model": "reduced_order_disk_growth_v2",
         "planet_count_semantics": "emergent_after_disk_growth_and_merger_screen",
+        "path_reference_root": ".",
+        "canonical_system_map": settings.get("canonical_system_map", {}),
         "systems": results,
-        "status": "completed",
+        "status": manifest_status,
     }
     (out / "generation_manifest.json").write_text(
         json.dumps(manifest, indent=2, allow_nan=False) + "\n",
