@@ -148,3 +148,12 @@ The next module must consume the compact environment handoff by default and sele
 The downstream handoff must not contain invented life, abiogenesis, organism, lineage, ability or passive-ability outcomes. It supplies environmental history and temporal constraints. Downstream modules determine whether abiogenesis occurs, when life emerges, how organisms adapt and how abilities evolve across successive epochs.
 
 The current implementation is only a starter contract. Thermal/impact chronology exists, but climate, hydrology, volatile cycling, atmosphere evolution, tectonics and geochemistry are not yet coupled across the full timeline. Several current environmental state fields are constant proxies/placeholders. These fields must carry explicit status/quality labels; the contract must not be interpreted as a validated life-evolution simulation input until those coupled environmental solvers are completed and tested.
+
+
+## Scientific dependency tracking and progressive enrichment boundary
+
+The current JSON pipeline provides ordered module execution, shared context, explicit adapter contracts, schema validation, deterministic seed handling and output provenance. These mechanisms do **not** constitute the target Scientific Data Dependency Graph (SDDG), Scientific Formula and Model Registry (SFMR), Scientific Artifact Registry (SAR), Scientific Change Propagation Engine (SCPE), coupled solver framework or Progressive Enrichment Engine (PEE).
+
+The target cross-module architecture is specified in [Scientific Dependency, Formula Registry and Progressive Enrichment Architecture](SCIENTIFIC_DEPENDENCY_AND_ENRICHMENT_ARCHITECTURE.md), and its required module practices are defined in [Generation Module Guidelines](GENERATION_MODULE_GUIDELINES.md).
+
+Until implementation is demonstrated by code, machine-readable contracts, runtime artifact lineage, impact-analysis tests and enrichment tests, modules must not claim automatic scientific dependency propagation or progressive enrichment. Existing module adapters continue to use the contracts documented above; this architecture specification does not silently change current runtime behavior.
