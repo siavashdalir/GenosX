@@ -133,4 +133,50 @@ All generation and simulation modules are expected to adopt the shared target ar
 
 The target design introduces generation-time scientific dependency recording (SDDG), a versioned formula/model registry (SFMR), an artifact registry (SAR), change-impact and propagation planning (SCPE), coupled solver orchestration, and PEE for progressive artifact enrichment. Module 1's initial domain-specific requirements are documented in [Module 1 Generation and Enrichment Guidelines](../modules/1_worlds/docs/GENERATION_AND_ENRICHMENT_GUIDELINES.md).
 
-**Implementation boundary:** these documents specify the architecture and required behavior; they do not mean the shared runtime graph, registries, propagation engine, solver framework or PEE have been implemented. The first engineering proof is a bounded Module 1 gravity-change impact-analysis and enrichment workflow. Existing Module 1 equations, assumptions, schemas and manifests are source material for that work, not a substitute for the shared architecture.
+**Implementation boundary:** these documents specify the architecture and required behavior; they do not mean the shared runtime graph, registries, propagation engine, solver framework or PEE have been implemented. The first engineering proof must validate the shared, reusable contract/registry/dependency/execution architecture with small, deliberately varied capabilities. No single illustrative calculator or analyzer is a required product feature. Existing Module 1 equations, assumptions, schemas and manifests are source material for that work, not a substitute for the shared architecture.
+
+## Future roadmap: AI companions and intelligent life with persistent memory
+
+**Status: Future capability — planned for a later implementation phase/version; not part of the current Module 0 or Module 1 implementation scope.**
+
+GenosX should eventually support AI-enabled companions and other intelligent life forms that can remember relevant interactions with the player over time and adapt their behavior accordingly. The goal is persistent, coherent, character-specific behavior: companions should not behave as if every encounter is their first, and their responses should be influenced by what they have actually experienced with the player.
+
+The underlying capability must be general and reusable across companion characters and intelligent life forms, rather than a bespoke script for one companion or one example interaction.
+
+### Intended capability
+
+- **Episodic memory:** retain meaningful, time-ordered experiences and interactions, including relevant player actions and their context.
+- **Semantic memory:** form and update durable beliefs or summaries about the player's demonstrated preferences, habits, reliability, recurring choices, and relationship history.
+- **Contextual retrieval:** retrieve only memories relevant to the current situation, character, relationship, and decision.
+- **Behavior adaptation:** allow an AI-controlled character's dialogue, trust, cooperation, initiative, recommendations, and other permitted behavior to respond to remembered experience.
+- **Character individuality:** memories and interpretations belong to the observing character (or explicitly shared social/group memory); different characters may witness the same event and remember or interpret it differently.
+- **Temporal evolution:** memories may be reinforced, revised, contextualized, or become less influential over time. Important events should not disappear merely because they are old.
+- **Evidence and uncertainty:** distinguish directly witnessed events from hearsay, inference, mistaken belief, and uncertain recollection. A character must not treat an inferred habit as a proven fact.
+- **Continuity across sessions:** persist the appropriate memory state so that returning to the game does not reset a character's lived history.
+- **Player agency and world consistency:** memory may influence decisions, but must not silently override the game's rules, character capabilities, authored narrative constraints, or player agency.
+
+### Architectural direction
+
+When this capability is scheduled for implementation, design it as a shared **character memory and cognition framework** that AI companions and other intelligent life forms can use through common contracts and registries.
+
+The design should consider:
+
+1. A structured event/experience record with actor, observer, time, context, action, outcome, location or situation reference, and provenance.
+2. Character-scoped memory stores and explicit rules for any shared group, faction, or cultural memory.
+3. Memory formation, salience assessment, consolidation, summarization, retrieval, revision, and retention policies.
+4. A distinction between observed facts, character interpretations, learned preferences/habits, and uncertain beliefs.
+5. A decision interface that supplies relevant memories and confidence to the character's AI without embedding memory storage inside one specific AI model.
+6. Versioned memory schemas, migration, deterministic audit/replay where appropriate, and safeguards against contradictory or fabricated recollections.
+7. Performance and storage controls suitable for many intelligent entities, including tiered detail and selective persistence.
+
+Memory should be an input to character decision-making, not a replacement for the character's goals, personality, knowledge limits, or decision policy. The same memory framework should remain usable if the underlying AI model or behavior engine changes.
+
+### Dependencies and sequencing
+
+- Preserve meaningful player-action and world-event provenance in the simulation/event architecture so later memory systems have reliable source events.
+- Define the generic event and entity contracts before introducing character memory as a consumer.
+- Implement the memory framework as a later capability with its own contracts, registries, persistence, retrieval, and validation.
+- Integrate AI companions and other intelligent life forms incrementally, validating memory continuity, character-specific perspective, and behavior consistency.
+- Keep this roadmap item separate from current planetary generation and scientific solver work; do not imply that Module 0, Module 1, PEE, or the current EV work already implements it.
+
+This is a capability direction, not a request to implement any particular companion, relationship mechanic, or example scenario now. Specific gameplay behaviors should be selected and specified when that implementation phase is planned.
