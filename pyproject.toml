@@ -41,7 +41,6 @@ pythonpath = [
   "modules/0_registry/code",
   "modules/1_worlds/code",
   "modules/3b_lore/code",
-  "modules/1_worlds/code",
   "archive/v0/1_worlds/code",
   "archive/v0/2_chemistry/code",
   "archive/v0/3a_evolution/code",
