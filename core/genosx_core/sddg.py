@@ -222,6 +222,16 @@ class SQLiteScientificDependencyGraph:
                     frontier.append(adjacent)
         return [self.get_node(item) for item in sorted(visited)]
 
+    def direct_dependencies(self, node_id: str):
+        """Return immediate upstream nodes consumed by this node."""
+        edges = self.edges_for(node_id, "upstream")
+        return [self.get_node(edge["source_node_id"]) for edge in edges]
+
+    def direct_dependents(self, node_id: str):
+        """Return immediate downstream nodes produced from this node."""
+        edges = self.edges_for(node_id, "downstream")
+        return [self.get_node(edge["target_node_id"]) for edge in edges]
+
     def upstream(self, node_id: str):
         return self._traverse(node_id, "upstream")
 
