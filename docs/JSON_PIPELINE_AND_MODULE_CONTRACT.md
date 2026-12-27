@@ -134,3 +134,17 @@ A newly observed system is generated progressively: first its star and compact s
 For downstream modules, pass a separate compact canonical-life-world handoff containing identifiers, viability information, schema/provenance and artifact references. Do not duplicate large spatial grids, climate arrays or planetary-history payloads into that handoff; keep them in canonical storage and provide resolvable references.
 
 The EV-02 formation audit writes per-annulus embryo growth and unaccreted-solid records, explicit unresolved material when a numerical embryo cap truncates annulus processing, and a system-level solid/merger mass budget. A resolution-capped system must be marked incomplete and must not be represented as fully conserved/resolved.
+
+
+## Module 1 history archive versus downstream handoff
+
+Every full canonical planet generation writes two distinct artifacts:
+
+- `planetary_evolution.json`: complete, chronological history and research archive. Retain all available state samples, impact events, geological transition evidence, event IDs, assumptions, uncertainties and provenance. Later in-world intelligent civilizations/NPCs may query this archive to reconstruct and investigate their world's history.
+- `module1_environment_handoff.json`: compact Module 1 consumer contract for the next life/chemistry/evolution module. It includes ordered geological epochs, environment-regime summaries, relevant transition drivers, impact summaries/references, planet fundamentals and provenance. It references the archive and does not embed the full state/event arrays.
+
+The next module must consume the compact environment handoff by default and selectively query the full history archive when it needs detailed evidence. Large spatial grids, climate fields and raw history arrays remain in canonical storage and are passed by validated reference; they are not recopied into a general prompt or one giant JSON handoff.
+
+The downstream handoff must not contain invented life, abiogenesis, organism, lineage, ability or passive-ability outcomes. It supplies environmental history and temporal constraints. Downstream modules determine whether abiogenesis occurs, when life emerges, how organisms adapt and how abilities evolve across successive epochs.
+
+The current implementation is only a starter contract. Thermal/impact chronology exists, but climate, hydrology, volatile cycling, atmosphere evolution, tectonics and geochemistry are not yet coupled across the full timeline. Several current environmental state fields are constant proxies/placeholders. These fields must carry explicit status/quality labels; the contract must not be interpreted as a validated life-evolution simulation input until those coupled environmental solvers are completed and tested.
