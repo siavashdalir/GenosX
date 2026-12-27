@@ -80,7 +80,14 @@ def build_planetary_history(
         "model": "reduced_order_thermal_and_impact_chronology",
         "planet_age_myr": age_myr,
         "time_direction": "age_myr_before_present; records sorted oldest_to_youngest",
-        "thermal_states": [x.to_dict() for x in thermal],
+        "thermal_states": [
+            {
+                **x.to_dict(),
+                "age_myr": age_myr - x.age_myr,
+                "elapsed_myr_since_formation": x.age_myr,
+            }
+            for x in thermal
+        ],
         "impact_events": impact_records,
         "geological_boundaries": [{
             "age_myr": x.age_myr, "rank": x.rank,
