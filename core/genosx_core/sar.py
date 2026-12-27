@@ -34,9 +34,11 @@ class SQLiteArtifactRegistrar:
     registry_name = "sqlite_persistent_sar"
 
     def __init__(self, database_path: str | Path):
-        self.database_path = str(database_path)
-        if self.database_path != ":memory:":
-            Path(self.database_path).expanduser().resolve().parent.mkdir(parents=True, exist_ok=True)
+        raw_path = str(database_path)
+        if raw_path == ":memory:":
+            raise ValueError("SQLiteArtifactRegistrar requires a persistent filesystem path")
+        self.database_path = str(Path(raw_path).expanduser())
+        Path(self.database_path).resolve().parent.mkdir(parents=True, exist_ok=True)
         self._initialize()
 
     def _connect(self):
@@ -49,6 +51,21 @@ class SQLiteArtifactRegistrar:
     def _initialize(self):
         with self._connect() as db:
             db.execute("PRAGMA journal_mode = WAL")
+            db.execute("""
+                CREATE TABLE IF NOT EXISTS sar_metadata (
+                    key TEXT PRIMARY KEY,
+                    value TEXT NOT NULL
+                )
+            """)
+            db.execute(
+                "INSERT OR IGNORE INTO sar_metadata(key, value) VALUES (?, ?)",
+                ("schema_version", "1"),
+            )
+            schema_version = db.execute(
+                "SELECT value FROM sar_metadata WHERE key=?", ("schema_version",)
+            ).fetchone()["value"]
+            if schema_version != "1":
+                raise RuntimeError(f"Unsupported SAR database schema version: {schema_version}")
             db.execute("""
                 CREATE TABLE IF NOT EXISTS artifacts (
                     artifact_id TEXT PRIMARY KEY,
