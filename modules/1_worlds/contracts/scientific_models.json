@@ -96,6 +96,11 @@
           "unit": "m"
         },
         {
+          "name": "core_radius_fraction",
+          "type": "number",
+          "unit": "1"
+        },
+        {
           "name": "age_myr",
           "type": "number",
           "unit": "Myr"
@@ -151,7 +156,8 @@
         "Earth-reference engineering priors are used for heat capacities and surface cooling.",
         "The model is reduced-order and is not a mantle-convection calculation.",
         "Tidal power is held constant over the integration.",
-        "Melt fraction and dynamo outputs are proxies, not full tectonic or magnetosphere solvers."
+        "Melt fraction and dynamo outputs are proxies, not full tectonic or magnetosphere solvers.",
+        "Core-mantle exchange is applied over a configured core-mantle boundary area using core_radius_fraction; the default is an Earth-like structural prior, not a universal planetary value."
       ],
       "validity_domain": {
         "mass_kg": "positive",
@@ -163,7 +169,9 @@
       "parameters": {
         "mantle_mass_fraction": 0.67,
         "radiogenic_half_life_myr": 3000,
-        "reference_surface_heat_flux_w_m2": 0.08
+        "reference_surface_heat_flux_w_m2": 0.08,
+        "core_radius_fraction_default": 0.55,
+        "core_mantle_conductance_w_m2_k_default": 0.000001
       },
       "uncertainty_method": "Deterministic for fixed inputs; uncertainty requires external parameter and prior sampling.",
       "references": [
@@ -171,11 +179,12 @@
         "docs/SCIENTIFIC_DEPENDENCY_AND_ENRICHMENT_ARCHITECTURE.md"
       ],
       "implementation_ref": "module1_world_engine.thermal_evolution:evolve_thermal_history",
-      "implementation_blob_sha": "aef4142a549f59cd158098cba2d6a7da0d543e98",
+      "implementation_blob_sha": "b4616baa1f5126720cf054d1db28c435db64f416",
       "validation_tests": [
         "modules/1_worlds/tests/test_planetary_evolution.py::test_thermal_history_is_deterministic_and_finite",
         "modules/1_worlds/tests/test_physical_remediation.py::test_earth_reference_thermal_history_cools_and_matches_heat_flow_envelope",
-        "modules/1_worlds/tests/test_physical_remediation.py::test_thermal_integration_converges_under_step_halving"
+        "modules/1_worlds/tests/test_physical_remediation.py::test_thermal_integration_converges_under_step_halving",
+        "modules/1_worlds/tests/test_physical_remediation.py::test_core_mantle_exchange_uses_declared_boundary_area_and_allows_reverse_flow"
       ],
       "validation_status": "pending",
       "executable_authority": false,
