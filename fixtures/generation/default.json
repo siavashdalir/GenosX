@@ -67,7 +67,8 @@
       "surface_density_exponent": 1.2,
       "migration_trap_sigma_log": 0.02,
       "max_attempts": 64,
-      "minimum_water_depth_ratio": 0.1
+      "minimum_water_depth_ratio": 0.1,
+      "world_state_max_attempts": 4
     },
     "present_day_scenic_and_dangerous_regions": {
       "enabled": true,
