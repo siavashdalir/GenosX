@@ -264,17 +264,13 @@ from generated planets that pass the configured physical limits. When the
 target is required and no eligible candidate exists, the runner stops before
 planetary-world generation instead of fabricating a match.
 
-The selected profile and its selection criteria are recorded in the generation
-manifest and the planet configuration provenance. It narrows uncertain spin and
-climate priors only; it does not modify generated formation properties. EV-03
-must keep this conditional target selection separate from unbiased population
-statistics.
+The default profile targets one Earth-analogue candidate in the generated population. If the initial population has no physically eligible candidate, the runner performs up to 128 deterministic conditional formation attempts for the configured target-system slot. It does not fabricate or relabel a planet. Once a candidate is selected, its generated formation properties remain fixed while its deterministic world-seed attempts seek a generated world that passes Module 1 environmental eligibility, stable surface H2O, 0.45–0.85 hydrologic coverage, 250–315 K area-weighted mean surface temperature and the latest-state landscape gate. The generation manifest reports candidate `status` separately from actual `realization_status`.
 
-Every world bundle records a latest-state landscape assessment. Environmentally
-eligible worlds are expected to contain both scenic and hazardous surface
-candidates. A missing category is explicitly marked for generation review.
-This assessment does not annotate prior eons or claim that Module 1 generated
-life.
+The selected profile and its criteria are recorded in the generation manifest and planet configuration provenance. It narrows declared uncertain spin/climate priors only; it does not modify formation-derived stellar mass, luminosity, orbit, planet mass, radius or pressure. EV-03 must keep this conditional target selection separate from unbiased population statistics.
+
+Every environmentally eligible world is assessed for both scenic and hazardous surface candidates. If either is missing, the runner performs up to eight deterministic world-seed attempts while keeping the generated star, orbit, mass and radius fixed. Each attempt records its seed, environmental-eligibility result, landscape status and Earth-analogue water/temperature evidence. If the requirement remains unmet, that planet fails and a successful downstream history/environment handoff is withheld. The assessment is strictly latest-state only; it does not annotate prior eons, eras or periods and does not claim that Module 1 generated life.
+
+The Earth-analogue world's requested rich biosphere—including ecological analogues of lions, orcas and other familiar fauna plus novel and more evolved organisms—is a downstream Module 3A requirement. Module 1 remains abiotic and supplies the actual generated spatial, chemical and temporal environmental evidence. Biological realization has not been implemented or demonstrated by the Module 1 work described here.
 
 ### Population-only formation preview
 
