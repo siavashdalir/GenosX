@@ -145,6 +145,7 @@ def build_downstream_environment_handoff(
     physics: dict[str, Any],
     history: dict[str, Any],
     output_path: str | Path,
+    final_iteration_landscape_assessment: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Derive a compact geological/environmental contract for life evolution.
 
@@ -230,11 +231,21 @@ def build_downstream_environment_handoff(
         })
 
     result = {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "handoff_type": "module1_to_module3a_environment",
         "planet_id": str(config.get("world_id", "unknown")),
         "planet_age_myr": age_myr,
         "time_convention": "Myr before present; epoch bounds older_to_younger",
+        "latest_world_state": {
+            "artifact": "world_state.json",
+            "artifact_role": "latest abiotic world state and biome catalogue",
+            "schema_version": "3.2",
+            "final_iteration_landscape_assessment": final_iteration_landscape_assessment or {
+                "status": "not_provided",
+                "scope": "latest_generated_world_state_only",
+                "applies_to_previous_eons": False,
+            },
+        },
         "full_planetary_history": {
             "artifact": "planetary_evolution.json",
             "artifact_role": "complete_planetary_history_and_research_record",
