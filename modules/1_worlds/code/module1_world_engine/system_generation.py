@@ -169,6 +169,14 @@ def generate_planetary_system(
         float(disk_cfg.get("characteristic_radius_min_au", 10.0)),
         float(disk_cfg.get("characteristic_radius_max_au", 200.0)),
     )
+    if earth_target_enabled:
+        target_radius_min = max(float(disk_cfg.get("characteristic_radius_min_au", 10.0)),
+                                float(earth_target.get("characteristic_radius_min_au", 10.0)))
+        target_radius_max = min(float(disk_cfg.get("characteristic_radius_max_au", 200.0)),
+                                float(earth_target.get("characteristic_radius_max_au", 20.0)))
+        if target_radius_min > target_radius_max:
+            raise ValueError("Earth-familiar target disk-radius range does not intersect formation bounds")
+        characteristic_radius = rng.uniform(target_radius_min, target_radius_max)
     lifetime_median = float(disk_cfg.get("lifetime_median_myr", 3.0))
     lifetime_sigma = float(disk_cfg.get("lifetime_log_sigma", 0.45))
     # Mass-dependent lifetime prior is deliberately broad and population-level.
@@ -180,7 +188,10 @@ def generate_planetary_system(
 
     inner = float(disk_cfg.get("inner_edge_au", 0.03)) * (mstar ** 0.25)
     outer = max(inner * 2.0, 3.0 * characteristic_radius)
-    exponent = float(disk_cfg.get("surface_density_exponent", 1.0))
+    exponent = float(
+        earth_target.get("surface_density_exponent", 1.2)
+        if earth_target_enabled else disk_cfg.get("surface_density_exponent", 1.0)
+    )
     if inner <= 0 or outer <= inner or not 0.0 < exponent < 2.0:
         raise ValueError("disk radial bounds or surface_density_exponent are invalid")
     resolution = float(disk_cfg.get("radial_resolution_log", 0.14))
@@ -394,6 +405,8 @@ def generate_planetary_system(
             "target_stellar_mass_solar": [target_min, target_max],
             "target_stellar_age_myr": [target_age_min, target_age_max],
             "target_disk_mass_ratio": [target_ratio_min, target_ratio_max],
+            "target_characteristic_radius_au": [target_radius_min, target_radius_max],
+            "surface_density_exponent": exponent,
             "target_insolation_orbit_au": math.sqrt(max(luminosity, 1e-8)),
             "orbital_bias_width_au": target_width,
             "orbital_bias_strength": target_strength,
