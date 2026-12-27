@@ -30,11 +30,13 @@ def _world_character_inventory(cfg, biomes, timescale):
             scenic_tags.append("coastline_or_solvent_shore")
         if archetype == "DEEP_TRENCH_BASIN":
             scenic_tags.append("deep_trench_landscape")
+        if archetype == "MID_PLATEAU" and relief_score >= 0.15:
+            scenic_tags.append("broad_open_plateau_landscape")
         if moisture_score >= 0.45:
             scenic_tags.append("moisture_and_cloud_features")
         if relief_score >= 0.55:
             scenic_tags.append("strong_topographic_contrast")
-        if scenic_score >= 0.25 and scenic_tags:
+        if scenic_score >= 0.18 and scenic_tags:
             scenic_regions.append({
                 "biome_id": biome["biome_id"],
                 "coordinates": {"latitude_deg": float(biome["lat_deg"]), "longitude_deg": float(biome["lon_deg"])},
@@ -52,6 +54,7 @@ def _world_character_inventory(cfg, biomes, timescale):
 
         hazard_score = float(np.clip(biome.get("hazard_index", 0.0), 0.0, 1.0))
         hazard_tags = []
+        terrain_hazard_score = 0.0
         if float(biome.get("radiation_flux", 0.0)) >= 2.0:
             hazard_tags.append("high_radiation_exposure")
         if float(biome.get("temp_day_peak_K", 0.0)) >= 330.0 or float(biome.get("temp_night_min_K", 1e9)) <= 180.0:
@@ -62,8 +65,16 @@ def _world_character_inventory(cfg, biomes, timescale):
             hazard_tags.append("intense_geothermal_activity")
         if archetype == "DEEP_TRENCH_BASIN":
             hazard_tags.append("deep_trench_exposure")
+            terrain_hazard_score = max(terrain_hazard_score, 0.22)
+        if archetype in {"ALPINE_PEAK", "MOUNTAIN_RIDGE"}:
+            hazard_tags.append("steep_high_altitude_terrain")
+            terrain_hazard_score = max(terrain_hazard_score, 0.18 * relief_score)
+        if str(biome.get("primary_stratum", "")) in {"vent", "deep_trench", "alpine_ridge"}:
+            hazard_tags.append("tectonically_complex_terrain")
+            terrain_hazard_score = max(terrain_hazard_score, 0.18)
         if float(biome.get("local_pressure_atm", 1.0)) < 0.02:
             hazard_tags.append("near_vacuum_surface_pressure")
+        hazard_score = max(hazard_score, terrain_hazard_score)
         if hazard_score >= 0.15 and hazard_tags:
             dangerous_regions.append({
                 "biome_id": biome["biome_id"],
@@ -71,7 +82,8 @@ def _world_character_inventory(cfg, biomes, timescale):
                 "hazard_score": hazard_score,
                 "feature_tags": hazard_tags,
                 "evidence": {
-                    "hazard_index": hazard_score,
+                    "hazard_index": float(np.clip(biome.get("hazard_index", 0.0), 0.0, 1.0)),
+                    "terrain_hazard_score": terrain_hazard_score,
                     "temperature_day_peak_K": float(biome.get("temp_day_peak_K", 0.0)),
                     "temperature_night_min_K": float(biome.get("temp_night_min_K", 0.0)),
                     "pressure_atm": float(biome.get("local_pressure_atm", 0.0)),
