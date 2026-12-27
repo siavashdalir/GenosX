@@ -43,7 +43,9 @@
         "Main-sequence stellar mass-luminosity scaling is used; evolved-star luminosity evolution is not modeled.",
         "Disk growth and migration are reduced-order statistical approximations, not hydrodynamic integration.",
         "Adjacent-body interactions use mutual-Hill merger screening rather than direct N-body integration.",
-        "Disk priors and population distributions require calibration against observed exoplanet populations."
+        "Disk priors and population distributions require calibration against observed exoplanet populations.",
+        "Planet radius is assigned by a provisional mass-power-law proxy conditioned on a stochastic rocky_fraction; it is not a composition-resolved interior equation of state.",
+        "Atmospheric surface pressure is a stochastic provisional proxy and is not derived from volatile inventory, atmospheric escape, condensation, outgassing or climate evolution."
       ],
       "validity_domain": {
         "stellar_mass_solar": "positive configured interval",
