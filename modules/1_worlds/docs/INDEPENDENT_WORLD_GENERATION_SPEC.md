@@ -60,7 +60,7 @@ Examples of scenic classifications include dramatic mountain ranges, coastlines/
 
 The output must include a present-day spatial feature inventory with region/biome/cell references, classification, supporting metrics, severity/confidence and provenance. Region references resolve through `world_geography_grid.npz`, `biome_index_legend.json` and `grid_manifest.json`. The generated-world environmental-eligibility handoff must reject an otherwise eligible world whose required present-day region gate is unmet. A descriptive adjective alone is insufficient.
 
-If the physical simulation cannot produce both classes for an environmentally eligible world, the run must record a failed/unmet design-bias gate rather than fabricate features or silently mark the world fully compliant.
+If the physical simulation cannot produce both classes for an environmentally eligible world, the run must record a failed/unmet design-bias gate rather than fabricate features or silently mark the world fully compliant. Disabling this bias for a diagnostic run does not waive the product requirement: an environmentally eligible world without a `met` region gate cannot enter the generated-world life-eligible handoff.
 
 ### 2.3 Bias isolation and reproducibility
 
