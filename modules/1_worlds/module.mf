@@ -1,7 +1,7 @@
 module: 1_worlds
 name: Independent Planetary and World Generation
 status: active
-release: v3.1.0 with independent system-formation and world-design-bias extension
+release: v3.2.0 independent-world generation with versioned world-character and biosphere handoffs
 purpose: Generate complete abiotic planetary worlds independently from seeds, stellar/disk/planet formation and immutable Module 0 chemistry; provide spatial/temporal world artifacts and environmental eligibility for downstream chemistry and biology.
 inputs: Immutable live Module0Snapshot; master seed; stellar/disk/population priors; optional versioned world-generation biases; output settings.
 outputs: Per-planet Module 1 world bundle, world_character.json, planetary_evolution.json, module1_environment_handoff.json, per-system formation/audit records and root generation_manifest.json.
