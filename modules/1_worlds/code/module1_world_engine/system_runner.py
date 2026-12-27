@@ -8,6 +8,7 @@ from typing import Any
 
 from module0_registry import Module0Registry
 from .planetary import _physics
+from ._shared import _hash_file
 from .planetary_history import build_planetary_history
 from .seeds import derive_seed
 from .system_generation import generate_system_population
@@ -79,6 +80,23 @@ def generate_systems(
                 seed=derive_seed(root_seed, system.system_id, planet.planet_id, "history"),
                 output_path=planet_dir / "planetary_evolution.json",
             )
+            module_manifest_path = planet_dir / "module1_manifest.json"
+            module_manifest = json.loads(module_manifest_path.read_text(encoding="utf-8"))
+            module_manifest.setdefault("artifacts", {})["planetary_evolution.json"] = {
+                "sha256": _hash_file(planet_dir / "planetary_evolution.json"),
+                "schema_version": history["schema_version"],
+            }
+            module_manifest["planetary_history"] = {
+                "model": history["model"],
+                "root_subseed": history["root_subseed"],
+                "module0_schema_versions": history["module0_schema_versions"],
+            }
+            temp_manifest = module_manifest_path.with_suffix(".json.tmp")
+            temp_manifest.write_text(
+                json.dumps(module_manifest, indent=2, allow_nan=False) + "\\n",
+                encoding="utf-8",
+            )
+            temp_manifest.replace(module_manifest_path)
             planet_results.append({
                 "planet_id": planet.planet_id,
                 "output": str(planet_dir),
