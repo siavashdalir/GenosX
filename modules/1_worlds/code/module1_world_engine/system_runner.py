@@ -92,6 +92,7 @@ def generate_systems(
     results: list[dict[str, Any]] = []
     earth_target_world_status = "unmet" if earth_target.get("enabled", False) else "disabled"
     earth_target_world_reason = "no candidate satisfied the configured stellar/planetary envelope" if earth_target.get("enabled", False) else None
+    earth_target_water_depth_ratio = 0.0
 
     for system in systems:
         system_dir = out / system.system_id
@@ -149,19 +150,25 @@ def generate_systems(
                     cfg["world_character"] = result["world_state"].get("world_character", {})
                     if is_earth_target:
                         eligible_world = result["world_viability"] in {"VIABLE_LIFE", "NUDGED_VIABLE"}
-                        has_stable_water = any(
-                            biome.get("vertical_layer") == "SURFACE" and biome.get("solvent_id") == "H2O"
+                        water_depth_ratios = [
+                            float(biome.get("solvent_depth_ratio", 0.0))
                             for biome in result["world_state"].get("biomes", [])
-                        )
+                            if biome.get("vertical_layer") == "SURFACE" and biome.get("solvent_id") == "H2O"
+                        ]
+                        earth_target_water_depth_ratio = max(water_depth_ratios, default=0.0)
+                        has_stable_water = earth_target_water_depth_ratio >= float(earth_target.get("minimum_water_depth_ratio", 0.10))
                         if eligible_world and has_stable_water:
                             earth_target_world_status = "achieved"
                             earth_target_world_reason = None
                         elif not eligible_world:
                             earth_target_world_status = "unmet"
                             earth_target_world_reason = "target world did not pass the Module 1 abiotic environmental-eligibility gate"
-                        else:
+                        elif not water_depth_ratios:
                             earth_target_world_status = "unmet"
                             earth_target_world_reason = "H2O was not selected as a stable surface solvent from the live Module 0 inventory"
+                        else:
+                            earth_target_world_status = "unmet"
+                            earth_target_world_reason = "surface H2O depth/coverage proxy did not meet the minimum water target"
                     handoff = build_downstream_environment_handoff(
                         config=cfg, physics=physics, history=history,
                         output_path=planet_dir / "module1_environment_handoff.json",
@@ -201,6 +208,7 @@ def generate_systems(
                         "world_generation_profile": "earth_familiar" if is_earth_target else "unbiased",
                         "earth_familiarity_score": earth_selection.get("score") if is_earth_target and earth_selection else None,
                         "earth_familiar_target_status": earth_target_world_status if is_earth_target else "not_target",
+                        "earth_familiar_water_depth_ratio": earth_target_water_depth_ratio if is_earth_target else None,
                         "biosphere_design_bias": cfg.get("biosphere_design_bias"),
                         "world_character_design_bias_status": result["world_state"].get("world_character", {}).get("design_bias_status", "not_required"),
                         "thermal_state_count": len(history["thermal_states"]),
@@ -281,6 +289,7 @@ def generate_systems(
         "earth_familiar_target": earth_selection or {"status": "disabled"},
         "earth_familiar_target_status": earth_target_world_status,
         "earth_familiar_target_reason": earth_target_world_reason,
+        "earth_familiar_water_depth_ratio": earth_target_water_depth_ratio,
         "earth_familiar_target_unmet": earth_target_unmet,
         "world_character_design_bias_unmet_count": character_bias_unmet_count,
         "canonical_system_map": canonical_map or {},
