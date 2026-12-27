@@ -220,7 +220,6 @@ def build_downstream_environment_handoff(
             "duration_myr": older - younger,
             "boundary_after": index - 1 if index > 1 else None,
             "environment_regime": environment,
-            "impact_event_count": len(epoch_impacts),
             "impact_energy_total_j": sum(
                 float(x["surface_energy_j"]) * int(x.get("multiplicity", 1))
                 for x in epoch_impacts
@@ -232,7 +231,7 @@ def build_downstream_environment_handoff(
 
     result = {
         "schema_version": "1.0",
-        "handoff_type": "module1_to_life_evolution_environment",
+        "handoff_type": "module1_to_module3a_environment",
         "planet_id": str(config.get("world_id", "unknown")),
         "planet_age_myr": age_myr,
         "time_convention": "Myr before present; epoch bounds older_to_younger",
