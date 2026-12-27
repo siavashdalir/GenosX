@@ -244,7 +244,7 @@ def build_downstream_environment_handoff(
         "limitations": ["World-character classification was not supplied for this handoff."],
     }
     result = {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "handoff_type": "module1_to_module3a_environment",
         "planet_id": str(config.get("world_id", "unknown")),
         "planet_age_myr": age_myr,
