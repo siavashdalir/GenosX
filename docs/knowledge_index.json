@@ -63,7 +63,9 @@
       "tests/contracts/test_capability_executor.py",
       "tests/contracts/test_pipeline_registry_integration.py",
       "core/genosx_core/sar.py",
-      "tests/contracts/test_sar.py"
+      "tests/contracts/test_sar.py",
+      "core/genosx_core/sddg.py",
+      "tests/contracts/test_sddg.py"
     ],
     "prompts": [
       "docs/PROMPT_ENGINEERING_PLAYBOOK.md",
