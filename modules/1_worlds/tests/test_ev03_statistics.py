@@ -67,6 +67,27 @@ def test_ev03_counts_zero_planet_systems_and_separates_weighting():
     assert result["quality"]["calibrated_occurrence_claim_permitted"] is False
 
 
+def test_ev03_separates_earth_familiar_conditioned_systems_from_unconditioned_statistics():
+    rows = sample_systems()
+    rows[0]["formation_events"] = [{
+        "event_type": "EARTH_FAMILIAR_CONDITIONAL_FORMATION_PRIOR"
+    }]
+    result = summarize_ensemble(
+        rows, root_seed=44, configuration_sha256="biased-cfg",
+        bootstrap_seed=7, bootstrap_replicates=20,
+    )
+    assert result["input_system_count"] == 3
+    assert result["system_count"] == 2
+    assert result["input_planet_count"] == 3
+    assert result["planet_count"] == 1
+    assert result["population_bias_policy"]["primary_statistics_stratum"] == "unconditioned"
+    assert result["population_bias_strata"]["conditioned"]["system_ids"] == ["s1"]
+    assert result["population_bias_strata"]["unconditioned"]["system_ids"] == ["s2", "s3"]
+    assert result["sample_accounting"]["systems"]["excluded_count"] == 1
+    assert result["system_weighted"]["planets_per_system"]["sample_count"] == 2
+    assert result["system_records"][0]["population_stratum"] == "conditioned:earth_familiar_target"
+
+
 def test_ev03_is_deterministic_for_fixed_seed_and_configuration():
     args = dict(root_seed=44, configuration_sha256="abc", bootstrap_seed=9, bootstrap_replicates=100)
     a = summarize_ensemble(sample_systems(), **args)
