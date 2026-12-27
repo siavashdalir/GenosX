@@ -186,3 +186,138 @@ def test_scpe_unknown_scope_is_conservatively_included_and_reported(tmp_path):
     assert plan.affected_artifact_ids == ("artifact-y",)
     assert any("unknown or unsupported" in warning for warning in plan.warnings)
     assert any("conservatively included" in decision for decision in plan.scope_decisions)
+
+
+def _coupled_solver_definition():
+    return {
+        "model_id": "module1.solver.coupled_thermal_atmosphere",
+        "version": "1.0.0",
+        "name": "Coupled thermal-atmosphere planning solver",
+        "domain": "planetary_system_coupling",
+        "kind": "solver",
+        "description": "Review-only solver contract fixture.",
+        "governing_description": "Couples thermal and hydrostatic atmosphere state variables.",
+        "solver_contract": {
+            "governing_model_refs": [
+                {"model_id": "module1.thermal.two_reservoir_heat_budget", "version": "1.0.0"},
+                {"model_id": "module1.atmosphere.fixed_column_isothermal_hydrostatic", "version": "1.0.0"},
+            ],
+            "state_variables": [
+                {"name": "temperature", "unit": "K", "dimension": "temperature"},
+                {"name": "pressure", "unit": "Pa", "dimension": "pressure"},
+            ],
+            "initial_conditions": [
+                {"name": "initial_thermal_state", "unit": "mixed_SI", "source_node_id": "input:initial"},
+            ],
+            "boundary_conditions": [
+                {"name": "surface_flux", "unit": "W/m2", "source_node_id": "input:surface-flux"},
+            ],
+            "numerical_method": "implicit_backward_euler_fixture",
+            "tolerances": {"absolute": 1e-8, "relative": 1e-6, "max_iterations": 100},
+            "convergence_criteria": ["normalized_state_residual <= 1"],
+            "conservation_checks": [
+                {
+                    "name": "energy_balance",
+                    "expression": "energy_in - energy_out - delta_stored_energy",
+                    "unit": "J",
+                    "absolute_tolerance": 1e10,
+                    "relative_tolerance": 1e-6,
+                }
+            ],
+            "uncertainty_method": "ensemble_covariance_fixture",
+            "output_schema_ref": "contracts/schemas/coupled_solver_result.schema.json",
+            "validity_domain": {"temperature_K": [100, 8000]},
+            "deterministic": True,
+        },
+        "validation_status": "pending",
+        "executable_authority": False,
+    }
+
+
+def _coupled_solver_graph(database, *, include_boundary=True, include_pressure_state=True):
+    graph = SQLiteScientificDependencyGraph(database)
+    graph.add_node(node_id="input:mass", node_type="generated_primary_input", entity_id="planet-A")
+    graph.add_node(node_id="input:initial", node_type="source_observation", entity_id="planet-A")
+    if include_boundary:
+        graph.add_node(node_id="input:surface-flux", node_type="source_observation", entity_id="planet-A")
+    solver_id = "module1.solver.coupled_thermal_atmosphere"
+    solver_metadata = {
+        "coupled_solver_model_id": solver_id,
+        "coupled_solver_model_version": "1.0.0",
+    }
+    graph.add_node(
+        node_id="state:temperature", node_type="derived_datum", entity_id="planet-A",
+        metadata={**solver_metadata, "state_variable": "temperature"},
+    )
+    pressure_metadata = dict(solver_metadata)
+    if include_pressure_state:
+        pressure_metadata["state_variable"] = "pressure"
+    graph.add_node(
+        node_id="state:pressure", node_type="derived_datum", entity_id="planet-A",
+        metadata=pressure_metadata,
+    )
+    graph.add_edge(
+        source_node_id="input:mass", target_node_id="state:temperature",
+        relationship_type="computational_input", relationship_id="test.mass_input",
+    )
+    graph.add_edge(
+        source_node_id="state:temperature", target_node_id="state:pressure",
+        relationship_type="physical_chemical_influence",
+        relationship_id="module1.thermal.two_reservoir_heat_budget", relationship_version="1.0.0",
+    )
+    graph.add_edge(
+        source_node_id="state:pressure", target_node_id="state:temperature",
+        relationship_type="physical_chemical_influence",
+        relationship_id="module1.atmosphere.fixed_column_isothermal_hydrostatic", relationship_version="1.0.0",
+    )
+    return graph
+
+
+def test_scpe_plans_exact_registered_solver_for_affected_feedback_group(tmp_path):
+    database = tmp_path / "genosx.sqlite3"
+    graph = _coupled_solver_graph(database)
+    registry = SQLiteScientificModelRegistry(database)
+    registry.load_catalog(CATALOG)
+    registry.register_model(_coupled_solver_definition())
+    engine = ScientificChangePropagationEngine(graph, registry)
+
+    plan = engine.dry_run({
+        "change_id": "coupled-solver-plan",
+        "target_node_id": "input:mass",
+        "change_type": "physical_scenario_change",
+        "reason": "Verify review-only coupled solver planning.",
+        "scope": {"entity_id": "planet-A"},
+    })
+
+    assert len(plan.coupled_solver_plans) == 1
+    solver_plan = plan.coupled_solver_plans[0]
+    assert solver_plan.status == "planned"
+    assert solver_plan.component_node_ids == ("state:pressure", "state:temperature")
+    assert solver_plan.solver_model_id == "module1.solver.coupled_thermal_atmosphere"
+    assert solver_plan.execution_enabled is False
+    assert plan.execution_enabled is False
+
+
+def test_scpe_reports_missing_solver_state_and_boundary_inputs(tmp_path):
+    database = tmp_path / "genosx.sqlite3"
+    graph = _coupled_solver_graph(
+        database, include_boundary=False, include_pressure_state=False
+    )
+    registry = SQLiteScientificModelRegistry(database)
+    registry.load_catalog(CATALOG)
+    registry.register_model(_coupled_solver_definition())
+    engine = ScientificChangePropagationEngine(graph, registry)
+
+    plan = engine.dry_run({
+        "change_id": "coupled-solver-missing-inputs",
+        "target_node_id": "input:mass",
+        "change_type": "physical_scenario_change",
+        "reason": "Verify missing coupled state and boundary input reporting.",
+        "scope": {"entity_id": "planet-A"},
+    })
+
+    solver_plan = plan.coupled_solver_plans[0]
+    assert solver_plan.status == "missing_inputs"
+    assert solver_plan.missing_state_variables == ("pressure",)
+    assert solver_plan.missing_boundary_conditions == ("surface_flux",)
+    assert solver_plan.execution_enabled is False
