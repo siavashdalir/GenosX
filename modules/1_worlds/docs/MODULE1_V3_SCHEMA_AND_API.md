@@ -31,6 +31,13 @@
 | `biome_adjacency_periods.csv` | Per-period adjacency/corridor state with cause-event IDs. |
 | `pocket_history.csv` | Pocket formation/lifecycle event links. |
 | `module1_manifest.json` | Versions, config status, seed/provenance, file hashes, assumptions, contract resolutions, pocket budget and runtime. |
+| `planetary_evolution.json` | Reduced-order thermal states, impact events and candidate geological boundaries; chronology uses Myr before present. |
+
+## Planetary evolution chronology
+
+Within `planetary_evolution.json`, every serialized `age_myr` is a lookback age in millions of years before present (Myr BP). Larger values are older; thermal states, impact events and geological boundaries are ordered oldest-to-youngest (descending `age_myr`). `planet_age_myr` is the total modeled age of the planet, not an event timestamp.
+
+The thermal integrator uses a different internal coordinate: `ThermalState.age_myr` is elapsed time forward from formation. The sidecar converts this to `age_myr = planet_age_myr - elapsed_myr_since_formation` at serialization and preserves the forward coordinate separately as `elapsed_myr_since_formation`. Consumers must use `age_myr` for cross-artifact chronology and must not interpret the internal elapsed coordinate as a lookback age.
 
 ## Legacy CSV columns (unchanged order)
 
