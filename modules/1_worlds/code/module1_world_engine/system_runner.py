@@ -36,8 +36,19 @@ def generate_systems(
             "Generate a named scenario explicitly with generate_world instead."
         )
     root_seed = int(settings.get("seed", 42))
-    count = int(settings.get("systems", 1))
-    if "canonical_system_map" in settings and settings["canonical_system_map"]:
+    requested_count = settings.get("systems", 1)
+    if isinstance(requested_count, bool) or not isinstance(requested_count, int) or requested_count < 1:
+        raise ValueError("settings.systems must be a positive integer")
+    count = requested_count
+    canonical_mode = settings.get("canonical_mode", False)
+    if not isinstance(canonical_mode, bool):
+        raise ValueError("settings.canonical_mode must be a boolean")
+    if canonical_mode and "canonical_system_map" not in settings:
+        raise ValueError(
+            "canonical_mode requires an explicit canonical_system_map containing exactly "
+            "the six canonical world IDs"
+        )
+    if "canonical_system_map" in settings:
         validate_canonical_system_map(settings["canonical_system_map"])
     snapshot = snapshot or Module0Registry.require_live_snapshot(module0_data_dir)
     systems = generate_system_population(
