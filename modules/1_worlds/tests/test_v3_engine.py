@@ -168,3 +168,72 @@ def test_young_planet_gets_age_limited_abiotic_timeline(tmp_path, configs, m0_sn
     timeline = read_csv(output / "world_geologic_timescale.csv")
     assert len(timeline) == 1
     assert timeline[0]["biotic_realized"].lower() == "false"
+
+
+def test_output_validator_rejects_artifact_tampering(six_world_outputs, tmp_path):
+    import shutil
+    output = next(iter(six_world_outputs.values()))
+    copied = tmp_path / "tampered_output"
+    shutil.copytree(output, copied)
+    with (copied / "world_state.json").open("a", encoding="utf-8") as stream:
+        stream.write(" ")
+    with pytest.raises(ValueError, match="SHA-256 mismatch: world_state.json"):
+        validate_world_output(copied)
+
+
+def test_output_validator_checks_array_hash_even_if_archive_hash_is_updated(six_world_outputs, tmp_path):
+    import hashlib
+    import shutil
+    output = next(iter(six_world_outputs.values()))
+    copied = tmp_path / "tampered_array"
+    shutil.copytree(output, copied)
+    archive = copied / "world_geography_grid.npz"
+    with np.load(archive, allow_pickle=False) as loaded:
+        arrays = {name: loaded[name] for name in loaded.files}
+    arrays["temp_day_map"] = arrays["temp_day_map"].copy()
+    arrays["temp_day_map"][0, 0] += 0.5
+    with archive.open("wb") as stream:
+        np.savez_compressed(stream, **arrays)
+    manifest_path = copied / "module1_manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    record = next(item for item in manifest["files"] if item["path"] == "world_geography_grid.npz")
+    record["bytes"] = archive.stat().st_size
+    record["sha256"] = hashlib.sha256(archive.read_bytes()).hexdigest()
+    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="Grid array SHA-256 mismatch: temp_day_map"):
+        validate_world_output(copied)
+
+
+def test_staged_output_promotion_restores_previous_output_on_rename_failure(tmp_path, monkeypatch):
+    from module1_world_engine.worldgen import _promote_staged_output
+    output = tmp_path / "world"
+    stage = tmp_path / "world.staging"
+    output.mkdir()
+    stage.mkdir()
+    (output / "marker.txt").write_text("previous")
+    (stage / "marker.txt").write_text("new")
+    original_rename = Path.rename
+
+    def fail_stage_rename(self, target):
+        if self == stage:
+            raise OSError("simulated stage promotion failure")
+        return original_rename(self, target)
+
+    monkeypatch.setattr(Path, "rename", fail_stage_rename)
+    with pytest.raises(OSError, match="simulated stage promotion failure"):
+        _promote_staged_output(stage, output)
+    assert (output / "marker.txt").read_text() == "previous"
+    assert not stage.exists()
+    assert not (tmp_path / "world.previous").exists()
+
+
+def test_subsurface_solvent_depth_is_local_and_zero_without_local_solvent(six_world_outputs):
+    for output in six_world_outputs.values():
+        world = json.loads((output / "world_state.json").read_text(encoding="utf-8"))
+        for biome in world["biomes"]:
+            if biome["vertical_layer"] != "SUBSURFACE":
+                continue
+            if not biome["solvent_id"]:
+                assert biome["solvent_depth_ratio"] == 0.0
+            else:
+                assert 0.0 < biome["solvent_depth_ratio"] <= 1.0
