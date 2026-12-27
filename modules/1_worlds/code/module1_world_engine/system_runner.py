@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
 from pathlib import Path
 from typing import Any
 
@@ -37,6 +38,112 @@ def _validate_canonical_map_targets(canonical_map: dict[str, dict[str, str]], sy
                 f"which is missing or duplicated in generated system {system_id!r}"
             )
 
+
+
+def _generate_world_with_design_bias(
+    config: dict[str, Any],
+    output_dir: Path,
+    *,
+    snapshot: Any,
+    module0_data_dir: str | Path,
+    module0_archive_path: str | Path | None,
+    world_biases: dict[str, Any],
+    is_earth_target: bool,
+    earth_target: dict[str, Any],
+) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+    """Conditionally sample world state until required present-day design gates pass."""
+    policy = dict(world_biases.get("present_day_scenic_and_dangerous_regions", {}))
+    max_attempts = int(policy.get("max_attempts", 4)) if policy.get("enabled", False) else 1
+    if max_attempts < 1 or max_attempts > 32:
+        raise ValueError("present_day_scenic_and_dangerous_regions.max_attempts must be between 1 and 32")
+    base_seed = int(config["seed"])
+    attempts: list[dict[str, Any]] = []
+    best: tuple[tuple[float, ...], Path, dict[str, Any], dict[str, Any], bool] | None = None
+    selected_attempt = None
+
+    for attempt_index in range(max_attempts):
+        attempt_cfg = dict(config)
+        attempt_seed = base_seed if attempt_index == 0 else derive_seed(
+            base_seed, "present_day_world_design", attempt_index
+        )
+        attempt_cfg["seed"] = attempt_seed
+        attempt_cfg["provenance"] = dict(config.get("provenance", {}))
+        attempt_cfg["provenance"]["world_character_sampling"] = {
+            "base_seed": base_seed,
+            "attempt_seed": attempt_seed,
+            "attempt_index": attempt_index,
+            "max_attempts": max_attempts,
+            "policy": "deterministic_conditional_world_state_sampling",
+        }
+        attempt_dir = output_dir.parent / f".{output_dir.name}.world_attempt_{attempt_index:02d}"
+        shutil.rmtree(attempt_dir, ignore_errors=True)
+        result = generate_world(
+            attempt_cfg, attempt_dir, snapshot=snapshot,
+            module0_data_dir=module0_data_dir,
+            module0_archive_path=module0_archive_path,
+        )
+        world_state = result["world_state"]
+        character = world_state.get("world_character", {})
+        eligible = result.get("world_viability") in {"VIABLE_LIFE", "NUDGED_VIABLE"}
+        character_met = (not eligible) or character.get("design_bias_status") == "met"
+        water_depths = [
+            float(biome.get("solvent_depth_ratio", 0.0))
+            for biome in world_state.get("biomes", [])
+            if biome.get("vertical_layer") == "SURFACE" and biome.get("solvent_id") == "H2O"
+        ]
+        water_depth_ratio = max(water_depths, default=0.0)
+        target_met = (not is_earth_target) or (
+            eligible and water_depth_ratio >= float(earth_target.get("minimum_water_depth_ratio", 0.10))
+        )
+        fully_met = character_met and target_met
+        scenic_score = max(
+            (float(region.get("scenic_score", 0.0)) for region in character.get("beautiful_regions", [])),
+            default=0.0,
+        )
+        hazard_score = max(
+            (float(region.get("hazard_score", 0.0)) for region in character.get("terrifying_regions", [])),
+            default=0.0,
+        )
+        quality = (float(eligible), float(target_met), float(character_met), scenic_score + hazard_score + water_depth_ratio)
+        attempts.append({
+            "attempt_index": attempt_index,
+            "attempt_seed": attempt_seed,
+            "environmentally_eligible": eligible,
+            "world_character_status": character.get("design_bias_status", "not_required"),
+            "earth_familiar_target_met": target_met,
+            "water_depth_ratio": water_depth_ratio,
+            "scenic_score": scenic_score,
+            "hazard_score": hazard_score,
+            "selected": False,
+        })
+        if best is None or quality > best[0]:
+            best = (quality, attempt_dir, attempt_cfg, result, fully_met)
+        if fully_met:
+            best = (quality, attempt_dir, attempt_cfg, result, True)
+            selected_attempt = attempt_index
+            break
+
+    if best is None:
+        raise RuntimeError("world-design conditional sampling produced no attempt")
+    _, chosen_dir, chosen_cfg, chosen_result, fully_met = best
+    if output_dir.exists():
+        shutil.rmtree(output_dir)
+    chosen_dir.replace(output_dir)
+    chosen_cfg["provenance"]["world_character_sampling"] = {
+        "base_seed": base_seed,
+        "selected_attempt_index": next(
+            (row["attempt_index"] for row in attempts if row["attempt_seed"] == chosen_cfg["seed"]),
+            0,
+        ),
+        "attempt_count": len(attempts),
+        "max_attempts": max_attempts,
+        "status": "met" if fully_met else "unmet",
+        "attempts": attempts,
+    }
+    for row in attempts:
+        row["selected"] = row["attempt_seed"] == chosen_cfg["seed"]
+    chosen_result["output_dir"] = output_dir
+    return chosen_cfg, chosen_result, chosen_cfg["provenance"]["world_character_sampling"]
 
 def generate_systems(
     settings: dict[str, Any], output_root: str | Path, *,
@@ -134,15 +241,18 @@ def generate_systems(
                     cfg["provenance"]["world_generation_biases"] = world_biases
                     cfg["provenance"]["world_generation_profile"] = "earth_familiar" if is_earth_target else "unbiased"
                     cfg["provenance"]["earth_familiar_candidate_assessment"] = earth_selection if is_earth_target else None
-                    result = generate_world(
+                    cfg, result, world_character_sampling = _generate_world_with_design_bias(
                         cfg, planet_dir, snapshot=snapshot,
                         module0_data_dir=module0_data_dir,
                         module0_archive_path=module0_archive_path,
+                        world_biases=world_biases,
+                        is_earth_target=is_earth_target,
+                        earth_target=earth_target,
                     )
                     physics = _physics(WorldGenerationConfig.from_dict(cfg))
                     history = build_planetary_history(
                         config=cfg, physics=physics, snapshot=snapshot,
-                        seed=derive_seed(root_seed, system.system_id, planet.planet_id, "history"),
+                        seed=derive_seed(int(cfg["seed"]), "history"),
                         output_path=planet_dir / "planetary_evolution.json",
                     )
                     module_manifest_path = planet_dir / "module1_manifest.json"
@@ -211,6 +321,7 @@ def generate_systems(
                         "earth_familiar_water_depth_ratio": earth_target_water_depth_ratio if is_earth_target else None,
                         "biosphere_design_bias": cfg.get("biosphere_design_bias"),
                         "world_character_design_bias_status": result["world_state"].get("world_character", {}).get("design_bias_status", "not_required"),
+                        "world_character_sampling": world_character_sampling,
                         "thermal_state_count": len(history["thermal_states"]),
                         "impact_record_count": len(history["impact_events"]),
                         "environment_epoch_count": len(handoff["geological_epochs"]),
