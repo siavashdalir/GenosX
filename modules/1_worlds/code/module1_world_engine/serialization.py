@@ -253,7 +253,7 @@ def _serialize_bundle(out: Path, cfg, physics, grid, climate, hydro, biomes, sur
           with fp.open(encoding='utf-8',newline='') as f: rows=max(0,sum(1 for _ in f)-1)
         files.append({"path":fp.name,"bytes":fp.stat().st_size,"sha256":_hash_file(fp),"row_count":rows})
     manifest={"schema_version":"3.0","module":"module1_world_engine","world_id":cfg.world_id,"seed":cfg.seed,
-      "versions":{"module1":"3.1.0-remediation","python":platform.python_version(),"numpy":np.__version__},"config":cfg.raw,
+      "versions":{"module1":"3.2.0-independent-worlds","python":platform.python_version(),"numpy":np.__version__},"config":cfg.raw,
       "config_value_status":{"provided_world_parameters":"SUPPLIED","grid_rows":"ASSUMED_DEFAULT_OR_OVERRIDE","grid_cols":"ASSUMED_DEFAULT_OR_OVERRIDE",
         "host_star_age_myr":"ASSUMED" if 'host_star_age_myr' not in cfg.raw else "SUPPLIED","albedo":"ASSUMED" if 'albedo' not in cfg.raw else "SUPPLIED",
         "atmosphere_molar_mass_kg_mol":"ASSUMED" if 'atmosphere_molar_mass_kg_mol' not in cfg.raw else "SUPPLIED","atmosphere_cp_j_kg_k":"ASSUMED" if 'atmosphere_cp_j_kg_k' not in cfg.raw else "SUPPLIED"},
