@@ -136,6 +136,21 @@
           "name": "step_myr",
           "type": "number",
           "unit": "Myr"
+        },
+        {
+          "name": "mantle_mass_fraction",
+          "type": "number",
+          "unit": "1"
+        },
+        {
+          "name": "reference_surface_heat_flux_w_m2",
+          "type": "number",
+          "unit": "W/m2"
+        },
+        {
+          "name": "core_mantle_conductance_w_m2_k",
+          "type": "number",
+          "unit": "W/m2/K"
         }
       ],
       "outputs": [
@@ -159,7 +174,11 @@
         "The model is reduced-order and is not a mantle-convection calculation.",
         "Tidal power is held constant over the integration.",
         "Melt fraction and dynamo outputs are proxies, not full tectonic or magnetosphere solvers.",
-        "Core-mantle exchange is applied over a configured core-mantle boundary area using core_radius_fraction; the default is an Earth-like structural prior, not a universal planetary value."
+        "Core-mantle exchange is applied over a configured core-mantle boundary area using core_radius_fraction; the default is an Earth-like structural prior, not a universal planetary value.",
+        "The history adapter keeps radiogenic power and tidal dissipation independent; tidal power is not used to scale radiogenic power.",
+        "Unless explicitly overridden, radiogenic power uses a provisional mass-scaled aggregate prior of 6e13 W per Earth mass and a single 3000 Myr half-life; this is not isotope-resolved heating.",
+        "Unless explicitly overridden, tidal power is a constant moon-derived proxy and is not an orbital/dissipation evolution calculation.",
+        "Thermal inputs and their source classifications are recorded in the planetary history artifact."
       ],
       "validity_domain": {
         "mass_kg": "positive",
@@ -178,7 +197,9 @@
       "uncertainty_method": "Deterministic for fixed inputs; uncertainty requires external parameter and prior sampling.",
       "references": [
         "modules/1_worlds/code/module1_world_engine/thermal_evolution.py",
-        "docs/SCIENTIFIC_DEPENDENCY_AND_ENRICHMENT_ARCHITECTURE.md"
+        "docs/SCIENTIFIC_DEPENDENCY_AND_ENRICHMENT_ARCHITECTURE.md",
+        "modules/1_worlds/code/module1_world_engine/planetary_history.py",
+        "modules/1_worlds/code/module1_world_engine/planetary.py"
       ],
       "implementation_ref": "module1_world_engine.thermal_evolution:evolve_thermal_history",
       "implementation_blob_sha": "b4616baa1f5126720cf054d1db28c435db64f416",
