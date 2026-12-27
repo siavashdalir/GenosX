@@ -315,15 +315,34 @@ def test_required_earth_analogue_fails_before_world_generation_when_population_h
 
 
 
-def test_system_runner_resamples_world_seed_until_latest_landscapes_pass(tmp_path, monkeypatch):
-    monkeypatch.setattr(system_runner, "generate_system_population", lambda **kwargs: [_OnePlanetSystem()])
+def test_system_runner_resamples_world_seed_until_earth_and_landscape_requirements_pass(tmp_path, monkeypatch):
+    class _EarthPlanet:
+        planet_id = "planet_001"
+        mass_earth = 1.0
+        radius_earth = 1.0
+        orbital_au = 1.0
+        atm_pressure_atm = 1.0
+
+    class _EarthSystem:
+        system_id = "system_0001"
+        star = {"mass_solar": 1.0, "luminosity_solar": 1.0}
+        planets = (_EarthPlanet(),)
+
+        def to_dict(self):
+            return {
+                "system_id": self.system_id,
+                "star": self.star,
+                "planets": [{"planet_id": planet.planet_id} for planet in self.planets],
+            }
+
+    monkeypatch.setattr(system_runner, "generate_system_population", lambda **kwargs: [_EarthSystem()])
     monkeypatch.setattr(system_runner, "audit_system", lambda system: {
         "system_id": system.system_id, "embryo_mass_ledger_complete": True,
         "resolution_cap_reported": False,
     })
     monkeypatch.setattr(
         system_runner, "build_planet_config",
-        lambda **kwargs: {"root_seed": 123, "provenance": {}},
+        lambda **kwargs: {"root_seed": 123, "provenance": {}, "world_profile": kwargs.get("world_profile")},
     )
     monkeypatch.setattr(
         system_runner.WorldGenerationConfig, "from_dict",
@@ -345,7 +364,12 @@ def test_system_runner_resamples_world_seed_until_latest_landscapes_pass(tmp_pat
                 "scope": "latest_generated_world_state_only",
                 "applies_to_previous_eons": False,
             },
-            "biomes": [],
+            "biomes": (
+                [{
+                    "vertical_layer": "SURFACE", "solvent_id": "H2O",
+                    "solvent_depth_ratio": 0.5,
+                }] if len(world_seeds) > 1 else []
+            ),
         }))
         (output_dir / "module1_manifest.json").write_text(json.dumps({"artifacts": {}}))
         return {"world_viability": "VIABLE_LIFE"}
@@ -371,6 +395,7 @@ def test_system_runner_resamples_world_seed_until_latest_landscapes_pass(tmp_pat
         {
             "seed": 17, "systems": 1, "formation": {},
             "world_generation_biases": {
+                "earth_analogue": {"enabled": True, "required": True},
                 "final_iteration_landscapes": {"enabled": True, "max_attempts": 2},
             },
         },
@@ -384,5 +409,8 @@ def test_system_runner_resamples_world_seed_until_latest_landscapes_pass(tmp_pat
     assert planet["status"] == "completed"
     assert planet["final_iteration_landscape_status"] == "passed"
     assert planet["landscape_generation_attempt_count"] == 2
+    assert planet["world_profile"] == "earth_analogue"
+    assert planet["earth_analogue_surface_water_biome_count"] == 1
+    assert manifest["world_generation_biases"]["earth_analogue"]["status"] == "selected"
     assert len(planet["landscape_attempt_history"]) == 2
     assert planet["selected_world_seed"] == world_seeds[1]
