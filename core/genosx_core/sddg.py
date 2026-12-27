@@ -232,6 +232,24 @@ class SQLiteScientificDependencyGraph:
         """Return all transitively affected downstream nodes without mutating artifacts."""
         return self.downstream(changed_node_id)
 
+    def list_nodes(self, *, node_type: str | None = None, entity_id: str | None = None):
+        """List registered nodes, optionally filtered by type and entity."""
+        clauses, args = [], []
+        if node_type is not None:
+            if node_type not in NODE_TYPES:
+                raise GraphError(f"Unsupported SDDG node type: {node_type}")
+            clauses.append("node_type=?")
+            args.append(node_type)
+        if entity_id is not None:
+            clauses.append("entity_id=?")
+            args.append(entity_id)
+        where = " WHERE " + " AND ".join(clauses) if clauses else ""
+        with self._connect() as db:
+            rows = db.execute(
+                "SELECT * FROM sddg_nodes" + where + " ORDER BY node_id", args
+            ).fetchall()
+        return [self._node_record(row) for row in rows]
+
     def strongly_connected_components(self):
         """Return multi-node cycles and self-loops; feedback groups remain explicit."""
         with self._connect() as db:
