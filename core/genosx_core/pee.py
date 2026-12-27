@@ -201,16 +201,35 @@ class ProgressiveEnrichmentEngine:
         )
         lineage = None
         if self.dependency_graph is not None:
-            source_artifacts = []
-            for artifact_id in provenance["source_artifact_ids"]:
-                if not hasattr(self.artifact_registrar, "get"):
+            reconciliation = None
+            if (
+                hasattr(self.artifact_registrar, "list_lineage_outbox")
+                and hasattr(self.dependency_graph, "reconcile_lineage_outbox")
+            ):
+                reconciliation = self.dependency_graph.reconcile_lineage_outbox(
+                    self.artifact_registrar
+                )
+                if req.request_id in (
+                    reconciliation["retryable_request_ids"]
+                    + reconciliation["permanent_failure_request_ids"]
+                ):
                     raise ArtifactRegistrationError(
-                        "Source artifact lineage requires an artifact registrar with get()."
+                        "SAR artifact revisions were stored, but SDDG lineage reconciliation failed; "
+                        "the durable outbox retains the event for audit/recovery."
                     )
-                source_artifacts.append(self.artifact_registrar.get(artifact_id))
-            lineage = self.dependency_graph.register_enrichment(
-                artifacts=artifacts, provenance=provenance, source_artifacts=source_artifacts
-            )
+                lineage = reconciliation["lineage_by_request_id"].get(req.request_id)
+
+            if lineage is None:
+                source_artifacts = []
+                for artifact_id in provenance["source_artifact_ids"]:
+                    if not hasattr(self.artifact_registrar, "get"):
+                        raise ArtifactRegistrationError(
+                            "Source artifact lineage requires an artifact registrar with get()."
+                        )
+                    source_artifacts.append(self.artifact_registrar.get(artifact_id))
+                lineage = self.dependency_graph.register_enrichment(
+                    artifacts=artifacts, provenance=provenance, source_artifacts=source_artifacts
+                )
         return {
             "request_id": req.request_id,
             "status": "completed",
