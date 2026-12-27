@@ -11,6 +11,7 @@ from typing import Any
 from module0_registry import Module0Registry
 from .system_runner import generate_systems
 from .system_generation import generate_system_population
+from .planet_config_builder import select_earth_familiar_planet
 
 
 def module_sort_key(module_id: str):
@@ -85,9 +86,17 @@ def run_population_preview(
     formation = settings.get("formation", {})
     if not isinstance(formation, dict):
         raise ValueError("settings.formation must be an object")
+    formation = dict(formation)
+    world_biases = dict(settings.get("world_generation_biases", {}))
+    earth_target = dict(world_biases.get("earth_familiar_world", {}))
+    if earth_target.get("enabled", False):
+        population = dict(formation.get("population", {}))
+        population["earth_familiar_target"] = earth_target
+        formation["population"] = population
     systems = generate_system_population(
         count=requested_count, root_seed=root_seed, settings=formation
     )
+    earth_selection = select_earth_familiar_planet(systems, earth_target) if earth_target.get("enabled", False) else None
     if len(systems) != requested_count:
         raise RuntimeError(
             f"population preview requested {requested_count} systems but generated {len(systems)}"
@@ -106,6 +115,8 @@ def run_population_preview(
         "configuration_sha256": config_hash,
         "formation_model": "reduced_order_disk_growth_v2",
         "planet_count_semantics": "emergent_after_disk_growth_and_merger_screen",
+        "world_generation_biases": world_biases,
+        "earth_familiar_target": earth_selection or {"status": "disabled"},
         "systems": [
             {
                 "system_id": system.system_id,
