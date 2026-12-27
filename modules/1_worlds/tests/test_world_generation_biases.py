@@ -63,7 +63,14 @@ def test_production_runner_accepts_independent_generation_without_canonical_map(
                 "planets": [], "formation_events": [],
             }
 
-    snapshot = SimpleNamespace()
+    snapshot = SimpleNamespace(
+        s0a=SimpleNamespace(schema_version="0A.3.0"),
+        s0b=SimpleNamespace(schema_version="0B.3.0"),
+        s0c=SimpleNamespace(schema_version="0C.3.0"),
+        s0d=SimpleNamespace(schema_version="0D.1.0"),
+        s0e=SimpleNamespace(schema_version="0E.3.0"),
+        s0f=SimpleNamespace(schema_version="0F.1.0"),
+    )
     monkeypatch.setattr(system_runner, "generate_system_population", lambda **kwargs: [_System()])
     monkeypatch.setattr(system_runner, "audit_system", lambda system: {
         "system_id": system.system_id, "embryo_mass_ledger_complete": True,
