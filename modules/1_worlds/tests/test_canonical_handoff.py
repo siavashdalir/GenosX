@@ -4,6 +4,8 @@ import json
 from types import SimpleNamespace
 
 import pytest
+import jsonschema
+from pathlib import Path
 
 from module1_world_engine import life_enabled_handoff, system_runner
 
@@ -204,3 +206,13 @@ def test_system_runner_rejects_incomplete_canonical_mapping_before_generation(tm
             tmp_path, module0_data_dir=tmp_path, snapshot=_snapshot(),
         )
     assert called == []
+
+
+def test_canonical_map_matches_versioned_six_world_schema():
+    schema_path = Path(__file__).resolve().parents[1] / "schemas" / "canonical_system_map.schema.json"
+    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+    jsonschema.validate(_canonical_map(), schema)
+    incomplete = _canonical_map()
+    incomplete.pop("nyx_sterile")
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate(incomplete, schema)
