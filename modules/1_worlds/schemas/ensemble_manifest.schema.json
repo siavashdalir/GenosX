@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GenosX EV-03 ensemble artifact manifest",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schema_version",
+    "milestone",
+    "status",
+    "generator_version",
+    "root_seed",
+    "configuration_sha256",
+    "system_count",
+    "planet_count",
+    "artifacts",
+    "formation_settings",
+    "bootstrap_seed",
+    "bootstrap_replicates",
+    "system_seeds"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "milestone": {
+      "const": "EV-03"
+    },
+    "status": {
+      "type": "string"
+    },
+    "generator_version": {
+      "type": "string"
+    },
+    "root_seed": {
+      "type": "integer"
+    },
+    "configuration_sha256": {
+      "type": "string",
+      "minLength": 1
+    },
+    "system_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "planet_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "artifacts": {
+      "type": "object",
+      "required": [
+        "systems.jsonl",
+        "ensemble_summary.json",
+        "ensemble_diagnostics.json"
+      ],
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "path",
+          "sha256",
+          "size_bytes"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "formation_settings": {
+      "type": "object"
+    },
+    "bootstrap_seed": {
+      "type": "integer"
+    },
+    "bootstrap_replicates": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "system_seeds": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "system_id",
+          "seed"
+        ],
+        "properties": {
+          "system_id": {
+            "type": "string"
+          },
+          "seed": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  }
+}
