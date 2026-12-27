@@ -11,6 +11,7 @@
     "time_convention",
     "full_planetary_history",
     "planet_fundamentals",
+    "world_generation_provenance",
     "present_day_world_character",
     "biosphere_design_bias",
     "geological_epochs",
@@ -364,6 +365,34 @@
         "ecological_complexity_target",
         "familiar_ecosystem_analogues"
       ],
+      "additionalProperties": false
+    },
+    "world_generation_provenance": {
+      "type": "object",
+      "required": [
+        "world_seed",
+        "world_design_seed",
+        "profile",
+        "biases",
+        "sampling"
+      ],
+      "properties": {
+        "world_seed": {
+          "type": "integer"
+        },
+        "world_design_seed": {
+          "type": "integer"
+        },
+        "profile": {
+          "type": "string"
+        },
+        "biases": {
+          "type": "object"
+        },
+        "sampling": {
+          "type": "object"
+        }
+      },
       "additionalProperties": false
     }
   },
