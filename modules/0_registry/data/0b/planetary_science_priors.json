@@ -1,0 +1,52 @@
+{
+  "schema_version": "0B.PLANETARY.1.0",
+  "dataset_kind": "empirical_priors_and_model_ranges",
+  "warning": "Earth/Solar-System reference statistics are calibration anchors, not universal exoplanet constants. Each record states its population and applicability. Use distributions and uncertainty, not fixed event intervals.",
+  "sources": [
+    {"id":"NASA_SOLAR_FORMATION","title":"How did our Solar System form?","url":"https://science.nasa.gov/astrobiology/learning-resources/alp/how-did-our-solar-system-form/","publisher":"NASA","source_type":"educational_synthesis"},
+    {"id":"NASA_PLANETARY_SYSTEMS","title":"Planetary Systems","url":"https://science.nasa.gov/universe/stars/planetary-system/","publisher":"NASA","source_type":"educational_synthesis"},
+    {"id":"MARCHI_KORENAGA_2025","title":"The shaping of terrestrial planets by late accretions","doi":"10.1038/s41586-025-08970-8","url":"https://www.nature.com/articles/s41586-025-08970-8","source_type":"peer_reviewed_review"},
+    {"id":"CONNELLY_2012","title":"The absolute chronology and thermal processing of solids in the solar protoplanetary disk","doi":"10.1126/science.1226919","url":"https://pubmed.ncbi.nlm.nih.gov/23118187/","source_type":"peer_reviewed"},
+    {"id":"NASEM_NEO_2019","title":"Finding Hazardous Asteroids Using Infrared and Visible Wavelength Telescopes","url":"https://www.nationalacademies.org/read/25476/chapter/3","source_type":"national_academies_report"},
+    {"id":"DAUBAR_2013","title":"The current martian cratering rate","doi":"10.1016/j.icarus.2013.04.009","url":"https://www.sciencedirect.com/science/article/pii/S0019103513001693","source_type":"peer_reviewed"},
+    {"id":"NASEM_PLANETARY_INTERIORS_2023","title":"Origins, Worlds, and Life: A Decadal Strategy for Planetary Science and Astrobiology 2023-2032","url":"https://www.nationalacademies.org/read/26522/chapter/10","source_type":"national_academies_report"},
+    {"id":"AGU_TERR_PLANETS_2025","title":"Evolution of Terrestrial Planetary Bodies and Implications for Habitability","doi":"10.1029/2025RG000902","url":"https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2025RG000902","source_type":"peer_reviewed_review"},
+    {"id":"AGU_CONTINENT_EVOLUTION_2022","title":"Secular Evolution of Continents and the Earth System","doi":"10.1029/2022RG000789","url":"https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2022RG000789","source_type":"peer_reviewed_review"},
+    {"id":"NASA_IMPACT_CRATERS","title":"Asteroid Day and Impact Craters","url":"https://www.nasa.gov/solar-system/asteroid-day-and-impact-craters/","source_type":"NASA_synthesis"}
+  ],
+  "formation_timeline": [
+    {"id":"solar_nebula_reference_age","value":4567.3,"unit":"Myr_before_present","uncertainty":0.16,"population":"Solar System CAIs","source_id":"CONNELLY_2012","interpretation":"CAI chronology anchor; not a universal age for all planetary systems"},
+    {"id":"gas_disk_dispersal_reference","range":[1.0,10.0],"unit":"Myr_after_disk_formation","population":"observed young stellar/protoplanetary disk populations; approximate synthesis","uncertainty":"population-dependent","source_id":"NASA_PLANETARY_SYSTEMS","interpretation":"Use as a broad prior; disk lifetime depends on stellar mass/environment"},
+    {"id":"earth_99pct_mass_growth","range":[60.0,100.0],"unit":"Myr_after_first_solids","population":"Earth late accretion model","uncertainty":"review range","source_id":"MARCHI_KORENAGA_2025","interpretation":"Earth-specific calibration; other planets require mass/disk-dependent growth"},
+    {"id":"terrestrial_magma_ocean_duration","range":[2.0,50.0],"unit":"Myr","population":"silicate-dominated terrestrial bodies","uncertainty":"broad synthesis range; model-dependent","source_id":"AGU_TERR_PLANETS_2025","interpretation":"Approximate few-to-tens-of-Myr window; calculate from heat budget in production solver"}
+  ],
+  "earth_neo_impact_intervals": [
+    {"diameter_m_range":[25.0,30.0],"mean_interval_years_range":[80.0,180.0],"source_id":"NASEM_NEO_2019","population":"Earth-crossing NEOs impacting Earth","effects_class":"airburst_or_local_damage","not_universal":true},
+    {"diameter_m_range":[50.0,50.0],"mean_interval_years":1500.0,"source_id":"NASEM_NEO_2019","population":"Earth-crossing NEOs impacting Earth","effects_class":"severe_local_damage","not_universal":true},
+    {"diameter_m_range":[140.0,140.0],"mean_interval_years":20000.0,"source_id":"NASEM_NEO_2019","population":"Earth-crossing NEOs impacting Earth","effects_class":"regional_to_national_damage","not_universal":true},
+    {"diameter_m_range":[300.0,500.0],"mean_interval_years_range":[64000.0,130000.0],"source_id":"NASEM_NEO_2019","population":"Earth-crossing NEOs impacting Earth","effects_class":"continental_damage","not_universal":true},
+    {"diameter_m_range":[1000.0,1000.0],"mean_interval_years":520000.0,"source_id":"NASEM_NEO_2019","population":"Earth-crossing NEOs impacting Earth","effects_class":"global_effects","not_universal":true},
+    {"diameter_m_range":[10000.0,10000.0],"mean_interval_years":120000000.0,"source_id":"NASEM_NEO_2019","population":"Earth-crossing NEOs impacting Earth","effects_class":"global_catastrophe","not_universal":true}
+  ],
+  "martian_cratering_reference": {
+    "rate_per_km2_per_year":1.65e-6,
+    "minimum_crater_diameter_m":3.9,
+    "source_id":"DAUBAR_2013",
+    "population":"current Mars craters from dated orbital observations",
+    "method_note":"Observational rate for Mars; small-crater clustering and detection completeness affect estimates."
+  },
+  "thermal_evolution_constraints": [
+    {"id":"primordial_heat_sources","sources":["accretional_gravitational_energy","short_lived_radioisotope_decay","long_lived_radioisotope_decay","core_formation_differentiation","giant_impacts","tidal_dissipation","crystallization_latent_heat"],"source_id":"NASEM_PLANETARY_INTERIORS_2023"},
+    {"id":"interior_cooling_controls","controls":["planet_mass","radius","composition","mantle_viscosity","thermal_conductivity","heat_capacity","radiogenic_inventory","core_fraction","water_content","tectonic_regime","tidal_heating","surface_boundary_conditions"],"source_id":"NASEM_PLANETARY_INTERIORS_2023"}
+  ],
+  "geological_boundary_drivers": [
+    {"id":"tectonic_regime_transition","class":"planetary_interior_surface_coupling","source_id":"AGU_CONTINENT_EVOLUTION_2022"},
+    {"id":"supercontinent_assembly_breakup","class":"tectonic_geographic_climate_coupling","source_id":"AGU_CONTINENT_EVOLUTION_2022"},
+    {"id":"atmosphere_ocean_transition","class":"volatile_climate_transition","source_id":"AGU_TERR_PLANETS_2025"},
+    {"id":"redox_oxygenation_transition","class":"surface_geochemical_transition","source_id":"AGU_CONTINENT_EVOLUTION_2022"},
+    {"id":"large_igneous_province","class":"magmatic_climate_biosphere_stressor","source_id":"AGU_CONTINENT_EVOLUTION_2022"},
+    {"id":"impact_crisis","class":"exogenic_catastrophe","source_id":"NASEM_NEO_2019"},
+    {"id":"major_glaciation_greenhouse","class":"climate_transition","source_id":"AGU_CONTINENT_EVOLUTION_2022"},
+    {"id":"magnetic_dynamo_transition","class":"core_mantle_evolution","source_id":"NASEM_PLANETARY_INTERIORS_2023"}
+  ]
+}
