@@ -423,6 +423,7 @@
             "required": [
               "biome_id",
               "coordinates",
+              "spatial_reference",
               "scenic_score",
               "feature_tags",
               "evidence"
@@ -465,6 +466,31 @@
               },
               "evidence": {
                 "type": "object"
+              },
+              "spatial_reference": {
+                "type": "object",
+                "required": [
+                  "grid_file",
+                  "cell_map",
+                  "legend_file",
+                  "biome_id"
+                ],
+                "properties": {
+                  "grid_file": {
+                    "const": "world_geography_grid.npz"
+                  },
+                  "cell_map": {
+                    "const": "biome_index_map"
+                  },
+                  "legend_file": {
+                    "const": "biome_index_legend.json"
+                  },
+                  "biome_id": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false
               }
             }
           }
@@ -476,6 +502,7 @@
             "required": [
               "biome_id",
               "coordinates",
+              "spatial_reference",
               "hazard_score",
               "feature_tags",
               "evidence"
@@ -518,6 +545,31 @@
               },
               "evidence": {
                 "type": "object"
+              },
+              "spatial_reference": {
+                "type": "object",
+                "required": [
+                  "grid_file",
+                  "cell_map",
+                  "legend_file",
+                  "biome_id"
+                ],
+                "properties": {
+                  "grid_file": {
+                    "const": "world_geography_grid.npz"
+                  },
+                  "cell_map": {
+                    "const": "biome_index_map"
+                  },
+                  "legend_file": {
+                    "const": "biome_index_legend.json"
+                  },
+                  "biome_id": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false
               }
             }
           }
