@@ -108,3 +108,150 @@ def build_planetary_history(
     tmp.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     tmp.replace(path)
     return result
+
+
+def build_downstream_environment_handoff(
+    *,
+    config: dict[str, Any],
+    physics: dict[str, Any],
+    history: dict[str, Any],
+    output_path: str | Path,
+) -> dict[str, Any]:
+    """Derive a compact geological/environmental contract for life evolution.
+
+    The detailed event and state archive remains in planetary_evolution.json.
+    This handoff keeps only epoch summaries, transition drivers and
+    environment-regime indicators needed by downstream evolution modules.
+    It does not assert that life exists; abiogenesis and life-enabled promotion
+    remain separate decisions.
+    """
+    age_myr = float(history["planet_age_myr"])
+    states = list(history.get("thermal_states", []))
+    impacts = list(history.get("impact_events", []))
+    boundaries = list(history.get("geological_boundaries", []))
+
+    # Partition the complete timeseries by geological boundary ages. The
+    # archive uses lookback ages, descending oldest-to-youngest.
+    cuts = sorted(
+        {age_myr, 0.0, *(float(x["age_myr"]) for x in boundaries)},
+        reverse=True,
+    )
+    epochs = []
+    for index, (older, younger) in enumerate(zip(cuts[:-1], cuts[1:]), start=1):
+        epoch_states = [
+            row for row in states
+            if younger <= float(row["age_myr"]) <= older
+        ]
+        epoch_impacts = [
+            row for row in impacts
+            if younger <= float(row["age_myr"]) <= older
+        ]
+        if epoch_states:
+            temperatures = [float(x["surface_temperature_K"]) for x in epoch_states]
+            pressures = [float(x["surface_pressure_atm"]) for x in epoch_states]
+            mantle = [float(x["mantle_temperature_K"]) for x in epoch_states]
+            tectonic = [float(x["tectonic_activity"]) for x in epoch_states]
+            magnetic = [float(x["magnetic_field_strength"]) for x in epoch_states]
+            environment = {
+                "surface_temperature_K": {
+                    "min": min(temperatures), "mean": sum(temperatures) / len(temperatures),
+                    "max": max(temperatures),
+                },
+                "surface_pressure_atm": {
+                    "min": min(pressures), "mean": sum(pressures) / len(pressures),
+                    "max": max(pressures),
+                },
+                "mantle_temperature_K": {
+                    "min": min(mantle), "mean": sum(mantle) / len(mantle),
+                    "max": max(mantle),
+                },
+                "tectonic_activity_proxy": {
+                    "min": min(tectonic), "mean": sum(tectonic) / len(tectonic),
+                    "max": max(tectonic),
+                },
+                "magnetic_field_proxy": {
+                    "min": min(magnetic), "mean": sum(magnetic) / len(magnetic),
+                    "max": max(magnetic),
+                },
+                "solvent_coverage_proxy": {
+                    "min": min(float(x["solvent_coverage"]) for x in epoch_states),
+                    "max": max(float(x["solvent_coverage"]) for x in epoch_states),
+                },
+                "redox_score_proxy": {
+                    "min": min(float(x["redox_score"]) for x in epoch_states),
+                    "max": max(float(x["redox_score"]) for x in epoch_states),
+                },
+            }
+        else:
+            environment = {"data_status": "no_thermal_samples_in_epoch"}
+        epochs.append({
+            "epoch_id": f"epoch_{index:03d}",
+            "older_bound_age_myr": older,
+            "younger_bound_age_myr": younger,
+            "duration_myr": older - younger,
+            "boundary_after": index - 1 if index > 1 else None,
+            "environment_regime": environment,
+            "impact_event_count": len(epoch_impacts),
+            "impact_energy_total_j": sum(float(x["surface_energy_j"]) for x in epoch_impacts),
+            "impact_events_reference": [
+                str(x["event_id"]) for x in epoch_impacts
+            ],
+        })
+
+    result = {
+        "schema_version": "1.0",
+        "handoff_type": "module1_to_life_evolution_environment",
+        "planet_id": str(config.get("world_id", "unknown")),
+        "planet_age_myr": age_myr,
+        "time_convention": "Myr before present; epoch bounds older_to_younger",
+        "full_planetary_history": {
+            "artifact": "planetary_evolution.json",
+            "schema_version": history.get("schema_version"),
+            "model": history.get("model"),
+        },
+        "planet_fundamentals": {
+            "mass_earth": float(config.get("planet", {}).get("mass_earth", 0.0)),
+            "radius_earth": float(config.get("planet", {}).get("radius_earth", 0.0)),
+            "gravity_g": float(physics.get("gravity_g", 0.0)),
+            "orbital_au": float(config.get("planet", {}).get("orbital_au", 0.0)),
+            "stellar_mass_solar": float(config.get("star", {}).get("mass_solar", 0.0)),
+            "stellar_luminosity_solar": float(config.get("star", {}).get("luminosity_solar", 0.0)),
+        },
+        "geological_epochs": epochs,
+        "transition_boundaries": [{
+            "age_myr": float(x["age_myr"]),
+            "rank": int(x["rank"]),
+            "transition_score": float(x["transition_score"]),
+            "contributing_event_ids": list(x.get("contributing_event_ids", [])),
+            "state_changes": list(x.get("state_changes", [])),
+        } for x in boundaries],
+        "evolution_inputs": {
+            "environmental_time_series_available": True,
+            "abiogenesis_status": "not_determined_by_module1",
+            "life_presence": "not_asserted",
+            "life_evolution_is_downstream": True,
+            "recommended_downstream_use": [
+                "evaluate abiogenesis windows using environmental regimes and chemical energy gradients",
+                "initialize ecological and evolutionary simulation at evidence-supported epochs",
+                "evolve organisms through ordered epoch transitions",
+                "derive lineage and extinction pressure from environmental changes",
+                "allow downstream modules to query the detailed archive by event ID when needed",
+            ],
+        },
+        "provenance": {
+            "root_subseed": history.get("root_subseed"),
+            "module0_schema_versions": history.get("module0_schema_versions", {}),
+            "source_history_model": history.get("model"),
+        },
+        "limitations": [
+            "Current thermal, solvent and redox entries are reduced-order proxies; climate, hydrology, volatile cycling and geochemistry are not yet fully coupled through time.",
+            "A geological boundary is a candidate transition, not proof of a biological evolutionary event.",
+            "The handoff is an initial consumer contract and must be expanded when validated climate, hydrology and geochemistry time-series solvers are integrated.",
+        ],
+    }
+    path = Path(output_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(result, indent=2, allow_nan=False) + "\\n", encoding="utf-8")
+    tmp.replace(path)
+    return result
