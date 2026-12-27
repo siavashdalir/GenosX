@@ -167,13 +167,26 @@ def generate_planetary_system(
     ]
     weights = _annulus_weights(edges, exponent, characteristic_radius)
     snow_line = 2.7 * math.sqrt(max(luminosity, 1e-8))
+    snow_line_enhancement = float(disk_cfg.get("snow_line_solid_enhancement", 2.0))
+    if snow_line_enhancement <= 0:
+        raise ValueError("disk.snow_line_solid_enhancement must be positive")
+    # Redistribute a fixed total solid inventory across the condensation front;
+    # normalization preserves disk mass while enhancing outer-disk solid surface density.
+    enhanced = [
+        weight * (snow_line_enhancement if math.sqrt(lo * hi) >= snow_line else 1.0)
+        for lo, hi, weight in zip(edges[:-1], edges[1:], weights)
+    ]
+    enhanced_total = sum(enhanced)
+    weights = [weight / enhanced_total for weight in enhanced]
     minimum_embryo = float(disk_cfg.get("minimum_embryo_mass_earth", 0.03))
     max_embryos = int(disk_cfg.get("max_embryos", 192))
     if minimum_embryo <= 0 or not 1 <= max_embryos <= 512:
         raise ValueError("disk embryo resolution limits are invalid")
 
     events: list[dict[str, Any]] = []
+    annulus_ledger: list[dict[str, Any]] = []
     embryos: list[tuple[float, float]] = []
+    resolution_cap_reached = False
     migration_sigma = float(population_cfg.get("migration_log_sigma", 0.08))
     if migration_sigma < 0:
         raise ValueError("population.migration_log_sigma cannot be negative")
@@ -192,7 +205,27 @@ def generate_planetary_system(
         growth_efficiency = 1.0 - math.exp(-disk_lifetime / max(growth_time, 1e-6))
         embryo_mass = annulus_mass * growth_efficiency
         if embryo_mass < minimum_embryo:
+            annulus_ledger.append({
+                "event_id": f"{sid}_annulus_ledger_{index:03d}",
+                "event_type": "ANNULUS_MASS_ACCOUNTING",
+                "annulus_index": index,
+                "annulus_solid_mass_earth": annulus_mass,
+                "embryo_mass_earth": 0.0,
+                "unaccreted_local_solids_earth": annulus_mass,
+                "unprocessed_or_unresolved_solids_earth": 0.0,
+                "accounting_status": "BELOW_EMBRYO_THRESHOLD",
+            })
             continue
+        annulus_ledger.append({
+            "event_id": f"{sid}_annulus_ledger_{index:03d}",
+            "event_type": "ANNULUS_MASS_ACCOUNTING",
+            "annulus_index": index,
+            "annulus_solid_mass_earth": annulus_mass,
+            "embryo_mass_earth": embryo_mass,
+            "unaccreted_local_solids_earth": max(0.0, annulus_mass - embryo_mass),
+            "unprocessed_or_unresolved_solids_earth": 0.0,
+            "accounting_status": "EMBRYO_GROWN",
+        })
         embryos.append((mid, embryo_mass))
         events.append({
             "event_id": f"{sid}_embryo_{len(embryos):03d}",
@@ -204,13 +237,27 @@ def generate_planetary_system(
             "initial_orbit_au": mid,
             "growth_efficiency": growth_efficiency,
         })
-        if len(embryos) >= max_embryos:
+        if len(embryos) >= max_embryos and index < annulus_count - 1:
+            resolution_cap_reached = True
             events.append({
                 "event_id": f"{sid}_resolution_cap",
                 "event_type": "EMBRYO_RESOLUTION_CAP_REACHED",
                 "max_embryos": max_embryos,
-                "note": "Numerical resolution cap; this is not a physical planet-count bound.",
+                "first_unprocessed_annulus_index": index + 1,
+                "note": "Numerical resolution cap; remaining annulus inventory is recorded as unresolved.",
             })
+            for remaining_index in range(index + 1, annulus_count):
+                remaining_mass = solid_mass * weights[remaining_index]
+                annulus_ledger.append({
+                    "event_id": f"{sid}_annulus_ledger_{remaining_index:03d}",
+                    "event_type": "ANNULUS_MASS_ACCOUNTING",
+                    "annulus_index": remaining_index,
+                    "annulus_solid_mass_earth": remaining_mass,
+                    "embryo_mass_earth": 0.0,
+                    "unaccreted_local_solids_earth": 0.0,
+                    "unprocessed_or_unresolved_solids_earth": remaining_mass,
+                    "accounting_status": "UNPROCESSED_AFTER_RESOLUTION_CAP",
+                })
             break
 
     # Migration strength increases with time spent in the gas disk. Each embryo has
@@ -285,17 +332,17 @@ def generate_planetary_system(
             formation_stage="POST_DISK_GROWTH_AND_HILL_MERGER_SCREEN",
         ))
 
-    embryo_total_mass = sum(mass for _, mass in embryos)
+    events.extend(annulus_ledger)
+    embryo_total_mass = sum(float(row["embryo_mass_earth"]) for row in annulus_ledger)
     surviving_total_mass = sum(p.mass_earth for p in planets)
-    unaccreted_annulus_solids = sum(
-        float(event.get("unaccreted_local_solids_earth", 0.0))
-        for event in events
-        if event.get("event_type") == "LOCAL_ANNULUS_EMBRYO_GROWTH"
+    annulus_total_mass = sum(float(row["annulus_solid_mass_earth"]) for row in annulus_ledger)
+    unaccreted_annulus_solids = sum(float(row["unaccreted_local_solids_earth"]) for row in annulus_ledger)
+    unprocessed_solids = sum(float(row["unprocessed_or_unresolved_solids_earth"]) for row in annulus_ledger)
+    mass_accounting_complete = (
+        len(annulus_ledger) == annulus_count
+        and math.isclose(annulus_total_mass, solid_mass, rel_tol=1e-10, abs_tol=1e-10)
+        and not resolution_cap_reached
     )
-    # If the embryo resolution cap stops annulus processing, the unvisited
-    # fraction is explicitly unresolved rather than silently called accreted.
-    accounted_solids = embryo_total_mass + unaccreted_annulus_solids
-    unprocessed_solids = max(0.0, solid_mass - accounted_solids)
     events.insert(0, {
         "event_id": f"{sid}_mass_budget",
         "event_type": "SOLID_MASS_BUDGET",
@@ -304,8 +351,13 @@ def generate_planetary_system(
         "surviving_planet_mass_earth": surviving_total_mass,
         "unaccreted_local_solids_earth": unaccreted_annulus_solids,
         "unprocessed_or_unresolved_solids_earth": unprocessed_solids,
+        "annulus_count": annulus_count,
+        "ledger_annulus_count": len(annulus_ledger),
+        "annulus_input_mass_earth": annulus_total_mass,
+        "annulus_ledger_residual_earth": solid_mass - annulus_total_mass,
         "merger_mass_residual_earth": embryo_total_mass - surviving_total_mass,
-        "mass_accounting_complete": len(embryos) < max_embryos,
+        "resolution_cap_reached": resolution_cap_reached,
+        "mass_accounting_complete": mass_accounting_complete,
     })
     events.insert(1, {
         "event_id": f"{sid}_disk_initial_conditions",
@@ -316,6 +368,7 @@ def generate_planetary_system(
         "disk_lifetime_myr": disk_lifetime,
         "characteristic_radius_au": characteristic_radius,
         "snow_line_au": snow_line,
+        "snow_line_solid_enhancement": snow_line_enhancement,
         "embryo_count": len(embryos),
         "surviving_planet_count": len(planets),
     })
