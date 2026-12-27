@@ -268,6 +268,7 @@ def build_downstream_environment_handoff(
             "world_seed": int(config.get("seed", 0)),
             "world_design_seed": int(config.get("world_design_seed", config.get("seed", 0))),
             "profile": str(config.get("world_generation_profile", "unbiased")),
+            "profile_completeness": config.get("world_generation_profile_completeness", {}),
             "biases": config.get("world_generation_biases", {}),
             "sampling": (config.get("provenance") or {}).get("world_character_sampling", {}),
         },
