@@ -219,3 +219,14 @@ pre-generation safety gate, not a substitute for proving that each mapped
 system/planet pair exists in a generated manifest. Canonical IDs must be
 populated from verified generation evidence; placeholders and inferred
 scenario-to-planet assignments are not valid provenance.
+
+
+### EV-02 pipeline status and default profile
+
+The root pipeline manifest now propagates a module's non-completed status as
+`completed_with_errors`; a partially failed Module 1 generation can no longer
+be reported as a fully completed GenosX pipeline. The six-system default
+generation profile explicitly sets `canonical_mode: true`. It remains
+intentionally incomplete until its six verified system/planet mappings are
+supplied. Running it without that mapping must stop before population
+generation; do not add guessed IDs to make the configuration pass.
