@@ -178,6 +178,161 @@
       "capability_ids": [
         "module1.systems.generate"
       ]
+    },
+    {
+      "model_id": "module1.gravity.newtonian_spherical_surface_gravity",
+      "version": "1.0.0",
+      "name": "Newtonian spherical surface gravity",
+      "domain": "planetary_physics",
+      "kind": "formula",
+      "description": "Surface gravitational acceleration for a spherical, non-rotating body.",
+      "inputs": [
+        {
+          "name": "mass_kg",
+          "type": "number",
+          "unit": "kg"
+        },
+        {
+          "name": "radius_m",
+          "type": "number",
+          "unit": "m"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "surface_gravity_m_s2",
+          "type": "number",
+          "unit": "m/s2"
+        }
+      ],
+      "units": {
+        "mass": "kg",
+        "radius": "m",
+        "surface_gravity": "m/s2"
+      },
+      "equation": "g = G M / R^2",
+      "assumptions": [
+        "Spherical body",
+        "Non-rotating reference frame",
+        "Surface radius represents the evaluation radius"
+      ],
+      "validity_domain": {
+        "mass_kg": "finite positive",
+        "radius_m": "finite positive"
+      },
+      "uncertainty_method": "Independent first-order propagation: sigma_g/g = sqrt((sigma_M/M)^2 + (2 sigma_R/R)^2); covariance is not represented.",
+      "references": [
+        "https://physics.nist.gov/cgi-bin/cuu/Value?bg",
+        "docs/SCIENTIFIC_DEPENDENCY_AND_ENRICHMENT_ARCHITECTURE.md"
+      ],
+      "implementation_ref": "module1_world_engine.gravity:calculate_surface_gravity",
+      "implementation_blob_sha": "PLACEHOLDER_GRAVITY_BLOB_SHA",
+      "validation_tests": [
+        "modules/1_worlds/tests/test_gravity.py::test_surface_gravity_matches_earth_reference_and_inverse_square_scaling",
+        "modules/1_worlds/tests/test_gravity.py::test_gravity_uncertainty_uses_mass_and_twice_radius_sensitivity"
+      ],
+      "validation_status": "pending",
+      "executable_authority": false,
+      "propagation_actions": [
+        "direct_recalculation",
+        "stale_mark",
+        "scientific_review"
+      ],
+      "capability_ids": [
+        "module1.gravity.calculate"
+      ]
+    },
+    {
+      "model_id": "module1.atmosphere.fixed_column_isothermal_hydrostatic",
+      "version": "1.0.0",
+      "name": "Fixed-column isothermal hydrostatic atmosphere",
+      "domain": "planetary_atmosphere",
+      "kind": "formula",
+      "description": "Ideal-gas isothermal hydrostatic pressure profile for a declared fixed atmospheric column mass.",
+      "inputs": [
+        {
+          "name": "surface_gravity_m_s2",
+          "type": "number",
+          "unit": "m/s2"
+        },
+        {
+          "name": "temperature_k",
+          "type": "number",
+          "unit": "K"
+        },
+        {
+          "name": "mean_molar_mass_kg_mol",
+          "type": "number",
+          "unit": "kg/mol"
+        },
+        {
+          "name": "atmospheric_column_mass_kg_m2",
+          "type": "number",
+          "unit": "kg/m2"
+        },
+        {
+          "name": "altitudes_m",
+          "type": "array",
+          "unit": "m"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "scale_height_m",
+          "type": "number",
+          "unit": "m"
+        },
+        {
+          "name": "surface_pressure_pa",
+          "type": "number",
+          "unit": "Pa"
+        },
+        {
+          "name": "pressure_by_altitude_pa",
+          "type": "array",
+          "unit": "Pa"
+        }
+      ],
+      "units": {
+        "scale_height": "m",
+        "surface_pressure": "Pa",
+        "pressure_profile": "Pa"
+      },
+      "equation": "H = R T / (mu g); P(0) = Sigma g; P(z) = P(0) exp(-z/H)",
+      "assumptions": [
+        "Ideal gas",
+        "Isothermal atmosphere",
+        "Constant mean molar mass",
+        "Fixed atmospheric column mass",
+        "Plane-parallel hydrostatic approximation over the modeled altitude range"
+      ],
+      "validity_domain": {
+        "temperature_k": "finite positive",
+        "mean_molar_mass_kg_mol": "finite positive",
+        "atmospheric_column_mass_kg_m2": "finite positive",
+        "altitude_m": "finite non-negative"
+      },
+      "uncertainty_method": "Independent first-order propagation for gravity, scale height and surface pressure; covariance and uncertainty in the altitude profile are not represented.",
+      "references": [
+        "https://www.grc.nasa.gov/www/k-12/airplane/atmosmet.html",
+        "docs/SCIENTIFIC_DEPENDENCY_AND_ENRICHMENT_ARCHITECTURE.md"
+      ],
+      "implementation_ref": "module1_world_engine.gravity:fixed_column_isothermal_profile",
+      "implementation_blob_sha": "PLACEHOLDER_GRAVITY_BLOB_SHA",
+      "validation_tests": [
+        "modules/1_worlds/tests/test_gravity.py::test_fixed_column_hydrostatic_profile_responds_to_gravity_consistently",
+        "modules/1_worlds/tests/test_gravity.py::test_fixed_column_profile_uncertainty_is_finite_and_deterministic"
+      ],
+      "validation_status": "pending",
+      "executable_authority": false,
+      "propagation_actions": [
+        "derived_field_recomputation",
+        "stale_mark",
+        "scientific_review"
+      ],
+      "capability_ids": [
+        "module1.atmosphere.hydrostatic"
+      ]
     }
   ]
 }
