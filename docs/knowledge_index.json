@@ -65,7 +65,12 @@
       "core/genosx_core/sar.py",
       "tests/contracts/test_sar.py",
       "core/genosx_core/sddg.py",
-      "tests/contracts/test_sddg.py"
+      "tests/contracts/test_sddg.py",
+      "core/genosx_core/sfmr.py",
+      "core/genosx_core/scpe.py",
+      "modules/1_worlds/contracts/scientific_models.json",
+      "tests/contracts/test_sfmr.py",
+      "tests/contracts/test_scpe.py"
     ],
     "prompts": [
       "docs/PROMPT_ENGINEERING_PLAYBOOK.md",
