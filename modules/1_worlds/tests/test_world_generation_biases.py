@@ -64,6 +64,13 @@ def test_default_population_generates_a_deterministic_earth_familiar_candidate()
         if event.get("event_type") == "EARTH_FAMILIAR_CONDITIONAL_FORMATION_PRIOR"
     )
     assert event["solid_inventory_conserved"] is True
+    sampling_event = next(
+        event for event in target_system.formation_events
+        if event.get("event_type") == "EARTH_FAMILIAR_CONDITIONAL_SAMPLING"
+    )
+    assert sampling_event["status"] == "TARGET_ENVELOPE_SATISFIED"
+    assert sampling_event["attempt_count"] == len(sampling_event["attempts"])
+    assert sampling_event["attempts"][-1]["target_envelope_satisfied"] is True
 
 
 def test_production_runner_accepts_independent_generation_without_canonical_map(tmp_path, monkeypatch):
