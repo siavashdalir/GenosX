@@ -25,8 +25,8 @@ def test_impact_context_alone_does_not_inflate_unrelated_catalogue():
         visible_systems_per_sky_field=1,
         impact_context_systems_per_world=2,
     )
-    assert result.impact_context_systems == 18
-    assert result.recommended_total_systems == 18
+    assert result.impact_context_systems == 6
+    assert result.recommended_total_systems == 6
 
 
 def test_explicit_local_dynamical_context_can_increase_impact_context():
