@@ -237,6 +237,16 @@ from current-state biome evidence only. Earlier eons and epochs must not be
 backfilled with present-day features. An environmentally eligible world that
 cannot provide both feature classes reports an unmet design-bias gate.
 
+EV-02 is gated in two stages. EV-02A validates independent formation, Earth-familiar
+target assessment, environmental eligibility and current-state scenic/dangerous
+region evidence. EV-02B validates the spatial/temporal completeness required for
+eventual 3D reconstruction: coordinate/grid conventions, topography, bathymetry,
+stratigraphic geometry, mineral/resource deposits, subsurface structures,
+time-indexed geology and atmospheric/climate fields. Existing reduced-order
+summaries and 2D grids do not automatically satisfy EV-02B. The full EV-02
+production batch must wait until the applicable gates pass and requires explicit
+authorization.
+
 ### Population-only preview
 
 Use the root CLI command to inspect deterministic stellar, disk and emergent
