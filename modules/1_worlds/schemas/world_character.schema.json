@@ -18,31 +18,110 @@
     "limitations"
   ],
   "properties": {
-    "schema_version": {"const": "1.0"},
-    "scope": {"const": "present_day_current_state_only"},
-    "current_period_id": {"type": ["string", "null"]},
-    "environmentally_eligible": {"type": "boolean"},
-    "bias_enabled": {"type": "boolean"},
-    "requires_scenic_and_dangerous_regions": {"type": "boolean"},
-    "design_bias_status": {"enum": ["not_required", "met", "unmet"]},
+    "schema_version": {
+      "const": "1.0"
+    },
+    "scope": {
+      "const": "present_day_current_state_only"
+    },
+    "current_period_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "environmentally_eligible": {
+      "type": "boolean"
+    },
+    "bias_enabled": {
+      "type": "boolean"
+    },
+    "requires_scenic_and_dangerous_regions": {
+      "type": "boolean"
+    },
+    "design_bias_status": {
+      "enum": [
+        "not_required",
+        "met",
+        "unmet"
+      ]
+    },
     "beautiful_regions": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["biome_id", "coordinates", "scenic_score", "feature_tags", "evidence"],
+        "required": [
+          "biome_id",
+          "coordinates",
+          "spatial_reference",
+          "scenic_score",
+          "feature_tags",
+          "evidence"
+        ],
         "properties": {
-          "biome_id": {"type": "string", "minLength": 1},
+          "biome_id": {
+            "type": "string",
+            "minLength": 1
+          },
           "coordinates": {
             "type": "object",
-            "required": ["latitude_deg", "longitude_deg"],
+            "required": [
+              "latitude_deg",
+              "longitude_deg"
+            ],
             "properties": {
-              "latitude_deg": {"type": "number", "minimum": -90, "maximum": 90},
-              "longitude_deg": {"type": "number", "minimum": -180, "maximum": 180}
+              "latitude_deg": {
+                "type": "number",
+                "minimum": -90,
+                "maximum": 90
+              },
+              "longitude_deg": {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180
+              }
             }
           },
-          "scenic_score": {"type": "number", "minimum": 0, "maximum": 1},
-          "feature_tags": {"type": "array", "minItems": 1, "items": {"type": "string"}},
-          "evidence": {"type": "object"}
+          "scenic_score": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "feature_tags": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "evidence": {
+            "type": "object"
+          },
+          "spatial_reference": {
+            "type": "object",
+            "required": [
+              "grid_file",
+              "cell_map",
+              "legend_file",
+              "biome_id"
+            ],
+            "properties": {
+              "grid_file": {
+                "const": "world_geography_grid.npz"
+              },
+              "cell_map": {
+                "const": "biome_index_map"
+              },
+              "legend_file": {
+                "const": "biome_index_legend.json"
+              },
+              "biome_id": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false
+          }
         }
       }
     },
@@ -50,25 +129,93 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["biome_id", "coordinates", "hazard_score", "feature_tags", "evidence"],
+        "required": [
+          "biome_id",
+          "coordinates",
+          "spatial_reference",
+          "hazard_score",
+          "feature_tags",
+          "evidence"
+        ],
         "properties": {
-          "biome_id": {"type": "string", "minLength": 1},
+          "biome_id": {
+            "type": "string",
+            "minLength": 1
+          },
           "coordinates": {
             "type": "object",
-            "required": ["latitude_deg", "longitude_deg"],
+            "required": [
+              "latitude_deg",
+              "longitude_deg"
+            ],
             "properties": {
-              "latitude_deg": {"type": "number", "minimum": -90, "maximum": 90},
-              "longitude_deg": {"type": "number", "minimum": -180, "maximum": 180}
+              "latitude_deg": {
+                "type": "number",
+                "minimum": -90,
+                "maximum": 90
+              },
+              "longitude_deg": {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180
+              }
             }
           },
-          "hazard_score": {"type": "number", "minimum": 0, "maximum": 1},
-          "feature_tags": {"type": "array", "minItems": 1, "items": {"type": "string"}},
-          "evidence": {"type": "object"}
+          "hazard_score": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "feature_tags": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "evidence": {
+            "type": "object"
+          },
+          "spatial_reference": {
+            "type": "object",
+            "required": [
+              "grid_file",
+              "cell_map",
+              "legend_file",
+              "biome_id"
+            ],
+            "properties": {
+              "grid_file": {
+                "const": "world_geography_grid.npz"
+              },
+              "cell_map": {
+                "const": "biome_index_map"
+              },
+              "legend_file": {
+                "const": "biome_index_legend.json"
+              },
+              "biome_id": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false
+          }
         }
       }
     },
-    "prior_epochs_backfilled": {"const": false},
-    "interpretation": {"type": "string", "minLength": 1},
-    "limitations": {"type": "array", "items": {"type": "string"}}
+    "prior_epochs_backfilled": {
+      "const": false
+    },
+    "interpretation": {
+      "type": "string",
+      "minLength": 1
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
   }
 }
