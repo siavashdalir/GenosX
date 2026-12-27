@@ -4,17 +4,17 @@
 
 GenosX has one top-level execution function. It accepts a JSON settings document, bootstraps the immutable Module 0 registry, resolves the requested module sequence, passes a shared execution context between modules, validates each result, and writes a top-level manifest.
 
-The public Python entry point is \`genosx.run_pipeline(settings, config_path=...)\`. The command-line entry point is:
+The public Python entry point is `genosx.run_pipeline(settings, config_path=...)`. The command-line entry point is:
 
-\`\`\`bash
+```bash
 genosx generate --config fixtures/generation/default.json
-\`\`\`
+```
 
-The settings file is the run's declarative input. It selects the seed, number of stellar systems, output root, Module 1 formation priors, requested modules, and registered module adapters. Population generation does not accept a world template. Named scenario fixtures are run explicitly through the standalone Module 1 world-generation API and are not used as defaults for generated planets. Paths in the example config are resolved relative to the repository root when the config lives under \`fixtures/generation/\`.
+The settings file is the run's declarative input. It selects the seed, number of stellar systems, output root, Module 1 formation priors, requested modules, and registered module adapters. Population generation does not accept a world template. Named scenario fixtures are run explicitly through the standalone Module 1 world-generation API and are not used as defaults for generated planets. Paths in the example config are resolved relative to the repository root when the config lives under `fixtures/generation/`.
 
 ## Execution order and responsibility
 
-1. **Module 0 (mandatory bootstrap):** load 0A–0F from live data, validate schemas and cross-references, and expose one immutable \`Module0Snapshot\`. Any fallback, quarantine, missing data or cross-reference warning is a hard failure in production mode.
+1. **Module 0 (mandatory bootstrap):** load 0A–0F from live data, validate schemas and cross-references, and expose one immutable `Module0Snapshot`. Any fallback, quarantine, missing data or cross-reference warning is a hard failure in production mode.
 2. **Module 1 (planetary systems):** generate the requested number of stellar systems from the master seed and formation settings; generate each star's disk initial conditions; evolve disk-limited embryo growth; apply reduced-order migration and mutual-Hill merger screening; build a fresh planet configuration without inheriting a scenario; run the existing world generator; and write a thermal/impact planetary-history sidecar.
 3. **Module 2 and later:** execute registered adapters in numeric module order, including suffixed IDs such as 3a and 3b. An adapter receives the shared context and returns a JSON-serializable result. A requested module without an adapter fails explicitly; it is never silently skipped.
 
@@ -22,28 +22,28 @@ Module 0 is bootstrapped once at the top level. Module 1 currently validates/loa
 
 ## JSON settings
 
-The default example is \`fixtures/generation/default.json\`.
+The default example is `fixtures/generation/default.json`.
 
 | Field | Meaning |
 |---|---|
-| \`seed\` | Master seed for deterministic substream derivation. |
-| \`systems\` | Number of stellar systems to synthesize. |
-| \`module0_data_dir\` | Live Module 0 data root. |
-| \`output_dir\` | Root for generated outputs. |
-| \`modules\` | Module IDs to execute after Module 0, in dependency order. |
-| \`formation.star\` | Stellar mass and age priors plus the main-sequence mass-luminosity exponent. |
-| \`formation.disk\` | Disk-to-star mass ratio, dust-to-gas ratio, metallicity, characteristic radius, disk lifetime, inner edge and surface-density profile. |
-| \`formation.disk.radial_resolution_log\` | Numerical annulus resolution. It controls discretization, not the number of planets. |
-| \`formation.disk.minimum_embryo_mass_earth\` | Numerical embryo-retention threshold, not a final planet-count target. |
-| \`formation.disk.max_embryos\` | Safety cap on numerical embryos; reaching it is recorded as a resolution limitation, not a physical population bound. |
-| \`formation.population.migration_log_sigma\` | Dispersion of the reduced-order orbital migration draw. |
-| \`module_executors\` | Map from later module ID to Python callable path, written as \`package.module:function\`. |
+| `seed` | Master seed for deterministic substream derivation. |
+| `systems` | Number of stellar systems to synthesize. |
+| `module0_data_dir` | Live Module 0 data root. |
+| `output_dir` | Root for generated outputs. |
+| `modules` | Module IDs to execute after Module 0, in dependency order. |
+| `formation.star` | Stellar mass and age priors plus the main-sequence mass-luminosity exponent. |
+| `formation.disk` | Disk-to-star mass ratio, dust-to-gas ratio, metallicity, characteristic radius, disk lifetime, inner edge and surface-density profile. |
+| `formation.disk.radial_resolution_log` | Numerical annulus resolution. It controls discretization, not the number of planets. |
+| `formation.disk.minimum_embryo_mass_earth` | Numerical embryo-retention threshold, not a final planet-count target. |
+| `formation.disk.max_embryos` | Safety cap on numerical embryos; reaching it is recorded as a resolution limitation, not a physical population bound. |
+| `formation.population.migration_log_sigma` | Dispersion of the reduced-order orbital migration draw. |
+| `module_executors` | Map from later module ID to Python callable path, written as `package.module:function`. |
 
-The former \`population.planets_min\` and \`population.planets_max\` settings are rejected. They imposed a count before formation and are not scientifically defensible as general population controls.
+The former `population.planets_min` and `population.planets_max` settings are rejected. They imposed a count before formation and are not scientifically defensible as general population controls.
 
 ## Planet population formation contract
 
-The population model identifier is \`reduced_order_disk_growth_v2\`. Its dependency chain is:
+The population model identifier is `reduced_order_disk_growth_v2`. Its dependency chain is:
 
 1. Sample stellar mass, age and metallicity using seeded, documented population priors.
 2. Derive a main-sequence luminosity proxy from stellar mass.
@@ -60,37 +60,37 @@ The model does **not** currently solve hydrodynamic disk evolution, pebble drift
 
 ## Generated planet configuration and chemistry provenance
 
-Population mode uses \`planet_config_builder.py\`; it does not read or copy \`earth_prime.json\` or any other scenario file. Stellar and orbital fields come from the generated system. Spin, albedo, atmosphere parameters and other unsolved fields are drawn from explicit assumptions or broad priors and recorded in each planet's \`provenance.properties\`.
+Population mode uses `planet_config_builder.py`; its generated configuration contract is defined in `modules/1_worlds/schemas/generated_planet_config.schema.json`. It does not read or copy `earth_prime.json` or any other scenario file. Stellar and orbital fields come from the generated system. Spin, albedo, atmosphere parameters and other unsolved fields are drawn from explicit assumptions or broad priors and recorded in each planet's `provenance.properties`.
 
-Module 0A's \`cosmic_abundance\` field is a normalized catalog reference, not a calibrated stellar abundance table or a protoplanetary condensation model. The current builder uses it only to construct a relative elemental/volatile inventory proxy, modulated by metallicity and an irradiation/snow-line retention proxy. This is explicitly labelled as an assumption in the output. It must not be interpreted as measured bulk composition, stoichiometric condensation chemistry or a chemically self-consistent atmosphere. A future chemistry/condensation model must replace this proxy before scientific composition claims are made.
+Module 0A's `cosmic_abundance` field is a normalized catalog reference, not a calibrated stellar abundance table or a protoplanetary condensation model. The current builder uses it only to construct a relative elemental/volatile inventory proxy, modulated by metallicity and an irradiation/snow-line retention proxy. This is explicitly labelled as an assumption in the output. It must not be interpreted as measured bulk composition, stoichiometric condensation chemistry or a chemically self-consistent atmosphere. A future chemistry/condensation model must replace this proxy before scientific composition claims are made.
 
-The six files under \`fixtures/scenarios/six_worlds/\` remain explicit named scenarios and regression fixtures. They are not population templates. Run them directly as scenario configs; do not pass them to population generation.
+The six files under `fixtures/scenarios/six_worlds/` remain explicit named scenarios and regression fixtures. They are not population templates. Run them directly as scenario configs; do not pass them to population generation.
 
 ## Module adapter contract
 
-A later module is exposed to the orchestrator through a callable configured in \`module_executors\`. The callable signature is:
+A later module is exposed to the orchestrator through a callable configured in `module_executors`. The callable signature is:
 
-\`\`\`python
+```python
 def run(context: dict) -> dict:
     ...
-\`\`\`
+```
 
 The shared context contains:
 
-- \`settings\`: validated top-level settings;
-- \`config_path\`, \`repository_root\`, \`output_root\`;
-- \`module0\`: immutable Module 0 snapshot;
-- \`module0_data_dir\`;
-- \`root_seed\`;
-- \`module_results\`: results from all earlier executed modules.
+- `settings`: validated top-level settings;
+- `config_path`, `repository_root`, `output_root`;
+- `module0`: immutable Module 0 snapshot;
+- `module0_data_dir`;
+- `root_seed`;
+- `module_results`: results from all earlier executed modules.
 
-Each adapter must declare and document its input contract, output schema/version, required upstream modules, deterministic seed derivation, output location, validation function and provenance fields. It must not mutate Module 0 snapshots or overwrite upstream artifacts. Module outputs should be stored under \`outputs/<run>/<module-id>/\`, with stable IDs and machine-readable manifests. The adapter result returned to the orchestrator must be JSON serializable.
+Each adapter must declare and document its input contract, output schema/version, required upstream modules, deterministic seed derivation, output location, validation function and provenance fields. It must not mutate Module 0 snapshots or overwrite upstream artifacts. Module outputs should be stored under `outputs/<run>/<module-id>/`, with stable IDs and machine-readable manifests. The adapter result returned to the orchestrator must be JSON serializable.
 
 A module's adapter should validate its upstream inputs before computation and validate its own output before returning. Missing required dependencies, invalid schema versions, failed checksums or unsupported data versions must stop the pipeline.
 
 ## Output layout
 
-\`\`\`text
+```text
 outputs/
   module1/
     generation_manifest.json
@@ -102,9 +102,9 @@ outputs/
         planetary_evolution.json
         ...
   pipeline_manifest.json
-\`\`\`
+```
 
-Each planet directory contains the existing Module 1 world bundle plus \`planetary_evolution.json\`, which contains the reduced-order thermal states, sampled impact events and candidate geological boundaries. In this sidecar, serialized \`age_myr\` values are lookback ages in Myr before present: larger values are older, and time-series/event collections are ordered oldest-to-youngest (descending). The thermal solver integrates forward from formation internally; its elapsed coordinate is preserved as \`elapsed_myr_since_formation\`, while \`age_myr\` is converted at serialization using \`planet_age_myr - elapsed_myr_since_formation\`. The root \`planet_age_myr\` is the planet's total modeled age, not an event timestamp. The system file records the stellar/disk/planet population and formation-screen events. The top-level manifest records the master seed, settings hash, Module 0 schema versions and executed modules.
+Each planet directory contains the existing Module 1 world bundle plus `planetary_evolution.json`, which contains the reduced-order thermal states, sampled impact events and candidate geological boundaries. In this sidecar, serialized `age_myr` values are lookback ages in Myr before present: larger values are older, and time-series/event collections are ordered oldest-to-youngest (descending). The thermal solver integrates forward from formation internally; its elapsed coordinate is preserved as `elapsed_myr_since_formation`, while `age_myr` is converted at serialization using `planet_age_myr - elapsed_myr_since_formation`. The root `planet_age_myr` is the planet's total modeled age, not an event timestamp. The system file records the stellar/disk/planet population and formation-screen events. The top-level manifest records the master seed, settings hash, Module 0 schema versions and executed modules.
 
 ## Reproducibility
 
@@ -120,4 +120,4 @@ The existing world generator still builds its present-day spatial environment an
 
 ## Failure behavior
 
-The orchestrator fails closed for invalid JSON, missing Module 0 data, non-live registry snapshots, invalid system/planet settings, missing module adapters, adapter exceptions, non-JSON results and invalid module outputs. Population generation also rejects the legacy fixed planet-count bounds and any \`world_template\` setting. A failed stage must not be reported as a completed pipeline. The final pipeline manifest is written only after all selected modules return successfully.
+The orchestrator fails closed for invalid JSON, missing Module 0 data, non-live registry snapshots, invalid system/planet settings, missing module adapters, adapter exceptions, non-JSON results and invalid module outputs. Population generation also rejects the legacy fixed planet-count bounds and any `world_template` setting. A failed stage must not be reported as a completed pipeline. The final pipeline manifest is written only after all selected modules return successfully.
