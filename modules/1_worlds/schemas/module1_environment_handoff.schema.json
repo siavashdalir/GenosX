@@ -295,7 +295,8 @@
         "artifact",
         "artifact_role",
         "schema_version",
-        "final_iteration_landscape_assessment"
+        "final_iteration_landscape_assessment",
+        "spatial_artifacts"
       ],
       "properties": {
         "artifact": {
@@ -309,6 +310,27 @@
         },
         "final_iteration_landscape_assessment": {
           "type": "object"
+        },
+        "spatial_artifacts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "artifact",
+              "role"
+            ],
+            "properties": {
+              "artifact": {
+                "type": "string",
+                "minLength": 1
+              },
+              "role": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
         }
       }
     }
