@@ -32,8 +32,8 @@ This file is the human-readable index. Numeric priors belong in Module 0's versi
 
 
 ## Gravity and hydrostatic atmospheric structure
-- NIST, 2022 CODATA recommended values of the fundamental physical constants: Newtonian constant of gravitation (G = 6.67430(15) × 10^{-11} mathrm{m^3,kg^{-1},s^{-2}}): https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=958143
-- Penn State, METEO 300, The Atmosphere's Pressure Structure: Hydrostatic Equilibrium. Derives (dp/dz=-\rho g), the ideal-gas barometric law and scale height: https://courses.ems.psu.edu/meteo300/node/7
+- NIST, 2022 CODATA recommended values of the fundamental physical constants: Newtonian constant of gravitation G = 6.67430(15) × 10^-11 m^3 kg^-1 s^-2: https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=958143
+- Penn State, METEO 300, The Atmosphere's Pressure Structure: Hydrostatic Equilibrium. Derives dp/dz = -rho*g, the ideal-gas barometric law and scale height: https://courses.ems.psu.edu/meteo300/node/7
 - NASA Technical Reports Server, Planets and Their Satellites (1965), section on hydrostatic atmospheric pressure and scale height: https://ntrs.nasa.gov/api/citations/19650024643/downloads/19650024643.pdf
 
 The Module 1 gravity proof uses these relationships only within a declared spherical/non-rotating gravity approximation and a fixed-column, isothermal, ideal-gas atmosphere. The atmospheric pressure profile is not a substitute for a radiative-convective, escape, condensation or volatile-evolution model.
