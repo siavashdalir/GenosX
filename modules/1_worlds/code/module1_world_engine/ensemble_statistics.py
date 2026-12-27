@@ -361,6 +361,10 @@ def write_ensemble_artifacts(summary: Mapping[str, Any], output_dir: str | Path)
         "zero_planet_system_ids": [r["system_id"] for r in records if r["zero_planet_system"]],
         "resolution_capped_system_ids": [r["system_id"] for r in records if r["resolution_capped"]],
         "mass_accounting_incomplete_system_ids": [r["system_id"] for r in records if not r["mass_accounting_complete"]],
+        "audit_failed_or_incomplete_system_ids": [
+            r["system_id"] for r in records if r["audit_status"] == "incomplete_or_failed"
+        ],
+        "audit_not_run_system_ids": [r["system_id"] for r in records if r["audit_status"] == "not_run"],
     }
     diagnostics_path = root / "ensemble_diagnostics.json"
     diagnostics_path.write_text(json.dumps(diagnostics, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
@@ -436,7 +440,7 @@ def run_ensemble_experiment(
         for row in summary["system_records"]
     ]
     manifest_path = Path(output_dir) / "ensemble_manifest.json"
-    manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True, allow_nan=False) + "\\n", encoding="utf-8")
+    manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
     return manifest
 
 

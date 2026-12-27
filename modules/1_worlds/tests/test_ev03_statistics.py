@@ -229,6 +229,13 @@ def test_ev03_small_end_to_end_experiment_writes_complete_manifest(tmp_path):
     assert manifest["bootstrap_seed"] == 9
     assert len(manifest["system_seeds"]) == 3
     assert (tmp_path / "ensemble_manifest.json").exists()
+    saved_manifest = json.loads((tmp_path / "ensemble_manifest.json").read_text())
+    assert saved_manifest["bootstrap_seed"] == 9
+    assert saved_manifest["formation_settings"]["limits"]["max_systems"] == 5
+    assert len(saved_manifest["system_seeds"]) == 3
+    assert set(saved_manifest["artifacts"]) == {
+        "systems.jsonl", "ensemble_summary.json", "ensemble_diagnostics.json"
+    }
     assert (tmp_path / "ensemble_summary.json").exists()
     assert (tmp_path / "ensemble_diagnostics.json").exists()
     assert len((tmp_path / "systems.jsonl").read_text().splitlines()) == 3
