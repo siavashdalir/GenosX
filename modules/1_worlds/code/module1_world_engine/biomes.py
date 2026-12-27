@@ -1,6 +1,7 @@
 """Domain subsystem extracted without changing the validated v3.0 algorithms."""
 from __future__ import annotations
 from ._shared import *
+from .geochemistry import _local_abundances
 
 def _pick_biome_seeds(grid, count:int, rng):
     xyz=grid['xyz'].reshape(-1,3); n=len(xyz); first=int(rng.integers(n)); chosen=[first]

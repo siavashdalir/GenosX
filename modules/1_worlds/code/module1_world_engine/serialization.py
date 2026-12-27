@@ -1,6 +1,7 @@
 """Domain subsystem extracted without changing the validated v3.0 algorithms."""
 from __future__ import annotations
 from ._shared import *
+from .geology import _period_tables
 
 def _serialize_bundle(out: Path, cfg, physics, grid, climate, hydro, biomes, surface_map, adjacency, plates, timescale, pockets, pocket_history, budget, provenance, seeds, assumptions, viability, nudges_applied=None):
     out.mkdir(parents=True,exist_ok=True)
