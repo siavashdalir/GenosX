@@ -1,13 +1,16 @@
 contract: upstream artifact handoff
-contract_version: 1.0
-M1 output bundle: world_state.json + biomes_summary.csv + biome_adjacency.csv + unique_pockets.csv + world_geography_grid.npz + grid_manifest.json.
+contract_version: 1.1
+M1 output bundle: world_state.json + world_character.json + biomes_summary.csv + biome_adjacency.csv + unique_pockets.csv + world_geography_grid.npz + grid_manifest.json.
 M1-to-M2 static contract: modules/1_worlds/schemas/module1_to_module2_input.schema.json; emitted as module1_to_module2_input.json.
 M1-to-M3A environment contract: modules/1_worlds/schemas/module1_to_module3a_environment.schema.json; emitted as module1_environment_handoff.json.
-M1 history archive: planetary_evolution.json is the complete research/archive record and is not the default downstream payload.
-M1 environment handoff: module1_environment_handoff.json is the compact abiotic environmental-history input for Module 3A.
+M1 history archive: planetary_evolution.json is the detailed research/archive record; it is not a substitute for validated time-dependent environmental fields.
+M1 environment handoff: module1_environment_handoff.json carries abiotic environmental epochs, current-state world-character evidence, profile provenance and optional downstream biosphere design intent.
 Life boundary: Module 1 must set life_presence=NOT_ASSERTED. Environmental eligibility is not evidence of abiogenesis, organisms, ecosystems or evolution; Module 3A owns those outcomes.
+World-character boundary: scenic and dangerous region labels are derived from current-state spatial/environmental evidence only. They are not copied into previous eons or epochs.
+Earth-familiar biosphere intent: Module 1 may pass a preference brief for familiar ecological roles (including lion-like terrestrial predators and orca-like marine megafauna) plus novel lineages. Module 3A must generate organisms only when compatible with the received environment; no Earth species are copied or asserted by Module 1.
 M2 output bundle: world_realm_pair.json + biome_chemistries.csv + unique_solvent_registry.csv.
 Join key: world_id; biome-level joins additionally use biome_id.
 M3A input contract: Module 1 and Module 2 paths are supplied separately and joined read-only by world_id. The Module 1 environment handoff is not a substitute for Module 2 chemistry outputs.
 M3A output contract: see archive/v0/integrations/contracts/module3a_output_schema.json; this contract is consumed by the Module 3B discovery/context stage.
 validation_policy: fail closed on missing required fields, mismatched IDs, invalid numbers, missing hashes, unsafe paths or cross-world rows; never silently join data from different worlds.
+historical_worlds: Optional reference/test data only; not required by production generation or EV-02.
