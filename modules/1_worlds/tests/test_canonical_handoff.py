@@ -216,3 +216,44 @@ def test_canonical_map_matches_versioned_six_world_schema():
     incomplete.pop("nyx_sterile")
     with pytest.raises(jsonschema.ValidationError):
         jsonschema.validate(incomplete, schema)
+
+
+
+def test_system_runner_canonical_mode_requires_explicit_complete_map_before_generation(tmp_path, monkeypatch):
+    called = []
+    monkeypatch.setattr(
+        system_runner, "generate_system_population",
+        lambda **kwargs: called.append(True),
+    )
+    with pytest.raises(ValueError, match="canonical_mode requires an explicit canonical_system_map"):
+        system_runner.generate_systems(
+            {"seed": 1, "systems": 6, "canonical_mode": True, "formation": {}},
+            tmp_path, module0_data_dir=tmp_path, snapshot=_snapshot(),
+        )
+    with pytest.raises(ValueError, match="exactly the six canonical world IDs"):
+        system_runner.generate_systems(
+            {"seed": 1, "systems": 6, "canonical_mode": True,
+             "canonical_system_map": {}, "formation": {}},
+            tmp_path, module0_data_dir=tmp_path, snapshot=_snapshot(),
+        )
+    assert called == []
+
+
+def test_system_runner_rejects_empty_mapping_and_non_integer_counts_before_generation(tmp_path, monkeypatch):
+    called = []
+    monkeypatch.setattr(
+        system_runner, "generate_system_population",
+        lambda **kwargs: called.append(True),
+    )
+    with pytest.raises(ValueError, match="exactly the six canonical world IDs"):
+        system_runner.generate_systems(
+            {"seed": 1, "systems": 1, "canonical_system_map": {}, "formation": {}},
+            tmp_path, module0_data_dir=tmp_path, snapshot=_snapshot(),
+        )
+    for invalid_count in (True, 1.5, 0, -1, "2"):
+        with pytest.raises(ValueError, match="settings.systems must be a positive integer"):
+            system_runner.generate_systems(
+                {"seed": 1, "systems": invalid_count, "formation": {}},
+                tmp_path, module0_data_dir=tmp_path, snapshot=_snapshot(),
+            )
+    assert called == []
