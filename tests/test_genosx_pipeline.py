@@ -83,3 +83,16 @@ def test_population_preview_rejects_invalid_counts_before_generator(tmp_path, mo
         else:
             raise AssertionError(f"invalid preview count accepted: {count!r}")
     assert calls == []
+
+
+
+def test_default_generation_profile_is_independent_and_declares_world_biases():
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    config = json.loads((root / "fixtures" / "generation" / "default.json").read_text())
+    assert config["canonical_mode"] is False
+    assert "canonical_system_map" not in config
+    assert config["world_generation_biases"]["earth_analogue"]["enabled"] is True
+    assert config["world_generation_biases"]["earth_analogue"]["required"] is True
+    assert config["world_generation_biases"]["final_iteration_landscapes"]["scope"] == "latest_generated_world_state_only"
