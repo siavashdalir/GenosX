@@ -55,6 +55,7 @@ def calculate_system_requirements(
     if impact_context_systems_per_world < 0:
         raise ValueError("impact context count cannot be negative")
     minimum_total_systems = n if minimum_total_systems is None else int(minimum_total_systems)
+    minimum_total_systems = n if minimum_total_systems is None else int(minimum_total_systems)
     if minimum_total_systems < n or maximum_total_systems < minimum_total_systems:
         raise ValueError("total-system bounds must include canonical systems")
 
