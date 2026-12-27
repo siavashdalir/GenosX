@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 import sqlite3
+from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -58,7 +59,7 @@ class SQLiteScientificDependencyGraph:
         return db
 
     def _initialize(self):
-        with self._connect() as db:
+        with closing(self._connect()) as db, db:
             db.execute("PRAGMA journal_mode=WAL")
             db.execute("""CREATE TABLE IF NOT EXISTS sddg_metadata (
                 key TEXT PRIMARY KEY, value TEXT NOT NULL
@@ -128,7 +129,7 @@ class SQLiteScientificDependencyGraph:
             raise GraphError(f"Invalid node identity or type: {node_id!r}, {node_type!r}")
         metadata_json = _canonical(metadata or {})
         created_at = datetime.now(timezone.utc).isoformat()
-        with self._connect() as db:
+        with closing(self._connect()) as db, db:
             row = db.execute("SELECT * FROM sddg_nodes WHERE node_id=?", (node_id,)).fetchone()
             if row is not None:
                 current = self._node_record(row)
@@ -172,7 +173,7 @@ class SQLiteScientificDependencyGraph:
         }
         edge_id = hashlib.sha256(_canonical(identity).encode()).hexdigest()
         created_at = datetime.now(timezone.utc).isoformat()
-        with self._connect() as db:
+        with closing(self._connect()) as db, db:
             for node_id in (source_node_id, target_node_id):
                 if db.execute("SELECT 1 FROM sddg_nodes WHERE node_id=?", (node_id,)).fetchone() is None:
                     raise MissingGraphNodeError(f"Cannot create edge; node is missing: {node_id}")
@@ -188,7 +189,7 @@ class SQLiteScientificDependencyGraph:
             return self._edge_record(row)
 
     def get_node(self, node_id: str):
-        with self._connect() as db:
+        with closing(self._connect()) as db, db:
             row = db.execute("SELECT * FROM sddg_nodes WHERE node_id=?", (node_id,)).fetchone()
         if row is None:
             raise MissingGraphNodeError(node_id)
@@ -204,7 +205,7 @@ class SQLiteScientificDependencyGraph:
             "(source_node_id=? OR target_node_id=?)"
         )
         args = (node_id,) if direction != "both" else (node_id, node_id)
-        with self._connect() as db:
+        with closing(self._connect()) as db, db:
             rows = db.execute(
                 f"SELECT * FROM sddg_edges WHERE {clause} ORDER BY edge_id", args
             ).fetchall()
@@ -254,7 +255,7 @@ class SQLiteScientificDependencyGraph:
             clauses.append("entity_id=?")
             args.append(entity_id)
         where = " WHERE " + " AND ".join(clauses) if clauses else ""
-        with self._connect() as db:
+        with closing(self._connect()) as db, db:
             rows = db.execute(
                 "SELECT * FROM sddg_nodes" + where + " ORDER BY node_id", args
             ).fetchall()
@@ -262,7 +263,7 @@ class SQLiteScientificDependencyGraph:
 
     def strongly_connected_components(self):
         """Return multi-node cycles and self-loops; feedback groups remain explicit."""
-        with self._connect() as db:
+        with closing(self._connect()) as db, db:
             nodes = [row["node_id"] for row in db.execute("SELECT node_id FROM sddg_nodes")]
             edges = db.execute("SELECT source_node_id,target_node_id FROM sddg_edges").fetchall()
         adjacency = {node: [] for node in nodes}
