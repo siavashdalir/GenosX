@@ -382,3 +382,30 @@ def test_ev03_rejects_requested_count_above_configured_limit(monkeypatch, tmp_pa
             count=6, root_seed=17, formation_settings={"limits": {"max_systems": 5}},
             output_dir=tmp_path,
         )
+
+
+def test_ev03_rejects_generator_return_count_mismatch(monkeypatch, tmp_path):
+    from module1_world_engine import system_generation, ensemble_statistics
+    monkeypatch.setattr(system_generation, "generate_system_population", lambda **kwargs: [])
+    with pytest.raises(RuntimeError, match="returned 0 systems for 3 requested"):
+        ensemble_statistics.run_ensemble_experiment(
+            count=3, root_seed=18, formation_settings={"limits": {"max_systems": 5}},
+            output_dir=tmp_path,
+        )
+    assert not (tmp_path / "ensemble_manifest.json").exists()
+
+
+def test_ev03_rejects_invalid_bootstrap_replicates_before_generation(monkeypatch, tmp_path):
+    from module1_world_engine import system_generation, ensemble_statistics
+    called = False
+    def forbidden(**kwargs):
+        nonlocal called
+        called = True
+        raise AssertionError("generator must not run")
+    monkeypatch.setattr(system_generation, "generate_system_population", forbidden)
+    with pytest.raises(ValueError, match="bootstrap_replicates"):
+        ensemble_statistics.run_ensemble_experiment(
+            count=3, root_seed=18, formation_settings={"limits": {"max_systems": 5}},
+            output_dir=tmp_path, bootstrap_replicates=0,
+        )
+    assert called is False
