@@ -199,13 +199,57 @@ def _normalise_systems(systems: Iterable[Any]) -> list[dict[str, Any]]:
     return rows
 
 
+def _stratified_system_summary(
+    rows: list[dict[str, Any]], predictor: str, *, groups: int = 4
+) -> list[dict[str, Any]]:
+    """Create deterministic rank-based quantile strata without dropping ties."""
+    ordered = sorted(rows, key=lambda row: (float(row[predictor]), row["system_id"]))
+    group_count = min(max(1, int(groups)), len(ordered))
+    output = []
+    for index in range(group_count):
+        start = index * len(ordered) // group_count
+        end = (index + 1) * len(ordered) // group_count
+        subset = ordered[start:end]
+        values = [float(row[predictor]) for row in subset]
+        output.append({
+            "stratum": f"q{index + 1}",
+            "sample_count": len(subset),
+            "predictor_min": min(values),
+            "predictor_max": max(values),
+            "mean_planets_per_system": statistics.fmean(row["planet_count"] for row in subset),
+            "zero_planet_fraction": sum(row["zero_planet_system"] for row in subset) / len(subset),
+            "mean_total_planet_mass_earth": statistics.fmean(row["total_planet_mass_earth"] for row in subset),
+            "system_ids": [row["system_id"] for row in subset],
+        })
+    return output
+
+
 def summarize_ensemble(
     systems: Iterable[Any], *, root_seed: int, configuration_sha256: str,
     bootstrap_seed: int | None = None, bootstrap_replicates: int = 500,
     histogram_bins: int = 16,
+    audit_results: Iterable[Mapping[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Build deterministic EV-03 descriptive statistics from generated systems."""
     rows = _normalise_systems(systems)
+    n = len(rows)
+    audits = list(audit_results or [])
+    audit_by_id = {}
+    for audit in audits:
+        system_id = str(audit.get("system_id", ""))
+        if not system_id or system_id in audit_by_id:
+            raise ValueError(f"audit system_id is missing or duplicated: {system_id!r}")
+        audit_by_id[system_id] = dict(audit)
+    unknown_audits = sorted(set(audit_by_id) - {row["system_id"] for row in rows})
+    if unknown_audits:
+        raise ValueError(f"audit results reference unknown systems: {unknown_audits}")
+    for row in rows:
+        audit = audit_by_id.get(row["system_id"])
+        row["audit_status"] = (
+            "not_run" if audit is None else
+            ("passed" if audit.get("embryo_mass_ledger_complete") else "incomplete_or_failed")
+        )
+        row["audit_error"] = None if audit is None else audit.get("error")
     n = len(rows)
     planet_rows = [planet for system in rows for planet in system["planets"]]
     zero_count = sum(system["zero_planet_system"] for system in rows)
@@ -266,7 +310,20 @@ def summarize_ensemble(
             "mutual_hill_spacing": _distribution(hill_spacings, bins=histogram_bins),
         },
         "system_level_correlations_pearson": correlations,
+        "stratified_system_summaries": {
+            predictor: _stratified_system_summary(rows, predictor)
+            for predictor in predictors
+        },
+        "audit_results": audits,
         "quality": {
+            "audited_system_count": len(audit_by_id),
+            "audit_failure_or_incomplete_count": sum(
+                row["audit_status"] == "incomplete_or_failed" for row in rows
+            ),
+            "audit_not_run_count": sum(row["audit_status"] == "not_run" for row in rows),
+            "excluded_system_count": 0,
+            "statistics_population": "all_generated_systems_including_audit_failures",
+            "statistics_are_not_conditioned_on_audit_success": True,
             "systems_with_zero_planets_in_denominator": True,
             "planet_weighted_and_system_weighted_statistics_separated": True,
             "resolution_capped_system_count": sum(r["resolution_capped"] for r in rows),
@@ -336,15 +393,29 @@ def write_ensemble_artifacts(summary: Mapping[str, Any], output_dir: str | Path)
 def run_ensemble_experiment(
     *, count: int, root_seed: int, formation_settings: dict[str, Any],
     output_dir: str | Path, bootstrap_replicates: int = 500,
+    bootstrap_seed: int | None = None,
 ) -> dict[str, Any]:
     """Run the EV-03 generator and summarize it; callers choose the ensemble size."""
     from .system_generation import generate_system_population
     from .ensemble_audit import audit_system
 
     systems = generate_system_population(count=count, root_seed=root_seed, settings=formation_settings)
-    audits = [audit_system(system) for system in systems]
+    audits = []
+    for system in systems:
+        try:
+            audit = audit_system(system)
+            audit["status"] = "passed" if audit["embryo_mass_ledger_complete"] else "incomplete"
+        except Exception as exc:
+            audit = {
+                "system_id": system.system_id,
+                "status": "failed",
+                "embryo_mass_ledger_complete": False,
+                "error_type": type(exc).__name__,
+                "error": str(exc),
+            }
+        audits.append(audit)
     if any(not audit["embryo_mass_ledger_complete"] for audit in audits):
-        status = "completed_with_resolution_warnings"
+        status = "completed_with_audit_warnings"
     else:
         status = "completed"
     config_hash = hashlib.sha256(
@@ -352,8 +423,40 @@ def run_ensemble_experiment(
     ).hexdigest()
     summary = summarize_ensemble(
         systems, root_seed=root_seed, configuration_sha256=config_hash,
-        bootstrap_replicates=bootstrap_replicates,
+        bootstrap_seed=bootstrap_seed, bootstrap_replicates=bootstrap_replicates,
+        audit_results=audits,
     )
     summary["status"] = status
-    summary["audit_results"] = audits
-    return write_ensemble_artifacts(summary, output_dir)
+    manifest = write_ensemble_artifacts(summary, output_dir)
+    manifest["formation_settings"] = formation_settings
+    manifest["bootstrap_seed"] = int(root_seed if bootstrap_seed is None else bootstrap_seed)
+    manifest["bootstrap_replicates"] = int(bootstrap_replicates)
+    manifest["system_seeds"] = [
+        {"system_id": row["system_id"], "seed": row["seed"]}
+        for row in summary["system_records"]
+    ]
+    manifest_path = Path(output_dir) / "ensemble_manifest.json"
+    manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True, allow_nan=False) + "\\n", encoding="utf-8")
+    return manifest
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--count", type=int, required=True)
+    parser.add_argument("--seed", type=int, default=12345)
+    parser.add_argument("--bootstrap-seed", type=int)
+    parser.add_argument("--bootstrap-replicates", type=int, default=500)
+    parser.add_argument("--formation-json", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    settings = json.loads(args.formation_json.read_text(encoding="utf-8"))
+    manifest = run_ensemble_experiment(
+        count=args.count, root_seed=args.seed, formation_settings=settings,
+        output_dir=args.output, bootstrap_seed=args.bootstrap_seed,
+        bootstrap_replicates=args.bootstrap_replicates,
+    )
+    print(json.dumps(manifest, indent=2, allow_nan=False))
+
+
+if __name__ == "__main__":
+    main()

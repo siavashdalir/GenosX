@@ -163,3 +163,72 @@ def test_sky_catalogue_has_reproducible_positions_photometry_and_namespaced_ids(
             "apparent_magnitude_v_proxy", "absolute_magnitude_v_proxy",
             "color_index_bv_proxy", "effective_temperature_K_proxy",
         ))
+
+
+
+def test_ev03_reports_strata_audit_failures_and_keeps_all_systems_in_denominators():
+    rows = sample_systems()
+    audits = [
+        {"system_id": "s1", "embryo_mass_ledger_complete": True, "status": "passed"},
+        {"system_id": "s2", "embryo_mass_ledger_complete": False, "status": "incomplete"},
+        {"system_id": "s3", "embryo_mass_ledger_complete": True, "status": "passed"},
+    ]
+    result = summarize_ensemble(
+        rows, root_seed=8, configuration_sha256="cfg",
+        bootstrap_replicates=20, audit_results=audits,
+    )
+    assert result["system_count"] == 3
+    assert result["quality"]["audited_system_count"] == 3
+    assert result["quality"]["audit_failure_or_incomplete_count"] == 1
+    assert result["quality"]["excluded_system_count"] == 0
+    assert result["quality"]["statistics_are_not_conditioned_on_audit_success"] is True
+    for predictor in ("star_mass_solar", "metallicity_dex", "disk_mass_solar", "disk_lifetime_myr"):
+        groups = result["stratified_system_summaries"][predictor]
+        assert sum(group["sample_count"] for group in groups) == 3
+
+
+def test_ev03_rejects_audit_records_for_unknown_or_duplicate_systems():
+    with pytest.raises(ValueError, match="unknown systems"):
+        summarize_ensemble(
+            sample_systems(), root_seed=1, configuration_sha256="cfg",
+            audit_results=[{"system_id": "missing", "embryo_mass_ledger_complete": False}],
+        )
+    duplicate = [
+        {"system_id": "s1", "embryo_mass_ledger_complete": True},
+        {"system_id": "s1", "embryo_mass_ledger_complete": False},
+    ]
+    with pytest.raises(ValueError, match="duplicated"):
+        summarize_ensemble(
+            sample_systems(), root_seed=1, configuration_sha256="cfg",
+            audit_results=duplicate,
+        )
+
+
+def test_ev03_small_end_to_end_experiment_writes_complete_manifest(tmp_path):
+    from module1_world_engine.ensemble_statistics import run_ensemble_experiment
+
+    manifest = run_ensemble_experiment(
+        count=3, root_seed=222, formation_settings={
+            "limits": {"max_systems": 5},
+            "star": {"mass_solar_min": 0.9, "mass_solar_max": 1.1},
+            "disk": {
+                "mass_ratio_min": 0.03, "mass_ratio_max": 0.03,
+                "dust_to_gas_ratio": 0.01,
+                "characteristic_radius_median_au": 50.0,
+                "characteristic_radius_log_sigma": 0.0,
+                "characteristic_radius_min_au": 50.0,
+                "characteristic_radius_max_au": 50.0,
+                "lifetime_median_myr": 3.0, "lifetime_log_sigma": 0.0,
+                "lifetime_min_myr": 3.0, "lifetime_max_myr": 3.0,
+            },
+            "population": {"migration_log_sigma": 0.08},
+        }, output_dir=tmp_path, bootstrap_replicates=20, bootstrap_seed=9,
+    )
+    assert manifest["milestone"] == "EV-03"
+    assert manifest["system_count"] == 3
+    assert manifest["bootstrap_seed"] == 9
+    assert len(manifest["system_seeds"]) == 3
+    assert (tmp_path / "ensemble_manifest.json").exists()
+    assert (tmp_path / "ensemble_summary.json").exists()
+    assert (tmp_path / "ensemble_diagnostics.json").exists()
+    assert len((tmp_path / "systems.jsonl").read_text().splitlines()) == 3
