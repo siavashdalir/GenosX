@@ -295,7 +295,9 @@ class SQLiteScientificDependencyGraph:
             node_id = f"artifact:{artifact_id}"
             self.add_node(
                 node_id=node_id, node_type="artifact_revision", artifact_id=artifact_id,
-                entity_id=source.get("provenance", {}).get("entity_id"),
+                owner_module=source.get("provenance", {}).get("owner"),
+                entity_id=source.get("provenance", {}).get("entity_id") or source.get("provenance", {}).get("world_id"),
+                schema_version=source.get("provenance", {}).get("output_contracts", {}).get(source.get("port"), {}).get("ref"),
                 metadata={key: source.get(key) for key in (
                     "logical_key", "revision", "content_sha256", "capability_id",
                     "capability_version", "port",
