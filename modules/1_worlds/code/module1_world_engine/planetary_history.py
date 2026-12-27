@@ -27,18 +27,71 @@ def build_planetary_history(
     radius = float(physics["radius_m"])
     gravity = float(physics["gravity_g"]) * 9.80665
     pressure = float(physics["base_surface_pressure_atm"])
-    heat = float(physics["internal_heat_index"])
+    thermal_cfg = config.get("thermal", {})
+    if not isinstance(thermal_cfg, dict):
+        raise ValueError("config.thermal must be an object")
+
+    # Keep radiogenic inventory and tidal dissipation as independent heat sources.
+    # The mass-scaled fallback is a provisional aggregate prior, not isotope-resolved
+    # heating; scenarios can override it with an evidence-backed absolute power.
+    radiogenic_power = float(
+        thermal_cfg.get("radiogenic_power_w", 6.0e13 * mass / 5.9722e24)
+    )
+    radiogenic_half_life = float(thermal_cfg.get("radiogenic_half_life_myr", 3000.0))
+    tidal_index = max(0.0, float(physics["tidal_heating_index"]))
+    tidal_power = float(thermal_cfg.get("tidal_power_w", 2.0e12 * tidal_index))
+    initial_mantle_temperature = float(thermal_cfg.get("initial_mantle_temperature_K", 2200.0))
+    initial_core_temperature = float(thermal_cfg.get("initial_core_temperature_K", 4800.0))
+    reference_surface_heat_flux = float(
+        thermal_cfg.get("reference_surface_heat_flux_w_m2", 0.08)
+    )
+    core_radius_fraction = float(thermal_cfg.get("core_radius_fraction", 0.55))
+    mantle_mass_fraction = float(thermal_cfg.get("mantle_mass_fraction", 0.67))
+    core_mantle_conductance = float(
+        thermal_cfg.get("core_mantle_conductance_w_m2_k", 1.0e-6)
+    )
+    step_myr = max(1.0, min(10.0, age_myr / 500.0 if age_myr else 1.0))
+
     thermal = evolve_thermal_history(
         mass_kg=mass, radius_m=radius, age_myr=age_myr,
-        radiogenic_power_w=6.0e13 * max(0.05, mass / 5.9722e24) * max(0.25, heat),
-        radiogenic_half_life_myr=3000.0,
-        tidal_power_w=2.0e12 * max(0.0, float(physics["tidal_heating_index"])),
-        initial_mantle_temperature_K=2200.0 + 100.0 * (min(2.0, heat) - 1.0),
-        initial_core_temperature_K=4800.0 + 300.0 * min(2.0, heat),
-        reference_surface_heat_flux_w_m2=0.08,
-        core_mantle_conductance_w_m2_k=1.0e-6,
-        step_myr=max(1.0, min(10.0, age_myr / 500.0 if age_myr else 1.0)),
+        radiogenic_power_w=radiogenic_power,
+        radiogenic_half_life_myr=radiogenic_half_life,
+        tidal_power_w=tidal_power,
+        initial_mantle_temperature_K=initial_mantle_temperature,
+        initial_core_temperature_K=initial_core_temperature,
+        reference_surface_heat_flux_w_m2=reference_surface_heat_flux,
+        core_radius_fraction=core_radius_fraction,
+        mantle_mass_fraction=mantle_mass_fraction,
+        core_mantle_conductance_w_m2_k=core_mantle_conductance,
+        step_myr=step_myr,
     )
+    thermal_model_inputs = {
+        "radiogenic_power_w": radiogenic_power,
+        "radiogenic_power_source": (
+            "config.thermal.radiogenic_power_w"
+            if "radiogenic_power_w" in thermal_cfg
+            else "provisional_mass_scaled_aggregate_prior"
+        ),
+        "radiogenic_half_life_myr": radiogenic_half_life,
+        "radiogenic_decay_source": (
+            "config.thermal.radiogenic_half_life_myr"
+            if "radiogenic_half_life_myr" in thermal_cfg
+            else "provisional_single_exponential_3000_myr"
+        ),
+        "tidal_power_w": tidal_power,
+        "tidal_power_source": (
+            "config.thermal.tidal_power_w"
+            if "tidal_power_w" in thermal_cfg
+            else "moon_derived_constant_power_proxy"
+        ),
+        "initial_mantle_temperature_K": initial_mantle_temperature,
+        "initial_core_temperature_K": initial_core_temperature,
+        "reference_surface_heat_flux_w_m2": reference_surface_heat_flux,
+        "core_radius_fraction": core_radius_fraction,
+        "mantle_mass_fraction": mantle_mass_fraction,
+        "core_mantle_conductance_w_m2_k": core_mantle_conductance,
+        "step_myr": step_myr,
+    }
     priors = getattr(snapshot.s0b, "planetary_priors", {})
     impacts = sample_impact_events(
         priors=priors, seed=seed, planet_age_myr=age_myr,
@@ -89,6 +142,7 @@ def build_planetary_history(
         },
         "model": "reduced_order_thermal_and_impact_chronology",
         "planet_age_myr": age_myr,
+        "thermal_model_inputs": thermal_model_inputs,
         "environment_field_quality": {
             "mantle_temperature_K": "modeled_reduced_order_thermal_state",
             "surface_temperature_K": "constant_present_day_equilibrium_proxy_not_time_evolved",
