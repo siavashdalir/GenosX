@@ -48,21 +48,32 @@ def generate_systems(
     for system in systems:
         system_dir = out / system.system_id
         system_dir.mkdir(parents=True, exist_ok=True)
-        audit = audit_system(system)
+        try:
+            audit = audit_system(system)
+            audit["status"] = "passed" if audit["embryo_mass_ledger_complete"] else "incomplete"
+        except Exception as exc:
+            audit = {
+                "system_id": system.system_id,
+                "status": "failed",
+                "embryo_mass_ledger_complete": False,
+                "resolution_cap_reported": False,
+                "error_type": type(exc).__name__,
+                "error": str(exc),
+            }
         planet_results: list[dict[str, Any]] = []
         if not audit["embryo_mass_ledger_complete"]:
             system_status = "failed_formation_audit"
         else:
             for planet in system.planets:
-                cfg = build_planet_config(
-                    planet=planet,
-                    system=system,
-                    root_seed=root_seed,
-                    server_id=str(settings.get("server_id", "genosx")),
-                    snapshot=snapshot,
-                )
                 planet_dir = system_dir / planet.planet_id
                 try:
+                    cfg = build_planet_config(
+                        planet=planet,
+                        system=system,
+                        root_seed=root_seed,
+                        server_id=str(settings.get("server_id", "genosx")),
+                        snapshot=snapshot,
+                    )
                     result = generate_world(
                         cfg, planet_dir, snapshot=snapshot,
                         module0_data_dir=module0_data_dir,
