@@ -252,6 +252,6 @@ def build_downstream_environment_handoff(
     path = Path(output_path)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(result, indent=2, allow_nan=False) + "\\n", encoding="utf-8")
+    tmp.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     tmp.replace(path)
     return result
