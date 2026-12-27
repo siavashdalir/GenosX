@@ -70,7 +70,17 @@
         ]
       },
       "max_target_attempts": 128,
-      "target_system_index": 0
+      "target_system_index": 0,
+      "environment_limits": {
+        "surface_water_coverage_fraction": [
+          0.45,
+          0.85
+        ],
+        "global_surface_mean_temperature_K": [
+          250,
+          315
+        ]
+      }
     },
     "final_iteration_landscapes": {
       "enabled": true,
