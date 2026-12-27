@@ -1,0 +1,93 @@
+from __future__ import annotations
+
+from types import SimpleNamespace
+
+from module1_world_engine.world_biases import (
+    assess_final_iteration_landscapes,
+    select_earth_analogue,
+)
+
+
+def _system(system_id, *, star_mass=1.0, luminosity=1.0, planets=()):
+    return SimpleNamespace(
+        system_id=system_id,
+        star={"mass_solar": star_mass, "luminosity_solar": luminosity},
+        planets=planets,
+    )
+
+
+def _planet(planet_id, *, mass=1.0, radius=1.0, orbit=1.0, pressure=1.0):
+    return SimpleNamespace(
+        planet_id=planet_id, mass_earth=mass, radius_earth=radius,
+        orbital_au=orbit, atm_pressure_atm=pressure,
+    )
+
+
+def test_earth_analogue_selection_is_physical_deterministic_and_does_not_relabel():
+    systems = [
+        _system("outer", planets=[_planet("too_large", mass=4.0, radius=1.6)]),
+        _system("solar_like", planets=[_planet("earth_candidate")]),
+    ]
+    policy = {"enabled": True, "required": True}
+    first = select_earth_analogue(systems, policy)
+    second = select_earth_analogue(systems, policy)
+
+    assert first == second
+    assert first["status"] == "selected"
+    assert first["candidate_count"] == 1
+    assert first["selected"]["system_id"] == "solar_like"
+    assert first["selected"]["planet_id"] == "earth_candidate"
+    assert first["selected"]["score"] == 1.0
+    assert first["selected"]["criteria"]["incident_flux_earth"] == 1.0
+
+
+def test_required_earth_analogue_reports_unmet_instead_of_fabricating_candidate():
+    result = select_earth_analogue(
+        [_system("wrong_star", star_mass=0.5, planets=[_planet("p")])],
+        {"enabled": True, "required": True},
+    )
+    assert result["status"] == "unmet"
+    assert result["selected"] is None
+    assert result["candidate_count"] == 0
+
+
+def test_latest_iteration_landscape_assessment_ignores_prior_epochs_and_overlays():
+    biomes = [
+        {
+            "biome_id": "coast", "vertical_layer": "SURFACE",
+            "relief_archetype": "LOWLAND_COAST", "solvent_id": "H2O",
+            "cloud_condensation_index": 0.8, "geothermal_flux": 0.1,
+            "radiation_flux": 0.2, "wind_shear": 0.1,
+            "temp_mean_K": 290.0, "solvent_depth_ratio": 0.4,
+        },
+        {
+            "biome_id": "trench", "vertical_layer": "SURFACE",
+            "relief_archetype": "DEEP_TRENCH_BASIN", "solvent_id": "H2O",
+            "cloud_condensation_index": 0.1, "geothermal_flux": 1.0,
+            "radiation_flux": 1.0, "wind_shear": 0.9,
+            "temp_mean_K": 370.0, "solvent_depth_ratio": 1.0,
+        },
+        {
+            "biome_id": "subsurface", "vertical_layer": "SUBSURFACE",
+            "relief_archetype": "DEEP_TRENCH_BASIN", "solvent_id": "H2O",
+            "cloud_condensation_index": 0.0, "geothermal_flux": 1.0,
+            "radiation_flux": 0.0, "wind_shear": 0.0,
+            "temp_mean_K": 300.0, "solvent_depth_ratio": 1.0,
+        },
+    ]
+    result = assess_final_iteration_landscapes(biomes, "VIABLE_LIFE")
+
+    assert result["status"] == "passed"
+    assert result["both_landscape_types_present"] is True
+    assert [x["biome_id"] for x in result["beautiful_places"]] == ["coast"]
+    assert "trench" in [x["biome_id"] for x in result["terrifying_places"]]
+    assert "subsurface" not in [x["biome_id"] for x in result["terrifying_places"]]
+    assert result["scope"] == "latest_generated_world_state_only"
+    assert result["applies_to_previous_eons"] is False
+
+
+def test_sterile_world_does_not_claim_life_or_require_life_enabled_landscape_balance():
+    result = assess_final_iteration_landscapes([], "STERILE_WORLD")
+    assert result["environmentally_eligible_world"] is False
+    assert result["status"] == "passed"
+    assert result["both_landscape_types_present"] is False
