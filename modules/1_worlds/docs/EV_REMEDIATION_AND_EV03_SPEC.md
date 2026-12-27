@@ -21,7 +21,7 @@ Not allowed in this work:
 - claim observational calibration without EV-04/EV-05 data and bias treatment;
 - merge into `main` or the active v3.1.0 release without separate authorization.
 
-The six canonical worlds are historical Module 0/v0 reference inputs and named scenarios. Their historical provenance is not a failed Module 1 regeneration. They remain available for explicit standalone scenario regression; they are not silently converted into a procedural system population.
+The six historical Module 0/v0 worlds are optional reference datasets. Their existence is not a failed Module 1 regeneration, and they are not production targets, canonical identities or required scenarios. Their data may be used explicitly in isolated tests and scientific comparisons; ordinary generation never imports or reconstructs them.
 
 ## 2. Finding register and acceptance criteria
 
