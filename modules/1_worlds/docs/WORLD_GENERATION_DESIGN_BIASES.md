@@ -1,0 +1,138 @@
+# World-generation design biases and downstream ecological requirements
+
+**Status:** adopted design requirements; implementation is partial and must be validated by CI and controlled generation experiments.
+
+## 1. Purpose
+
+GenosX should generate diverse, independently formed planetary worlds. The design requirements below shape the experience of generated worlds without replacing physical formation rules or making the six historical reference worlds production dependencies.
+
+Two controlled biases are required:
+
+1. At least one generated world should be strongly Earth-like in its broad physical and environmental familiarity.
+2. Every environmentally eligible world intended for life generation should offer both beautiful/scenic and terrifying/hazardous places in its latest iteration.
+
+The biases are not permission to falsify stellar, orbital, planetary or geological data.
+
+## 2. Earth-like familiarity target
+
+### 2.1 Physical candidate selection
+
+The target is selected from the actual generated population. Candidate eligibility is evaluated using:
+
+- host-star mass;
+- luminosity and incident stellar flux at the planet's generated orbit;
+- planet mass and radius;
+- surface pressure.
+
+The default candidate limits are in `fixtures/generation/default.json`. They are configurable and must be versioned with the generation settings.
+
+The selection is conditional on the generated population. It must never edit the candidate's host-star mass, luminosity, orbital distance, planet mass, radius or pressure to manufacture a match. If a required candidate is absent, generation fails before world generation with an actionable message. Increase the sampled population or change the seed; do not silently relax the limits or relabel a different planet.
+
+### 2.2 Targeted climate and spin profile
+
+Once a physically compatible candidate has been selected, Module 1 narrows uncertain priors for:
+
+- axial tilt around an Earth-like value;
+- rotation period around an Earth-like day;
+- albedo around an Earth-like range;
+- atmospheric bulk molar-mass and heat-capacity proxies.
+
+These are model priors, not an Earth atmosphere reconstruction. The profile does not insert molecular oxygen, a biosphere, continents in Earth's exact arrangement, or Earth species. All profile values are deterministic for the selected planet's seed and are recorded in provenance.
+
+A world may resemble Earth in broad physical/environmental terms while having different continents, oceans, climates, geological histories, chemistry and ecosystems.
+
+### 2.3 Familiar biosphere is downstream
+
+Module 1 is abiotic and must keep `life_presence: NOT_ASSERTED`. Environmental eligibility means that the current model's abiotic criteria passed; it is not evidence that life actually emerged.
+
+The downstream biological engine (planned Module 3A) should interpret the Earth-analogue target as a request for a familiar, rich biosphere. Its eventual acceptance tests should include:
+
+- recognizable terrestrial animal ecological roles, including large predators with a lion-like ecological analogue;
+- recognizable marine animal ecological roles, including large oceanic apex predators with an orca-like analogue;
+- varied herbivores, omnivores, small fauna, birds or functional equivalents, marine organisms and decomposers where environmental conditions support them;
+- additional organisms and evolutionary innovations that do not exist on Earth;
+- organism morphology, physiology, metabolism, reproduction, habitat and behavior derived from the generated world's actual environmental and chemical constraints.
+
+The biological engine must not copy Earth's species list or assume that Earth taxonomy applies unchanged. The examples “lion” and “orca” describe familiar ecological roles and player-facing analogues, not literal imported organisms.
+
+## 3. Latest-iteration beauty and danger balance
+
+### 3.1 Scope
+
+The requirement applies to the latest generated world state, not every historical eon, era or period.
+
+Module 1 writes a `final_iteration_landscape_assessment` in the current `world_state.json`. The assessment is derived from surface-biome physical data and explicitly records:
+
+- scope: `latest_generated_world_state_only`;
+- `applies_to_previous_eons: false`;
+- beautiful/scenic biome candidates;
+- terrifying/hazardous biome candidates;
+- physical evidence and transparent scores;
+- whether an environmentally eligible world contains both categories.
+
+Earlier geological history remains governed by its own simulated environmental states. It must not be retroactively made scenic or terrifying to satisfy a current-state presentation requirement.
+
+### 3.2 Evidence, not arbitrary labels
+
+Scenic evidence may include topographic relief, mountains, coastlines, stable surface solvents, cloud/moisture patterns and other actual generated landscape features.
+
+Terrifying/hazardous evidence may include deep trenches, extreme relief, extreme temperatures, geothermal activity, radiation exposure, strong winds, deep solvent columns and other generated hazards.
+
+The scoring system is a procedural content descriptor, not an objective measure of beauty or fear. A hazardous biome is not automatically sterile; a beautiful biome is not automatically safe.
+
+If an environmentally eligible world lacks either class, its assessment must say `needs_generation_review`. It must not invent a mountain, ocean, geothermal vent or extreme climate after the fact merely to pass a checklist. Future work may add physically modeled geological constraints if generation experiments show that the current terrain model cannot satisfy the requirement naturally.
+
+### 3.3 Biological and visual continuity
+
+The biological engine should place organisms in the actual latest-state habitats and use earlier time slices only when reconstructing historical ecology. A present-day terrifying region may have been benign in an earlier eon, and a beautiful current coastline may have formed after a very different geological history. Those changes should be explainable by the world history rather than copied backward.
+
+## 4. Historical six-world data
+
+The six historical Module 0/v0 worlds are optional reference/test material. They can help test chemical diversity, alternative solvents, environmental edge cases, viability logic, geological chronology and serialization. They are not production templates, canonical world identities, required host-system mappings or regeneration targets.
+
+The engine's independent-generation tests must pass with all six-world scenario files absent from the generation inputs. Reference regression tests may use their data explicitly and must be labelled as such.
+
+## 5. EV and validation implications
+
+### EV-01 — Independent world-generation foundation
+
+Verify that a new world can be generated from a generated star/disk/planet and a reproducible seed without a historical-world ID or scenario template. Verify deterministic regeneration under the same code version, configuration and seed. Verify that changed generator versions record their version/provenance and do not claim bitwise equivalence unless demonstrated.
+
+### EV-02 — Production world generation
+
+Before production approval, verify:
+- population formation audits pass or are explicitly reported as failed/incomplete;
+- the required Earth-analogue candidate is selected only from physically eligible generated planets;
+- the targeted profile modifies only declared uncertain spin/climate priors;
+- every output has complete per-world provenance and status;
+- environmentally eligible worlds have both latest-state landscape categories, or explicitly report a generation-review failure;
+- previous eons are not rewritten by latest-state landscape tags;
+- Module 1 continues to assert no realized life.
+
+A full EV-02 production batch remains a separately authorized operation. Tests and small bounded experiments do not imply production approval.
+
+### EV-03 — Unbiased population statistics
+
+EV-03 summarizes the raw synthetic formation population. It must not mix the selected Earth-analogue candidate into unbiased occurrence statistics as if it were a random sample. Report the conditional target selection separately, with its criteria and selection count. EV-03 remains a synthetic model diagnostic, not observational calibration.
+
+### Downstream EV — Biological generation
+
+The future biological EV must verify that organisms derive from generated environmental and chemical conditions, that recognizable Earth-like ecological roles can occur on the Earth-analogue world, that novel organisms can coexist with them, and that no organism is assigned to a habitat incompatible with its physiology. It must also verify temporal consistency between planetary history and biological emergence/evolution.
+
+### 3D reconstruction EV
+
+A future 3D validation milestone must require spatially referenced and time-indexed data for topography, crustal and subsurface layers, mineral/resource deposits, caves, hydrology, atmospheric structure and biological distribution. A biome summary or descriptive paragraph is not a substitute for geometry, coordinates, units, uncertainty and temporal provenance.
+
+## 6. Current implementation boundary
+
+The current branch adds:
+- deterministic selection of a physically compatible Earth-analogue candidate;
+- a bounded Earth-analogue climate/spin prior for that candidate;
+- provenance identifying the targeted profile;
+- a latest-state landscape assessment with scenic/hazard candidates;
+- tests for selection, profile bounds and temporal scope;
+- a default configuration that no longer requires canonical six-world mappings.
+
+This is not yet proof that the default seed/population actually produces a suitable Earth-analogue candidate or that every eligible world naturally has both landscape classes. Those are runtime acceptance results and must be demonstrated by CI plus controlled, non-production generation experiments.
+
+The current branch does not implement organism generation, lions/orcas or their analogues, full evolutionary simulation, complete 3D terrain meshes, detailed crust/mantle/core meshes, mineable deposit geometry or cave-network reconstruction. Those remain downstream capabilities and explicit future validation work.
