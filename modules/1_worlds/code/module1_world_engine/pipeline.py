@@ -127,7 +127,7 @@ def run_population_preview(
     destination = Path(output_path).expanduser().resolve()
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(
-        json.dumps(preview, indent=2, allow_nan=False) + "\\n", encoding="utf-8"
+        json.dumps(preview, indent=2, allow_nan=False) + "\n", encoding="utf-8"
     )
     return preview
 
