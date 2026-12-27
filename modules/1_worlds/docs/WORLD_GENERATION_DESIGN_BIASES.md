@@ -2,6 +2,28 @@
 
 **Status:** adopted design requirements; implementation is partial and must be validated by CI and controlled generation experiments.
 
+## Product-owner review — 2026-12-27
+
+The following requirements were supplied directly by the product owner and are retained here as the source review:
+
+> I just need this two biases in the world generation:
+>
+> 1. one of them must resemble closely the earth so that the players feel they belong here and feel similar.
+> 2. all the life enabled worlds should have both beautiful sights and terrifying places in their last iteration (and not in their previous Eons and ...).
+>
+> I even want one the worlds to have many life forms like earth and additional ones to it as well. I want it to have lions, orcas and ... and resemble earth and have some more evolved creatures.
+>
+> now go on and reform module 1 and the EV and the docs based on this review.
+
+### Accepted product interpretation
+
+- The two world-generation biases are the only mandatory presentation/design biases requested here. Other formation and environmental behavior remains governed by the scientific model, not additional aesthetic quotas.
+- One generated planet is the Earth-familiarity target. It should feel recognizably familiar to players while remaining a separately generated world, not an Earth copy.
+- Every world that passes Module 1's environmental life-eligibility gate and is therefore eligible for downstream life generation must contain both scenic/beautiful and hazardous/terrifying places in its **latest generated iteration only**. Earlier eons, eras and periods retain their own independently simulated conditions and are never retroactively decorated to satisfy this requirement.
+- The Earth-like world's eventual biosphere should be rich and ecologically varied, with familiar ecological roles analogous to lions, orcas and other recognizable Earth fauna, plus additional organisms and evolutionary innovations beyond Earth's known life.
+- “Lion” and “orca” are player-facing ecological analogies, not a requirement to copy Earth species or taxonomy. Module 3A must derive actual organism morphology, physiology, metabolism, habitat and behavior from the generated world's environmental and chemical constraints.
+- Module 1 remains abiotic. It establishes planetary conditions and exports the environmental evidence; it does not claim that life emerged or generate organisms. The rich biosphere requirement is a downstream Module 3A acceptance target, not a completed Module 1 feature.
+
 ## 1. Purpose
 
 GenosX should generate diverse, independently formed planetary worlds. The design requirements below shape the experience of generated worlds without replacing physical formation rules or making the six historical reference worlds production dependencies.
