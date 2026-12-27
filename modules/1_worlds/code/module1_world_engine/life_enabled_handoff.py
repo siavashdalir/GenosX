@@ -120,6 +120,7 @@ def build_environment_eligible_handoff(
             "selection_uses_generated_environmental_eligibility": True,
             "historical_world_ids_or_canonical_mappings_required": False,
             "life_presence_is_never_asserted_by_module1": True,
+            "present_day_scenic_and_dangerous_region_gate_must_be_met": True,
             "provenance_and_environment_handoff_are_required": True,
         },
     }
