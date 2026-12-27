@@ -206,8 +206,15 @@ def _normalise_systems(systems: Iterable[Any]) -> list[dict[str, Any]]:
         events = list(system.get("formation_events", []))
         capped = any(e.get("event_type") == "EMBRYO_RESOLUTION_CAP_REACHED" for e in events)
         budget = next((e for e in events if e.get("event_type") == "SOLID_MASS_BUDGET"), {})
+        bias_names = sorted({
+            "earth_familiar_target"
+            for event in events
+            if event.get("event_type") == "EARTH_FAMILIAR_CONDITIONAL_FORMATION_PRIOR"
+        })
         rows.append({
             "system_id": system_id,
+            "population_biases": bias_names,
+            "population_stratum": "conditioned:" + ",".join(bias_names) if bias_names else "unconditioned",
             "seed": int(system.get("seed", 0)),
             "star_mass_solar": star_mass,
             "star_age_myr": _number(star.get("age_myr", 0.0), f"{system_id}.star.age_myr"),
@@ -287,20 +294,28 @@ def summarize_ensemble(
         else:
             row["audit_status"] = "invalid_result"
         row["audit_error"] = None if audit is None else audit.get("error")
-    n = len(rows)
-    planet_rows = [planet for system in rows for planet in system["planets"]]
-    zero_count = sum(system["zero_planet_system"] for system in rows)
-    count_values = [float(system["planet_count"]) for system in rows]
+    input_system_count = len(rows)
+    unconditioned_rows = [row for row in rows if not row["population_biases"]]
+    conditioned_rows = [row for row in rows if row["population_biases"]]
+    # Primary population statistics must not mix intentionally conditioned
+    # design-bias systems into an unconditioned synthetic population.
+    stats_rows = unconditioned_rows if unconditioned_rows else rows
+    primary_stratum = "unconditioned" if unconditioned_rows else "conditioned_only_no_unconditioned_baseline"
+    n = len(stats_rows)
+    all_planet_rows = [planet for system in rows for planet in system["planets"]]
+    planet_rows = [planet for system in stats_rows for planet in system["planets"]]
+    zero_count = sum(system["zero_planet_system"] for system in stats_rows)
+    count_values = [float(system["planet_count"]) for system in stats_rows]
     multiplicity: dict[str, int] = {}
-    for system in rows:
+    for system in stats_rows:
         key = str(system["planet_count"])
         multiplicity[key] = multiplicity.get(key, 0) + 1
     mass_values = [p["mass_earth"] for p in planet_rows]
     radius_values = [p["radius_earth"] for p in planet_rows]
     orbit_values = [p["orbital_au"] for p in planet_rows]
     period_values = [p["orbital_period_days"] for p in planet_rows]
-    period_ratios = [x for system in rows for x in system["adjacent_period_ratios"]]
-    hill_spacings = [x for system in rows for x in system["mutual_hill_spacing"]]
+    period_ratios = [x for system in stats_rows for x in system["adjacent_period_ratios"]]
+    hill_spacings = [x for system in stats_rows for x in system["mutual_hill_spacing"]]
     seed = int(root_seed if bootstrap_seed is None else bootstrap_seed)
     correlations = {}
     predictors = ("star_mass_solar", "metallicity_dex", "disk_mass_solar", "disk_solid_mass_earth", "disk_lifetime_myr")
@@ -308,8 +323,8 @@ def summarize_ensemble(
     for predictor in predictors:
         correlations[predictor] = {}
         for outcome in outcomes:
-            xs = [float(r[predictor]) for r in rows]
-            ys = [float(r[outcome]) for r in rows]
+            xs = [float(r[predictor]) for r in stats_rows]
+            ys = [float(r[outcome]) for r in stats_rows]
             correlations[predictor][outcome] = {
                 "coefficient": _pearson(xs, ys),
                 "pearson": _pearson(xs, ys),
@@ -338,10 +353,30 @@ def summarize_ensemble(
             "stratification": "rank_based_quartiles_with_system_id_tiebreak",
         },
         "system_count": n,
+        "input_system_count": input_system_count,
         "planet_count": len(planet_rows),
+        "input_planet_count": len(all_planet_rows),
+        "population_bias_policy": {
+            "primary_statistics_stratum": primary_stratum,
+            "conditioned_records_excluded_from_unconditioned_primary_statistics": bool(unconditioned_rows),
+            "conditioned_records_are_reported_separately": True,
+        },
+        "population_bias_strata": {
+            "unconditioned": {
+                "sample_count": len(unconditioned_rows),
+                "system_ids": [row["system_id"] for row in unconditioned_rows],
+                "planet_count": sum(row["planet_count"] for row in unconditioned_rows),
+            },
+            "conditioned": {
+                "sample_count": len(conditioned_rows),
+                "system_ids": [row["system_id"] for row in conditioned_rows],
+                "planet_count": sum(row["planet_count"] for row in conditioned_rows),
+                "biases": sorted({bias for row in conditioned_rows for bias in row["population_biases"]}),
+            },
+        },
         "sample_accounting": {
-            "systems": {"input_count": n, "included_count": n, "missing_count": 0, "excluded_count": 0},
-            "planets": {"input_count": len(planet_rows), "included_count": len(planet_rows), "missing_count": 0, "excluded_count": 0},
+            "systems": {"input_count": input_system_count, "included_count": n, "missing_count": 0, "excluded_count": input_system_count - n},
+            "planets": {"input_count": len(all_planet_rows), "included_count": len(planet_rows), "missing_count": 0, "excluded_count": len(all_planet_rows) - len(planet_rows)},
         },
         "zero_planet_fraction_sample_count": n,
         "zero_planet_fraction_missing_count": 0,
@@ -359,15 +394,15 @@ def summarize_ensemble(
         },
         "system_weighted": {
             "planets_per_system": _distribution(count_values, bins=histogram_bins),
-            "total_planet_mass_earth": _distribution([r["total_planet_mass_earth"] for r in rows], bins=histogram_bins),
-            "stellar_mass_solar": _distribution([r["star_mass_solar"] for r in rows], bins=histogram_bins),
-            "stellar_age_myr": _distribution([r["star_age_myr"] for r in rows], bins=histogram_bins),
-            "metallicity_dex": _distribution([r["metallicity_dex"] for r in rows], bins=histogram_bins),
-            "disk_mass_solar": _distribution([r["disk_mass_solar"] for r in rows], bins=histogram_bins),
-            "disk_solid_mass_earth": _distribution([r["disk_solid_mass_earth"] for r in rows], bins=histogram_bins),
-            "disk_lifetime_myr": _distribution([r["disk_lifetime_myr"] for r in rows], bins=histogram_bins),
+            "total_planet_mass_earth": _distribution([r["total_planet_mass_earth"] for r in stats_rows], bins=histogram_bins),
+            "stellar_mass_solar": _distribution([r["star_mass_solar"] for r in stats_rows], bins=histogram_bins),
+            "stellar_age_myr": _distribution([r["star_age_myr"] for r in stats_rows], bins=histogram_bins),
+            "metallicity_dex": _distribution([r["metallicity_dex"] for r in stats_rows], bins=histogram_bins),
+            "disk_mass_solar": _distribution([r["disk_mass_solar"] for r in stats_rows], bins=histogram_bins),
+            "disk_solid_mass_earth": _distribution([r["disk_solid_mass_earth"] for r in stats_rows], bins=histogram_bins),
+            "disk_lifetime_myr": _distribution([r["disk_lifetime_myr"] for r in stats_rows], bins=histogram_bins),
             "disk_characteristic_radius_au": _distribution(
-                [r["disk_characteristic_radius_au"] for r in rows], bins=histogram_bins
+                [r["disk_characteristic_radius_au"] for r in stats_rows], bins=histogram_bins
             ),
         },
         "planet_weighted": {
@@ -381,7 +416,7 @@ def summarize_ensemble(
         "system_level_correlations": correlations,
         "system_level_correlations_pearson": correlations,  # compatibility alias
         "stratified_system_summaries": {
-            predictor: _stratified_system_summary(rows, predictor)
+            predictor: _stratified_system_summary(stats_rows, predictor)
             for predictor in predictors
         },
         "audit_results": audits,
@@ -396,9 +431,13 @@ def summarize_ensemble(
             ),
             "audit_not_run_count": sum(row["audit_status"] == "not_run" for row in rows),
             "excluded_system_count": 0,
-            "statistics_population": "all_generated_systems_including_audit_failures",
+            "statistics_population": "unconditioned_generated_systems_only_when_available_otherwise_conditioned_only",
+            "input_system_count": input_system_count,
+            "conditioned_system_count": len(conditioned_rows),
+            "unconditioned_system_count": len(unconditioned_rows),
             "statistics_are_not_conditioned_on_audit_success": True,
             "systems_with_zero_planets_in_denominator": True,
+            "conditioned_design_bias_records_excluded_from_unconditioned_primary_statistics": bool(unconditioned_rows),
             "planet_weighted_and_system_weighted_statistics_separated": True,
             "resolution_capped_system_count": sum(r["resolution_capped"] for r in rows),
             "mass_accounting_incomplete_system_count": sum(not r["mass_accounting_complete"] for r in rows),
