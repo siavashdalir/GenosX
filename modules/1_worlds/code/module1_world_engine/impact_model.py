@@ -124,7 +124,8 @@ def sample_impact_events(
     age = max(planet_age_myr, 0.0)
     decay_integral_myr = late_flux_floor * age + (1.0 - late_flux_floor) * tau * (1.0 - math.exp(-age / tau))
     flux_integral_myr = age + early_flux_amplitude * decay_integral_myr
-    focusing = 1.0 + (11_200.0 / max(velocity_range_m_s[0], 1.0))**2 * max(gravity_m_s2, 0.0) / 9.80665
+    escape_velocity = math.sqrt(max(0.0, 2.0 * gravity_m_s2 * radius_m))
+    focusing = 1.0 + (escape_velocity / max(velocity_range_m_s[0], 1.0))**2
     area_scale = (radius_m / 6_371_000.0)**2 * focusing
     events: list[ImpactEvent] = []
     for index, diameter in enumerate(diameter_bins_m):
