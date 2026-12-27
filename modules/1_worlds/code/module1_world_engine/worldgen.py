@@ -1,5 +1,6 @@
 """Top-level Module 1 build orchestration and bundle validation."""
 from __future__ import annotations
+import hashlib
 from ._shared import *
 from .planetary import _physics
 from .surface_grid import _grid, _cell_neighbors
@@ -106,15 +107,42 @@ def generate_world(config: dict[str,Any] | WorldGenerationConfig, output_dir: st
     elapsed=time.perf_counter()-started; _,peak=tracemalloc.get_traced_memory(); tracemalloc.stop()
     manifest['performance']={"runtime_seconds":elapsed,"peak_traced_memory_bytes":peak,"grid_cells":cfg.grid_rows*cfg.grid_cols}
     _atomic_json(stage/"module1_manifest.json",manifest)
-    if out.exists():
-      backup=out.with_name(out.name+".previous")
-      if backup.exists(): shutil.rmtree(backup)
-      out.rename(backup)
-      stage.rename(out)
-      shutil.rmtree(backup)
-    else: stage.rename(out)
+    _promote_staged_output(stage, out)
     return {"world_state":world_state,"manifest":manifest,"output_dir":str(out.resolve()),"runtime_seconds":elapsed,
       "biome_count":len(world_state['biomes']),"world_viability":world_state['world_viability']}
+
+
+def _promote_staged_output(stage: str | Path, output: str | Path) -> None:
+    """Promote a validated staging directory without losing the previous output."""
+    stage_path, output_path = Path(stage), Path(output)
+    backup = output_path.with_name(output_path.name + ".previous")
+    if backup.exists():
+        if output_path.exists():
+            shutil.rmtree(backup)
+        else:
+            backup.rename(output_path)
+    had_output = output_path.exists()
+    if had_output:
+        output_path.rename(backup)
+    try:
+        stage_path.rename(output_path)
+    except Exception as promotion_error:
+        if had_output and backup.exists():
+            try:
+                if output_path.exists():
+                    shutil.rmtree(output_path)
+                backup.rename(output_path)
+            except Exception as restore_error:
+                raise RuntimeError(
+                    f"Output promotion failed and backup restoration also failed; "
+                    f"previous output remains at {backup}"
+                ) from restore_error
+        if stage_path.exists():
+            shutil.rmtree(stage_path, ignore_errors=True)
+        raise promotion_error
+    if backup.exists():
+        shutil.rmtree(backup)
+
 
 def validate_world_output(path: str | Path) -> dict[str,Any]:
     root=Path(path)
@@ -127,6 +155,27 @@ def validate_world_output(path: str | Path) -> dict[str,Any]:
     missing=[name for name in required if not (root/name).is_file()]
     if missing:
         raise ValueError(f'Output package missing files: {missing}')
+    package_manifest=_read_json(root/'module1_manifest.json')
+    declared_files=package_manifest.get("files", [])
+    declared_names=set()
+    for item in declared_files:
+        name=str(item.get("path", ""))
+        relative=Path(name)
+        if not name or relative.is_absolute() or relative.name != name or name in {".", ".."}:
+            raise ValueError(f"Unsafe output artifact path in manifest: {name!r}")
+        if name in declared_names:
+            raise ValueError(f"Duplicate output artifact declaration: {name}")
+        declared_names.add(name)
+        artifact=root/name
+        if not artifact.is_file():
+            raise ValueError(f"Declared output artifact is missing: {name}")
+        if artifact.stat().st_size != int(item.get("bytes", -1)):
+            raise ValueError(f"Output artifact byte count mismatch: {name}")
+        if _hash_file(artifact) != str(item.get("sha256", "")):
+            raise ValueError(f"Output artifact SHA-256 mismatch: {name}")
+    expected_declared=set(required)-{"module1_manifest.json"}
+    if not expected_declared.issubset(declared_names):
+        raise ValueError(f"Output manifest omits required artifacts: {sorted(expected_declared-declared_names)}")
     ws=_read_json(root/'world_state.json')
     if ws.get('schema_version')!='3.0' or ws.get('module0_fallback_active') is not False:
         raise ValueError('Invalid world_state schema/provenance flags')
@@ -179,7 +228,13 @@ def validate_world_output(path: str | Path) -> dict[str,Any]:
     if seen!=surface_ids:
         raise ValueError('Surface biome-adjacency graph is disconnected')
 
-    with np.load(root/'world_geography_grid.npz') as z:
+    grid_manifest=_read_json(root/'grid_manifest.json')
+    if grid_manifest.get("file") != "world_geography_grid.npz":
+        raise ValueError("Grid manifest references an unexpected archive")
+    array_manifest=grid_manifest.get("array_manifest", {})
+    if not isinstance(array_manifest, dict) or not array_manifest:
+        raise ValueError("Grid array manifest is missing or empty")
+    with np.load(root/'world_geography_grid.npz', allow_pickle=False) as z:
         required_arrays={
           'cell_id','lat_deg','lon_deg','cell_area_km2','elevation_m','plate_id_map','boundary_type_map',
           'biome_index_map','atmosphere_biome_index_map','subsurface_biome_index_map','solvent_mask',
@@ -189,6 +244,17 @@ def validate_world_output(path: str | Path) -> dict[str,Any]:
         }
         if required_arrays-set(z.files):
             raise ValueError(f'Grid arrays missing: {sorted(required_arrays-set(z.files))}')
+        if set(array_manifest) != set(z.files):
+            raise ValueError("Grid archive arrays do not match grid_manifest array declarations")
+        for array_name, metadata in array_manifest.items():
+            if array_name not in z.files:
+                raise ValueError(f"Grid manifest references missing array: {array_name}")
+            array=z[array_name]
+            if list(array.shape) != list(metadata.get("shape", [])) or str(array.dtype) != str(metadata.get("dtype")):
+                raise ValueError(f"Grid array shape/dtype mismatch: {array_name}")
+            digest=hashlib.sha256(np.ascontiguousarray(array).tobytes()).hexdigest()
+            if digest != str(metadata.get("sha256", "")):
+                raise ValueError(f"Grid array SHA-256 mismatch: {array_name}")
         shape=z['cell_id'].shape
         for name in required_arrays:
             if z[name].shape!=shape:
