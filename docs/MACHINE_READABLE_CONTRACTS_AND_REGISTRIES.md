@@ -28,4 +28,4 @@ Module 0 live-snapshot bootstrap and Module 1 generation use registered adapters
 EV-02 carries an `external_production_review` execution gate. Both PEE and the low-level executor require a Claude `production_ready` attestation tied to the exact code commit SHA. EV-02 must not be executed until that review exists and matches the selected commit.
 
 ## Next gates
-Implement persistent SAR artifact identity and lineage; implement SDDG dependency/impact queries; implement SFMR versioned scientific model metadata; implement SCPE dry-run impact/recomputation planning; then expand PEE to use those services and controlled enrichment providers.
+Extend SAR with graph-linked lineage metadata and implement SDDG dependency/impact queries; implement SFMR versioned scientific model metadata; implement SCPE dry-run impact/recomputation planning; then expand PEE to use those services and controlled enrichment providers.
