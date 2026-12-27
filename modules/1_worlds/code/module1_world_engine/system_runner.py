@@ -10,7 +10,7 @@ from module0_registry import Module0Registry
 from .planetary import _physics
 from ._shared import _hash_file
 from .planet_config_builder import build_planet_config
-from .planetary_history import build_planetary_history
+from .planetary_history import build_planetary_history, build_downstream_environment_handoff
 from .seeds import derive_seed
 from .system_generation import generate_system_population
 from .worldgen import generate_world
@@ -69,9 +69,23 @@ def generate_systems(
             )
             module_manifest_path = planet_dir / "module1_manifest.json"
             module_manifest = json.loads(module_manifest_path.read_text(encoding="utf-8"))
+            handoff = build_downstream_environment_handoff(
+                config=cfg,
+                physics=physics,
+                history=history,
+                output_path=planet_dir / "module1_environment_handoff.json",
+            )
             module_manifest.setdefault("artifacts", {})["planetary_evolution.json"] = {
                 "sha256": _hash_file(planet_dir / "planetary_evolution.json"),
                 "schema_version": history["schema_version"],
+                "role": "complete_planetary_history_archive",
+                "downstream_default": False,
+            }
+            module_manifest.setdefault("artifacts", {})["module1_environment_handoff.json"] = {
+                "sha256": _hash_file(planet_dir / "module1_environment_handoff.json"),
+                "schema_version": handoff["schema_version"],
+                "role": "compact_downstream_environment_contract",
+                "downstream_default": True,
             }
             module_manifest["planetary_history"] = {
                 "model": history["model"],
@@ -91,6 +105,8 @@ def generate_systems(
                 "world_viability": result["world_viability"],
                 "thermal_state_count": len(history["thermal_states"]),
                 "impact_record_count": len(history["impact_events"]),
+                "environment_epoch_count": len(handoff["geological_epochs"]),
+                "environment_handoff": str(planet_dir / "module1_environment_handoff.json"),
             })
         system_payload = system.to_dict()
         system_payload["planet_outputs"] = planet_results
