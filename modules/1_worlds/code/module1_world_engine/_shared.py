@@ -87,6 +87,13 @@ class WorldGenerationConfig:
                    float(data.get("atmosphere_molar_mass_kg_mol", 0.029)), float(data.get("atmosphere_cp_j_kg_k", 1004.0)))
 
 
+def _cell_neighbors(i:int,j:int,nr:int,nc:int):
+    """Yield four-neighbour grid cells with longitude wrapping."""
+    for di,dj in ((-1,0),(1,0),(0,-1),(0,1)):
+        ni=i+di; nj=(j+dj)%nc
+        if 0<=ni<nr:
+            yield ni,nj
+
 def _clip(x, lo, hi): return np.clip(x, lo, hi)
 def _f(x: Any, default: float=0.0) -> float:
     try:
