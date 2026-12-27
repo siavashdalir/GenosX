@@ -146,3 +146,25 @@ def test_solvent_mask_never_marks_zero_depth_cells(six_world_outputs):
             depth = grid["solvent_depth_m"]
             assert np.all(depth[mask] > 1.0)
             assert np.all(~mask[depth <= 1.0])
+
+
+def test_young_planet_gets_age_limited_abiotic_timeline(tmp_path, configs, m0_snapshot, m0_data):
+    raw = dict(configs["earth_prime"])
+    raw["host_star_age_myr"] = 1000.0
+    raw["planet_age_myr"] = 1000.0
+    result = generate_world(
+        raw, tmp_path / "young_planet", snapshot=m0_snapshot,
+        module0_data_dir=m0_data, grid_override=(24, 48),
+    )
+    output = Path(result["output_dir"])
+    validation = validate_world_output(output)
+    assert validation["valid"]
+    world = json.loads((output / "world_state.json").read_text())
+    assert world["planetary_globals"]["planet_age_myr"] == 1000.0
+    assert world["planetary_globals"]["host_star_age_myr"] == 1000.0
+    assert world["timescale_summary"]["eon_count"] == 1
+    assert world["timescale_summary"]["duration_myr"] == pytest.approx(1000.0)
+    assert world["timescale_summary"]["current_period_id"].endswith("age_limited_abiotic")
+    timeline = read_csv(output / "world_geologic_timescale.csv")
+    assert len(timeline) == 1
+    assert timeline[0]["biotic_realized"].lower() == "false"
