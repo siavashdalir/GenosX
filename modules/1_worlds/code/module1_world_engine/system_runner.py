@@ -57,7 +57,7 @@ def _generate_world_with_design_bias(
     if is_earth_target:
         max_attempts = max(max_attempts, int(earth_target.get("world_state_max_attempts", 4)))
     if max_attempts < 1 or max_attempts > 32:
-        raise ValueError("present_day_scenic_and_dangerous_regions.max_attempts must be between 1 and 32")
+        raise ValueError("world-design sampling max_attempts must be between 1 and 32")
     base_seed = int(config["seed"])
     attempts: list[dict[str, Any]] = []
     best: tuple[tuple[float, ...], Path, dict[str, Any], dict[str, Any], bool] | None = None
