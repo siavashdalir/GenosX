@@ -213,6 +213,7 @@ def generate_systems(
     earth_target_world_status = "unmet" if earth_target.get("enabled", False) else "disabled"
     earth_target_world_reason = "no candidate satisfied the configured stellar/planetary envelope" if earth_target.get("enabled", False) else None
     earth_target_water_depth_ratio = 0.0
+    earth_target_profile_completeness: dict[str, Any] = {}
 
     for system in systems:
         system_dir = out / system.system_id
@@ -252,7 +253,9 @@ def generate_systems(
                     )
                     cfg["world_generation_biases"] = world_biases
                     cfg["provenance"]["world_generation_biases"] = world_biases
-                    cfg["provenance"]["world_generation_profile"] = "earth_familiar" if is_earth_target else "unbiased"
+                    cfg["provenance"]["world_generation_profile"] = "earth_familiar_bulk_environment" if is_earth_target else "unbiased"
+                    if is_earth_target:
+                        earth_target_profile_completeness = cfg.get("world_generation_profile_completeness", {})
                     cfg["provenance"]["earth_familiar_candidate_assessment"] = earth_selection if is_earth_target else None
                     cfg, result, world_character_sampling = _generate_world_with_design_bias(
                         cfg, planet_dir, snapshot=snapshot,
@@ -281,7 +284,7 @@ def generate_systems(
                         earth_target_water_depth_ratio = max(water_depth_ratios, default=0.0)
                         has_stable_water = earth_target_water_depth_ratio >= float(earth_target.get("minimum_water_depth_ratio", 0.10))
                         if eligible_world and has_stable_water:
-                            earth_target_world_status = "achieved"
+                            earth_target_world_status = "bulk_environmental_match"
                             earth_target_world_reason = None
                         elif not eligible_world:
                             earth_target_world_status = "unmet"
@@ -420,6 +423,12 @@ def generate_systems(
         "earth_familiar_target_status": earth_target_world_status,
         "earth_familiar_target_reason": earth_target_world_reason,
         "earth_familiar_water_depth_ratio": earth_target_water_depth_ratio,
+        "earth_familiar_profile_completeness": earth_target_profile_completeness,
+        "ev_readiness": {
+            "EV-02A": "implementation_under_validation",
+            "EV-02B": "not_passed_spatial_geological_temporal_3d_readiness",
+            "full_EV-02_production": "blocked_until_EV-02A_and_EV-02B_pass_and_explicit_authorization",
+        },
         "earth_familiar_target_unmet": earth_target_unmet,
         "world_character_design_bias_unmet_count": character_bias_unmet_count,
         "canonical_system_map": canonical_map or {},
