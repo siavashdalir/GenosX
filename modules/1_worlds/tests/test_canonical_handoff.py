@@ -312,3 +312,77 @@ def test_required_earth_analogue_fails_before_world_generation_when_population_h
         )
     assert called == []
     assert not (tmp_path / "generation_manifest.json").exists()
+
+
+
+def test_system_runner_resamples_world_seed_until_latest_landscapes_pass(tmp_path, monkeypatch):
+    monkeypatch.setattr(system_runner, "generate_system_population", lambda **kwargs: [_OnePlanetSystem()])
+    monkeypatch.setattr(system_runner, "audit_system", lambda system: {
+        "system_id": system.system_id, "embryo_mass_ledger_complete": True,
+        "resolution_cap_reported": False,
+    })
+    monkeypatch.setattr(
+        system_runner, "build_planet_config",
+        lambda **kwargs: {"root_seed": 123, "provenance": {}},
+    )
+    monkeypatch.setattr(
+        system_runner.WorldGenerationConfig, "from_dict",
+        classmethod(lambda cls, raw: raw),
+    )
+    monkeypatch.setattr(system_runner, "_physics", lambda cfg: {"gravity_g": 1.0})
+
+    world_seeds = []
+
+    def fake_generate_world(cfg, output_dir, **kwargs):
+        from pathlib import Path
+        output_dir = Path(output_dir)
+        output_dir.mkdir(parents=True, exist_ok=True)
+        world_seeds.append(cfg["root_seed"])
+        landscape_status = "needs_generation_review" if len(world_seeds) == 1 else "passed"
+        (output_dir / "world_state.json").write_text(json.dumps({
+            "final_iteration_landscape_assessment": {
+                "status": landscape_status,
+                "scope": "latest_generated_world_state_only",
+                "applies_to_previous_eons": False,
+            },
+            "biomes": [],
+        }))
+        (output_dir / "module1_manifest.json").write_text(json.dumps({"artifacts": {}}))
+        return {"world_viability": "VIABLE_LIFE"}
+
+    def fake_history(*, config, physics, snapshot, seed, output_path):
+        output_path.write_text("{}")
+        return {
+            "schema_version": "1.0", "model": "test", "root_subseed": seed,
+            "planet_age_myr": 100.0, "module0_schema_versions": {},
+            "thermal_states": [], "impact_events": [], "geological_boundaries": [],
+            "environment_field_quality": {},
+        }
+
+    def fake_handoff(*, config, physics, history, output_path, final_iteration_landscape_assessment):
+        output_path.write_text("{}")
+        return {"schema_version": "1.1", "geological_epochs": []}
+
+    monkeypatch.setattr(system_runner, "generate_world", fake_generate_world)
+    monkeypatch.setattr(system_runner, "build_planetary_history", fake_history)
+    monkeypatch.setattr(system_runner, "build_downstream_environment_handoff", fake_handoff)
+
+    manifest = system_runner.generate_systems(
+        {
+            "seed": 17, "systems": 1, "formation": {},
+            "world_generation_biases": {
+                "final_iteration_landscapes": {"enabled": True, "max_attempts": 2},
+            },
+        },
+        tmp_path, module0_data_dir=tmp_path, snapshot=_snapshot(),
+    )
+
+    planet = manifest["systems"][0]["planets"][0]
+    assert manifest["status"] == "completed"
+    assert len(world_seeds) == 2
+    assert world_seeds[0] != world_seeds[1]
+    assert planet["status"] == "completed"
+    assert planet["final_iteration_landscape_status"] == "passed"
+    assert planet["landscape_generation_attempt_count"] == 2
+    assert len(planet["landscape_attempt_history"]) == 2
+    assert planet["selected_world_seed"] == world_seeds[1]
