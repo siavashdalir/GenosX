@@ -223,6 +223,8 @@ def build_downstream_environment_handoff(
         "time_convention": "Myr before present; epoch bounds older_to_younger",
         "full_planetary_history": {
             "artifact": "planetary_evolution.json",
+            "artifact_role": "complete_planetary_history_and_research_record",
+            "default_downstream_input": False,
             "schema_version": history.get("schema_version"),
             "model": history.get("model"),
         },
