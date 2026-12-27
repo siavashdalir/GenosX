@@ -16,7 +16,13 @@ CATALOG = "modules/1_worlds/contracts/scientific_models.json"
 def test_sfmr_loads_module_owned_models_with_exact_versions(tmp_path):
     registry = SQLiteScientificModelRegistry(tmp_path / "genosx.sqlite3")
     loaded = registry.load_catalog(CATALOG)
-    assert len(loaded) == 4
+    assert {(model.model_id, model.version) for model in loaded} == {
+        ("module1.atmosphere.fixed_column_isothermal_hydrostatic", "1.0.0"),
+        ("module1.formation.reduced_order_disk_growth", "2.0.0"),
+        ("module1.gravity.newtonian_spherical_surface_gravity", "1.0.0"),
+        ("module1.thermal.two_reservoir_heat_budget", "1.0.0"),
+        ("module1.thermal.two_reservoir_heat_budget", "1.1.0"),
+    }
     model = registry.resolve("module1.thermal.two_reservoir_heat_budget", "1.0.0")
     assert model.executable_authority is False
     assert model.validation_status == "pending"
