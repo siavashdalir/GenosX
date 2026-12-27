@@ -141,5 +141,10 @@ def test_environment_handoff_carries_latest_world_state_and_validates_schema(tmp
     assert result["latest_world_state"]["artifact"] == "world_state.json"
     assert result["latest_world_state"]["world_profile"] == "earth_analogue"
     spatial_names = {item["artifact"] for item in result["latest_world_state"]["spatial_artifacts"]}
-    assert {"world_geography_grid.npz", "grid_manifest.json", "biomes_summary.csv", "tectonic_plates.csv", "hydrology_basins.csv"} <= spatial_names
+    assert {
+        "world_geography_grid.npz", "grid_manifest.json", "biomes_summary.csv",
+        "tectonic_plates.csv", "hydrology_basins.csv", "unique_pockets.csv",
+        "pocket_history.csv", "biome_period_timeseries.csv",
+        "biome_adjacency_periods.csv", "perturbation_events.csv",
+    } <= spatial_names
     assert result["latest_world_state"]["final_iteration_landscape_assessment"]["status"] == "passed"
