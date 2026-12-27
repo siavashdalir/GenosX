@@ -21,7 +21,9 @@
     "Module 0 snapshot bootstrap and Module 1 generation routed through registered capability adapters",
     "Initial PEE orchestration kernel resolves, validates, plans, executes and records enrichment receipts for registered JSON capabilities",
     "Pipeline manifests now include content hashes and provenance receipts from the initial in-memory artifact registrar",
-    "EV-02 execution is fail-closed behind a Claude production-readiness attestation bound to the exact reviewed commit SHA"
+    "EV-02 execution is fail-closed behind a Claude production-readiness attestation bound to the exact reviewed commit SHA",
+    "Persistent SQLite-backed Scientific Artifact Registry with deterministic logical artifact IDs, immutable content revisions, idempotent registration, content-hash lookup and integrity verification",
+    "PEE defaults to persistent SAR and records input fingerprints, output contract references and available provenance metadata"
   ],
   "known_limitations": [
     "Module 1 system formation is statistical and does not yet use direct N-body or hydrodynamic disk integration",
@@ -30,12 +32,11 @@
     "Candidate geological boundaries are heuristic and do not yet replace the legacy Module 0 slot/archetype timescale in all output consumers",
     "Modules 2 and later require explicit executor adapters before they can be run by the whole-project orchestrator",
     "Earlier six-world outputs are reference data and not a fresh full regeneration from the final modularized Module 1 source",
-    "The initial PEE registrar is in-memory and its receipts are copied into the pipeline manifest; this is not the persistent Scientific Artifact Registry (SAR)",
     "The PEE kernel does not yet perform SDDG graph queries, SFMR formula/model resolution, SCPE impact analysis, coupled solver scheduling or external enrichment-provider execution",
-    "EV-02 is intentionally blocked until Claude reviews the production implementation and approves the exact code commit"
+    "EV-02 is intentionally blocked until Claude reviews the production implementation and approves the exact code commit",
+    "Initial SAR persists JSON-compatible payloads in SQLite; external object storage, distributed persistence and graph-linked lineage queries are not yet implemented"
   ],
   "next_priorities": [
-    "Implement persistent SAR artifact identity, immutable revisions, checksums and lineage registration",
     "Implement SDDG runtime graph registration and dependency/impact queries",
     "Implement SFMR versioned scientific formula/model definitions and parameter provenance",
     "Implement SCPE dry-run impact and recomputation plans, including unaffected-artifact reuse",
