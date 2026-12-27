@@ -12,6 +12,7 @@
     "full_planetary_history",
     "planet_fundamentals",
     "world_generation_provenance",
+    "world_character_artifact_ref",
     "present_day_world_character",
     "biosphere_design_bias",
     "geological_epochs",
@@ -394,6 +395,9 @@
         }
       },
       "additionalProperties": false
+    },
+    "world_character_artifact_ref": {
+      "const": "world_character.json"
     }
   },
   "$defs": {
