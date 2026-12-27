@@ -18,6 +18,26 @@ from .system_generation import generate_system_population
 from .worldgen import generate_world
 
 
+def _validate_canonical_map_targets(canonical_map: dict[str, dict[str, str]], systems: list[Any]) -> None:
+    """Resolve every canonical pair against the generated population before world work starts."""
+    by_system = {str(system.system_id): system for system in systems}
+    for world_id, mapping in canonical_map.items():
+        system_id = mapping["system_id"]
+        planet_id = mapping["planet_id"]
+        system = by_system.get(system_id)
+        if system is None:
+            raise ValueError(
+                f"canonical mapping for {world_id} references system {system_id!r} "
+                "which is absent from the generated population"
+            )
+        matches = [planet for planet in system.planets if str(planet.planet_id) == planet_id]
+        if len(matches) != 1:
+            raise ValueError(
+                f"canonical mapping for {world_id} references planet {planet_id!r} "
+                f"which is missing or duplicated in generated system {system_id!r}"
+            )
+
+
 def generate_systems(
     settings: dict[str, Any], output_root: str | Path, *,
     module0_data_dir: str | Path, module0_archive_path: str | Path | None = None,
@@ -55,6 +75,8 @@ def generate_systems(
         count=count, root_seed=root_seed,
         settings=settings.get("formation", {}),
     )
+    if "canonical_system_map" in settings:
+        _validate_canonical_map_targets(settings["canonical_system_map"], systems)
     out = Path(output_root).expanduser().resolve()
     out.mkdir(parents=True, exist_ok=True)
     results: list[dict[str, Any]] = []
