@@ -207,10 +207,11 @@ If atmospheric column mass is held fixed, a change in gravity changes the pressu
 The initial bounded proof is implemented in `modules/1_worlds/code/module1_world_engine/gravity.py` and is deliberately narrower than a complete planetary-atmosphere model:
 
 - Spherical, non-rotating surface gravity is calculated as `g = G M / R²`.
-- Independent first-order uncertainty is propagated as `σg/g = sqrt((σM/M)² + (2σR/R)²)`; covariance is not represented.
-- A fixed-column, isothermal, ideal-gas hydrostatic profile uses `H = Rgas T/(μg)`, `P(0) = Σg` and `P(z) = P(0) exp(-z/H)`.
+- Surface gravity uses `g = G M/R²` with first-order uncertainty and optional mass-radius covariance. Hydrostatic scale-height and altitude-pressure uncertainty include an optional temperature/mean-molar-mass covariance pair; cross-pair covariance is still omitted and independence assumptions must remain explicit.
+- A fixed-column, isothermal, ideal-gas hydrostatic profile uses `H = Rgas T/(μg)`, `P(0) = Σg` and `P(z) = P(0) exp(-z/H)`. It now reports pressure standard uncertainty at every requested altitude.
+- Missing mass, radius, temperature, mean molar mass or atmospheric column mass is reported by name through a structured missing-input exception; no missing value is silently replaced with zero.
 - The test fixture connects mass/radius → gravity → scale height and pressure profile → an explicitly unsupported coupled-atmosphere consumer. SCPE distinguishes direct formula recalculation, derived-field recomputation and the unsupported coupled step, while retaining unrelated artifacts for possible reuse.
-- Tests cover Earth-reference gravity, inverse-square radius scaling, uncertainty sensitivity, monotonic hydrostatic pressure, the fixed-column pressure response and deterministic uncertainty results.
+- Tests cover Earth-reference gravity, inverse-square radius scaling, covariance bounds and sensitivity, named missing inputs, monotonic hydrostatic pressure, altitude-specific pressure uncertainty and deterministic results.
 
 This proof does not model atmospheric escape, condensation, outgassing, composition changes, radiative-convective structure, rotation, oblateness or topography. Fixed atmospheric column mass is an explicit scenario assumption, not a universal atmospheric response. The two new formula definitions remain `validation_status=pending` and `executable_authority=false`; the proof demonstrates bounded numerical behavior and planning, not production scientific certification.
 
