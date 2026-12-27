@@ -98,3 +98,4 @@ def test_default_generation_profile_is_independent_and_declares_world_biases():
     assert config["world_generation_biases"]["earth_analogue"]["max_target_attempts"] == 128
     assert config["world_generation_biases"]["earth_analogue"]["target_system_index"] == 0
     assert config["world_generation_biases"]["final_iteration_landscapes"]["scope"] == "latest_generated_world_state_only"
+    assert config["world_generation_biases"]["final_iteration_landscapes"]["max_attempts"] == 8
