@@ -420,3 +420,111 @@ Return:
 10. **Go/no-go recommendation** — separately for the active v3.1.0 release and for production EV-02 generation.
 
 Do not mark EV-02 production generation complete. Do not create, modify or regenerate project files. This is an independent review only.
+
+
+## 14. Box archive hierarchy and source references
+
+The following hierarchy was inspected directly in the connected Box account on 2026-12-27. Paths are rooted at `Box > GenosX`. The links are direct Box item URLs using verified file IDs. The listed folders were enumerated; this is an archive map, not a claim that every archived candidate is the active source of truth.
+
+### 14.1 Folder map
+
+```text
+Box/
+└── GenosX/                                      [folder 451638236640]
+    ├── cgpt/                                    [451641003865]
+    │   └── module1_world_engine_v3_release.zip
+    ├── claude/                                  [451636804715]
+    │   └── module_1.zip
+    ├── ensemble_validation/                     [451669240701]
+    │   ├── canonical_life_enabled_handoff_contract.json
+    │   ├── EV01_EV02_FINAL_IMPLEMENTATION_SNAPSHOT.json
+    │   ├── EV01_EV02_FINAL_STATUS.json
+    │   ├── EV01_EV02_IMPLEMENTATION_SNAPSHOT.json
+    │   ├── EV01_EV02_source_snapshot.json
+    │   ├── EV01_EV02_STATUS.json
+    │   ├── EV01_EV02_validation_sources.json
+    │   ├── EV01_EV02_validation_status.json
+    │   ├── EV01_lightweight_sky_catalogue_sample.json
+    │   └── EV01_system_sizing_result.json
+    ├── gemini/                                  [451640812608]
+    │   ├── complete_bundle/                     [451641515555]
+    │   │   └── biogen_module1_v3_build_bundle.zip
+    │   ├── generated_worlds/                    [451642072066]
+    │   │   └── module1_v3_generated_worlds.zip
+    │   ├── manifests/                           [451640658071]
+    │   │   ├── module1_manifest_file_checksums.csv
+    │   │   └── module1_validation_report.json
+    │   ├── module1_source/                      [451641515398]
+    │   │   └── module1_v3_fixed_source.zip
+    │   └── reports/                             [451641613277]
+    │       ├── MODULE1_BUILD_HANDOFF.md
+    │       └── MODULE1_BUILD_REPORT.md
+    └── module_1_final_v3_1/                      [451644805451]
+        ├── outputs/                             [451644695186]
+        │   ├── module1_world_engine_v3_release.zip
+        │   └── README.md
+        └── reports/                             [451644337532]
+            ├── COMPARATIVE_REVIEW.md
+            ├── FINAL_RELEASE_SUMMARY.md
+            ├── final_six_world_summary.json
+            ├── LOCAL_VALIDATION.md
+            ├── module2_compatibility_results.json
+            └── module3a_input_compatibility_results.json
+```
+
+### 14.2 Box links — active final v3.1.0 reference archive
+
+These items are in `Box > GenosX > module_1_final_v3_1`.
+
+- [Final Module 1 v3.1.0 release ZIP](https://app.box.com/file/2682301141271) — selected release package archive.
+- [Release output README](https://app.box.com/file/2682297294360) — README stored beside the release ZIP.
+- [Comparative review](https://app.box.com/file/2682296399457) — candidate decisions and rationale for the final hybrid architecture.
+- [Final release summary](https://app.box.com/file/2682303999700) — selected release summary.
+- [Six-world reference summary JSON](https://app.box.com/file/2682297114781) — canonical world outcome matrix.
+- [Local validation record](https://app.box.com/file/2682299334638) — validation evidence and limitations.
+- [Module 2 compatibility results](https://app.box.com/file/2682301677537) — historical 6/6 compatibility evidence.
+- [Module 3A input compatibility results](https://app.box.com/file/2682294995173) — historical input-loader evidence; not evidence that full evolution simulation completed.
+
+### 14.3 Box links — candidate implementation archives
+
+These are retained for provenance and comparative review. They are not interchangeable with the active v3.1.0 implementation.
+
+**CGPT candidate**
+- [CGPT Module 1 v3 release ZIP](https://app.box.com/file/2682270386358) — `Box > GenosX > cgpt`.
+
+**Claude candidate**
+- [Claude Module 1 ZIP](https://app.box.com/file/2682248845532) — `Box > GenosX > claude`.
+
+**Gemini candidate**
+- [Gemini complete build bundle ZIP](https://app.box.com/file/2682271480763) — `Box > GenosX > gemini > complete_bundle`.
+- [Gemini generated worlds ZIP](https://app.box.com/file/2682275070975) — `Box > GenosX > gemini > generated_worlds`.
+- [Gemini source ZIP](https://app.box.com/file/2682272411404) — `Box > GenosX > gemini > module1_source`.
+- [Gemini checksum manifest CSV](https://app.box.com/file/2682269697247) — `Box > GenosX > gemini > manifests`.
+- [Gemini validation report JSON](https://app.box.com/file/2682270287272) — `Box > GenosX > gemini > manifests`.
+- [Gemini build handoff](https://app.box.com/file/2682272065593) — `Box > GenosX > gemini > reports`.
+- [Gemini build report](https://app.box.com/file/2682271386280) — `Box > GenosX > gemini > reports`.
+
+### 14.4 Box links — EV-01 / EV-02 archive
+
+These items are in `Box > GenosX > ensemble_validation`. They contain extension snapshots, validation and status records; they do not contain the full production-generated system population.
+
+- [Final EV-01/EV-02 implementation snapshot](https://app.box.com/file/2682469124651) — latest archived source snapshot.
+- [Final EV-01/EV-02 status](https://app.box.com/file/2682469335799) — latest archived status summary.
+- [Earlier implementation snapshot](https://app.box.com/file/2682465393107).
+- [Earlier status record](https://app.box.com/file/2682464003438).
+- [Source snapshot](https://app.box.com/file/2682460237633).
+- [Validation sources](https://app.box.com/file/2682462092998).
+- [Validation status](https://app.box.com/file/2682461239008).
+- [Lightweight sky catalogue sample](https://app.box.com/file/2682459273107) — two-system sample only, not the full 138-system catalogue.
+- [System sizing result](https://app.box.com/file/2682462177237) — planning result for the configured canonical-system and sky-presentation assumptions.
+- [Canonical life-enabled handoff contract](https://app.box.com/file/2682461768632).
+
+### 14.5 How the independent reviewer should use Box
+
+1. Read the active GitHub source and tests first. GitHub `main` is authoritative for the active v3.1.0 implementation; the feature branch is authoritative for the current EV extension code state.
+2. Use the Box final v3.1.0 folder for preserved reference outputs and release evidence. Do not mistake archived candidate ZIPs for the selected implementation.
+3. Use the CGPT, Claude and Gemini folders to understand candidate provenance and comparative choices. The comparative review is the curated explanation of those decisions.
+4. Use `ensemble_validation` for EV snapshots, validation and status. Confirm current code on the feature branch before relying on a snapshot.
+5. Do not infer that a production output exists from a manifest, status report, source snapshot or ZIP name. Verify archive contents before making that claim.
+6. The inspected EV Box folder does not include the full production-generated 138-system lightweight catalogue, six full canonical system runs, all per-planet histories and handoffs, or the batch EV-02 audit report. Their generation remains pending.
+
