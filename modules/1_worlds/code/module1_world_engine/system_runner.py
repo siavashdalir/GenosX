@@ -77,11 +77,20 @@ def _generate_world_with_design_bias(
         }
         attempt_dir = output_dir.parent / f".{output_dir.name}.world_attempt_{attempt_index:02d}"
         shutil.rmtree(attempt_dir, ignore_errors=True)
-        result = generate_world(
-            attempt_cfg, attempt_dir, snapshot=snapshot,
-            module0_data_dir=module0_data_dir,
-            module0_archive_path=module0_archive_path,
-        )
+        try:
+            result = generate_world(
+                attempt_cfg, attempt_dir, snapshot=snapshot,
+                module0_data_dir=module0_data_dir,
+                module0_archive_path=module0_archive_path,
+            )
+        except Exception:
+            shutil.rmtree(attempt_dir, ignore_errors=True)
+            for prior_index in range(attempt_index):
+                shutil.rmtree(
+                    output_dir.parent / f".{output_dir.name}.world_attempt_{prior_index:02d}",
+                    ignore_errors=True,
+                )
+            raise
         world_state = result["world_state"]
         character = world_state.get("world_character", {})
         eligible = result.get("world_viability") in {"VIABLE_LIFE", "NUDGED_VIABLE"}
