@@ -1,7 +1,7 @@
 # Machine-Readable Contracts and Capability Registries
 
 ## Status
-Initial contracts, shared capability executor, PEE orchestration, persistent SAR, typed SDDG, versioned SFMR metadata and SCPE dry-run planning implemented. Scientific model execution and automatic change propagation remain disabled.
+Initial contracts, shared capability executor, PEE orchestration, persistent SAR, typed SDDG, versioned SFMR metadata and SCPE dry-run planning with conservative scope evaluation implemented. Scientific model execution and automatic change propagation remain disabled.
 
 ## Ownership
 Module 0 owns 0A-0F domain semantics and its snapshot contract. Module 1 owns planetary generation, world/history schemas and its EV validation work packages. The root registry indexes module-owned declarations; it does not redefine domain science. EV-01, EV-02 and EV-03 are Module 1 Ensemble Validation capabilities, not separate modules.
@@ -14,7 +14,8 @@ Module 0 owns 0A-0F domain semantics and its snapshot contract. Module 1 owns pl
 - `core/genosx_core/sar.py`: persistent immutable artifact revisions and content-integrity lookup.
 - `core/genosx_core/sddg.py`: typed runtime dependency graph, lineage registration and impact queries.
 - `core/genosx_core/sfmr.py`: exact-version scientific formula/model metadata registry.
-- `core/genosx_core/scpe.py`: review-only change-impact and recomputation planning.
+- `core/genosx_core/scpe.py`: review-only change-impact and recomputation planning, including explicit conditional, entity/region and Myr-interval scope evaluation.
+- `modules/1_worlds/code/module1_world_engine/gravity.py`: bounded Newtonian surface gravity, first-order uncertainty propagation and fixed-column isothermal hydrostatic profile.
 - `modules/1_worlds/contracts/scientific_models.json`: Module 1-owned initial scientific model declarations.
 - `modules/0_registry/contracts/module_contract.json`: Module 0 capability declaration.
 - `modules/1_worlds/contracts/module_contract.json`: Module 1 and EV capability declarations.
@@ -34,3 +35,6 @@ EV-02 carries an `external_production_review` execution gate. Both PEE and the l
 
 ## Next gates
 Extend SAR with graph-linked lineage metadata and implement SDDG dependency/impact queries; implement SFMR versioned scientific model metadata; implement SCPE dry-run impact/recomputation planning; then expand PEE to use those services and controlled enrichment providers.
+
+
+The bounded gravity proof registers the Newtonian spherical surface-gravity and fixed-column isothermal hydrostatic formulas in the Module 1 SFMR catalog. Both remain pending and non-executable. The proof is test-only: it demonstrates mass/radius → gravity → scale height/pressure profile → unsupported coupled-atmosphere impact, including unaffected-artifact reuse. It does not authorize production recalculation.
