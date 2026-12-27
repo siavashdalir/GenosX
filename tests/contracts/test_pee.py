@@ -7,6 +7,7 @@ from genosx_core import (
     EnrichmentPlanningError,
     InMemoryArtifactRegistrar,
     ProgressiveEnrichmentEngine,
+    SQLiteArtifactRegistrar,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -96,3 +97,14 @@ def test_ev02_approval_must_match_exact_reviewed_commit(engine):
     assert plan.execution_allowed is False
     with pytest.raises(EnrichmentBlockedError, match="different code commit"):
         pee.enrich(request)
+
+
+def test_pee_uses_persistent_sar_by_default(engine, tmp_path, monkeypatch):
+    pee, _ = engine
+    database = tmp_path / "default-sar.sqlite3"
+    monkeypatch.setenv("GENOSX_SAR_PATH", str(database))
+
+    configured = ProgressiveEnrichmentEngine(pee.registry)
+
+    assert isinstance(configured.artifact_registrar, SQLiteArtifactRegistrar)
+    assert database.is_file()
