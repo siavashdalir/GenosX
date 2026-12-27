@@ -262,3 +262,25 @@ def test_ev03_small_end_to_end_experiment_writes_complete_manifest(tmp_path):
     assert (tmp_path / "ensemble_summary.json").exists()
     assert (tmp_path / "ensemble_diagnostics.json").exists()
     assert len((tmp_path / "systems.jsonl").read_text().splitlines()) == 3
+
+
+
+def test_documented_ev03_cli_smoke_command(tmp_path, monkeypatch, capsys):
+    import sys
+    from module1_world_engine import ensemble_statistics
+
+    repo_root = Path(__file__).resolve().parents[3]
+    fixture = repo_root / "fixtures" / "ensemble" / "ev03_smoke_formation.json"
+    output = tmp_path / "ev03-cli"
+    monkeypatch.setattr(sys, "argv", [
+        "module1_world_engine.ensemble_statistics",
+        "--count", "3", "--seed", "222",
+        "--bootstrap-seed", "9", "--bootstrap-replicates", "20",
+        "--formation-json", str(fixture), "--output", str(output),
+    ])
+    ensemble_statistics.main()
+    printed = json.loads(capsys.readouterr().out)
+    saved = json.loads((output / "ensemble_manifest.json").read_text())
+    assert printed["milestone"] == "EV-03"
+    assert saved["system_count"] == 3
+    assert len((output / "systems.jsonl").read_text().splitlines()) == 3
