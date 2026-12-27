@@ -123,3 +123,41 @@ def test_repository_root_discovery_uses_config_ancestors_and_not_fixed_depth(tmp
     result = pipeline.run_pipeline(settings, config_path=config_path)
     assert result["status"] == "completed"
     assert result["module_results"]["1"]["status"] == "test-double"
+
+
+def test_sky_catalogue_has_reproducible_positions_photometry_and_namespaced_ids():
+    from module1_world_engine.sky_catalogue import build_sky_catalogue
+
+    formation = {
+        "limits": {"max_systems": 10},
+        "star": {"mass_solar_min": 0.8, "mass_solar_max": 1.2},
+        "disk": {
+            "mass_ratio_min": 0.03, "mass_ratio_max": 0.03,
+            "dust_to_gas_ratio": 0.01,
+            "characteristic_radius_median_au": 50.0,
+            "characteristic_radius_log_sigma": 0.0,
+            "characteristic_radius_min_au": 50.0,
+            "characteristic_radius_max_au": 50.0,
+            "lifetime_median_myr": 3.0, "lifetime_log_sigma": 0.0,
+            "lifetime_min_myr": 3.0, "lifetime_max_myr": 3.0,
+        },
+        "population": {"migration_log_sigma": 0.08},
+        "sky_catalogue": {"distance_pc_min": 20.0, "distance_pc_max": 500.0},
+    }
+    first = build_sky_catalogue(count=3, root_seed=78, formation_settings=formation)
+    second = build_sky_catalogue(count=3, root_seed=78, formation_settings=formation)
+    assert first == second
+    assert first["full_world_generation_count"] == 0
+    for system in first["systems"]:
+        assert system["system_id"].startswith("sky_")
+        assert system["source_system_id"] != system["system_id"]
+        obs = system["sky_observables"]
+        xyz = obs["sky_position_pc"]
+        distance = (xyz["x"]**2 + xyz["y"]**2 + xyz["z"]**2) ** 0.5
+        assert distance == pytest.approx(obs["distance_pc"])
+        assert 20.0 <= distance <= 500.0
+        assert obs["parallax_mas"] == pytest.approx(1000.0 / distance)
+        assert all(math.isfinite(obs[key]) for key in (
+            "apparent_magnitude_v_proxy", "absolute_magnitude_v_proxy",
+            "color_index_bv_proxy", "effective_temperature_K_proxy",
+        ))

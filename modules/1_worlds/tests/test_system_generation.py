@@ -86,3 +86,57 @@ def test_zero_planet_system_is_a_valid_population_outcome():
     result = audit_system(system)
     assert result["positive_mass_radius_orbits"] is True
     assert result["surviving_planet_mass_earth"] == 0
+
+
+def test_per_annulus_mass_ledger_is_independently_reconciled_and_tamper_evident():
+    from dataclasses import replace
+    import pytest
+    from module1_world_engine.ensemble_audit import audit_system
+
+    system = generate_planetary_system(root_seed=912, system_index=0, settings=settings())
+    ledger = [dict(row) for row in system.formation_events if row.get("event_type") == "ANNULUS_MASS_ACCOUNTING"]
+    assert ledger
+    for row in ledger:
+        assert row["annulus_solid_mass_earth"] == pytest.approx(
+            row["embryo_mass_earth"]
+            + row["unaccreted_local_solids_earth"]
+            + row["unprocessed_or_unresolved_solids_earth"]
+        )
+    events = [dict(row) for row in system.formation_events]
+    target = next(row for row in events if row.get("event_type") == "ANNULUS_MASS_ACCOUNTING")
+    target["annulus_solid_mass_earth"] += 1.0
+    corrupted = replace(system, formation_events=tuple(events))
+    with pytest.raises(ValueError, match="annulus .* mass ledger does not reconcile"):
+        audit_system(corrupted)
+
+
+def test_snow_line_enhancement_redistributes_fixed_solid_inventory():
+    from module1_world_engine.system_generation import generate_planetary_system
+
+    low_settings = settings()
+    low_settings["disk"]["snow_line_solid_enhancement"] = 1.0
+    high_settings = settings()
+    high_settings["disk"]["snow_line_solid_enhancement"] = 4.0
+    low = generate_planetary_system(root_seed=331, system_index=0, settings=low_settings)
+    high = generate_planetary_system(root_seed=331, system_index=0, settings=high_settings)
+
+    def outer_fraction(system):
+        ledger = [x for x in system.formation_events if x.get("event_type") == "ANNULUS_MASS_ACCOUNTING"]
+        outer = sum(x["annulus_solid_mass_earth"] for x in ledger
+                    if x["annulus_midpoint_au"] >= system.disk["snow_line_au"])
+        return outer / system.disk["solid_mass_earth"]
+
+    assert high.disk["solid_mass_earth"] == pytest.approx(low.disk["solid_mass_earth"])
+    assert outer_fraction(high) > outer_fraction(low)
+
+
+def test_resolution_cap_is_explicit_and_audit_marks_system_incomplete():
+    from module1_world_engine.ensemble_audit import audit_system
+
+    config = settings()
+    config["disk"]["max_embryos"] = 1
+    system = generate_planetary_system(root_seed=781, system_index=0, settings=config)
+    audit = audit_system(system)
+    assert audit["resolution_cap_reported"] is True
+    assert audit["embryo_mass_ledger_complete"] is False
+    assert audit["unprocessed_or_unresolved_solids_earth"] > 0
