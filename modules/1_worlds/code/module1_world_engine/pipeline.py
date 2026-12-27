@@ -37,11 +37,33 @@ def _load_callable(spec: str):
     return function
 
 
+def discover_repository_root(config_path: str | Path, explicit_root: str | Path | None = None) -> Path:
+    """Find the repository root without assuming a fixed config-file depth."""
+    if explicit_root is not None:
+        candidate = Path(explicit_root).expanduser().resolve()
+        if (candidate / "pyproject.toml").is_file():
+            return candidate
+        raise FileNotFoundError(f"Explicit repository_root has no pyproject.toml: {candidate}")
+    config_file = Path(config_path).expanduser().resolve()
+    candidates = [config_file.parent, *config_file.parent.parents]
+    cwd = Path.cwd().resolve()
+    candidates.extend([cwd, *cwd.parents])
+    seen = set()
+    for candidate in candidates:
+        if candidate in seen:
+            continue
+        seen.add(candidate)
+        if (candidate / "pyproject.toml").is_file():
+            return candidate
+    raise FileNotFoundError(
+        f"Cannot locate GenosX repository root from config {config_file}; "
+        "set repository_root explicitly or run inside a checkout."
+    )
+
+
 def run_pipeline(settings: dict[str, Any], *, config_path: str | Path) -> dict[str, Any]:
     config_file = Path(config_path).resolve()
-    base = Path(settings.get("repository_root", config_file.parent.parent)).resolve()
-    if not (base / "pyproject.toml").is_file():
-        raise FileNotFoundError(f"Cannot resolve GenosX repository root from {base}")
+    base = discover_repository_root(config_file, settings.get("repository_root"))
     module0_dir = (base / settings.get("module0_data_dir", "modules/0_registry/data")).resolve()
     output_root = (base / settings.get("output_dir", "outputs")).resolve()
     output_root.mkdir(parents=True, exist_ok=True)

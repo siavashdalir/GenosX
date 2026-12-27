@@ -61,9 +61,9 @@ def _timescale(cfg, physics, biomes, snapshot, streams, viable_world):
       slot,arch=slots[sid],archetypes[aid]
       eon_start=cursor; eon_end=cursor-dur; cursor=eon_end
       eon_id=f"{cfg.world_id}_eon_{ei+1:02d}_{sid.lower()}"; eon_ids.append(eon_id)
-      ereal=bool(slot.biotic_allowed and gate and viable_world)
+      ereal=False  # Module 1 never asserts realized biology; Module 3A owns life emergence.
       eon_node={"node_id":eon_id,"level":"EON","parent_id":"","order_index":ei,"slot_id":sid,"archetype_id":aid,"name":arch.name,
-        "start_myr_bp":eon_start,"end_myr_bp":eon_end,"duration_myr":dur,"biotic_allowed":bool(slot.biotic_allowed),"biotic_realized":ereal,
+        "start_myr_bp":eon_start,"end_myr_bp":eon_end,"duration_myr":dur,"biotic_allowed":bool(slot.biotic_allowed),"biotic_realized":False,"life_presence":"NOT_ASSERTED",
         "redox_marker":slot.redox_marker,"catalytic_marker":slot.catalytic_marker,"redox_score":redox_score,"catalytic_score":catalytic_score,
         "boundary_class_at_end":"EON" if ei<len(order)-1 else "NONE","boundary_event_id":"","is_current":False,
         "global_temp_mean_K":float(np.mean([(b['temp_day_peak_K']+b['temp_night_min_K'])/2 for b in biomes if b['vertical_layer']=="SURFACE"])),
@@ -84,7 +84,7 @@ def _timescale(cfg, physics, biomes, snapshot, streams, viable_world):
         era_id=f"{eon_id}_era_{ai+1:02d}"; era_start=era_cursor; era_end=era_cursor-edur; era_cursor=era_end
         if not era_lo-1e-8<=edur<=era_hi+1e-8: raise ValueError(f"Era duration outside live bounds: {edur}")
         era_node={"node_id":era_id,"level":"ERA","parent_id":eon_id,"order_index":ai,"slot_id":sid,"archetype_id":aid,"name":f"{arch.name} — Era {ai+1}",
-          "start_myr_bp":era_start,"end_myr_bp":era_end,"duration_myr":edur,"biotic_allowed":bool(slot.biotic_allowed),"biotic_realized":ereal,
+          "start_myr_bp":era_start,"end_myr_bp":era_end,"duration_myr":edur,"biotic_allowed":bool(slot.biotic_allowed),"biotic_realized":False,"life_presence":"NOT_ASSERTED",
           "redox_marker":slot.redox_marker,"catalytic_marker":slot.catalytic_marker,"redox_score":redox_score,"catalytic_score":catalytic_score,
           "boundary_class_at_end":"ERA" if ai<nera-1 else ("EON" if ei<len(order)-1 else "NONE"),"boundary_event_id":"","is_current":False,
           "global_temp_mean_K":eon_node['global_temp_mean_K'],"solvent_level_m":eon_node['solvent_level_m']}
@@ -100,7 +100,7 @@ def _timescale(cfg, physics, biomes, snapshot, streams, viable_world):
           is_current=(ei==len(order)-1 and ai==nera-1 and pi==len(p_durs)-1)
           period_node={"node_id":period_id,"level":"PERIOD","parent_id":era_id,"order_index":pi,"slot_id":sid,"archetype_id":aid,
             "name":"CURRENT_PERIOD" if is_current else f"{arch.name} — Period {pi+1}","start_myr_bp":ps,"end_myr_bp":pe,"duration_myr":pdur,
-            "biotic_allowed":bool(slot.biotic_allowed),"biotic_realized":ereal,"redox_marker":slot.redox_marker,"catalytic_marker":slot.catalytic_marker,
+            "biotic_allowed":bool(slot.biotic_allowed),"biotic_realized":False,"life_presence":"NOT_ASSERTED","redox_marker":slot.redox_marker,"catalytic_marker":slot.catalytic_marker,
             "redox_score":redox_score,"catalytic_score":catalytic_score,"boundary_class_at_end":"PERIOD" if pi<len(p_durs)-1 else era_node['boundary_class_at_end'],
             "boundary_event_id":"","is_current":is_current,"global_temp_mean_K":eon_node['global_temp_mean_K'],"solvent_level_m":eon_node['solvent_level_m']}
           nodes.append(period_node); slices.append({"timeslice_id":period_id,"level":"PERIOD","node":period_node,"start":ps,"end":pe,"period_index":len(slices)})

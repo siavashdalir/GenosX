@@ -22,6 +22,7 @@ def _hydrology(cfg, physics, grid, climate, snapshot, streams):
       pressure_column=climate['pressure_map']+rho*(physics['gravity_g']*9.80665)*provisional_depth/101325.0
       # Local phase windows use hydrostatic rather than atmospheric-only pressure under liquid.
       eff_phase=np.vectorize(lambda t,p: __import__('module0_registry').determine_matter_state(el,float(t),float(p)) in ('LIQUID','SUPERCRITICAL'))(tmean,pressure_column)
+      eff_phase = eff_phase & (provisional_depth > 1.0)
       coverage=float(eff_phase.mean()); score=coverage*inventory
       if coverage>.001 and score>best_score:
         chosen=el; phase_map=eff_phase.astype(np.uint8); sea_level=provisional_level; best_score=score
@@ -33,8 +34,10 @@ def _hydrology(cfg, physics, grid, climate, snapshot, streams):
       inventory=float(_f(abund.get(chosen.id),0))
       # Volatile abundance is a normalized inventory proxy; sea_level was derived above.
       depth=np.maximum(0,sea_level-grid['elevation_m']).astype(np.float32)
-      sea=(depth>1).astype(np.uint8)*mask.astype(np.uint8)
-      # Phase constraints are strict: no liquid water or alternate solvent is invented outside its window.
+      # A cell is covered only when liquid phase is stable AND the selected
+      # solvent inventory produces a positive surface column at that cell.
+      mask = mask & (depth > 1.0)
+      sea=mask.astype(np.uint8)
       depth*=mask
       rho=max(0.01,float(chosen.density_g_cm3))*1000.0
       climate['hydrostatic_pressure_atm_map']=(rho*(physics['gravity_g']*9.80665)*depth/101325.0).astype(np.float32)
