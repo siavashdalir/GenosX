@@ -9,6 +9,19 @@ from .executor import CapabilityExecutionError, CapabilityExecutor, ProductionRe
 from .registry import CapabilityRegistry, PayloadValidationError
 from .sar import SQLiteArtifactRegistrar
 
+def _json_default(value: Any):
+    """Serialize supported domain objects deterministically for provenance fingerprints."""
+    if hasattr(value, "model_dump"):
+        return value.model_dump(mode="json")
+    if hasattr(value, "to_dict"):
+        return value.to_dict()
+    if hasattr(value, "tolist"):
+        return value.tolist()
+    if hasattr(value, "__dict__"):
+        return vars(value)
+    raise TypeError(f"Unsupported provenance input type: {type(value).__name__}")
+
+
 class EnrichmentPlanningError(ValueError): pass
 class EnrichmentBlockedError(RuntimeError): pass
 class ArtifactRegistrationError(RuntimeError): pass
@@ -146,7 +159,7 @@ class ProgressiveEnrichmentEngine:
             expected_commit_sha=req.expected_commit_sha,
         )
         _, _, capability, _ = self.registry.resolve(req.capability_id, plan.capability_version)
-        input_json = json.dumps(req.inputs, sort_keys=True, separators=(",", ":"), allow_nan=False)
+        input_json = json.dumps(req.inputs, sort_keys=True, separators=(",", ":"), allow_nan=False, default=_json_default)
         provenance = {
             "request_id": req.request_id,
             "entity_id": req.context.get("entity_id") or req.context.get("world_id"),
