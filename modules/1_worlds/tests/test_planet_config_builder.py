@@ -71,3 +71,39 @@ def test_relative_volatile_inventory_changes_with_orbit_and_metallicity():
         planet=outer_planet, system=outer_system, root_seed=7, server_id="test", snapshot=snapshot
     )
     assert inner["planet"]["element_abundances"]["H2O"] != outer["planet"]["element_abundances"]["H2O"]
+
+
+
+def test_earth_analogue_profile_narrows_only_climate_and_spin_priors():
+    elements = {
+        "C": SimpleNamespace(id="C", symbol_or_formula="C", cosmic_abundance=0.88, role_flags=frozenset()),
+        "H": SimpleNamespace(id="H", symbol_or_formula="H", cosmic_abundance=1.0, role_flags=frozenset()),
+        "H2O": SimpleNamespace(id="H2O", symbol_or_formula="H2O", cosmic_abundance=0.91, role_flags=frozenset({"SOLVENT_CANDIDATE"})),
+    }
+    snapshot = SimpleNamespace(s0a=SimpleNamespace(elements=elements))
+    system = SimpleNamespace(
+        system_id="system_0001", model="reduced_order_disk_growth_v2",
+        star={"mass_solar": 1.0, "luminosity_solar": 1.0, "age_myr": 4500.0, "metallicity_dex": 0.0},
+        disk={"snow_line_au": 2.7, "lifetime_myr": 3.0, "solid_mass_earth": 50.0},
+    )
+    planet = SimpleNamespace(
+        planet_id="earth_candidate", mass_earth=1.0, radius_earth=1.0,
+        orbital_au=1.0, atm_pressure_atm=1.0, core_heat_index=0.8,
+        formation_mass_fraction=0.02,
+        formation_stage="POST_DISK_GROWTH_AND_HILL_MERGER_SCREEN",
+    )
+    cfg = build_planet_config(
+        planet=planet, system=system, root_seed=91, server_id="test",
+        snapshot=snapshot, world_profile="earth_analogue",
+    )
+    assert cfg["world_profile"] == "earth_analogue"
+    assert 10.0 <= cfg["planet"]["axial_tilt_deg"] <= 35.0
+    assert 18.0 <= cfg["cycle_triggers"]["rotation_hours"] <= 30.0
+    assert 0.22 <= cfg["albedo"] <= 0.38
+    assert 0.025 <= cfg["atmosphere_molar_mass_kg_mol"] <= 0.034
+    assert 850.0 <= cfg["atmosphere_cp_j_kg_k"] <= 1150.0
+    assert cfg["planet"]["mass_earth"] == 1.0
+    assert cfg["planet"]["radius_earth"] == 1.0
+    assert cfg["planet"]["orbital_au"] == 1.0
+    assert cfg["planet"]["atm_pressure_atm"] == 1.0
+    assert cfg["provenance"]["properties"]["world_profile"] if "world_profile" in cfg["provenance"]["properties"] else cfg["provenance"]["world_profile"] == "earth_analogue"
