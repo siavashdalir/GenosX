@@ -37,7 +37,7 @@ def calculate_system_requirements(
     visible_systems_per_sky_field: int = 24,
     sky_fields_per_canonical_world: int = 1,
     impact_context_systems_per_world: int = 0,
-    minimum_total_systems: int = 0,
+    minimum_total_systems: int | None = None,
     maximum_total_systems: int = 500,
 ) -> SizingResult:
     """Return a transparent planning estimate, not a claim of physical necessity.
@@ -54,6 +54,7 @@ def calculate_system_requirements(
         raise ValueError("sky sizing inputs are outside valid ranges")
     if impact_context_systems_per_world < 0:
         raise ValueError("impact context count cannot be negative")
+    minimum_total_systems = n if minimum_total_systems is None else int(minimum_total_systems)
     if minimum_total_systems < n or maximum_total_systems < minimum_total_systems:
         raise ValueError("total-system bounds must include canonical systems")
 
@@ -101,7 +102,7 @@ def main() -> None:
     parser.add_argument("--visible-per-sky-field", type=int, default=24)
     parser.add_argument("--sky-fields-per-world", type=int, default=1)
     parser.add_argument("--impact-context-per-world", type=int, default=0)
-    parser.add_argument("--minimum-total", type=int, default=0)
+    parser.add_argument("--minimum-total", type=int)
     parser.add_argument("--maximum-total", type=int, default=500)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
