@@ -108,3 +108,24 @@ def test_pee_uses_persistent_sar_by_default(engine, tmp_path, monkeypatch):
 
     assert isinstance(configured.artifact_registrar, SQLiteArtifactRegistrar)
     assert database.is_file()
+
+
+def test_pee_persists_a_small_ev01_result_through_sar(engine, tmp_path, monkeypatch):
+    pee, _ = engine
+    database = tmp_path / "ev01-sar.sqlite3"
+    monkeypatch.setenv("GENOSX_SAR_PATH", str(database))
+    persistent_pee = ProgressiveEnrichmentEngine(pee.registry)
+
+    result = persistent_pee.enrich({
+        "request_id": "pee-ev01-persistent-sar",
+        "capability_id": "module1.ev01.catalogue_sizing",
+        "capability_version": "1.0.0",
+        "inputs": {"sizing_request": {"canonical_life_enabled_systems": 6}},
+        "context": {"root_seed": 17, "configuration_sha256": "a" * 64},
+    })
+
+    assert result["artifact_registry"] == "sqlite_persistent_sar"
+    receipt = result["artifacts"]["sizing_result"]
+    stored = persistent_pee.artifact_registrar.get(receipt["artifact_id"])
+    assert stored["payload"] == result["outputs"]["sizing_result"]
+    assert persistent_pee.artifact_registrar.verify(receipt["artifact_id"])
