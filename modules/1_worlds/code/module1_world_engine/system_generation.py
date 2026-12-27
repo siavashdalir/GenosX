@@ -515,14 +515,76 @@ def generate_planetary_system(
     )
 
 
+def _earth_target_has_candidate(system: PlanetarySystem, target: dict[str, Any]) -> bool:
+    star = system.star
+    mass_range = (float(target.get("mass_min_earth", 0.5)), float(target.get("mass_max_earth", 1.8)))
+    radius_range = (float(target.get("radius_min_earth", 0.75)), float(target.get("radius_max_earth", 1.25)))
+    flux_range = (float(target.get("insolation_min_earth", 0.70)), float(target.get("insolation_max_earth", 1.30)))
+    star_mass_range = (float(target.get("stellar_mass_min_solar", 0.90)), float(target.get("stellar_mass_max_solar", 1.10)))
+    age_range = (float(target.get("stellar_age_min_myr", 2500.0)), float(target.get("stellar_age_max_myr", 9000.0)))
+    stellar_mass = float(star["mass_solar"])
+    stellar_age = float(star["age_myr"])
+    if not (star_mass_range[0] <= stellar_mass <= star_mass_range[1] and age_range[0] <= stellar_age <= age_range[1]):
+        return False
+    for planet in system.planets:
+        flux = float(star["luminosity_solar"]) / max(float(planet.orbital_au) ** 2, 1e-12)
+        if (mass_range[0] <= float(planet.mass_earth) <= mass_range[1]
+            and radius_range[0] <= float(planet.radius_earth) <= radius_range[1]
+            and flux_range[0] <= flux <= flux_range[1]):
+            return True
+    return False
+
+
 def generate_system_population(
     *, count: int, root_seed: int, settings: dict[str, Any]
 ) -> list[PlanetarySystem]:
     if count < 1 or count > int(settings.get("limits", {}).get("max_systems", 10000)):
         raise ValueError("system count is outside configured limits")
-    return [
-        generate_planetary_system(
-            root_seed=root_seed, system_index=index, settings=settings
-        )
-        for index in range(count)
-    ]
+    population_cfg = settings.get("population", {})
+    target = population_cfg.get("earth_familiar_target", {})
+    target_enabled = bool(target.get("enabled", False))
+    target_index = int(target.get("system_index", 0))
+    max_attempts = int(target.get("max_attempts", 64))
+    if target_enabled and max_attempts < 1:
+        raise ValueError("earth_familiar_target.max_attempts must be positive")
+    systems = []
+    for index in range(count):
+        if target_enabled and index == target_index:
+            best_system = None
+            for attempt in range(max_attempts):
+                attempt_seed = _seed(root_seed, "earth_familiar_target", str(index), str(attempt))
+                candidate = generate_planetary_system(
+                    root_seed=attempt_seed, system_index=index, settings=settings
+                )
+                if best_system is None or len(candidate.planets) > len(best_system.planets):
+                    best_system = candidate
+                if _earth_target_has_candidate(candidate, target):
+                    candidate.formation_events.append({
+                        "event_id": f"{candidate.system_id}_earth_familiar_sampling",
+                        "event_type": "EARTH_FAMILIAR_CONDITIONAL_SAMPLING",
+                        "status": "TARGET_ENVELOPE_SATISFIED",
+                        "attempt_index": attempt,
+                        "attempt_count": attempt + 1,
+                        "attempt_root_seed": attempt_seed,
+                        "max_attempts": max_attempts,
+                        "note": "The system is selected by deterministic conditional sampling; the target planet remains an emergent formation result.",
+                    })
+                    best_system = candidate
+                    break
+            if best_system is None:
+                raise RuntimeError("Earth-familiar conditional sampling produced no system")
+            if not any(event.get("event_type") == "EARTH_FAMILIAR_CONDITIONAL_SAMPLING" for event in best_system.formation_events):
+                best_system.formation_events.append({
+                    "event_id": f"{best_system.system_id}_earth_familiar_sampling",
+                    "event_type": "EARTH_FAMILIAR_CONDITIONAL_SAMPLING",
+                    "status": "TARGET_ENVELOPE_UNMET",
+                    "attempt_count": max_attempts,
+                    "max_attempts": max_attempts,
+                    "note": "No sampled system satisfied the configured target envelope; the best populated attempt is retained and the unmet target is reported.",
+                })
+            systems.append(best_system)
+        else:
+            systems.append(generate_planetary_system(
+                root_seed=root_seed, system_index=index, settings=settings
+            ))
+    return systems
