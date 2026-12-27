@@ -99,11 +99,13 @@ Do not imply that the current 96×192 surface grid or reduced-order thermal chro
 
 ## 5. EV reform
 
-### EV-02 — production generation and world-output validation
+### EV-02 — production generation and complete world-output validation
 
-EV-02 is the controlled production execution of the independent Module 1 pipeline. It is not a six-world reconstruction experiment and must not require canonical mappings.
+EV-02 is the controlled production execution of the independent Module 1 pipeline. It is not a six-world reconstruction experiment and must not require canonical mappings. EV-02 is split into two acceptance gates so that successful population generation is not confused with complete, spatially reconstructable worlds.
 
-Before a full production run, EV-02 must pass bounded end-to-end acceptance tests proving:
+**EV-02A — independent generation and world-design behavior**
+
+Before EV-02A passes, bounded end-to-end acceptance tests must prove:
 1. generation succeeds with no historical world fixtures or canonical mappings supplied;
 2. stellar/disk/planet populations are emergent from physical parameters, configured priors and seed;
 3. one configured Earth-familiar target is either achieved and fully evidenced or explicitly reported unmet;
@@ -113,7 +115,22 @@ Before a full production run, EV-02 must pass bounded end-to-end acceptance test
 7. world, history, spatial and handoff artifacts have deterministic IDs, schemas, hashes and safe relative references;
 8. incomplete generation is reflected in per-system, per-planet and root manifests.
 
-The full EV-02 production batch remains a separate, explicitly authorized operation. Bounded acceptance fixtures and CI tests are not the production batch.
+**EV-02B — spatial, geological and temporal world completeness**
+
+Before a large production batch is described as complete or 3D-ready, every generated world must provide versioned, spatially resolvable and temporally traceable data for:
+1. a stable planet-centered coordinate reference, grid/mesh identity and resolution metadata;
+2. topography, elevation, slope, bathymetry and hydrological networks;
+3. interior and crustal/stratigraphic layers with depth, thickness, composition, age and boundary geometry;
+4. geological structures and processes, including tectonic/volcanic features where modeled;
+5. mineral/resource deposits with location, geometry, composition, quantity/grade and formation provenance;
+6. caves, fractures, basins, vents and subsurface structures where modeled;
+7. atmospheric and climate fields with altitude/vertical coordinates and time coverage;
+8. historical snapshots/events with a consistent time convention, uncertainty and explicit interpolation limits;
+9. stable spatial references that allow the 3D renderer to reconstruct the same features from saved artifacts rather than prose descriptions.
+
+A feature that is not modeled must be explicitly marked unavailable/not modeled; it must not be filled with fabricated geometry. Existing 2D grids, reduced-order geological summaries or placeholder time series do not by themselves pass EV-02B.
+
+**Production authorization:** the full EV-02 production batch remains a separate, explicitly authorized operation. Bounded acceptance fixtures and CI tests are not the production batch. Do not launch it until the applicable EV-02A and EV-02B gates have passed and the user has authorized production execution.
 
 ### EV-03 — synthetic population diagnostics
 
