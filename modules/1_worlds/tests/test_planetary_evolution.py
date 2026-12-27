@@ -3,6 +3,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 from module1_world_engine.impact_model import atmospheric_entry, earth_interval_prior, sample_impact_events
 from module1_world_engine.thermal_evolution import evolve_thermal_history
 from module1_world_engine.geological_history import GeologicalEvent, detect_geological_boundaries
@@ -166,3 +168,89 @@ def test_downstream_environment_handoff_is_compact_and_keeps_history_by_referenc
     assert "impact_events" not in result
     assert result["evolution_inputs"]["life_presence"] == "not_asserted"
     assert result["environment_field_quality"]["solvent_coverage"] == "placeholder_zero_not_simulated"
+
+
+def test_history_keeps_radiogenic_and_tidal_heat_sources_independent(tmp_path):
+    from types import SimpleNamespace
+    from module1_world_engine.planetary_history import build_planetary_history
+
+    snapshot = SimpleNamespace(
+        s0a=SimpleNamespace(schema_version="0A.3.0"),
+        s0b=SimpleNamespace(schema_version="0B.3.0", planetary_priors={}),
+        s0c=SimpleNamespace(schema_version="0C.3.0"),
+        s0d=SimpleNamespace(schema_version="0D.1.0"),
+        s0e=SimpleNamespace(schema_version="0E.3.0"),
+        s0f=SimpleNamespace(schema_version="0F.1.0"),
+    )
+    common_physics = {
+        "mass_kg": 5.9722e24, "radius_m": 6.371e6, "gravity_g": 1.0,
+        "base_surface_pressure_atm": 1.0, "equilibrium_temp_greenhouse_K": 288.0,
+    }
+
+    def run(tidal_index: float, output_name: str):
+        physics = {**common_physics, "tidal_heating_index": tidal_index}
+        return build_planetary_history(
+            config={"planet_age_myr": 0.0, "planet": {}},
+            physics=physics, snapshot=snapshot, seed=7,
+            output_path=tmp_path / output_name,
+        )
+
+    no_tides = run(0.0, "no_tides.json")
+    with_tides = run(1.0, "with_tides.json")
+    no_tides_state = no_tides["thermal_states"][0]
+    with_tides_state = with_tides["thermal_states"][0]
+
+    assert no_tides_state["radiogenic_power_w"] == pytest.approx(6.0e13)
+    assert with_tides_state["radiogenic_power_w"] == pytest.approx(6.0e13)
+    assert no_tides_state["tidal_power_w"] == pytest.approx(0.0)
+    assert with_tides_state["tidal_power_w"] == pytest.approx(2.0e12)
+    assert with_tides["thermal_model_inputs"]["radiogenic_power_source"] == (
+        "provisional_mass_scaled_aggregate_prior"
+    )
+    assert with_tides["thermal_model_inputs"]["tidal_power_source"] == (
+        "moon_derived_constant_power_proxy"
+    )
+
+
+def test_history_accepts_explicit_thermal_source_overrides(tmp_path):
+    from types import SimpleNamespace
+    from module1_world_engine.planetary_history import build_planetary_history
+
+    snapshot = SimpleNamespace(
+        s0a=SimpleNamespace(schema_version="0A.3.0"),
+        s0b=SimpleNamespace(schema_version="0B.3.0", planetary_priors={}),
+        s0c=SimpleNamespace(schema_version="0C.3.0"),
+        s0d=SimpleNamespace(schema_version="0D.1.0"),
+        s0e=SimpleNamespace(schema_version="0E.3.0"),
+        s0f=SimpleNamespace(schema_version="0F.1.0"),
+    )
+    result = build_planetary_history(
+        config={
+            "planet_age_myr": 0.0,
+            "planet": {},
+            "thermal": {
+                "radiogenic_power_w": 4.0e13,
+                "radiogenic_half_life_myr": 2500.0,
+                "tidal_power_w": 1.5e12,
+                "initial_mantle_temperature_K": 2050.0,
+                "initial_core_temperature_K": 4600.0,
+                "core_radius_fraction": 0.60,
+                "mantle_mass_fraction": 0.65,
+            },
+        },
+        physics={
+            "mass_kg": 5.9722e24, "radius_m": 6.371e6, "gravity_g": 1.0,
+            "base_surface_pressure_atm": 1.0, "equilibrium_temp_greenhouse_K": 288.0,
+            "tidal_heating_index": 0.0,
+        },
+        snapshot=snapshot, seed=8, output_path=tmp_path / "overrides.json",
+    )
+    state = result["thermal_states"][0]
+    inputs = result["thermal_model_inputs"]
+    assert state["radiogenic_power_w"] == pytest.approx(4.0e13)
+    assert state["tidal_power_w"] == pytest.approx(1.5e12)
+    assert state["mantle_temperature_K"] == pytest.approx(2050.0)
+    assert state["core_temperature_K"] == pytest.approx(4600.0)
+    assert inputs["radiogenic_power_source"] == "config.thermal.radiogenic_power_w"
+    assert inputs["tidal_power_source"] == "config.thermal.tidal_power_w"
+    assert inputs["core_radius_fraction"] == pytest.approx(0.60)
