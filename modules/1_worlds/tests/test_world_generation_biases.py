@@ -23,8 +23,10 @@ def _default_settings():
 
 def test_default_population_generates_a_deterministic_earth_familiar_candidate():
     settings = _default_settings()
-    formation = settings["formation"]
+    formation = dict(settings["formation"])
+    formation["population"] = dict(formation.get("population", {}))
     target = settings["world_generation_biases"]["earth_familiar_world"]
+    formation["population"]["earth_familiar_target"] = target
     first = generate_system_population(count=6, root_seed=12345, settings=formation)
     second = generate_system_population(count=6, root_seed=12345, settings=formation)
 
