@@ -134,3 +134,4 @@ def test_pee_persists_a_small_ev01_result_through_sar(engine, tmp_path, monkeypa
     lineage = result["lineage"]["artifacts"]["sizing_result"]
     assert persistent_pee.dependency_graph.get_node(lineage["node_id"])["artifact_id"] == receipt["artifact_id"]
     assert persistent_pee.dependency_graph.upstream(lineage["node_id"])[0]["node_id"] == result["lineage"]["input_node_id"]
+    assert persistent_pee.artifact_registrar.list_lineage_outbox() == []
