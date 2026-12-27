@@ -262,6 +262,7 @@ The shared runtime provides `core/genosx_core/sar.py` with `SQLiteArtifactRegist
 - PEE uses the persistent adapter by default. Set `GENOSX_SAR_PATH` to select the database location; otherwise it uses `.genosx/sar.sqlite3`.
 - PEE receipts contain artifact metadata rather than copying payloads into the pipeline manifest. Payload retrieval is performed through SAR.
 - PEE provenance records input fingerprints, output contract references, seed/configuration data and any supplied entity, source-artifact, model-version and code-revision metadata.
+- When the input fingerprint is present, SAR appends a versioned lineage-outbox event in the same transaction as artifact revision registration. SDDG reconciles these events at least once with idempotent graph writes; PEE does not report completion when the current request's reconciliation fails. The graph projection and event acknowledgement remain separate transactions, and a background retry worker/full legacy audit are not yet implemented.
 
 The initial implementation deliberately accepts JSON-compatible payloads only. It does not yet provide external object/blob storage, distributed concurrency, graph queries, automatic retention policies or atomic publication across multiple storage systems. SQLite is the first persistent adapter, not a restriction on the future SAR interface.
 
@@ -522,12 +523,15 @@ The existing spherical, non-rotating surface-gravity and fixed-column, isotherma
 
 ### 13.5 SAR/SDDG durable reconciliation
 
-The current SAR artifact transaction and SDDG lineage transaction are separate. Idempotency makes retry possible but does not guarantee that every committed artifact has a corresponding graph projection after a crash.
+A durable SAR-to-SDDG outbox and replay-safe projection path are now implemented as an initial reconciliation mechanism:
 
-Before any canonical publication/execution path is enabled, introduce a durable publication event/outbox written in the same transaction as the SAR artifact revisions. Each event must have a stable idempotency key, immutable payload containing artifact receipts and provenance/source references, schema version, creation time, attempt metadata and explicit pending/applied/retryable/permanent-failure state.
+- When PEE provenance contains an input fingerprint, SAR writes a schema-versioned lineage event in the same SQLite transaction as the artifact revisions. The event has a stable content-derived ID, immutable event payload, creation/update timestamps, attempt count, and `pending`, `retryable`, `applied` or `permanent_failure` status.
+- SDDG consumes pending/retryable events, resolves source-artifact references through SAR, and registers the input/artifact nodes and lineage edges using immutable, idempotent graph operations.
+- SDDG acknowledges an event only after the graph projection succeeds. A crash after projection but before acknowledgement causes safe at-least-once replay; repeated node/edge registration is idempotent.
+- PEE invokes reconciliation before reporting completion. If the current request's lineage event fails, PEE raises an artifact-registration error rather than reporting a fully completed enrichment.
+- Focused tests simulate a crash after graph projection and verify that replay creates no conflicting or duplicate lineage.
 
-The SDDG projection consumer must apply an event idempotently and record its applied event identity. Where both stores share one SQLite database, graph projection and event acknowledgement should be committed in one database transaction. If a future adapter spans databases or services, retain at-least-once delivery with idempotent projection and explicit reconciliation; do not claim distributed exactly-once semantics.
+The implementation does **not** claim atomic cross-service publication or distributed exactly-once delivery. Graph projection and outbox acknowledgement are currently separate transactions, even when both services share one SQLite file. Retryable events are retried when reconciliation is invoked again; there is not yet a background retry worker. The current mechanism also does not yet provide a complete audit that detects every legacy SAR artifact lacking an outbox event or repairs arbitrary pre-existing graph corruption.
 
-A reconciliation operation must detect: committed SAR artifacts with no outbox event (legacy/invariant breach), pending events, events whose source artifacts are unavailable, graph nodes/edges missing or conflicting with the event payload, duplicate deliveries and permanently failed projections. Recovery must be resumable, auditable and non-destructive. Publication is complete only when the required SAR revisions and SDDG lineage receipts reconcile; otherwise report an explicit incomplete state. Existing immutable artifact revisions must never be rewritten to hide a partial publication.
+Before enabling canonical publication/execution, add a full reconciliation audit, operational retry policy, and (where the shared SQLite adapter is used) a single-transaction graph-projection/acknowledgement path or an equally strong recovery proof. Preserve immutable artifact revisions and report incomplete publication explicitly. No publication executor is authorized by this implementation.
 
-No publication executor is authorized by this design section. Implementation and focused crash/replay tests are required before changing the current review-only boundary.
