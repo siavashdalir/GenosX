@@ -95,3 +95,45 @@ def test_sar_detects_payload_tampering(tmp_path):
         )
     with pytest.raises(ArtifactIntegrityError, match="content hash mismatch"):
         registrar.verify(record["artifact_id"])
+
+
+def test_sar_lineage_outbox_is_durable_and_sddg_projection_is_replay_safe(tmp_path):
+    from genosx_core.sddg import SQLiteScientificDependencyGraph
+
+    database = tmp_path / "shared.sqlite3"
+    registrar = SQLiteArtifactRegistrar(database)
+    provenance = {
+        "entity_id": "world-outbox",
+        "input_sha256": "a" * 64,
+        "source_artifact_ids": [],
+        "owner": "module1",
+    }
+    artifacts = registrar.register(
+        request_id="outbox-request",
+        capability_id="module1.test.calculate",
+        capability_version="1.0.0",
+        outputs={"result": {"value": 42, "unit": "kg"}},
+        provenance=provenance,
+    )
+    pending = registrar.list_lineage_outbox()
+    assert len(pending) == 1
+    assert pending[0]["status"] == "pending"
+    assert pending[0]["payload"]["artifacts"]["result"]["artifact_id"] == artifacts["result"]["artifact_id"]
+
+    graph = SQLiteScientificDependencyGraph(database)
+    # Simulate a crash after the graph projection committed but before the outbox
+    # acknowledgement: replay must be idempotent rather than duplicating lineage.
+    first_projection = graph.register_enrichment(
+        artifacts=artifacts, provenance=provenance, source_artifacts=[]
+    )
+    replay = graph.reconcile_lineage_outbox(registrar)
+    assert replay["attempted"] == 1
+    assert len(replay["applied_event_ids"]) == 1
+    assert replay["lineage_by_request_id"]["outbox-request"] == first_projection
+    assert registrar.list_lineage_outbox() == []
+    assert graph.get_node(first_projection["artifacts"]["result"]["node_id"])["artifact_id"] == (
+        artifacts["result"]["artifact_id"]
+    )
+
+    second_replay = graph.reconcile_lineage_outbox(registrar)
+    assert second_replay["attempted"] == 0
