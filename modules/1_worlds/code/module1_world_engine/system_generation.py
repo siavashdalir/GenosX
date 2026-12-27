@@ -7,7 +7,7 @@ preselected planets.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass, asdict, replace
 import hashlib
 import json
 import math
@@ -559,7 +559,7 @@ def generate_system_population(
                 if best_system is None or len(candidate.planets) > len(best_system.planets):
                     best_system = candidate
                 if _earth_target_has_candidate(candidate, target):
-                    candidate.formation_events.append({
+                    sampling_event = {
                         "event_id": f"{candidate.system_id}_earth_familiar_sampling",
                         "event_type": "EARTH_FAMILIAR_CONDITIONAL_SAMPLING",
                         "status": "TARGET_ENVELOPE_SATISFIED",
@@ -568,20 +568,22 @@ def generate_system_population(
                         "attempt_root_seed": attempt_seed,
                         "max_attempts": max_attempts,
                         "note": "The system is selected by deterministic conditional sampling; the target planet remains an emergent formation result.",
-                    })
+                    }
+                    candidate = replace(candidate, formation_events=candidate.formation_events + (sampling_event,))
                     best_system = candidate
                     break
             if best_system is None:
                 raise RuntimeError("Earth-familiar conditional sampling produced no system")
             if not any(event.get("event_type") == "EARTH_FAMILIAR_CONDITIONAL_SAMPLING" for event in best_system.formation_events):
-                best_system.formation_events.append({
+                sampling_event = {
                     "event_id": f"{best_system.system_id}_earth_familiar_sampling",
                     "event_type": "EARTH_FAMILIAR_CONDITIONAL_SAMPLING",
                     "status": "TARGET_ENVELOPE_UNMET",
                     "attempt_count": max_attempts,
                     "max_attempts": max_attempts,
                     "note": "No sampled system satisfied the configured target envelope; the best populated attempt is retained and the unmet target is reported.",
-                })
+                }
+                best_system = replace(best_system, formation_events=best_system.formation_events + (sampling_event,))
             systems.append(best_system)
         else:
             systems.append(generate_planetary_system(
