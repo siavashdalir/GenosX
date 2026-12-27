@@ -72,7 +72,8 @@ def test_ev03_correlations_are_reported_without_causal_claims():
         bootstrap_replicates=20,
     )
     assert "disk_mass_solar" in result["system_level_correlations_pearson"]
-    assert result["system_level_correlations_pearson"]["disk_mass_solar"]["planet_count"] is not None
+    assert result["system_level_correlations_pearson"]["disk_mass_solar"]["planet_count"]["coefficient"] is not None
+    assert result["system_level_correlations_pearson"]["disk_mass_solar"]["planet_count"]["sample_count"] == 3
     assert result["limitations"]
 
 
@@ -178,6 +179,10 @@ def test_ev03_reports_strata_audit_failures_and_keeps_all_systems_in_denominator
         bootstrap_replicates=20, audit_results=audits,
     )
     assert result["system_count"] == 3
+    assert result["sample_accounting"]["systems"] == {
+        "input_count": 3, "included_count": 3, "missing_count": 0, "excluded_count": 0
+    }
+    assert result["system_level_correlations_pearson"]["disk_mass_solar"]["planet_count"]["sample_count"] == 3
     assert result["quality"]["audited_system_count"] == 3
     assert result["quality"]["audit_failure_or_incomplete_count"] == 1
     assert result["quality"]["excluded_system_count"] == 0

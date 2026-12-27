@@ -67,12 +67,15 @@ def _histogram(values: list[float], bins: int = 16) -> dict[str, Any]:
 def _distribution(values: list[float], *, bins: int = 16) -> dict[str, Any]:
     if not values:
         return {
-            "sample_count": 0, "mean": None, "std_population": None,
+            "sample_count": 0, "missing_count": 0, "excluded_count": 0,
+            "mean": None, "std_population": None,
             "min": None, "max": None, "quantiles": {},
             "histogram": {"edges": [], "counts": []},
         }
     return {
         "sample_count": len(values),
+        "missing_count": 0,
+        "excluded_count": 0,
         "mean": statistics.fmean(values),
         "std_population": statistics.pstdev(values),
         "min": min(values),
@@ -269,10 +272,16 @@ def summarize_ensemble(
     predictors = ("star_mass_solar", "metallicity_dex", "disk_mass_solar", "disk_solid_mass_earth", "disk_lifetime_myr")
     outcomes = ("planet_count", "total_planet_mass_earth")
     for predictor in predictors:
-        correlations[predictor] = {
-            outcome: _pearson([float(r[predictor]) for r in rows], [float(r[outcome]) for r in rows])
-            for outcome in outcomes
-        }
+        correlations[predictor] = {}
+        for outcome in outcomes:
+            xs = [float(r[predictor]) for r in rows]
+            ys = [float(r[outcome]) for r in rows]
+            correlations[predictor][outcome] = {
+                "coefficient": _pearson(xs, ys),
+                "sample_count": len(xs),
+                "missing_count": 0,
+                "excluded_count": 0,
+            }
     return {
         "schema_version": "1.0",
         "milestone": "EV-03",
@@ -294,6 +303,13 @@ def summarize_ensemble(
         },
         "system_count": n,
         "planet_count": len(planet_rows),
+        "sample_accounting": {
+            "systems": {"input_count": n, "included_count": n, "missing_count": 0, "excluded_count": 0},
+            "planets": {"input_count": len(planet_rows), "included_count": len(planet_rows), "missing_count": 0, "excluded_count": 0},
+        },
+        "zero_planet_fraction_sample_count": n,
+        "zero_planet_fraction_missing_count": 0,
+        "zero_planet_fraction_excluded_count": 0,
         "zero_planet_systems": zero_count,
         "zero_planet_fraction": zero_count / n,
         "zero_planet_fraction_wilson_95": _wilson_interval(zero_count, n),

@@ -25,7 +25,11 @@
     "system_level_correlations_pearson",
     "stratified_system_summaries",
     "quality",
-    "limitations"
+    "limitations",
+    "sample_accounting",
+    "zero_planet_fraction_sample_count",
+    "zero_planet_fraction_missing_count",
+    "zero_planet_fraction_excluded_count"
   ],
   "properties": {
     "schema_version": {
@@ -137,6 +141,45 @@
       "items": {
         "type": "string"
       }
+    },
+    "sample_accounting": {
+      "type": "object",
+      "required": [
+        "systems",
+        "planets"
+      ],
+      "properties": {
+        "systems": {
+          "type": "object",
+          "required": [
+            "input_count",
+            "included_count",
+            "missing_count",
+            "excluded_count"
+          ]
+        },
+        "planets": {
+          "type": "object",
+          "required": [
+            "input_count",
+            "included_count",
+            "missing_count",
+            "excluded_count"
+          ]
+        }
+      }
+    },
+    "zero_planet_fraction_sample_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "zero_planet_fraction_missing_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "zero_planet_fraction_excluded_count": {
+      "type": "integer",
+      "minimum": 0
     }
   }
 }
