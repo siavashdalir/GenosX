@@ -26,8 +26,11 @@ def build_life_enabled_handoff(
                     "planet_id": planet["planet_id"],
                     "output": planet["output"],
                     "world_viability": planet.get("world_viability"),
-                    "planetary_evolution_path": str(
+                    "planetary_history_archive": str(
                         Path(planet["output"]) / "planetary_evolution.json"
+                    ),
+                    "environment_handoff": str(
+                        Path(planet["output"]) / "module1_environment_handoff.json"
                     ),
                 })
         if planets:
@@ -51,6 +54,8 @@ def build_life_enabled_handoff(
         "contract": {
             "downstream_should_load_world_artifacts_by_reference": True,
             "do_not_duplicate_spatial_or_climate_payloads": True,
-            "provenance_and_planetary_history_are_required": True,
+            "provenance_and_environment_handoff_are_required": True,
+            "full_history_is_archive_and_research_data_not_default_module_input": True,
+            "environment_handoff_is_default_module_input": True,
         },
     }
