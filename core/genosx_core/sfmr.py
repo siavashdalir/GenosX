@@ -5,6 +5,7 @@ import hashlib
 import json
 import re
 import sqlite3
+from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Literal
@@ -82,7 +83,7 @@ class SQLiteScientificModelRegistry:
     def __init__(self, database_path: str | Path):
         self.database_path = str(Path(database_path).expanduser())
         Path(self.database_path).resolve().parent.mkdir(parents=True, exist_ok=True)
-        with sqlite3.connect(self.database_path, timeout=30.0) as db:
+        with closing(sqlite3.connect(self.database_path, timeout=30.0)) as db, db:
             db.execute("PRAGMA busy_timeout=30000")
             db.execute("""CREATE TABLE IF NOT EXISTS sfmr_models (
                 model_id TEXT NOT NULL,
@@ -105,7 +106,7 @@ class SQLiteScientificModelRegistry:
             raise ScientificModelError(f"Invalid scientific model definition: {exc}") from exc
         payload = self._canonical(model.model_dump(mode="json"))
         digest = hashlib.sha256(payload.encode("utf-8")).hexdigest()
-        with sqlite3.connect(self.database_path, timeout=30.0) as db:
+        with closing(sqlite3.connect(self.database_path, timeout=30.0)) as db, db:
             db.execute("PRAGMA busy_timeout=30000")
             existing = db.execute(
                 "SELECT content_sha256 FROM sfmr_models WHERE model_id=? AND version=?",
@@ -130,7 +131,7 @@ class SQLiteScientificModelRegistry:
         return [self.register_model(row) for row in data["models"]]
 
     def resolve(self, model_id: str, version: str) -> ScientificModelDefinition:
-        with sqlite3.connect(self.database_path, timeout=30.0) as db:
+        with closing(sqlite3.connect(self.database_path, timeout=30.0)) as db, db:
             row = db.execute(
                 "SELECT definition_json FROM sfmr_models WHERE model_id=? AND version=?",
                 (model_id, version),
@@ -140,7 +141,7 @@ class SQLiteScientificModelRegistry:
         return ScientificModelDefinition.model_validate_json(row[0])
 
     def list_versions(self, model_id: str) -> list[str]:
-        with sqlite3.connect(self.database_path, timeout=30.0) as db:
+        with closing(sqlite3.connect(self.database_path, timeout=30.0)) as db, db:
             rows = db.execute(
                 "SELECT version FROM sfmr_models WHERE model_id=? ORDER BY version",
                 (model_id,),
@@ -148,13 +149,13 @@ class SQLiteScientificModelRegistry:
         return sorted((row[0] for row in rows), key=lambda value: tuple(int(part) for part in value.split(".")))
 
     def models_for_capability(self, capability_id: str) -> list[ScientificModelDefinition]:
-        with sqlite3.connect(self.database_path, timeout=30.0) as db:
+        with closing(sqlite3.connect(self.database_path, timeout=30.0)) as db, db:
             rows = db.execute("SELECT definition_json FROM sfmr_models ORDER BY model_id, version").fetchall()
         models = [ScientificModelDefinition.model_validate_json(row[0]) for row in rows]
         return [model for model in models if capability_id in model.capability_ids]
 
     def content_hash(self, model_id: str, version: str) -> str:
-        with sqlite3.connect(self.database_path, timeout=30.0) as db:
+        with closing(sqlite3.connect(self.database_path, timeout=30.0)) as db, db:
             row = db.execute(
                 "SELECT content_sha256 FROM sfmr_models WHERE model_id=? AND version=?",
                 (model_id, version),
