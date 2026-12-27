@@ -51,8 +51,11 @@ def test_module1_to_module3a_environment_handoff_matches_versioned_schema(tmp_pa
     )
     schema = json.loads((SCHEMA_DIR / "module1_environment_handoff.schema.json").read_text())
     jsonschema.validate(handoff, schema)
+    assert handoff["schema_version"] == "1.1"
     assert handoff["handoff_type"] == "module1_to_module3a_environment"
     assert handoff["evolution_inputs"]["life_presence"] == "not_asserted"
+    assert handoff["present_day_world_character"]["prior_epochs_backfilled"] is False
+    assert handoff["biosphere_design_bias"] is None
     assert handoff["full_planetary_history"]["default_downstream_input"] is False
 
 
