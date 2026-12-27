@@ -70,7 +70,11 @@ def build_planetary_history(
         "planet_age_myr": age_myr,
         "time_direction": "age_myr_before_present; records sorted oldest_to_youngest",
         "thermal_states": [x.to_dict() for x in thermal],
-        "impact_events": [x.to_dict() for x in impacts],
+        "impact_events": [
+            {**x.to_dict(), "age_myr": age_myr - x.age_myr,
+             "age_convention": "Myr before present"}
+            for x in impacts
+        ],
         "geological_boundaries": [{
             "age_myr": x.age_myr, "rank": x.rank,
             "transition_score": x.transition_score,
