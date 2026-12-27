@@ -483,6 +483,21 @@ The current implementation requires separate scrutiny of its disk priors, midpoi
 
 Acceptance requires reproducible comparison against independent datasets and benchmarks, documented calibration ranges, held-out predictive performance, uncertainty coverage and explicit out-of-domain behavior. If these conditions are not met, retain `validation_status=pending`.
 
+#### 13.1.1 Code-level audit of the current formation implementation
+
+The current default profile is `fixtures/generation/default.json`. Its priors are not yet calibrated and must be treated as an explicit experimental configuration, not as observed population distributions:
+
+- Stellar mass is sampled uniformly from 0.65–1.35 solar masses; stellar age is sampled uniformly from 1–10 Gyr. These are sampling choices, not an initial-mass-function or star-formation-history model.
+- Gas-disk-to-star mass ratio is log-uniform from 0.005 to 0.10; dust-to-gas ratio is fixed at 0.01; metallicity is Gaussian with mean 0 dex and sigma 0.2 dex.
+- Characteristic disk radius uses a 50 AU median, a log scatter of 0.45, an (M_*^{1/2}) scaling and hard 10–200 AU clipping. Disk lifetime uses a 3 Myr median, 0.45 log scatter, an (M_*^{-1/2}) scaling and 0.3–15 Myr clipping.
+- The radial solid profile is approximated by `Sigma ∝ r^-p exp(-r/Rc)`; the exponential factor is evaluated at each annulus midpoint. The snow line is fixed to `2.7 sqrt(L/Lsun) AU`, and the configured enhancement redistributes a fixed total solid inventory across the line. Temperature-dependent condensation, vapor transport, radial drift and pressure traps are not represented.
+- Annulus growth uses the hard-coded timescale `0.10 r^1.5 / sqrt(M*) * sqrt(10/Sigma_solid)` and `1-exp(-t_disk/t_growth)`. The coefficient's calibration provenance and unit convention are not registered. Each annulus contributes at most one embryo; this is not a resolved planetesimal/pebble accretion calculation.
+- Migration is a seeded lognormal orbital perturbation whose scatter depends on disk lifetime, not a torque calculation dependent on planet mass, gas structure, thermodynamics and time.
+- The adjacent-body rule merges planets whenever their spacing is below eight mutual Hill radii. Mutual-Hill separation is a dynamical-stability diagnostic, not a physical collision condition. Instability can lead to collisions, mergers, scattering or ejection. Until calibrated dynamical integrations or a validated outcome model exist, this rule must not be interpreted as a predicted merger.
+- The final radius uses a mass power law selected by a randomly sampled `rocky_fraction`; surface pressure is independently sampled from a clipped lognormal proxy. Neither output is composition-resolved or derived from a volatile inventory/evolution model.
+
+The calibration sequence must therefore be hierarchical: first fit the disk population and its measurement model; next test annulus mass allocation and resolution behavior; then calibrate growth and migration against physically resolved or published population-synthesis benchmarks; then validate the post-formation architecture against completeness-corrected observed systems. Composition-dependent mass-radius and volatile/atmosphere models are separate calibration targets and must not be used to conceal formation-model mismatch.
+
 ### 13.2 Thermal-model calibration
 
 The two-reservoir heat-budget model must distinguish conservation bookkeeping, numerical integration accuracy and physical calibration. Its current explicit integration and energy residual test do not independently establish a correct planetary thermal history.
@@ -492,6 +507,21 @@ The core-mantle exchange term now uses the configured core-mantle boundary area,
 Calibration must account for, or explicitly bound, composition-dependent heat capacity, mantle/core mass and geometry, radiogenic isotope inventory and decay chains, secular cooling, core heat flow, mantle convection/tectonic regime, latent heat and phase changes where relevant, and tidal heating histories. Earth reference constraints should include present-day surface heat flow and internal thermal/geochemical/petrological constraints; other terrestrial planets and moons must be independent transfer tests, not assumed Earth-scaled copies.
 
 Numerical acceptance requires timestep refinement against a higher-accuracy reference integration, stability/domain tests over the declared parameter range, independent energy conservation accounting, and convergence/error bounds. Physical acceptance additionally requires multi-observable calibration and held-out planetary cases. Melt and dynamo proxies must remain explicitly proxy-valued until separately validated.
+
+#### 13.2.1 Code-level audit of the current thermal integration path
+
+The actual world-history path is `planetary_history.build_planetary_history`, which derives thermal inputs from `planetary._physics` and the supplied world configuration. This wiring must be calibrated as a whole; validating `evolve_thermal_history` in isolation is insufficient.
+
+- `planetary._physics` constructs `internal_heat_index = core_heat_index × (M/Mearth)^0.65 + 0.8 × tidal_heating_index`. The history builder then scales its radiogenic-power input by this index and separately adds tidal power. Tidal influence therefore enters both the radiogenic scaling proxy and the explicit tidal term. This is an input-accounting defect unless a separately defined physical interpretation proves otherwise; the current code provides no such definition. The correction must separate radiogenic inventory from tidal dissipation rather than merely retune the multiplier.
+- The current radiogenic source is represented by one exponential with a 3,000 Myr half-life. Real long-lived terrestrial radiogenic heating is a sum of isotope-specific contributions (at minimum U-238, U-235, Th-232 and K-40) with distinct decay constants and composition/partitioning assumptions. Short-lived nuclides relevant to early differentiation require a separately scoped treatment or an explicit initial-condition approximation.
+- Tidal power is constant over the entire integration. A physical tidal history requires orbital/eccentricity/obliquity evolution and dissipation assumptions, or must be explicitly classified as a constant-forcing experiment.
+- Surface cooling is a prescribed power law in mantle temperature above a fixed floor. It is not derived from a parameterized-convection or boundary-layer relation and has no explicit tectonic-regime transition. Its exponent and reference heat flux are calibration parameters, not universal constants.
+- Heat capacities and mantle mass fraction are fixed, while core radius fraction is separately supplied. The implementation does not solve a composition-dependent interior structure or enforce that the selected core/mantle geometry and masses follow from densities and equations of state.
+- The fixed core-mantle conductance is an effective coupling parameter. Its value and temperature dependence require independent constraints; the corrected boundary area alone does not validate the heat-flow law.
+- The energy residual is computed from the same explicit update equations used by the integrator. A small residual checks bookkeeping consistency but is not an independent physical energy-budget validation.
+- The current history builder uses configured present-day surface temperature and pressure as constants through the timeline and writes zero placeholders for solvent coverage and redox. Those fields are explicitly not thermal-model predictions and must not be calibrated as if they were simulated time series.
+
+The first thermal correction must remove the double-counted tidal contribution and define a typed, provenance-bearing heat-source input contract. Then replace the single decay law with isotope-resolved heating where abundance and reservoir partitioning inputs are available; otherwise require an explicitly named aggregate approximation. Next, establish an independently accounted Earth energy budget and compare the numerical solver with a higher-accuracy reference integration over the declared parameter domain. Only after these steps should surface heat-loss and core-mantle exchange parameters be fitted to multiple independent observables. Do not tune a single parameter set to surface heat flow alone.
 
 ### 13.3 Coupled-solver planning contract
 
