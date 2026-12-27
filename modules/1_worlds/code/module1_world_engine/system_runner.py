@@ -129,6 +129,10 @@ def _generate_world_with_design_bias(
     if output_dir.exists():
         shutil.rmtree(output_dir)
     chosen_dir.replace(output_dir)
+    for attempt_index in range(max_attempts):
+        stale_attempt_dir = output_dir.parent / f".{output_dir.name}.world_attempt_{attempt_index:02d}"
+        if stale_attempt_dir.exists():
+            shutil.rmtree(stale_attempt_dir, ignore_errors=True)
     chosen_cfg["provenance"]["world_character_sampling"] = {
         "base_seed": base_seed,
         "selected_attempt_index": next(
