@@ -103,6 +103,29 @@ def _pearson(xs: list[float], ys: list[float]) -> float | None:
     return sum(x*y for x, y in zip(dx, dy)) / denom
 
 
+def _average_ranks(values: list[float]) -> list[float]:
+    """Return 1-based average ranks, preserving tied-value groups."""
+    order = sorted(range(len(values)), key=lambda i: values[i])
+    ranks = [0.0] * len(values)
+    start = 0
+    while start < len(order):
+        end = start + 1
+        while end < len(order) and values[order[end]] == values[order[start]]:
+            end += 1
+        average = ((start + 1) + end) / 2.0
+        for position in range(start, end):
+            ranks[order[position]] = average
+        start = end
+    return ranks
+
+
+def _spearman(xs: list[float], ys: list[float]) -> float | None:
+    """Spearman rank correlation with average ranks for ties."""
+    if len(xs) != len(ys) or len(xs) < 3:
+        return None
+    return _pearson(_average_ranks(xs), _average_ranks(ys))
+
+
 def _wilson_interval(successes: int, total: int, z: float = 1.959963984540054) -> list[float] | None:
     if total <= 0:
         return None
@@ -253,10 +276,16 @@ def summarize_ensemble(
         raise ValueError(f"audit results reference unknown systems: {unknown_audits}")
     for row in rows:
         audit = audit_by_id.get(row["system_id"])
-        row["audit_status"] = (
-            "not_run" if audit is None else
-            ("passed" if audit.get("embryo_mass_ledger_complete") else "incomplete_or_failed")
-        )
+        if audit is None:
+            row["audit_status"] = "not_run"
+        elif audit.get("status") == "failed" or audit.get("error"):
+            row["audit_status"] = "failed"
+        elif audit.get("status") == "incomplete" or not audit.get("embryo_mass_ledger_complete"):
+            row["audit_status"] = "incomplete"
+        elif audit.get("status") == "passed" and audit.get("embryo_mass_ledger_complete") is True:
+            row["audit_status"] = "passed"
+        else:
+            row["audit_status"] = "invalid_result"
         row["audit_error"] = None if audit is None else audit.get("error")
     n = len(rows)
     planet_rows = [planet for system in rows for planet in system["planets"]]
@@ -282,7 +311,8 @@ def summarize_ensemble(
             xs = [float(r[predictor]) for r in rows]
             ys = [float(r[outcome]) for r in rows]
             correlations[predictor][outcome] = {
-                "coefficient": _pearson(xs, ys),
+                "pearson": _pearson(xs, ys),
+                "spearman": _spearman(xs, ys),
                 "sample_count": len(xs),
                 "missing_count": 0,
                 "excluded_count": 0,
@@ -303,7 +333,7 @@ def summarize_ensemble(
             "zero_planet_fraction_interval": "wilson_score_95_percent",
             "bootstrap_interval": "percentile_bootstrap_mean_95_percent",
             "bootstrap_unit": "whole_systems",
-            "correlation": "pearson_descriptive_not_causal",
+            "correlation": "pearson_and_spearman_descriptive_not_causal; spearman_uses_average_ranks_for_ties",
             "stratification": "rank_based_quartiles_with_system_id_tiebreak",
         },
         "system_count": n,
@@ -347,7 +377,7 @@ def summarize_ensemble(
             "adjacent_period_ratio": _distribution(period_ratios, bins=histogram_bins),
             "mutual_hill_spacing": _distribution(hill_spacings, bins=histogram_bins),
         },
-        "system_level_correlations_pearson": correlations,
+        "system_level_correlations": correlations,
         "stratified_system_summaries": {
             predictor: _stratified_system_summary(rows, predictor)
             for predictor in predictors
@@ -355,8 +385,12 @@ def summarize_ensemble(
         "audit_results": audits,
         "quality": {
             "audited_system_count": len(audit_by_id),
+            "audit_passed_count": sum(row["audit_status"] == "passed" for row in rows),
+            "audit_failed_count": sum(row["audit_status"] == "failed" for row in rows),
+            "audit_incomplete_count": sum(row["audit_status"] == "incomplete" for row in rows),
+            "audit_invalid_result_count": sum(row["audit_status"] == "invalid_result" for row in rows),
             "audit_failure_or_incomplete_count": sum(
-                row["audit_status"] == "incomplete_or_failed" for row in rows
+                row["audit_status"] in {"failed", "incomplete", "invalid_result"} for row in rows
             ),
             "audit_not_run_count": sum(row["audit_status"] == "not_run" for row in rows),
             "excluded_system_count": 0,
@@ -376,7 +410,8 @@ def summarize_ensemble(
             "EV-03 summarizes synthetic output from the current reduced-order generator only.",
             "No observed exoplanet catalogue is ingested or compared in EV-03.",
             "No transit, radial-velocity, microlensing or imaging selection function is applied.",
-            "Pearson correlations are descriptive and do not establish causal relationships.",
+            "Pearson and Spearman correlations are descriptive and do not establish causal relationships.",
+            "Spearman uses average ranks for tied observations.",
             "Population distributions are not calibrated occurrence-rate predictions.",
         ],
     }
@@ -399,9 +434,9 @@ def write_ensemble_artifacts(summary: Mapping[str, Any], output_dir: str | Path)
         "zero_planet_system_ids": [r["system_id"] for r in records if r["zero_planet_system"]],
         "resolution_capped_system_ids": [r["system_id"] for r in records if r["resolution_capped"]],
         "mass_accounting_incomplete_system_ids": [r["system_id"] for r in records if not r["mass_accounting_complete"]],
-        "audit_failed_or_incomplete_system_ids": [
-            r["system_id"] for r in records if r["audit_status"] == "incomplete_or_failed"
-        ],
+        "audit_failed_system_ids": [r["system_id"] for r in records if r["audit_status"] == "failed"],
+        "audit_incomplete_system_ids": [r["system_id"] for r in records if r["audit_status"] == "incomplete"],
+        "audit_invalid_result_system_ids": [r["system_id"] for r in records if r["audit_status"] == "invalid_result"],
         "audit_not_run_system_ids": [r["system_id"] for r in records if r["audit_status"] == "not_run"],
     }
     diagnostics_path = root / "ensemble_diagnostics.json"
@@ -429,7 +464,40 @@ def write_ensemble_artifacts(summary: Mapping[str, Any], output_dir: str | Path)
         }
     manifest_path = root / "ensemble_manifest.json"
     manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
+    verification = verify_ensemble_artifacts(output_dir)
+    manifest["artifact_verification"] = verification
+    manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
     return manifest
+
+
+def verify_ensemble_artifacts(output_dir: str | Path) -> dict[str, Any]:
+    """Independently verify manifest paths, sizes and SHA-256 digests."""
+    root = Path(output_dir).expanduser().resolve()
+    manifest_path = root / "ensemble_manifest.json"
+    if not manifest_path.is_file():
+        raise FileNotFoundError(f"EV-03 manifest not found: {manifest_path}")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    artifacts = manifest.get("artifacts")
+    if not isinstance(artifacts, dict) or not artifacts:
+        raise ValueError("EV-03 manifest has no artifact declarations")
+    verified = []
+    for name, metadata in sorted(artifacts.items()):
+        relative = Path(str(metadata.get("path", "")))
+        if relative.is_absolute() or not relative.parts or ".." in relative.parts:
+            raise ValueError(f"unsafe artifact path for {name!r}: {relative}")
+        target = (root / relative).resolve()
+        if not target.is_relative_to(root):
+            raise ValueError(f"artifact path escapes output root: {name!r}")
+        if not target.is_file():
+            raise FileNotFoundError(f"declared EV-03 artifact is missing: {name}")
+        payload = target.read_bytes()
+        actual_hash = hashlib.sha256(payload).hexdigest()
+        if actual_hash != metadata.get("sha256"):
+            raise ValueError(f"SHA-256 mismatch for EV-03 artifact: {name}")
+        if len(payload) != metadata.get("size_bytes"):
+            raise ValueError(f"size mismatch for EV-03 artifact: {name}")
+        verified.append(name)
+    return {"status": "verified", "verified_artifact_count": len(verified), "artifacts": verified}
 
 
 def run_ensemble_experiment(
@@ -441,7 +509,26 @@ def run_ensemble_experiment(
     from .system_generation import generate_system_population
     from .ensemble_audit import audit_system
 
-    systems = generate_system_population(count=count, root_seed=root_seed, settings=formation_settings)
+    if not isinstance(count, int) or isinstance(count, bool) or count < 1:
+        raise ValueError("EV-03 count must be a positive integer")
+    limits = formation_settings.get("limits", {})
+    maximum = limits.get("max_systems")
+    if maximum is not None and count > int(maximum):
+        raise ValueError(f"requested system count {count} exceeds formation limit {maximum}")
+    if not isinstance(bootstrap_replicates, int) or isinstance(bootstrap_replicates, bool) or bootstrap_replicates < 1:
+        raise ValueError("bootstrap_replicates must be a positive integer")
+    try:
+        systems = generate_system_population(count=count, root_seed=root_seed, settings=formation_settings)
+    except Exception as exc:
+        raise RuntimeError(
+            f"EV-03 population generation failed before system records were available "
+            f"(requested_system_count={count}, root_seed={root_seed}): {type(exc).__name__}: {exc}"
+        ) from exc
+    if len(systems) != count:
+        raise RuntimeError(
+            f"EV-03 generator returned {len(systems)} systems for {count} requested; "
+            "refusing to report a complete population"
+        )
     audits = []
     for system in systems:
         try:
@@ -470,6 +557,9 @@ def run_ensemble_experiment(
     )
     summary["status"] = status
     manifest = write_ensemble_artifacts(summary, output_dir)
+    manifest["requested_system_count"] = count
+    manifest["generated_system_count"] = len(systems)
+    manifest["failed_generation_count"] = 0
     manifest["formation_settings"] = formation_settings
     manifest["bootstrap_seed"] = int(root_seed if bootstrap_seed is None else bootstrap_seed)
     manifest["bootstrap_replicates"] = int(bootstrap_replicates)
