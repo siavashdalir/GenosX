@@ -94,3 +94,22 @@ Use the same physical contracts across tiers; record the fidelity tier and appro
 - Geological boundaries are traceable to event/state evidence.
 - Environmental time series expose resources, energy gradients, stressors, refugia and connectivity to Module 2.
 - No unsupported claims of scientific accuracy or unverified downstream compatibility.
+
+
+## Bounded canonical worlds and progressive universe generation
+
+The initial game does not run full world generation for a galaxy-scale ensemble. The six designated life-enabled systems are canonical and receive full Module 1 world generation. A separate lightweight sky catalogue represents additional observable systems using stellar properties, compact planetary summaries and deterministic identifiers. These records do not contain spatial grids, climate histories, geochemistry or biosphere artifacts.
+
+The sizing utility `module1_world_engine.ensemble_sizing` distinguishes canonical life-enabled systems, target-system impact context and sky-presentation population. Its default planning target for six canonical systems is 144 total catalogue entries: six canonical systems plus 138 lightweight sky entries, using a configurable target of 24 visible systems per independent sky field. This is a provisional game-presentation default, not a scientific requirement or estimate of galactic abundance. The impact-context default adds no unrelated systems: impact histories are conditioned on each target system's own leftover planetesimals, comets, companion bodies and dynamical history, not unrelated background stars.
+
+The lightweight catalogue (`sky_catalogue`) does not call the full world generator. Full world generation is deferred until an NPC or player observation, survey, landing or other game event requests additional detail. Newly discovered life-enabled worlds are promoted to canonical full-world generation through a versioned request and provenance record.
+
+The downstream life-enabled handoff (`life_enabled_handoff`) is a compact index containing only selected canonical systems, planet identifiers, viability metadata and paths/references to their full world and planetary-history artifacts. Large spatial and climate artifacts remain in their canonical storage location and are referenced, not duplicated into the handoff.
+
+## Ensemble validation work packages
+
+EV-01 is bounded to six full canonical systems plus a configurable lightweight sky catalogue. It does not invoke full world generation for the lightweight catalogue. The sizing defaults must be tuned against actual sky rendering requirements (view distance, field of view, limiting magnitude and density), rather than treated as physical occurrence predictions.
+
+EV-02 audits the reduced-order formation engine's solid inventory, per-annulus embryo growth, unaccreted solid remainder, unresolved material when the embryo cap is reached, merger mass retention, orbital ordering and positive planet properties. Any resolution-cap system reports incomplete annulus accounting explicitly and must not pass as fully resolved.
+
+Kepler DR25 completeness and reliability products are a suitable later observational reference because they provide target-level detection-efficiency and reliability information. Simulated intrinsic populations must be forward-modelled through transit geometry and detection selection before comparing their detected sample to Kepler candidates. See the NASA Exoplanet Archive Kepler data-products overview and completeness/reliability documentation: https://exoplanet.ipac.caltech.edu/docs/Kepler_Data_Products_Overview.html and https://exoplanetarchive.ipac.caltech.edu/docs/Kepler_completeness_reliability.html.
