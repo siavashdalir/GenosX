@@ -22,7 +22,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "1.0"
+      "const": "1.1"
     },
     "handoff_type": {
       "const": "module1_to_module3a_environment"
