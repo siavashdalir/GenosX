@@ -91,6 +91,7 @@
         "world_seed",
         "world_design_seed",
         "profile",
+        "profile_completeness",
         "biases"
       ],
       "properties": {
@@ -104,6 +105,9 @@
           "type": "string"
         },
         "biases": {
+          "type": "object"
+        },
+        "profile_completeness": {
           "type": "object"
         }
       },
