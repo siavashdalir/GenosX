@@ -35,7 +35,8 @@
     "SCPE review-only coupled-solver planning validates exact SFMR solver contracts for affected feedback groups, governing model references, state variables and initial/boundary-condition source nodes",
     "Module 1 gravity/hydrostatic proof reports named missing inputs, supports declared mass-radius and temperature-molar-mass covariance pairs, and propagates pressure uncertainty at requested altitudes",
     "SAR writes versioned durable lineage-outbox events atomically with artifact revisions; SDDG reconciles them at least once with idempotent graph writes and PEE blocks completion when the current request cannot reconcile",
-    "Module 1 two-reservoir thermal evolution applies core-mantle conductance over an explicit configured core-mantle boundary area"
+    "Module 1 two-reservoir thermal evolution applies core-mantle conductance over an explicit configured core-mantle boundary area",
+    "Module 1 planetary history separates radiogenic and tidal heat inputs, supports explicit thermal configuration overrides, and records effective thermal input provenance"
   ],
   "known_limitations": [
     "Module 1 system formation is statistical and does not yet use direct N-body or hydrodynamic disk integration",
@@ -51,7 +52,8 @@
     "SCPE produces review-only dry-run plans and evaluates a bounded set of declared conditions and spatial/temporal scopes. Coupled-solver contracts are validated for planning only; SCPE does not execute recalculation, run coupled atmosphere/climate solvers or publish world revisions.",
     "Gravity uncertainty currently supports only the declared mass-radius and temperature-mean-molar-mass covariance pairs; cross-pair covariance, altitude-dependent gravity, rotation/oblateness and evolving atmospheric columns are not modeled.",
     "The thermal model's core_radius_fraction defaults to a provisional Earth-like 0.55 and must be calibrated from planetary-specific interior/composition constraints; it is not inferred from bulk mass and radius.",
-    "Formation planet radii and atmospheric surface pressures remain provisional proxies rather than composition-resolved interior and volatile-evolution calculations; they are not calibration evidence."
+    "Formation planet radii and atmospheric surface pressures remain provisional proxies rather than composition-resolved interior and volatile-evolution calculations; they are not calibration evidence.",
+    "Thermal source separation removes tidal double-counting through the radiogenic multiplier, but default radiogenic heating remains a mass-scaled aggregate prior with a single half-life and tidal heating remains a constant moon-derived proxy; neither is calibrated or isotope/orbit resolved."
   ],
   "next_priorities": [
     "Scientifically calibrate formation and thermal models against independent disk surveys, completeness-corrected exoplanet populations, Earth thermal constraints and independent planetary-interior benchmarks; retain pending status until evidence passes the acceptance criteria",
