@@ -1,0 +1,128 @@
+from __future__ import annotations
+
+import json
+from types import SimpleNamespace
+
+import pytest
+
+from module1_world_engine import life_enabled_handoff, system_runner
+
+
+def _manifest(viability="VIABLE_LIFE"):
+    return {
+        "canonical_system_map": {
+            "world_alpha": {"system_id": "system_0001", "planet_id": "planet_alpha"}
+        },
+        "systems": [{
+            "system_id": "system_0001",
+            "status": "completed",
+            "planets": [{
+                "planet_id": "planet_alpha", "status": "completed",
+                "world_viability": viability, "output": "system_0001/planet_alpha",
+                "planetary_history_archive": "system_0001/planet_alpha/planetary_evolution.json",
+                "environment_handoff": "system_0001/planet_alpha/module1_environment_handoff.json",
+            }],
+        }],
+    }
+
+
+def test_canonical_handoff_requires_explicit_exact_mapping():
+    with pytest.raises(ValueError, match="explicit canonical_system_map"):
+        life_enabled_handoff.build_life_enabled_handoff(
+            {"systems": []}, required_world_ids=["world_alpha"]
+        )
+    with pytest.raises(ValueError, match="exactly match"):
+        life_enabled_handoff.build_life_enabled_handoff(
+            _manifest(), required_world_ids=["world_alpha", "world_beta"]
+        )
+
+
+def test_canonical_handoff_rejects_sterile_or_incomplete_worlds():
+    with pytest.raises(ValueError, match="not environmentally eligible"):
+        life_enabled_handoff.build_life_enabled_handoff(
+            _manifest("STERILE_WORLD"), required_world_ids=["world_alpha"]
+        )
+    broken = _manifest()
+    broken["systems"][0]["status"] = "completed_with_errors"
+    with pytest.raises(ValueError, match="missing or incomplete"):
+        life_enabled_handoff.build_life_enabled_handoff(
+            broken, required_world_ids=["world_alpha"]
+        )
+
+
+def test_canonical_handoff_uses_relative_references_and_never_asserts_life():
+    result = life_enabled_handoff.build_life_enabled_handoff(
+        _manifest(), required_world_ids=["world_alpha"]
+    )
+    planet = result["systems"][0]["planets"][0]
+    assert result["handoff_type"] == "canonical_environment_eligible_worlds"
+    assert planet["life_presence"] == "NOT_ASSERTED"
+    assert planet["environment_handoff"].endswith("module1_environment_handoff.json")
+    assert not planet["output"].startswith("/")
+    broken = _manifest()
+    broken["systems"][0]["planets"][0]["output"] = "/tmp/absolute"
+    with pytest.raises(ValueError, match="safe path"):
+        life_enabled_handoff.build_life_enabled_handoff(
+            broken, required_world_ids=["world_alpha"]
+        )
+
+
+class _FakeSystem:
+    system_id = "system_0001"
+    planets = ()
+    def to_dict(self):
+        return {"system_id": self.system_id, "planets": []}
+
+
+def _snapshot():
+    return SimpleNamespace(**{
+        f"s0{letter}": SimpleNamespace(schema_version=f"0{letter.upper()}.1.0")
+        for letter in "abcdef"
+    })
+
+
+def test_system_runner_blocks_world_generation_when_formation_audit_is_incomplete(tmp_path, monkeypatch):
+    monkeypatch.setattr(system_runner, "generate_system_population", lambda **kwargs: [_FakeSystem()])
+    monkeypatch.setattr(system_runner, "audit_system", lambda system: {
+        "system_id": system.system_id, "embryo_mass_ledger_complete": False,
+        "resolution_cap_reported": True,
+    })
+    called = []
+    monkeypatch.setattr(system_runner, "generate_world", lambda *a, **k: called.append(True))
+    result = system_runner.generate_systems(
+        {"seed": 5, "systems": 1, "formation": {}}, tmp_path,
+        module0_data_dir=tmp_path, snapshot=_snapshot(),
+    )
+    assert called == []
+    assert result["status"] == "completed_with_errors"
+    assert result["systems"][0]["status"] == "failed_formation_audit"
+    assert result["systems"][0]["formation_audit"]["resolution_cap_reported"] is True
+
+
+class _FakePlanet:
+    planet_id = "planet_001"
+
+
+class _OnePlanetSystem(_FakeSystem):
+    planets = (_FakePlanet(),)
+    def to_dict(self):
+        return {"system_id": self.system_id, "planets": [{"planet_id": "planet_001"}]}
+
+
+def test_system_runner_records_planet_failure_without_false_completed_status(tmp_path, monkeypatch):
+    monkeypatch.setattr(system_runner, "generate_system_population", lambda **kwargs: [_OnePlanetSystem()])
+    monkeypatch.setattr(system_runner, "audit_system", lambda system: {
+        "system_id": system.system_id, "embryo_mass_ledger_complete": True,
+        "resolution_cap_reported": False,
+    })
+    monkeypatch.setattr(system_runner, "build_planet_config", lambda **kwargs: {})
+    monkeypatch.setattr(system_runner, "generate_world", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("synthetic failure")))
+    result = system_runner.generate_systems(
+        {"seed": 5, "systems": 1, "formation": {}}, tmp_path,
+        module0_data_dir=tmp_path, snapshot=_snapshot(),
+    )
+    assert result["status"] == "completed_with_errors"
+    assert result["failed_planet_count"] == 1
+    assert result["systems"][0]["planets"][0]["status"] == "failed"
+    on_disk = json.loads((tmp_path / "generation_manifest.json").read_text())
+    assert on_disk["status"] == "completed_with_errors"
