@@ -248,7 +248,7 @@ def test_earth_familiar_profile_is_a_downstream_biosphere_brief_not_life_asserti
 
 
 def test_world_design_seed_changes_only_the_surface_grid_stream():
-    from module1_world_engine._shared import WorldGenerationConfig
+    from module1_world_engine._shared import WorldGenerationConfig, seed_tree
     from module1_world_engine.planetary import _physics
     from module1_world_engine.surface_grid import _grid
 
@@ -274,9 +274,18 @@ def test_world_design_seed_changes_only_the_surface_grid_stream():
     cfg_a = WorldGenerationConfig.from_dict({**base, "world_design_seed": 111})
     cfg_b = WorldGenerationConfig.from_dict({**base, "world_design_seed": 222})
     cfg_a_repeat = WorldGenerationConfig.from_dict({**base, "world_design_seed": 111})
-    grid_a = _grid(cfg_a, _physics(cfg_a))
-    grid_b = _grid(cfg_b, _physics(cfg_b))
-    grid_a_repeat = _grid(cfg_a_repeat, _physics(cfg_a_repeat))
+    def _streams(cfg):
+        streams = dict(seed_tree(cfg.seed, cfg.server_id, cfg.world_id)["streams"])
+        design_streams = seed_tree(
+            int(cfg.raw.get("world_design_seed", cfg.seed)), cfg.server_id, cfg.world_id
+        )["streams"]
+        streams["plates"] = design_streams["plates"]
+        streams["relief"] = design_streams["relief"]
+        return streams
+
+    grid_a = _grid(cfg_a, _physics(cfg_a), _streams(cfg_a))
+    grid_b = _grid(cfg_b, _physics(cfg_b), _streams(cfg_b))
+    grid_a_repeat = _grid(cfg_a_repeat, _physics(cfg_a_repeat), _streams(cfg_a_repeat))
     assert cfg_a.seed == cfg_b.seed
     assert np.array_equal(grid_a["elevation_m"], grid_a_repeat["elevation_m"])
     assert not np.array_equal(grid_a["elevation_m"], grid_b["elevation_m"])
