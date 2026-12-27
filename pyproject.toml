@@ -24,11 +24,11 @@ gemini = [
 
 [project.scripts]
 genosx-module3b = "module3b:main"
-genosx = "genosx:main"
+genosx = "module1_world_engine.pipeline:main"
 
 [tool.setuptools]
 packages = ["module0_registry", "module1_world_engine"]
-py-modules = ["module3b", "genosx"]
+py-modules = ["module3b"]
 
 [tool.setuptools.package-dir]
 module0_registry = "modules/0_registry/code/module0_registry"
