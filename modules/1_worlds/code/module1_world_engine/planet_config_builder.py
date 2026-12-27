@@ -61,6 +61,7 @@ def build_planet_config(
     root_seed: int,
     server_id: str,
     snapshot: Any,
+    world_profile: str | None = None,
 ) -> dict[str, Any]:
     """Construct a complete Module 1 config without an Earth/scenario template."""
     rng = random.Random(derive_seed(
@@ -75,12 +76,22 @@ def build_planet_config(
     mass = float(planet.mass_earth)
     radius = float(planet.radius_earth)
 
-    # Isotropic spin-axis orientation: cos(obliquity) is sampled uniformly.
-    axial_tilt = math.degrees(math.acos(rng.uniform(-1.0, 1.0)))
-    rotation_hours = _clip(rng.lognormvariate(math.log(18.0), 0.55), 3.0, 120.0)
-    albedo = rng.uniform(0.10, 0.60)
-    atmosphere_molar_mass = rng.uniform(0.018, 0.044)
-    atmosphere_cp = rng.uniform(700.0, 1500.0)
+    # The ordinary population uses broad priors. The Earth-analogue profile
+    # narrows only uncertain climate/spin priors after stellar flux, orbit,
+    # planet mass/radius and pressure have passed physical selection limits.
+    if world_profile == "earth_analogue":
+        axial_tilt = _clip(rng.gauss(23.44, 4.0), 10.0, 35.0)
+        rotation_hours = _clip(rng.lognormvariate(math.log(24.0), 0.12), 18.0, 30.0)
+        albedo = _clip(rng.gauss(0.30, 0.04), 0.22, 0.38)
+        atmosphere_molar_mass = _clip(rng.gauss(0.02897, 0.002), 0.025, 0.034)
+        atmosphere_cp = _clip(rng.gauss(1004.0, 60.0), 850.0, 1150.0)
+    else:
+        # Isotropic spin-axis orientation: cos(obliquity) is sampled uniformly.
+        axial_tilt = math.degrees(math.acos(rng.uniform(-1.0, 1.0)))
+        rotation_hours = _clip(rng.lognormvariate(math.log(18.0), 0.55), 3.0, 120.0)
+        albedo = rng.uniform(0.10, 0.60)
+        atmosphere_molar_mass = rng.uniform(0.018, 0.044)
+        atmosphere_cp = rng.uniform(700.0, 1500.0)
 
     # Activity values are age/mass-dependent reduced-order proxies, not stellar
     # atmosphere or magnetohydrodynamic calculations.
@@ -128,6 +139,7 @@ def build_planet_config(
         "atmosphere_cp_j_kg_k": atmosphere_cp,
         "unique_quota": 4,
         "require_life": False,
+        "world_profile": world_profile or "unbiased_population",
         "formation": {
             "system_id": system.system_id,
             "formation_model": system.model,
@@ -140,6 +152,13 @@ def build_planet_config(
         "provenance": {
             "configuration_mode": "population_generated",
             "scenario_template": None,
+            "world_profile": world_profile or "unbiased_population",
+            "world_profile_semantics": (
+                "Earth-like target narrows uncertain spin/climate priors only; "
+                "does not overwrite formation-derived mass, radius, orbit, star or pressure."
+                if world_profile == "earth_analogue"
+                else "No targeted world profile applied."
+            ),
             "properties": {
                 "star.mass_solar": "sampled_stellar_population_prior",
                 "star.luminosity_solar": "derived_main_sequence_mass_luminosity_proxy",
