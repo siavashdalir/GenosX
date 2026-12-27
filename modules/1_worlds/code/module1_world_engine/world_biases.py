@@ -20,6 +20,8 @@ def select_earth_analogue(systems: list[Any], policy: dict[str, Any] | None = No
     """Select the closest physically eligible Earth-like candidate deterministically."""
     policy = dict(policy or {})
     if not policy.get("enabled", False):
+        if policy.get("required", False):
+            raise ValueError("Earth-analogue bias cannot be both disabled and required")
         return {"status": "disabled", "selected": None, "candidate_count": 0}
     limits = {
         "stellar_mass_solar": (0.90, 1.10),
