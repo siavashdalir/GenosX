@@ -9,8 +9,11 @@ from .pee import (
     ProgressiveEnrichmentEngine,
 )
 from .registry import CapabilityRegistry, PayloadValidationError, RegistryLoadError
+from .sar import ArtifactIntegrityError, ArtifactNotFoundError, SQLiteArtifactRegistrar
 
 __all__ = [
+    "ArtifactIntegrityError",
+    "ArtifactNotFoundError",
     "ArtifactRegistrationError",
     "CapabilityExecutionError",
     "CapabilityExecutor",
@@ -23,5 +26,6 @@ __all__ = [
     "PayloadValidationError",
     "ProductionReadinessApproval",
     "ProgressiveEnrichmentEngine",
+    "SQLiteArtifactRegistrar",
     "RegistryLoadError",
 ]
