@@ -287,3 +287,97 @@ def test_documented_ev03_cli_smoke_command(tmp_path, monkeypatch, capsys):
     assert printed["milestone"] == "EV-03"
     assert saved["system_count"] == 3
     assert len((output / "systems.jsonl").read_text().splitlines()) == 3
+
+
+def test_ev03_audit_status_preserves_pass_failed_incomplete_and_not_run():
+    result = summarize_ensemble(
+        sample_systems(), root_seed=4, configuration_sha256="cfg",
+        bootstrap_replicates=10,
+        audit_results=[
+            {"system_id": "s1", "status": "passed", "embryo_mass_ledger_complete": True},
+            {"system_id": "s2", "status": "failed", "embryo_mass_ledger_complete": False, "error": "audit exploded"},
+        ],
+    )
+    records = {row["system_id"]: row for row in result["system_records"]}
+    assert records["s1"]["audit_status"] == "passed"
+    assert records["s2"]["audit_status"] == "failed"
+    assert records["s3"]["audit_status"] == "not_run"
+    assert result["quality"]["audit_passed_count"] == 1
+    assert result["quality"]["audit_failed_count"] == 1
+    assert result["quality"]["audit_not_run_count"] == 1
+    assert result["quality"]["audit_failure_or_incomplete_count"] == 1
+
+
+def test_ev03_spearman_uses_average_ranks_for_ties():
+    from module1_world_engine.ensemble_statistics import _average_ranks, _spearman
+    assert _average_ranks([10.0, 10.0, 20.0, 30.0]) == [1.5, 1.5, 3.0, 4.0]
+    assert _spearman([1.0, 2.0, 2.0, 4.0], [4.0, 3.0, 3.0, 1.0]) == pytest.approx(-1.0)
+
+
+def test_ev03_artifact_verifier_detects_tampering_and_missing_files(tmp_path):
+    from module1_world_engine.ensemble_statistics import verify_ensemble_artifacts
+    summary = summarize_ensemble(
+        sample_systems(), root_seed=5, configuration_sha256="cfg",
+        bootstrap_replicates=10,
+    )
+    write_ensemble_artifacts(summary, tmp_path)
+    assert verify_ensemble_artifacts(tmp_path)["status"] == "verified"
+    target = tmp_path / "systems.jsonl"
+    target.write_text(target.read_text() + "{}\\n")
+    with pytest.raises(ValueError, match="SHA-256 mismatch"):
+        verify_ensemble_artifacts(tmp_path)
+    target.unlink()
+    with pytest.raises(FileNotFoundError, match="missing"):
+        verify_ensemble_artifacts(tmp_path)
+
+
+def test_ev03_artifact_verifier_rejects_path_traversal(tmp_path):
+    from module1_world_engine.ensemble_statistics import verify_ensemble_artifacts
+    manifest = {
+        "artifacts": {
+            "escape": {"path": "../outside.json", "sha256": "0" * 64, "size_bytes": 0}
+        }
+    }
+    (tmp_path / "ensemble_manifest.json").write_text(json.dumps(manifest))
+    with pytest.raises(ValueError, match="unsafe artifact path"):
+        verify_ensemble_artifacts(tmp_path)
+
+
+def test_ev03_rejects_invalid_count_before_generator_invocation(monkeypatch, tmp_path):
+    from module1_world_engine import system_generation, ensemble_statistics
+    called = False
+    def forbidden(**kwargs):
+        nonlocal called
+        called = True
+        raise AssertionError("generator must not run")
+    monkeypatch.setattr(system_generation, "generate_system_population", forbidden)
+    with pytest.raises(ValueError, match="positive integer"):
+        ensemble_statistics.run_ensemble_experiment(
+            count=0, root_seed=1, formation_settings={}, output_dir=tmp_path
+        )
+    assert called is False
+
+
+def test_ev03_reports_population_generator_failure_without_false_manifest(monkeypatch, tmp_path):
+    from module1_world_engine import system_generation, ensemble_statistics
+    def fail(**kwargs):
+        raise ValueError("synthetic generator failure")
+    monkeypatch.setattr(system_generation, "generate_system_population", fail)
+    with pytest.raises(RuntimeError, match="requested_system_count=3"):
+        ensemble_statistics.run_ensemble_experiment(
+            count=3, root_seed=17, formation_settings={"limits": {"max_systems": 5}},
+            output_dir=tmp_path,
+        )
+    assert not (tmp_path / "ensemble_manifest.json").exists()
+
+
+def test_ev03_rejects_requested_count_above_configured_limit(monkeypatch, tmp_path):
+    from module1_world_engine import system_generation, ensemble_statistics
+    def forbidden(**kwargs):
+        raise AssertionError("generator must not run")
+    monkeypatch.setattr(system_generation, "generate_system_population", forbidden)
+    with pytest.raises(ValueError, match="exceeds formation limit"):
+        ensemble_statistics.run_ensemble_experiment(
+            count=6, root_seed=17, formation_settings={"limits": {"max_systems": 5}},
+            output_dir=tmp_path,
+        )
