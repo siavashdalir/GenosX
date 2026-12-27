@@ -198,6 +198,8 @@ def run_pipeline(settings: dict[str, Any], *, config_path: str | Path) -> dict[s
                 "artifacts": enrichment["artifacts"],
                 "provenance": enrichment["provenance"],
                 "artifact_registry": enrichment["artifact_registry"],
+                "dependency_graph": enrichment["dependency_graph"],
+                "lineage": enrichment["lineage"],
             }
         else:
             spec = executors.get(module_id)
