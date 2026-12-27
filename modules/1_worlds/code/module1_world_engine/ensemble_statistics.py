@@ -472,6 +472,10 @@ def write_ensemble_artifacts(summary: Mapping[str, Any], output_dir: str | Path)
     summary_path.write_text(json.dumps(summary_payload, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
     diagnostics = {
         "system_count": len(records),
+        "analysis_system_count": summary.get("system_count", len(records)),
+        "conditioned_system_ids": [
+            r["system_id"] for r in records if r.get("population_biases")
+        ],
         "zero_planet_system_ids": [r["system_id"] for r in records if r["zero_planet_system"]],
         "resolution_capped_system_ids": [r["system_id"] for r in records if r["resolution_capped"]],
         "mass_accounting_incomplete_system_ids": [r["system_id"] for r in records if not r["mass_accounting_complete"]],
@@ -489,8 +493,12 @@ def write_ensemble_artifacts(summary: Mapping[str, Any], output_dir: str | Path)
         "generator_version": summary["generator_version"],
         "root_seed": summary["root_seed"],
         "configuration_sha256": summary["configuration_sha256"],
-        "system_count": len(records),
+        "system_count": summary["system_count"],
+        "input_system_count": summary.get("input_system_count", len(records)),
         "planet_count": summary["planet_count"],
+        "input_planet_count": summary.get("input_planet_count", summary["planet_count"]),
+        "population_bias_policy": summary.get("population_bias_policy", {}),
+        "population_bias_strata": summary.get("population_bias_strata", {}),
         "artifacts": {},
     }
     for name, path in (
