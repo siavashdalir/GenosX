@@ -68,15 +68,17 @@ def generate_systems(
             "canonical_mode requires an explicit canonical_system_map containing exactly "
             "the six canonical world IDs"
         )
-    if "canonical_system_map" in settings:
+    canonical_map = (
         validate_canonical_system_map(settings["canonical_system_map"])
+        if "canonical_system_map" in settings else None
+    )
     snapshot = snapshot or Module0Registry.require_live_snapshot(module0_data_dir)
     systems = generate_system_population(
         count=count, root_seed=root_seed,
         settings=settings.get("formation", {}),
     )
-    if "canonical_system_map" in settings:
-        _validate_canonical_map_targets(settings["canonical_system_map"], systems)
+    if canonical_map is not None:
+        _validate_canonical_map_targets(canonical_map, systems)
     out = Path(output_root).expanduser().resolve()
     out.mkdir(parents=True, exist_ok=True)
     results: list[dict[str, Any]] = []
@@ -225,7 +227,7 @@ def generate_systems(
         "formation_model": "reduced_order_disk_growth_v2",
         "planet_count_semantics": "emergent_after_disk_growth_and_merger_screen",
         "path_reference_root": ".",
-        "canonical_system_map": settings.get("canonical_system_map", {}),
+        "canonical_system_map": canonical_map or {},
         "systems": results,
         "status": manifest_status,
     }
