@@ -61,7 +61,10 @@
       "metallicity_sigma_dex": 0.1,
       "orbital_bias_width_au": 0.45,
       "orbital_bias_strength": 3,
-      "migration_sigma_scale": 0.35
+      "migration_sigma_scale": 0.35,
+      "characteristic_radius_min_au": 10,
+      "characteristic_radius_max_au": 20,
+      "surface_density_exponent": 1.2
     },
     "present_day_scenic_and_dangerous_regions": {
       "enabled": true,
