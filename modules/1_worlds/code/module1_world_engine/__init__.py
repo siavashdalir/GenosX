@@ -8,10 +8,12 @@ except ModuleNotFoundError as exc:
 from .models import WorldInput, StarInput, PlanetInput, CycleTriggerInput
 from .v3_engine import WorldGenerationConfig, generate_world, generate_many, validate_world_output
 from .system_generation import generate_planetary_system, generate_system_population
+from .planet_config_builder import build_planet_config
 from .system_runner import generate_systems
 
 __all__ = [
     "WorldEngine", "WorldInput", "StarInput", "PlanetInput", "CycleTriggerInput",
     "WorldGenerationConfig", "generate_world", "generate_many", "validate_world_output",
-    "generate_planetary_system", "generate_system_population", "generate_systems",
+    "generate_planetary_system", "generate_system_population", "build_planet_config",
+    "generate_systems",
 ]

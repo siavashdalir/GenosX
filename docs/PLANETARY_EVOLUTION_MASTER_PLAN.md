@@ -1,9 +1,11 @@
 # Planetary Evolution Master Plan
 
 ## Mission
+
 Build a physically informed, stochastic, reproducible solar-system and planet evolution engine whose outputs contain enough causal environmental history for later chemistry, abiogenesis, organism, ability, ecology and extinction simulations.
 
 ## 15 engineering domains
+
 1. Planetary physics — stellar properties, orbital mechanics, mass/radius/density, gravity, escape, rotation, tides, magnetic evolution.
 2. Geography — evolving crust, topography, basins, impact structures, continents/ocean analogues and spatial grids.
 3. Climate — radiative balance, atmosphere, greenhouse/anti-greenhouse, circulation proxies, seasons, weather envelopes and climate transitions.
@@ -22,21 +24,26 @@ Build a physically informed, stochastic, reproducible solar-system and planet ev
 
 ## Implemented Module 1 scope
 
-The current branch now includes a deterministic reduced-order system-population path:
+The current branch includes a deterministic reduced-order system-population path:
 
-- Stellar mass, luminosity and age are sampled from configurable ranges.
-- A protoplanetary disk mass and metallicity are sampled; a bounded solid inventory is allocated to planetary embryos.
-- Embryo orbital radii are sampled and perturbed by a reduced-order migration factor.
-- Adjacent embryos are screened for mergers using mutual-Hill spacing; this is a formation heuristic, not direct N-body integration.
-- Each surviving planet is passed through the existing strict Module 1 world generator.
-- A planetary-history sidecar integrates a lumped thermal heat budget, samples atmosphere-coupled impacts from the Module 0 Earth-normalized prior data, and derives candidate geological boundaries from state/event evidence.
+- Stellar mass, luminosity and age are sampled from configurable priors.
+- Disk mass, metallicity, characteristic radius and lifetime are sampled from configurable priors; disk solid inventory depends on disk mass, dust-to-gas ratio and metallicity.
+- The disk is discretized into logarithmic radial annuli. Annuli are numerical resolution elements, not preselected planets.
+- Local solid surface density and disk lifetime determine reduced-order embryo growth. Embryos below a configured numerical threshold are not retained.
+- Seeded migration perturbations and mutual-Hill merger screening produce the surviving planetary population. Zero-planet systems are allowed; there is no fixed 3–8 planet count.
+- Population-mode planet configs are built independently; no Earth Prime or other scenario file is copied into generated worlds.
+- Unsolved spin, atmosphere, albedo and interior properties carry explicit assumption/provenance labels.
+- Module 0 cosmic-abundance values currently supply only a relative elemental/volatile inventory proxy, not a calibrated stellar composition or condensation model.
+- Each surviving planet is passed through the existing strict Module 1 world generator and receives a thermal/impact planetary-history sidecar.
 
-The top-level API is module1_world_engine.generate_systems(settings, output_root, module0_data_dir=...). The repository-wide JSON entry point is genosx.run_pipeline(settings, config_path=...), with the CLI genosx generate --config fixtures/generation/default.json.
+The top-level API is \`module1_world_engine.generate_systems(settings, output_root, module0_data_dir=...)\`. The repository-wide JSON entry point is \`genosx.run_pipeline(settings, config_path=...)\`, with CLI \`genosx generate --config fixtures/generation/default.json\`.
 
-This is an initial integrated execution path, not the final coupled planetary simulator. The existing spatial world bundle is still generated from present-day configuration, and the new history sidecar does not yet drive every climate, hydrology, tectonic, atmosphere, volatile and geochemical field through time. The thermal solver is lumped; impact rates extrapolate Earth NEO priors with explicit population scaling; system formation is statistical and not N-body. These limits are recorded in each output and must not be described as full physical fidelity.
+This is a reduced-order population model, not a complete planetary formation simulator. It does not yet solve hydrodynamic disk evolution, pebble drift, runaway gas accretion, direct N-body scattering/ejection, satellite formation or atmospheric escape. The current spatial world bundle is still generated from present-day configuration, and the history sidecar does not yet drive every climate, hydrology, tectonic, atmosphere, volatile and geochemical field through time. These limits must be preserved in user-facing scientific claims.
 
 ## Planetary/system timeline
+
 The engine must model stages rather than assign a generic age:
+
 - stellar core formation and disk evolution;
 - dust/pebble/planetesimal growth;
 - embryo growth and giant impacts;
@@ -50,31 +57,39 @@ The engine must model stages rather than assign a generic age:
 - possible abiogenesis windows and later biosphere feedback only when enabled by downstream evidence.
 
 ## Geological hierarchy
+
 Eons, eras and periods are not generated from a fixed Earth-like count template. The simulator creates a time-ordered event/state record. Candidate boundaries are detected from sustained, significant changes in one or more planetary systems: crust formation/recycling regime, atmosphere/ocean transitions, redox/oxygenation transitions, major glaciations/greenhouse states, supercontinent assembly/breakup, large igneous provinces, impact crises, magnetic-field transitions, volatile loss/delivery and (in later modules) biosphere transitions. Boundary rank depends on magnitude, duration, spatial reach, persistence and cross-system coupling. The resulting hierarchy is a descriptive partition of the planet's actual history.
 
 ## Impact model
+
 Use a size-frequency distribution and a time-varying impactor flux, conditioned on system architecture and dynamical depletion. For each sampled event calculate mass, velocity, angle, composition, strength/porosity, impact location and atmospheric entry. Atmosphere affects ablation, deceleration, fragmentation and airburst probability; surface effects depend on residual energy, target geology and ocean/land context. Generate ejecta, melt, crater, seismic, thermal, atmospheric dust/aerosol/volatile injection, tsunami (if applicable), climate forcing and local/global ecological pressure proxies. All event-rate priors are distributions with source population and uncertainty, never a universal recurrence timer.
 
 ## Fidelity strategy
+
 - Tier 0: fast statistically grounded generation for many systems.
 - Tier 1: coupled time-evolving planetary histories with adaptive event/time steps.
 - Tier 2: selected high-value planets receive higher-resolution grids and detailed regional history.
+
 Use the same physical contracts across tiers; record the fidelity tier and approximations.
 
 ## Remaining integration gates
 
+- Replace the current simplified annulus growth prescription with a calibrated planetesimal/pebble accretion model and propagate uncertainties.
 - Couple star/disk evolution, accretion, migration and collision dynamics to explicit conservation and orbital stability checks.
 - Replace mutual-Hill merger screening with validated dynamical integration for the higher fidelity tier.
+- Add runaway gas accretion, satellite formation, atmospheric escape and composition-dependent condensation/chemistry models.
 - Couple thermal state, atmosphere/volatile inventory, magnetic field, tectonics, climate, hydrology, surface evolution and geochemistry through an event-aware adaptive solver.
 - Make time-dependent environmental states the source of the canonical geological hierarchy and spatial history, rather than retaining the current legacy timescale as the primary consumer-facing history.
 - Calibrate system population, impacts, thermal evolution and geological transition detection against observational ensembles with uncertainty propagation.
 - Connect registered Module 2+ adapters to the JSON pipeline and verify each module's input/output contract end-to-end.
 
 ## Acceptance gates
+
 - A single command generates N systems from Module 0 and seed.
-- Outputs outside modules; no six-world-only fixture assumptions.
+- Planet counts emerge from stellar/disk initial conditions and formation processes; fixed planet-count ranges are not accepted in population mode.
 - Same inputs produce byte-stable deterministic results where formats allow.
 - Ensemble outputs reproduce calibration ranges within uncertainty.
+- Planet configurations contain no implicit scenario-template inheritance and expose property-level provenance.
 - Impact rates depend on star/system age, architecture, population, target cross-section and atmosphere.
 - Geological boundaries are traceable to event/state evidence.
 - Environmental time series expose resources, energy gradients, stressors, refugia and connectivity to Module 2.

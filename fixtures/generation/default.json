@@ -2,30 +2,41 @@
   "seed": 12345,
   "systems": 6,
   "server_id": "genosx",
-  "world_template": "fixtures/scenarios/six_worlds/earth_prime.json",
   "module0_data_dir": "modules/0_registry/data",
   "output_dir": "outputs",
   "modules": ["1"],
   "formation": {
-    "limits": {"max_systems": 1000},
+    "limits": {
+      "max_systems": 1000
+    },
     "star": {
       "mass_solar_min": 0.65,
       "mass_solar_max": 1.35,
       "age_myr_min": 1000,
-      "age_myr_max": 10000
+      "age_myr_max": 10000,
+      "mass_luminosity_exponent": 3.5
     },
     "disk": {
       "mass_ratio_min": 0.005,
       "mass_ratio_max": 0.1,
-      "solid_fraction": 0.015,
+      "dust_to_gas_ratio": 0.01,
       "metallicity_mean_dex": 0.0,
-      "metallicity_sigma_dex": 0.2
+      "metallicity_sigma_dex": 0.2,
+      "characteristic_radius_median_au": 50.0,
+      "characteristic_radius_log_sigma": 0.45,
+      "characteristic_radius_min_au": 10.0,
+      "characteristic_radius_max_au": 200.0,
+      "lifetime_median_myr": 3.0,
+      "lifetime_log_sigma": 0.45,
+      "lifetime_min_myr": 0.3,
+      "lifetime_max_myr": 15.0,
+      "inner_edge_au": 0.03,
+      "surface_density_exponent": 1.0,
+      "radial_resolution_log": 0.14,
+      "minimum_embryo_mass_earth": 0.03,
+      "max_embryos": 192
     },
     "population": {
-      "planets_min": 3,
-      "planets_max": 8,
-      "inner_orbit_au": 0.08,
-      "outer_orbit_au": 30.0,
       "migration_log_sigma": 0.08
     }
   }

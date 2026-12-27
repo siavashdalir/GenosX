@@ -1,8 +1,9 @@
-"""Deterministic reduced-order stellar-system formation and planet population.
+"""Seeded reduced-order stellar-disk evolution and emergent planet population.
 
-This is a statistical formation model, not an N-body integrator. It creates
-mass/orbit-consistent initial architectures, models disk-limited embryo growth,
-migration and orbit-overlap mergers, and records every approximation.
+Planet count is an outcome of disk material, growth time, migration and merger
+screening. This is a population-synthesis approximation, not an N-body or
+hydrodynamic disk simulation. Numerical annuli are resolution elements, not
+preselected planets.
 """
 from __future__ import annotations
 
@@ -12,6 +13,10 @@ import json
 import math
 import random
 from typing import Any
+
+
+SOLAR_TO_EARTH_MASS = 332946.0
+EARTH_PER_AU2_TO_G_CM2 = 0.0267
 
 
 @dataclass(frozen=True)
@@ -37,7 +42,7 @@ class PlanetarySystem:
     disk: dict[str, float]
     planets: tuple[PlanetSeed, ...]
     formation_events: tuple[dict[str, Any], ...]
-    model: str = "reduced_order_statistical_accretion_v1"
+    model: str = "reduced_order_disk_growth_v2"
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -49,9 +54,10 @@ class PlanetarySystem:
             "formation_events": list(self.formation_events),
             "formation_model": self.model,
             "limitations": [
-                "No direct N-body integration; orbital stability is screened by mutual-Hill spacing.",
-                "Accretion, migration and merger outcomes are reduced-order stochastic approximations.",
-                "Disk and population priors must be calibrated against observed exoplanet populations.",
+                "Disk structure and growth are reduced-order statistical approximations, not hydrodynamics.",
+                "No direct N-body integration; adjacent-body interactions use mutual-Hill merger screening.",
+                "Runaway gas accretion, satellite formation, atmospheric escape and long-term dynamical ejection are not solved.",
+                "Disk priors and resulting population distributions require calibration against observed exoplanet populations.",
             ],
         }
 
@@ -67,93 +73,247 @@ def _log_uniform(rng: random.Random, lo: float, hi: float) -> float:
     return math.exp(rng.uniform(math.log(lo), math.log(hi)))
 
 
+def _clip(value: float, low: float, high: float) -> float:
+    return max(low, min(high, value))
+
+
+def _annulus_weights(edges: list[float], exponent: float, characteristic_radius: float) -> list[float]:
+    """Approximate mass integral for Sigma proportional to r^-p exp(-r/Rc)."""
+    weights = []
+    for lo, hi in zip(edges[:-1], edges[1:]):
+        mid = math.sqrt(lo * hi)
+        radial = (hi ** (2.0 - exponent) - lo ** (2.0 - exponent)) / (2.0 - exponent)
+        weights.append(max(0.0, radial * math.exp(-mid / characteristic_radius)))
+    total = sum(weights)
+    if total <= 0:
+        raise ValueError("disk surface-density profile has no positive mass")
+    return [weight / total for weight in weights]
+
+
 def generate_planetary_system(
     *, root_seed: int, system_index: int, settings: dict[str, Any]
 ) -> PlanetarySystem:
-    """Generate one deterministic star/disk/planet architecture."""
+    """Generate one deterministic star, disk and emergent surviving planet system."""
+    if system_index < 0:
+        raise ValueError("system_index must be non-negative")
     sid = f"system_{system_index + 1:04d}"
     seed = _seed(root_seed, sid, "formation")
     rng = random.Random(seed)
     star_cfg = settings.get("star", {})
     disk_cfg = settings.get("disk", {})
-    planet_cfg = settings.get("population", {})
-    mstar = rng.uniform(float(star_cfg.get("mass_solar_min", 0.65)),
-                        float(star_cfg.get("mass_solar_max", 1.35)))
-    # Main-sequence mass-luminosity scaling; deliberately not applied to evolved stars.
+    population_cfg = settings.get("population", {})
+
+    if "planets_min" in population_cfg or "planets_max" in population_cfg:
+        raise ValueError(
+            "Fixed population.planets_min/max are no longer supported; "
+            "planet count must emerge from disk growth and dynamical processing."
+        )
+
+    mstar_min = float(star_cfg.get("mass_solar_min", 0.65))
+    mstar_max = float(star_cfg.get("mass_solar_max", 1.35))
+    if not 0 < mstar_min <= mstar_max:
+        raise ValueError("stellar mass bounds must satisfy 0 < min <= max")
+    mstar = rng.uniform(mstar_min, mstar_max)
+    # Main-sequence scaling; evolved-star luminosity evolution is not modelled here.
     luminosity = mstar ** float(star_cfg.get("mass_luminosity_exponent", 3.5))
-    age = rng.uniform(float(star_cfg.get("age_myr_min", 1000.0)),
-                      float(star_cfg.get("age_myr_max", 10000.0)))
-    disk_ratio = _log_uniform(rng, float(disk_cfg.get("mass_ratio_min", 0.005)),
-                              float(disk_cfg.get("mass_ratio_max", 0.10)))
-    disk_mass_earth = disk_ratio * mstar * 332946.0
-    metallicity = rng.gauss(float(disk_cfg.get("metallicity_mean_dex", 0.0)),
-                            float(disk_cfg.get("metallicity_sigma_dex", 0.2)))
-    nmin = int(planet_cfg.get("planets_min", 3))
-    nmax = int(planet_cfg.get("planets_max", 8))
-    if nmin < 1 or nmax < nmin or nmax > 32:
-        raise ValueError("population.planets_min/max must satisfy 1 <= min <= max <= 32")
-    n = rng.randint(nmin, nmax)
-    inner = float(planet_cfg.get("inner_orbit_au", 0.08))
-    outer = float(planet_cfg.get("outer_orbit_au", 30.0))
-    if inner <= 0 or outer <= inner:
-        raise ValueError("population orbital bounds are invalid")
-    orbits = sorted(_log_uniform(rng, inner, outer) for _ in range(n))
-    # Disk-limited mass budget is allocated among embryos with a broad log-normal spectrum.
-    disk_efficiency = max(0.005, min(0.5, float(disk_cfg.get("solid_fraction", 0.015)) *
-                                     (10.0 ** metallicity)))
-    available_solids = disk_mass_earth * disk_efficiency
-    raw_masses = [rng.lognormvariate(math.log(0.7), 0.9) for _ in range(n)]
-    norm = sum(raw_masses) or 1.0
-    masses = [max(0.03, available_solids * x / norm) for x in raw_masses]
+    age_min = float(star_cfg.get("age_myr_min", 1000.0))
+    age_max = float(star_cfg.get("age_myr_max", 10000.0))
+    if age_min <= 0 or age_max < age_min:
+        raise ValueError("stellar age bounds must satisfy 0 < min <= max")
+    age = rng.uniform(age_min, age_max)
+
+    ratio_min = float(disk_cfg.get("mass_ratio_min", 0.005))
+    ratio_max = float(disk_cfg.get("mass_ratio_max", 0.10))
+    disk_ratio = _log_uniform(rng, ratio_min, ratio_max)
+    disk_mass_solar = disk_ratio * mstar
+    disk_mass_earth = disk_mass_solar * SOLAR_TO_EARTH_MASS
+    metallicity = rng.gauss(
+        float(disk_cfg.get("metallicity_mean_dex", 0.0)),
+        float(disk_cfg.get("metallicity_sigma_dex", 0.2)),
+    )
+    dust_to_gas = float(disk_cfg.get("dust_to_gas_ratio", 0.01))
+    if not 0 < dust_to_gas < 0.2:
+        raise ValueError("disk.dust_to_gas_ratio must be between 0 and 0.2")
+    solid_mass = disk_mass_earth * dust_to_gas * (10.0 ** metallicity)
+
+    radius_median = float(disk_cfg.get("characteristic_radius_median_au", 50.0))
+    radius_sigma = float(disk_cfg.get("characteristic_radius_log_sigma", 0.45))
+    characteristic_radius = _clip(
+        radius_median * (mstar ** 0.5) * rng.lognormvariate(0.0, radius_sigma),
+        float(disk_cfg.get("characteristic_radius_min_au", 10.0)),
+        float(disk_cfg.get("characteristic_radius_max_au", 200.0)),
+    )
+    lifetime_median = float(disk_cfg.get("lifetime_median_myr", 3.0))
+    lifetime_sigma = float(disk_cfg.get("lifetime_log_sigma", 0.45))
+    # Mass-dependent lifetime prior is deliberately broad and population-level.
+    disk_lifetime = _clip(
+        lifetime_median * (mstar ** -0.5) * rng.lognormvariate(0.0, lifetime_sigma),
+        float(disk_cfg.get("lifetime_min_myr", 0.3)),
+        float(disk_cfg.get("lifetime_max_myr", 15.0)),
+    )
+
+    inner = float(disk_cfg.get("inner_edge_au", 0.03)) * (mstar ** 0.25)
+    outer = max(inner * 2.0, 3.0 * characteristic_radius)
+    exponent = float(disk_cfg.get("surface_density_exponent", 1.0))
+    if inner <= 0 or outer <= inner or not 0.0 < exponent < 2.0:
+        raise ValueError("disk radial bounds or surface_density_exponent are invalid")
+    resolution = float(disk_cfg.get("radial_resolution_log", 0.14))
+    if resolution <= 0:
+        raise ValueError("disk.radial_resolution_log must be positive")
+    annulus_count = max(12, min(256, math.ceil(math.log(outer / inner) / resolution)))
+    edges = [
+        inner * math.exp(math.log(outer / inner) * i / annulus_count)
+        for i in range(annulus_count + 1)
+    ]
+    weights = _annulus_weights(edges, exponent, characteristic_radius)
+    snow_line = 2.7 * math.sqrt(max(luminosity, 1e-8))
+    minimum_embryo = float(disk_cfg.get("minimum_embryo_mass_earth", 0.03))
+    max_embryos = int(disk_cfg.get("max_embryos", 192))
+    if minimum_embryo <= 0 or not 1 <= max_embryos <= 512:
+        raise ValueError("disk embryo resolution limits are invalid")
+
     events: list[dict[str, Any]] = []
-    migration_sigma = float(planet_cfg.get("migration_log_sigma", 0.08))
-    for i, orbit in enumerate(orbits):
-        factor = math.exp(rng.gauss(0.0, migration_sigma))
-        orbits[i] = max(inner, min(outer, orbit * factor))
-        events.append({"event_id": f"{sid}_migration_{i+1:02d}",
-                       "event_type": "REDUCED_ORDER_DISK_MIGRATION",
-                       "planet_index": i, "orbital_factor": factor})
-    # Merge adjacent embryos when their separation falls below a conservative
-    # mutual-Hill screening threshold. This is not a dynamical collision solver.
-    pairs = sorted(zip(orbits, masses), key=lambda x: x[0])
+    embryos: list[tuple[float, float]] = []
+    migration_sigma = float(population_cfg.get("migration_log_sigma", 0.08))
+    if migration_sigma < 0:
+        raise ValueError("population.migration_log_sigma cannot be negative")
+
+    # Disk-limited growth: each annulus contributes only its local solid inventory.
+    # Growth time scales with orbital period and local solid surface density.
+    for index, (lo, hi, weight) in enumerate(zip(edges[:-1], edges[1:], weights)):
+        annulus_mass = solid_mass * weight
+        mid = math.sqrt(lo * hi)
+        area_au2 = math.pi * (hi * hi - lo * lo)
+        sigma_solid = annulus_mass / max(area_au2, 1e-12) * EARTH_PER_AU2_TO_G_CM2
+        growth_time = (
+            0.10 * (mid ** 1.5) / math.sqrt(mstar)
+            * math.sqrt(10.0 / max(sigma_solid, 1e-4))
+        )
+        growth_efficiency = 1.0 - math.exp(-disk_lifetime / max(growth_time, 1e-6))
+        embryo_mass = annulus_mass * growth_efficiency
+        if embryo_mass < minimum_embryo:
+            continue
+        embryos.append((mid, embryo_mass))
+        if len(embryos) >= max_embryos:
+            events.append({
+                "event_id": f"{sid}_resolution_cap",
+                "event_type": "EMBRYO_RESOLUTION_CAP_REACHED",
+                "max_embryos": max_embryos,
+                "note": "Numerical resolution cap; this is not a physical planet-count bound.",
+            })
+            break
+
+    # Migration strength increases with time spent in the gas disk. Each embryo has
+    # its own deterministic draw from this system's seeded random stream.
+    migrated: list[tuple[float, float]] = []
+    for index, (orbit, mass) in enumerate(embryos):
+        sigma = migration_sigma * math.sqrt(max(0.1, disk_lifetime / 3.0))
+        factor = math.exp(rng.gauss(0.0, sigma))
+        migrated_orbit = _clip(orbit * factor, inner, outer)
+        migrated.append((migrated_orbit, mass))
+        events.append({
+            "event_id": f"{sid}_migration_{index + 1:03d}",
+            "event_type": "REDUCED_ORDER_DISK_MIGRATION",
+            "embryo_index": index,
+            "initial_orbit_au": orbit,
+            "final_orbit_au": migrated_orbit,
+            "orbital_factor": factor,
+            "model_sigma": sigma,
+        })
+
+    # Conservative adjacent mutual-Hill screening. This merges close neighbours;
+    # it does not claim to solve scattering, ejection or long-term N-body stability.
+    pairs = sorted(migrated, key=lambda item: item[0])
     merged: list[tuple[float, float]] = []
     for orbit, mass in pairs:
         if merged:
-            prev_orbit, prev_mass = merged[-1]
-            mutual_hill = ((prev_mass + mass) / (3.0 * mstar * 332946.0)) ** (1.0 / 3.0) * (prev_orbit + orbit) / 2.0
-            if orbit - prev_orbit < 8.0 * mutual_hill:
-                new_mass = prev_mass + mass
-                new_orbit = (prev_orbit * prev_mass + orbit * mass) / new_mass
-                merged[-1] = (new_orbit, new_mass)
-                events.append({"event_id": f"{sid}_merger_{len(events)+1:03d}",
-                               "event_type": "EMBRYO_MERGER_SCREEN",
-                               "input_orbits_au": [prev_orbit, orbit],
-                               "output_orbit_au": new_orbit,
-                               "combined_mass_earth": new_mass})
+            previous_orbit, previous_mass = merged[-1]
+            mutual_hill = (
+                (previous_mass + mass) / (3.0 * mstar * SOLAR_TO_EARTH_MASS)
+            ) ** (1.0 / 3.0) * (previous_orbit + orbit) / 2.0
+            if orbit - previous_orbit < 8.0 * mutual_hill:
+                combined_mass = previous_mass + mass
+                combined_orbit = (
+                    previous_orbit * previous_mass + orbit * mass
+                ) / combined_mass
+                merged[-1] = (combined_orbit, combined_mass)
+                events.append({
+                    "event_id": f"{sid}_merger_{len(events) + 1:03d}",
+                    "event_type": "EMBRYO_MERGER_SCREEN",
+                    "input_orbits_au": [previous_orbit, orbit],
+                    "output_orbit_au": combined_orbit,
+                    "combined_mass_earth": combined_mass,
+                })
                 continue
         merged.append((orbit, mass))
+
     planets: list[PlanetSeed] = []
-    for i, (orbit, mass) in enumerate(merged):
-        # Composition-dependent mass-radius relation is deferred to the detailed interior model.
+    for index, (orbit, mass) in enumerate(merged):
+        if mass < minimum_embryo:
+            continue
         rocky_fraction = max(0.25, min(1.0, rng.betavariate(5.0, 2.0)))
-        radius = mass ** (0.27 if rocky_fraction > 0.65 else 0.30)
-        pressure = max(1.0e-6, rng.lognormvariate(-0.4, 1.1) * (1.0 - 0.35 * rocky_fraction))
-        heat = max(0.05, min(2.0, rng.lognormvariate(0.0, 0.35)))
+        radius = max(0.05, mass ** (0.27 if rocky_fraction > 0.65 else 0.30))
+        # These are explicitly provisional atmosphere/interior proxies, not a
+        # coupled volatile-retention or thermal-evolution solution.
+        pressure = _clip(
+            rng.lognormvariate(-0.4, 1.1) * (mass ** 0.25)
+            / max(0.5, math.sqrt(luminosity) * orbit ** 0.25),
+            1e-6, 1000.0,
+        )
+        heat = _clip(
+            0.25 + 0.30 * math.log1p(mass) + rng.lognormvariate(-1.2, 0.45),
+            0.05, 2.0,
+        )
         planets.append(PlanetSeed(
-            planet_id=f"{sid}_planet_{i+1:02d}", mass_earth=mass,
-            radius_earth=radius, orbital_au=orbit,
-            atm_pressure_atm=pressure, core_heat_index=heat,
-            formation_mass_fraction=min(1.0, mass / max(available_solids, 1e-9)),
-            formation_stage="POST_DISK_EMBRYO_MERGER_SCREEN",
+            planet_id=f"{sid}_planet_{len(planets) + 1:02d}",
+            mass_earth=mass,
+            radius_earth=radius,
+            orbital_au=orbit,
+            atm_pressure_atm=pressure,
+            core_heat_index=heat,
+            formation_mass_fraction=min(1.0, mass / max(solid_mass, 1e-12)),
+            formation_stage="POST_DISK_GROWTH_AND_HILL_MERGER_SCREEN",
         ))
+
+    events.insert(0, {
+        "event_id": f"{sid}_disk_initial_conditions",
+        "event_type": "DISK_INITIAL_CONDITIONS",
+        "stellar_mass_solar": mstar,
+        "disk_mass_solar": disk_mass_solar,
+        "disk_solid_mass_earth": solid_mass,
+        "disk_lifetime_myr": disk_lifetime,
+        "characteristic_radius_au": characteristic_radius,
+        "snow_line_au": snow_line,
+        "embryo_count": len(embryos),
+        "surviving_planet_count": len(planets),
+    })
+
     return PlanetarySystem(
-        system_id=sid, seed=seed,
-        star={"mass_solar": mstar, "luminosity_solar": luminosity,
-              "age_myr": age, "metallicity_dex": metallicity},
-        disk={"initial_mass_solar": disk_ratio * mstar,
-              "solid_mass_earth": available_solids,
-              "metallicity_dex": metallicity},
-        planets=tuple(planets), formation_events=tuple(events),
+        system_id=sid,
+        seed=seed,
+        star={
+            "mass_solar": mstar,
+            "luminosity_solar": luminosity,
+            "age_myr": age,
+            "metallicity_dex": metallicity,
+        },
+        disk={
+            "initial_mass_solar": disk_mass_solar,
+            "solid_mass_earth": solid_mass,
+            "metallicity_dex": metallicity,
+            "dust_to_gas_ratio": dust_to_gas,
+            "lifetime_myr": disk_lifetime,
+            "characteristic_radius_au": characteristic_radius,
+            "inner_edge_au": inner,
+            "outer_edge_au": outer,
+            "surface_density_exponent": exponent,
+            "snow_line_au": snow_line,
+            "annulus_count": float(annulus_count),
+            "embryo_count": float(len(embryos)),
+            "surviving_planet_count": float(len(planets)),
+        },
+        planets=tuple(planets),
+        formation_events=tuple(events),
     )
 
 
@@ -162,5 +322,9 @@ def generate_system_population(
 ) -> list[PlanetarySystem]:
     if count < 1 or count > int(settings.get("limits", {}).get("max_systems", 10000)):
         raise ValueError("system count is outside configured limits")
-    return [generate_planetary_system(root_seed=root_seed, system_index=i, settings=settings)
-            for i in range(count)]
+    return [
+        generate_planetary_system(
+            root_seed=root_seed, system_index=index, settings=settings
+        )
+        for index in range(count)
+    ]
