@@ -60,7 +60,12 @@
       ],
       "implementation_ref": "module1_world_engine.system_generation:generate_planetary_system",
       "implementation_blob_sha": "777de07e37c50947ad2f3340e0912bc306990256",
-      "validation_tests": [],
+      "validation_tests": [
+        "modules/1_worlds/tests/test_system_generation.py::test_system_population_is_deterministic_and_has_emergent_counts",
+        "modules/1_worlds/tests/test_system_generation.py::test_formation_mass_ledger_accounts_for_embryos_unaccreted_solids_and_mergers",
+        "modules/1_worlds/tests/test_system_generation.py::test_per_annulus_mass_ledger_is_independently_reconciled_and_tamper_evident",
+        "modules/1_worlds/tests/test_system_generation.py::test_resolution_sensitivity_is_reproducible_and_reports_convergence_deltas"
+      ],
       "validation_status": "pending",
       "executable_authority": false,
       "propagation_actions": [
@@ -167,7 +172,11 @@
       ],
       "implementation_ref": "module1_world_engine.thermal_evolution:evolve_thermal_history",
       "implementation_blob_sha": "aef4142a549f59cd158098cba2d6a7da0d543e98",
-      "validation_tests": [],
+      "validation_tests": [
+        "modules/1_worlds/tests/test_planetary_evolution.py::test_thermal_history_is_deterministic_and_finite",
+        "modules/1_worlds/tests/test_physical_remediation.py::test_earth_reference_thermal_history_cools_and_matches_heat_flow_envelope",
+        "modules/1_worlds/tests/test_physical_remediation.py::test_thermal_integration_converges_under_step_halving"
+      ],
       "validation_status": "pending",
       "executable_authority": false,
       "propagation_actions": [
@@ -222,7 +231,7 @@
       },
       "uncertainty_method": "Independent first-order propagation: sigma_g/g = sqrt((sigma_M/M)^2 + (2 sigma_R/R)^2); covariance is not represented.",
       "references": [
-        "https://physics.nist.gov/cgi-bin/cuu/Value?bg",
+        "https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=958143",
         "docs/SCIENTIFIC_DEPENDENCY_AND_ENRICHMENT_ARCHITECTURE.md"
       ],
       "implementation_ref": "module1_world_engine.gravity:calculate_surface_gravity",
@@ -319,7 +328,8 @@
       },
       "uncertainty_method": "Independent first-order propagation for gravity, scale height and surface pressure; covariance and uncertainty in the altitude profile are not represented.",
       "references": [
-        "https://www.grc.nasa.gov/www/k-12/airplane/atmosmet.html",
+        "https://courses.ems.psu.edu/meteo300/node/7",
+        "https://ntrs.nasa.gov/api/citations/19650024643/downloads/19650024643.pdf",
         "docs/SCIENTIFIC_DEPENDENCY_AND_ENRICHMENT_ARCHITECTURE.md"
       ],
       "implementation_ref": "module1_world_engine.gravity:fixed_column_isothermal_profile",
