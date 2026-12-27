@@ -287,6 +287,11 @@ def test_world_design_seed_changes_only_the_surface_grid_stream():
     grid_b = _grid(cfg_b, _physics(cfg_b), _streams(cfg_b))
     grid_a_repeat = _grid(cfg_a_repeat, _physics(cfg_a_repeat), _streams(cfg_a_repeat))
     assert cfg_a.seed == cfg_b.seed
+    assert {
+        key: value for key, value in _streams(cfg_a).items() if key not in {"plates", "relief"}
+    } == {
+        key: value for key, value in _streams(cfg_b).items() if key not in {"plates", "relief"}
+    }
     assert np.array_equal(grid_a["elevation_m"], grid_a_repeat["elevation_m"])
     assert not np.array_equal(grid_a["elevation_m"], grid_b["elevation_m"])
 
