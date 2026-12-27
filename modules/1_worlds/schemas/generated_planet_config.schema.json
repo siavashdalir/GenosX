@@ -1,74 +1,195 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://genosx.dev/schemas/module1/generated_planet_config.schema.json",
+  "$id": "generated_planet_config.schema.json",
   "title": "GenosX Module 1 generated planet configuration",
   "description": "Population-mode planet configuration. Properties that are not physically solved carry explicit provenance labels; this schema does not imply observational certainty.",
   "type": "object",
   "required": [
-    "server_id", "world_id", "root_seed", "host_star_age_myr", "planet_age_myr",
-    "star", "planet", "cycle_triggers", "albedo",
-    "atmosphere_molar_mass_kg_mol", "atmosphere_cp_j_kg_k",
-    "unique_quota", "require_life", "formation", "provenance"
+    "server_id",
+    "world_id",
+    "root_seed",
+    "host_star_age_myr",
+    "planet_age_myr",
+    "star",
+    "planet",
+    "cycle_triggers",
+    "albedo",
+    "atmosphere_molar_mass_kg_mol",
+    "atmosphere_cp_j_kg_k",
+    "unique_quota",
+    "require_life",
+    "formation",
+    "provenance"
   ],
   "properties": {
-    "server_id": {"type": "string", "minLength": 1},
-    "world_id": {"type": "string", "minLength": 1},
-    "root_seed": {"type": "integer"},
-    "host_star_age_myr": {"type": "number", "exclusiveMinimum": 0},
-    "planet_age_myr": {"type": "number", "exclusiveMinimum": 0},
+    "server_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "world_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "root_seed": {
+      "type": "integer"
+    },
+    "host_star_age_myr": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "planet_age_myr": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
     "star": {
       "type": "object",
-      "required": ["mass_solar", "luminosity_solar", "uv_radiation", "flare_activity"],
+      "required": [
+        "mass_solar",
+        "luminosity_solar",
+        "uv_radiation",
+        "flare_activity"
+      ],
       "properties": {
-        "mass_solar": {"type": "number", "exclusiveMinimum": 0},
-        "luminosity_solar": {"type": "number", "exclusiveMinimum": 0},
-        "uv_radiation": {"type": "number", "minimum": 0},
-        "flare_activity": {"type": "number", "minimum": 0}
+        "mass_solar": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "luminosity_solar": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "uv_radiation": {
+          "type": "number",
+          "minimum": 0
+        },
+        "flare_activity": {
+          "type": "number",
+          "minimum": 0
+        }
       },
       "additionalProperties": true
     },
     "planet": {
       "type": "object",
-      "required": ["mass_earth", "radius_earth", "orbital_au", "axial_tilt_deg", "core_heat_index", "atm_pressure_atm", "element_abundances"],
+      "required": [
+        "mass_earth",
+        "radius_earth",
+        "orbital_au",
+        "axial_tilt_deg",
+        "core_heat_index",
+        "atm_pressure_atm",
+        "element_abundances"
+      ],
       "properties": {
-        "mass_earth": {"type": "number", "exclusiveMinimum": 0},
-        "radius_earth": {"type": "number", "exclusiveMinimum": 0},
-        "orbital_au": {"type": "number", "exclusiveMinimum": 0},
-        "axial_tilt_deg": {"type": "number", "minimum": 0, "maximum": 180},
-        "core_heat_index": {"type": "number", "minimum": 0},
-        "atm_pressure_atm": {"type": "number", "exclusiveMinimum": 0},
+        "mass_earth": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "radius_earth": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "orbital_au": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "axial_tilt_deg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 180
+        },
+        "core_heat_index": {
+          "type": "number",
+          "minimum": 0
+        },
+        "atm_pressure_atm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
         "element_abundances": {
           "type": "object",
           "minProperties": 1,
-          "additionalProperties": {"type": "number", "minimum": 0}
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0
+          }
         }
       },
       "additionalProperties": true
     },
     "cycle_triggers": {
       "type": "object",
-      "required": ["has_moon", "rotation_hours", "geothermal_vent_density"],
+      "required": [
+        "has_moon",
+        "rotation_hours",
+        "geothermal_vent_density"
+      ],
       "properties": {
-        "has_moon": {"type": "boolean"},
-        "rotation_hours": {"type": "number", "exclusiveMinimum": 0},
-        "geothermal_vent_density": {"type": "number", "minimum": 0}
+        "has_moon": {
+          "type": "boolean"
+        },
+        "rotation_hours": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "geothermal_vent_density": {
+          "type": "number",
+          "minimum": 0
+        }
       },
       "additionalProperties": true
     },
-    "albedo": {"type": "number", "minimum": 0, "maximum": 1},
-    "atmosphere_molar_mass_kg_mol": {"type": "number", "exclusiveMinimum": 0},
-    "atmosphere_cp_j_kg_k": {"type": "number", "exclusiveMinimum": 0},
-    "unique_quota": {"type": "integer", "minimum": 1},
-    "require_life": {"type": "boolean"},
-    "formation": {"type": "object"},
+    "albedo": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "atmosphere_molar_mass_kg_mol": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "atmosphere_cp_j_kg_k": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "unique_quota": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "require_life": {
+      "type": "boolean"
+    },
+    "formation": {
+      "type": "object"
+    },
     "provenance": {
       "type": "object",
-      "required": ["configuration_mode", "scenario_template", "properties", "limitations"],
+      "required": [
+        "configuration_mode",
+        "scenario_template",
+        "properties",
+        "limitations"
+      ],
       "properties": {
-        "configuration_mode": {"const": "population_generated"},
-        "scenario_template": {"type": "null"},
-        "properties": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "string"}},
-        "limitations": {"type": "array", "items": {"type": "string"}}
+        "configuration_mode": {
+          "const": "population_generated"
+        },
+        "scenario_template": {
+          "type": "null"
+        },
+        "properties": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
       },
       "additionalProperties": true
     }
