@@ -88,6 +88,16 @@ def build_planetary_history(
             "tectonic_activity": "thermal_melt_fraction_proxy_not_tectonic_solver",
             "magnetic_field_strength": "thermal_dynamo_proxy_not_magnetosphere_solver",
         },
+        "environment_archive": {
+            "artifact_role": "complete_planetary_history_and_research_record",
+            "default_downstream_input": False,
+            "contains": [
+                "thermal state chronology",
+                "impact event chronology and event identifiers",
+                "candidate geological boundaries and their evidence",
+                "Module 0 schema provenance and model limitations",
+            ],
+        },
         "time_direction": "age_myr_before_present; records sorted oldest_to_youngest",
         "thermal_states": [
             {
