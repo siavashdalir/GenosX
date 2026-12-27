@@ -68,9 +68,9 @@ Module 1 must not assert that life exists, that an ecosystem emerged, or that ev
 
 Use planet age as the time-domain bound. Star age may inform stellar activity, but it must not be used as a minimum planet age or cause a young planet to abort history generation. Use one time convention at every interface: age before present in Myr, descending from formation age to zero; elapsed time since formation is a separately named derived field.
 
-### 3.2 Canonical scenarios and procedural systems remain distinct
+### 3.2 Historical reference data and procedural systems remain distinct
 
-The six historical Module 0/v0 worlds remain named scenario inputs. Population mode must never inherit a scenario template. A separate canonical-system manifest maps each named canonical scenario to a host star/system context when such a mapping is explicitly defined. A life-enabled handoff is a selection contract, not a claim that Module 1 created life. It must require the selected canonical world to satisfy the declared environmental eligibility rule and must not accept arbitrary IDs.
+The six historical Module 0/v0 worlds are optional reference/test datasets. Population mode must never inherit a scenario template, and ordinary production generation must not require a canonical-system manifest or mapping. A generated-world environmental-eligibility handoff selects completed generated planets by their actual Module 1 eligibility result and provenance; it does not require historical IDs. The handoff is a selection contract, not a claim that Module 1 created life. Module 1 always leaves organism presence unasserted.
 
 ### 3.3 EV-02 production remains gated
 
