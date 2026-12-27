@@ -75,7 +75,8 @@
       "apply_to": "current_state_only",
       "require_scenic_region": true,
       "require_dangerous_region": true,
-      "do_not_backfill_prior_epochs": true
+      "do_not_backfill_prior_epochs": true,
+      "max_attempts": 4
     }
   },
   "module1_version": "3.2.0-independent-worlds"
