@@ -57,12 +57,13 @@ def calculate_system_requirements(
     if minimum_total_systems < n or maximum_total_systems < minimum_total_systems:
         raise ValueError("total-system bounds must include canonical systems")
 
-    # Canonical systems supply their own local impactor histories. A nonzero
-    # increment is only applied if the operator explicitly requests additional
-    # dynamically associated system components for the chosen game design.
-    impact_context = n + n * impact_context_systems_per_world
+    # Local impact context is a validation/coverage requirement for each
+    # canonical system, not a request to synthesize unrelated stars. The game
+    # can represent this context as reservoirs and dynamical components within
+    # each target system record. It therefore does not inflate catalogue count.
+    impact_context = n
     sky_requirement = n * sky_fields_per_canonical_world * visible_systems_per_sky_field
-    recommended = max(n, impact_context, sky_requirement, minimum_total_systems)
+    recommended = max(n, sky_requirement, minimum_total_systems)
     recommended = min(recommended, maximum_total_systems)
     recommended = max(n, recommended)
     additional = recommended - n
@@ -79,6 +80,7 @@ def calculate_system_requirements(
             "visible_systems_per_sky_field": visible_systems_per_sky_field,
             "sky_fields_per_canonical_world": sky_fields_per_canonical_world,
             "impact_context_systems_per_world": impact_context_systems_per_world,
+            "impact_context_is_local_to_each_canonical_system": True,
             "minimum_total_systems": minimum_total_systems,
             "maximum_total_systems": maximum_total_systems,
             "sky_visibility_is_a_game_presentation_target": True,
