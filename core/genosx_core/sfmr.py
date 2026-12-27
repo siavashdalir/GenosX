@@ -28,7 +28,7 @@ class ScientificModelNotFoundError(ScientificModelError, KeyError):
 class SolverModelReference(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
     model_id: str = Field(pattern=r"^[a-z][a-z0-9_.-]+$")
-    version: str = Field(pattern=r"^\\d+\\.\\d+\\.\\d+$")
+    version: str = Field(pattern=r"^\d+\.\d+\.\d+$")
 
 
 class SolverStateVariable(BaseModel):
@@ -125,6 +125,7 @@ class ScientificModelDefinition(BaseModel):
     validation_tests: tuple[str, ...] = ()
     validation_status: Literal["pending", "validated", "rejected"] = "pending"
     executable_authority: bool = False
+    solver_contract: CoupledSolverContract | None = None
     propagation_actions: tuple[
         Literal[
             "direct_recalculation", "derived_field_recomputation",
