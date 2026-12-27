@@ -61,7 +61,9 @@
       "modules/1_worlds/code/module1_world_engine/capability_adapters.py",
       "tests/contracts/test_pee.py",
       "tests/contracts/test_capability_executor.py",
-      "tests/contracts/test_pipeline_registry_integration.py"
+      "tests/contracts/test_pipeline_registry_integration.py",
+      "core/genosx_core/sar.py",
+      "tests/contracts/test_sar.py"
     ],
     "prompts": [
       "docs/PROMPT_ENGINEERING_PLAYBOOK.md",
