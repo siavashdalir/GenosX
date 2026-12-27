@@ -173,6 +173,7 @@ def generate_systems(
                 planet_dir = system_dir / planet.planet_id
                 landscape_status = "not_assessed"
                 landscape_attempts = 0
+                selected_world_seed = None
                 world_profile = None
                 try:
                     world_profile = (
@@ -243,6 +244,7 @@ def generate_systems(
                         )
                     if result.get("world_viability") not in {"VIABLE_LIFE", "NUDGED_VIABLE"}:
                         landscape_status = "not_required_for_sterile_world"
+                    selected_world_seed = int(cfg["root_seed"])
                     physics = _physics(WorldGenerationConfig.from_dict(cfg))
                     history = build_planetary_history(
                         config=cfg, physics=physics, snapshot=snapshot,
@@ -308,7 +310,7 @@ def generate_systems(
                         "error": str(exc),
                         "final_iteration_landscape_status": landscape_status,
                         "landscape_generation_attempt_count": landscape_attempts,
-                        "selected_world_seed": int(cfg["root_seed"]) if "cfg" in locals() else None,
+                        "selected_world_seed": selected_world_seed,
                         "world_profile": world_profile or "unbiased_population",
                     })
             system_status = (
