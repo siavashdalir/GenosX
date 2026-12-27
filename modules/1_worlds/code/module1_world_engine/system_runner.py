@@ -130,6 +130,9 @@ def generate_systems(
                         world_profile="earth_familiar" if is_earth_target else None,
                     )
                     cfg["world_generation_biases"] = world_biases
+                    cfg["provenance"]["world_generation_biases"] = world_biases
+                    cfg["provenance"]["world_generation_profile"] = "earth_familiar" if is_earth_target else "unbiased"
+                    cfg["provenance"]["earth_familiar_candidate_assessment"] = earth_selection if is_earth_target else None
                     result = generate_world(
                         cfg, planet_dir, snapshot=snapshot,
                         module0_data_dir=module0_data_dir,
