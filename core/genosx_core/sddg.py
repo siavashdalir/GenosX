@@ -397,6 +397,10 @@ class SQLiteScientificDependencyGraph:
             provenance = payload["provenance"]
             report["attempted"] += 1
             try:
+                if payload.get("schema_version") != "1.0":
+                    raise GraphError(
+                        f"Unsupported SAR lineage outbox schema version: {payload.get('schema_version')!r}"
+                    )
                 source_artifacts = [
                     artifact_registrar.get(artifact_id)
                     for artifact_id in provenance.get("source_artifact_ids", [])
@@ -409,7 +413,7 @@ class SQLiteScientificDependencyGraph:
                 artifact_registrar.mark_lineage_event_applied(event_id)
                 report["applied_event_ids"].append(event_id)
                 report["lineage_by_request_id"][event["request_id"]] = lineage
-            except GraphConflictError as exc:
+            except GraphError as exc:
                 artifact_registrar.mark_lineage_event_failed(
                     event_id, str(exc), retryable=False
                 )
