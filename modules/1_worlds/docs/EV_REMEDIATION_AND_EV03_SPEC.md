@@ -197,3 +197,12 @@ counts are distinct from the number of planet records and from the number of
 systems with formation-audit failures. Software validation includes injected
 generator failures, invalid count/limit inputs, tied-rank correlation behavior,
 audit-status distinctions and artifact tampering.
+
+
+The reliability contract is serialized as EV-03 schema version `1.1` for both
+the ensemble summary and artifact manifest. Version 1.1 makes the expanded
+audit categories, combined Pearson/Spearman correlation output, requested versus
+generated population counts, and post-write artifact verification explicit
+contract fields. Consumers validating the earlier 1.0 schema should migrate
+their schema reference rather than silently treating the expanded contract as
+the old version.
