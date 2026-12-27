@@ -126,3 +126,35 @@ def test_system_runner_records_planet_failure_without_false_completed_status(tmp
     assert result["systems"][0]["planets"][0]["status"] == "failed"
     on_disk = json.loads((tmp_path / "generation_manifest.json").read_text())
     assert on_disk["status"] == "completed_with_errors"
+
+
+def test_system_runner_records_planet_config_failure(tmp_path, monkeypatch):
+    monkeypatch.setattr(system_runner, "generate_system_population", lambda **kwargs: [_OnePlanetSystem()])
+    monkeypatch.setattr(system_runner, "audit_system", lambda system: {
+        "system_id": system.system_id, "embryo_mass_ledger_complete": True,
+        "resolution_cap_reported": False,
+    })
+    monkeypatch.setattr(system_runner, "build_planet_config", lambda **kwargs: (_ for _ in ()).throw(ValueError("bad config")))
+    result = system_runner.generate_systems(
+        {"seed": 5, "systems": 1, "formation": {}}, tmp_path,
+        module0_data_dir=tmp_path, snapshot=_snapshot(),
+    )
+    assert result["status"] == "completed_with_errors"
+    planet = result["systems"][0]["planets"][0]
+    assert planet["status"] == "failed"
+    assert planet["error_type"] == "ValueError"
+    assert planet["error"] == "bad config"
+
+
+def test_system_runner_records_audit_exception_and_blocks_world_generation(tmp_path, monkeypatch):
+    monkeypatch.setattr(system_runner, "generate_system_population", lambda **kwargs: [_OnePlanetSystem()])
+    monkeypatch.setattr(system_runner, "audit_system", lambda system: (_ for _ in ()).throw(ValueError("bad ledger")))
+    called = []
+    monkeypatch.setattr(system_runner, "generate_world", lambda *a, **k: called.append(True))
+    result = system_runner.generate_systems(
+        {"seed": 5, "systems": 1, "formation": {}}, tmp_path,
+        module0_data_dir=tmp_path, snapshot=_snapshot(),
+    )
+    assert called == []
+    assert result["systems"][0]["status"] == "failed_formation_audit"
+    assert result["systems"][0]["formation_audit"]["error"] == "bad ledger"
