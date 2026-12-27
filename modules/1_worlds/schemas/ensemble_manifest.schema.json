@@ -16,7 +16,11 @@
     "formation_settings",
     "bootstrap_seed",
     "bootstrap_replicates",
-    "system_seeds"
+    "system_seeds",
+    "requested_system_count",
+    "generated_system_count",
+    "failed_generation_count",
+    "artifact_verification"
   ],
   "properties": {
     "schema_version": {
@@ -100,6 +104,42 @@
           "seed": {
             "type": "integer"
           }
+        }
+      }
+    },
+    "requested_system_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "generated_system_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "failed_generation_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "artifact_verification": {
+      "type": "object",
+      "required": [
+        "status",
+        "verified_artifact_count",
+        "artifacts"
+      ],
+      "properties": {
+        "status": {
+          "const": "verified"
+        },
+        "verified_artifact_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "artifacts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
         }
       }
     }
