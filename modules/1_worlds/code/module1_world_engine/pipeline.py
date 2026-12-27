@@ -124,7 +124,7 @@ def run_population_preview(
                 "disk": system.disk,
                 "planet_count": len(system.planets),
                 "planets": [planet.to_dict() for planet in system.planets],
-                "formation_events": list(system.formation_events),
+                "formation_events": list(getattr(system, "formation_events", ())),
             }
             for system in systems
         ],
