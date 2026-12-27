@@ -63,14 +63,15 @@ def _generate_world_with_design_bias(
     best: tuple[tuple[float, ...], Path, dict[str, Any], dict[str, Any], bool] | None = None
     for attempt_index in range(max_attempts):
         attempt_cfg = dict(config)
-        attempt_seed = base_seed if attempt_index == 0 else derive_seed(
+        world_design_seed = base_seed if attempt_index == 0 else derive_seed(
             base_seed, "present_day_world_design", attempt_index
         )
-        attempt_cfg["seed"] = attempt_seed
+        attempt_cfg["seed"] = base_seed
+        attempt_cfg["world_design_seed"] = world_design_seed
         attempt_cfg["provenance"] = dict(config.get("provenance", {}))
         attempt_cfg["provenance"]["world_character_sampling"] = {
             "base_seed": base_seed,
-            "attempt_seed": attempt_seed,
+            "world_design_seed": world_design_seed,
             "attempt_index": attempt_index,
             "max_attempts": max_attempts,
             "policy": "deterministic_conditional_world_state_sampling",
@@ -116,7 +117,7 @@ def _generate_world_with_design_bias(
         quality = (float(eligible), float(target_met), float(character_met), scenic_score + hazard_score + water_depth_ratio)
         attempts.append({
             "attempt_index": attempt_index,
-            "attempt_seed": attempt_seed,
+            "world_design_seed": world_design_seed,
             "environmentally_eligible": eligible,
             "world_character_status": character.get("design_bias_status", "not_required"),
             "earth_familiar_target_met": target_met,
@@ -153,7 +154,7 @@ def _generate_world_with_design_bias(
         "attempts": attempts,
     }
     for row in attempts:
-        row["selected"] = row["attempt_seed"] == chosen_cfg["seed"]
+        row["selected"] = row["world_design_seed"] == chosen_cfg["world_design_seed"]
     chosen_result["output_dir"] = output_dir
     return chosen_cfg, chosen_result, chosen_cfg["provenance"]["world_character_sampling"]
 
