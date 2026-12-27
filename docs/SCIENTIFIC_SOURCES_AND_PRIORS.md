@@ -1,0 +1,44 @@
+# Scientific Sources and Priors
+
+This file is the human-readable index. Numeric priors belong in Module 0's versioned planetary-science dataset with source IDs, units, uncertainty and applicability metadata.
+
+## Solar-system formation and accretion
+- NASA, How did our Solar System form? https://science.nasa.gov/astrobiology/learning-resources/alp/how-did-our-solar-system-form/
+- NASA, Solar System Facts: https://science.nasa.gov/solar-system/solar-system-facts/
+- NASA, Planetary Systems: https://science.nasa.gov/universe/stars/planetary-system/
+- Marchi & Korenaga (2025), The shaping of terrestrial planets by late accretions, Nature 641, 1111–1120. DOI: 10.1038/s41586-025-08970-8
+- Halliday & Canup (2023), The accretion of planet Earth, Nature Reviews Earth & Environment 4, 19–35. DOI: 10.1038/s43017-022-00370-0
+- Connelly et al. (2012), The absolute chronology and thermal processing of solids in the solar protoplanetary disk, Science 338, 651–655. DOI: 10.1126/science.1226919
+- National Academies (2023), Origins, Worlds, and Life, Chapter 8: https://www.nationalacademies.org/read/26522/chapter/8
+
+## Planetary interiors and thermal evolution
+- National Academies (2023), Origins, Worlds, and Life, Chapter 10: https://www.nationalacademies.org/read/26522/chapter/10
+- Elkins-Tanton (2012), magma ocean evolution and terrestrial planet differentiation (reference cited by the National Academies).
+- AGU/Wiley (2025), Evolution of Terrestrial Planetary Bodies and Implications for Habitability. DOI: 10.1029/2025RG000902
+- Earth thermal evolution and mantle convection review: https://www.sciencedirect.com/science/article/pii/S1367912017302936
+
+## Impact flux and atmospheric entry
+- National Academies (2019), Finding Hazardous Asteroids Using Infrared and Visible Wavelength Telescopes, Chapter 1 and Table 1.1: https://www.nationalacademies.org/read/25476/chapter/3
+- NASA, Asteroid Day and Impact Craters: https://www.nasa.gov/solar-system/asteroid-day-and-impact-craters/
+- Daubar et al. (2013), The current martian cratering rate, Icarus 225, 506–516. DOI: 10.1016/j.icarus.2013.04.009
+- Mars impact-rate estimate from InSight seismic events (2024): https://pmc.ncbi.nlm.nih.gov/articles/PMC11410648/
+- Atmospheric entry and fragmentation model: https://onlinelibrary.wiley.com/doi/full/10.1111/maps.13832
+- NASA Technical Reports Server, Asteroid Fragmentation Approaches for Modeling Atmospheric Energy Deposition: https://ntrs.nasa.gov/citations/20180003387
+
+## Geological transitions and timescale boundaries
+- US National Park Service, Geologic Time Scale: https://www.nps.gov/subjects/geology/time-scale.htm
+- AGU/Wiley, Secular Evolution of Continents and the Earth System (2022): https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2022RG000789
+- Bond & Grasby (2017), On the causes of mass extinctions, Palaeogeography, Palaeoclimatology, Palaeoecology 478, 3–29. DOI: 10.1016/j.palaeo.2016.11.005
+
+## Quantitative examples (Earth/Solar-System calibration only)
+- Solar-system age is approximately 4.6 Ga; oldest CAIs are dated at 4567.30 ± 0.16 Ma (Connelly et al. 2012).
+- NASA describes planetesimal/embryo growth over the first several million years and gas-disk dispersal after a few million years.
+- Terrestrial Earth reached approximately 99% of final mass within ~60–100 Myr after first solids (Marchi & Korenaga 2025 review).
+- Terrestrial magma oceans plausibly persisted from a few to tens of Myr; duration is composition- and body-dependent (National Academies 2023; AGU/Wiley 2025 review).
+- National Academies (2019) Table 1.1 gives Earth NEO mean impact intervals: ~80–180 years for 25–30 m, ~1,500 years for 50 m, ~20,000 years for 140 m, ~64,000–130,000 years for 300–500 m, ~520,000 years for 1 km, and ~120 million years for 10 km. These are Earth NEO population estimates, not rates to copy unchanged to other planets. The same source cautions about probability/interval interpretation.
+- NASA gives ~50–100 Myr as a rough recurrence range for Chicxulub-scale impacts on Earth, while the National Academies table estimates ~120 Myr for a 10 km object; differences reflect size/population/model definitions.
+- Mars current cratering observations and modeled rates differ by method and size range. Daubar et al. (2013) reports 1.65×10^-6 craters ≥3.9 m per km² per year; newer InSight analysis estimates 280–360 craters >8 m globally per year. Preserve method and target epoch with each datum.
+- Atmospheric entry depends on mass, speed, angle, density profile, strength, porosity and composition; fragmentation/ablation/airburst can dominate for smaller bodies. Diameter alone is not sufficient to predict surface damage.
+
+## Use restrictions
+These are starting references, not a complete literature review. Do not use a number as a universal constant without checking the original paper's definitions and applicability. Before finalizing a scientific prior, read the source in context and store the exact source metadata and uncertainty in the Module 0 dataset.
