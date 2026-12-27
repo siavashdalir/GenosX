@@ -367,6 +367,27 @@ def generate_systems(
         for system in results for planet in system["planets"]
     )
     failed_systems = sum(item["status"] in {"failed", "failed_formation_audit"} for item in results)
+    if earth_target_pair != (None, None):
+        target_result = next(
+            (
+                planet_result
+                for system_result in results
+                if system_result["system_id"] == earth_target_pair[0]
+                for planet_result in system_result["planets"]
+                if planet_result["planet_id"] == earth_target_pair[1]
+            ),
+            None,
+        )
+        earth_selection["realization_status"] = (
+            "passed" if target_result and target_result["status"] == "completed" else "failed"
+        )
+        if earth_selection["realization_status"] == "failed":
+            earth_selection["realization_error"] = (
+                target_result.get("error", "selected target was not generated")
+                if target_result else "selected target system/planet was not processed"
+            )
+    else:
+        earth_selection["realization_status"] = "not_selected"
     manifest_status = "completed" if all(item["status"] == "completed" for item in results) else "completed_with_errors"
     manifest = {
         "schema_version": "1.2",
