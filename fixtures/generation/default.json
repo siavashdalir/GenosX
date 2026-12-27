@@ -2,6 +2,7 @@
   "seed": 12345,
   "systems": 6,
   "server_id": "genosx",
+  "canonical_mode": true,
   "module0_data_dir": "modules/0_registry/data",
   "output_dir": "outputs",
   "modules": ["1"],
