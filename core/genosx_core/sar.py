@@ -8,6 +8,7 @@ from __future__ import annotations
 import hashlib
 import json
 import sqlite3
+from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -49,7 +50,7 @@ class SQLiteArtifactRegistrar:
         return connection
 
     def _initialize(self):
-        with self._connect() as db:
+        with closing(self._connect()) as db, db:
             db.execute("PRAGMA journal_mode = WAL")
             db.execute("""
                 CREATE TABLE IF NOT EXISTS sar_metadata (
@@ -106,7 +107,7 @@ class SQLiteArtifactRegistrar:
                  outputs: dict[str, Any], provenance: dict[str, Any]) -> dict[str, dict[str, Any]]:
         """Register every output atomically, creating a revision only when content changes."""
         registered: dict[str, dict[str, Any]] = {}
-        with self._connect() as db:
+        with closing(self._connect()) as db, db:
             db.execute("BEGIN IMMEDIATE")
             for port_name, payload in sorted(outputs.items()):
                 payload_json = _canonical_json(payload)
@@ -146,14 +147,14 @@ class SQLiteArtifactRegistrar:
         return registered
 
     def get(self, artifact_id: str) -> dict[str, Any]:
-        with self._connect() as db:
+        with closing(self._connect()) as db, db:
             row = db.execute("SELECT * FROM artifacts WHERE artifact_id=?", (artifact_id,)).fetchone()
         if row is None:
             raise ArtifactNotFoundError(artifact_id)
         return self._row_to_record(row, include_payload=True)
 
     def get_by_content_hash(self, content_sha256: str) -> list[dict[str, Any]]:
-        with self._connect() as db:
+        with closing(self._connect()) as db, db:
             rows = db.execute(
                 "SELECT * FROM artifacts WHERE content_sha256=? ORDER BY logical_key, revision",
                 (content_sha256,),
@@ -161,7 +162,7 @@ class SQLiteArtifactRegistrar:
         return [self._row_to_record(row) for row in rows]
 
     def list_revisions(self, logical_key: str) -> list[dict[str, Any]]:
-        with self._connect() as db:
+        with closing(self._connect()) as db, db:
             rows = db.execute(
                 "SELECT * FROM artifacts WHERE logical_key=? ORDER BY revision",
                 (logical_key,),
