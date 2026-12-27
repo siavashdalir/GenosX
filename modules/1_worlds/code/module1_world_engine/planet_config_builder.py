@@ -54,6 +54,75 @@ def _module0_relative_inventory(
     return {key: round(value, 8) for key, value in sorted(inventory.items())}
 
 
+
+def earth_familiarity_score(planet: Any, system: Any, target: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Score a formed planet against an explicit Earth-familiar target envelope."""
+    target = target or {}
+    mass = float(planet.mass_earth)
+    radius = float(planet.radius_earth)
+    orbit = float(planet.orbital_au)
+    stellar_mass = float(system.star["mass_solar"])
+    luminosity = float(system.star["luminosity_solar"])
+    insolation = luminosity / max(orbit * orbit, 1e-12)
+    ranges = {
+        "mass_earth": (float(target.get("mass_min_earth", 0.5)), float(target.get("mass_max_earth", 1.8))),
+        "radius_earth": (float(target.get("radius_min_earth", 0.75)), float(target.get("radius_max_earth", 1.25))),
+        "insolation_earth": (float(target.get("insolation_min_earth", 0.70)), float(target.get("insolation_max_earth", 1.30))),
+        "stellar_mass_solar": (float(target.get("stellar_mass_min_solar", 0.90)), float(target.get("stellar_mass_max_solar", 1.10))),
+    }
+    values = {
+        "mass_earth": mass, "radius_earth": radius,
+        "insolation_earth": insolation, "stellar_mass_solar": stellar_mass,
+    }
+    penalties = []
+    for key, (low, high) in ranges.items():
+        value = values[key]
+        if low <= value <= high:
+            penalties.append(0.0)
+        else:
+            boundary = low if value < low else high
+            penalties.append(abs(math.log(max(value, 1e-12) / max(boundary, 1e-12))))
+    score = 1.0 / (1.0 + sum(penalties))
+    return {
+        "score": score,
+        "eligible": all(low <= values[key] <= high for key, (low, high) in ranges.items()),
+        "metrics": values,
+        "target_ranges": {key: [low, high] for key, (low, high) in ranges.items()},
+    }
+
+
+def select_earth_familiar_planet(
+    systems: list[Any], target: dict[str, Any] | None = None
+) -> dict[str, Any] | None:
+    """Select the best candidate from the explicitly targeted formation system."""
+    target = target or {}
+    if not bool(target.get("enabled", False)):
+        return None
+    target_index = int(target.get("system_index", 0))
+    target_system_id = f"system_{target_index + 1:04d}"
+    candidates = []
+    for system in systems:
+        if str(system.system_id) != target_system_id:
+            continue
+        for planet in system.planets:
+            assessment = earth_familiarity_score(planet, system, target)
+            candidates.append({
+                "system_id": str(system.system_id),
+                "planet_id": str(planet.planet_id),
+                **assessment,
+            })
+    if not candidates:
+        return {
+            "status": "unmet",
+            "reason": "target formation system contains no surviving planets",
+            "system_id": target_system_id,
+            "planet_id": None,
+        }
+    candidates.sort(key=lambda item: (item["eligible"], item["score"]), reverse=True)
+    selected = candidates[0]
+    return {"status": "selected" if selected["eligible"] else "unmet", **selected,
+            "reason": None if selected["eligible"] else "no surviving planet satisfies the configured Earth-familiar envelope"}
+
 def build_planet_config(
     *,
     planet: Any,
@@ -61,8 +130,9 @@ def build_planet_config(
     root_seed: int,
     server_id: str,
     snapshot: Any,
+    world_profile: str | None = None,
 ) -> dict[str, Any]:
-    """Construct a complete Module 1 config without an Earth/scenario template."""
+    """Construct a complete Module 1 config; profiles are explicit conditional priors."""
     rng = random.Random(derive_seed(
         root_seed, system.system_id, planet.planet_id, "world_config"
     ))
@@ -81,6 +151,30 @@ def build_planet_config(
     albedo = rng.uniform(0.10, 0.60)
     atmosphere_molar_mass = rng.uniform(0.018, 0.044)
     atmosphere_cp = rng.uniform(700.0, 1500.0)
+    earth_profile = world_profile == "earth_familiar"
+    profile_pressure = float(planet.atm_pressure_atm)
+    biosphere_design_bias = None
+    if earth_profile:
+        # These are declared design priors, not measured atmospheric solutions.
+        axial_tilt = rng.uniform(20.0, 26.0)
+        rotation_hours = rng.uniform(20.0, 28.0)
+        albedo = rng.uniform(0.25, 0.32)
+        atmosphere_molar_mass = rng.uniform(0.027, 0.031)
+        atmosphere_cp = rng.uniform(950.0, 1050.0)
+        profile_pressure = rng.uniform(0.80, 1.20)
+        biosphere_design_bias = {
+            "profile": "earth_familiar_high_biodiversity",
+            "ecological_breadth": "earth_comparable_or_greater",
+            "familiar_ecological_roles": [
+                "large_terrestrial_apex_predators_lion_analogues",
+                "marine_megafauna_orca_cetacean_analogues",
+                "large_herbivores_and_complex_prey_webs",
+                "diverse_aquatic_and_terrestrial_food_webs",
+            ],
+            "additional_novel_evolutionary_lineages": True,
+            "copy_earth_species_verbatim": False,
+            "owner": "downstream_biological_evolution_module",
+        }
 
     # Activity values are age/mass-dependent reduced-order proxies, not stellar
     # atmosphere or magnetohydrodynamic calculations.
@@ -115,7 +209,7 @@ def build_planet_config(
             "orbital_au": orbital_au,
             "axial_tilt_deg": axial_tilt,
             "core_heat_index": float(planet.core_heat_index),
-            "atm_pressure_atm": float(planet.atm_pressure_atm),
+            "atm_pressure_atm": profile_pressure,
             "element_abundances": abundances,
         },
         "cycle_triggers": {
@@ -127,7 +221,10 @@ def build_planet_config(
         "atmosphere_molar_mass_kg_mol": atmosphere_molar_mass,
         "atmosphere_cp_j_kg_k": atmosphere_cp,
         "unique_quota": 4,
-        "require_life": False,
+        "require_life": bool(earth_profile),
+        "preferred_solvent_id": "H2O" if earth_profile else None,
+        "world_generation_profile": "earth_familiar" if earth_profile else "unbiased",
+        "biosphere_design_bias": biosphere_design_bias,
         "formation": {
             "system_id": system.system_id,
             "formation_model": system.model,
@@ -140,6 +237,9 @@ def build_planet_config(
         "provenance": {
             "configuration_mode": "population_generated",
             "scenario_template": None,
+            "world_generation_profile": "earth_familiar" if earth_profile else "unbiased",
+            "world_generation_profile_status": "conditional_design_prior" if earth_profile else "unbiased_sampling",
+            "biosphere_design_bias": biosphere_design_bias,
             "properties": {
                 "star.mass_solar": "sampled_stellar_population_prior",
                 "star.luminosity_solar": "derived_main_sequence_mass_luminosity_proxy",
@@ -149,13 +249,13 @@ def build_planet_config(
                 "planet.mass_earth": "disk_growth_and_merger_model",
                 "planet.radius_earth": "provisional_mass_radius_proxy",
                 "planet.orbital_au": "disk_annulus_and_migration_model",
-                "planet.axial_tilt_deg": "sampled_isotropic_spin_orientation",
+                "planet.axial_tilt_deg": "earth_familiar_conditional_obliquity_prior" if earth_profile else "sampled_isotropic_spin_orientation",
                 "planet.core_heat_index": "assumed_reduced_order_interior_proxy",
-                "planet.atm_pressure_atm": "assumed_volatile_retention_proxy",
+                "planet.atm_pressure_atm": "earth_familiar_conditional_atmospheric_prior" if earth_profile else "assumed_volatile_retention_proxy",
                 "planet.element_abundances": "module0_cosmic_abundance_relative_inventory_proxy",
-                "cycle_triggers.rotation_hours": "sampled_spin_prior",
+                "cycle_triggers.rotation_hours": "earth_familiar_conditional_rotation_prior" if earth_profile else "sampled_spin_prior",
                 "cycle_triggers.has_moon": "not_modelled_no_moon_assumed",
-                "albedo": "sampled_broad_surface_albedo_prior",
+                "albedo": "earth_familiar_conditional_albedo_prior" if earth_profile else "sampled_broad_surface_albedo_prior",
                 "atmosphere_molar_mass_kg_mol": "sampled_atmosphere_composition_proxy",
                 "atmosphere_cp_j_kg_k": "sampled_atmosphere_heat_capacity_proxy",
             },
