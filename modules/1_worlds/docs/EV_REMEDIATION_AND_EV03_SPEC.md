@@ -206,3 +206,16 @@ generated population counts, and post-write artifact verification explicit
 contract fields. Consumers validating the earlier 1.0 schema should migrate
 their schema reference rather than silently treating the expanded contract as
 the old version.
+
+
+### Canonical-runner fail-closed guard
+
+The system runner validates a supplied canonical mapping even when it is empty;
+an empty object cannot bypass validation. Configurations that set
+`canonical_mode: true` must supply the complete six-world mapping before
+population generation starts. The runner also rejects non-integer, boolean,
+zero and negative system counts rather than silently coercing them. This is a
+pre-generation safety gate, not a substitute for proving that each mapped
+system/planet pair exists in a generated manifest. Canonical IDs must be
+populated from verified generation evidence; placeholders and inferred
+scenario-to-planet assignments are not valid provenance.
