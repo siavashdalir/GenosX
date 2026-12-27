@@ -250,6 +250,8 @@ def build_downstream_environment_handoff(
             "stellar_mass_solar": float(config.get("star", {}).get("mass_solar", 0.0)),
             "stellar_luminosity_solar": float(config.get("star", {}).get("luminosity_solar", 0.0)),
         },
+        "present_day_world_character": config.get("world_character", {}),
+        "biosphere_design_bias": config.get("biosphere_design_bias"),
         "geological_epochs": epochs,
         "transition_boundaries": [{
             "age_myr": float(x["age_myr"]),
@@ -264,6 +266,11 @@ def build_downstream_environment_handoff(
             "abiogenesis_status": "not_determined_by_module1",
             "life_presence": "not_asserted",
             "life_evolution_is_downstream": True,
+            "world_design_constraints": {
+                "scenic_and_terrifying_regions_apply_to_present_day_only": True,
+                "prior_epochs_must_use_their_own_environmental_evidence": True,
+                "life_presence_remains_unasserted": True,
+            },
             "recommended_downstream_use": [
                 "evaluate abiogenesis windows using environmental regimes and chemical energy gradients",
                 "initialize ecological and evolutionary simulation at evidence-supported epochs",
