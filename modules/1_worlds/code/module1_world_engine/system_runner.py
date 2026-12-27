@@ -145,7 +145,7 @@ def _generate_world_with_design_bias(
     chosen_cfg["provenance"]["world_character_sampling"] = {
         "base_seed": base_seed,
         "selected_attempt_index": next(
-            (row["attempt_index"] for row in attempts if row["attempt_seed"] == chosen_cfg["seed"]),
+            (row["attempt_index"] for row in attempts if row["world_design_seed"] == chosen_cfg["world_design_seed"]),
             0,
         ),
         "attempt_count": len(attempts),
