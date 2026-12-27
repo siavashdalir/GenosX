@@ -271,6 +271,7 @@ def build_downstream_environment_handoff(
             "biases": config.get("world_generation_biases", {}),
             "sampling": (config.get("provenance") or {}).get("world_character_sampling", {}),
         },
+        "world_character_artifact_ref": "world_character.json",
         "present_day_world_character": world_character,
         "biosphere_design_bias": config.get("biosphere_design_bias"),
         "geological_epochs": epochs,
