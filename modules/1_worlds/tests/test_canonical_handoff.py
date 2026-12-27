@@ -425,5 +425,6 @@ def test_system_runner_resamples_world_seed_until_earth_and_landscape_requiremen
     assert planet["earth_analogue_surface_water_coverage_fraction"] == 0.7
     assert planet["earth_analogue_global_surface_mean_temperature_K"] == 287.0
     assert manifest["world_generation_biases"]["earth_analogue"]["status"] == "selected"
+    assert manifest["world_generation_biases"]["earth_analogue"]["realization_status"] == "passed"
     assert len(planet["landscape_attempt_history"]) == 2
     assert planet["selected_world_seed"] == world_seeds[1]
