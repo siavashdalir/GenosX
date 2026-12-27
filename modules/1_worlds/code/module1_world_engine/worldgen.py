@@ -178,7 +178,7 @@ def validate_world_output(path: str | Path) -> dict[str,Any]:
     if not expected_declared.issubset(declared_names):
         raise ValueError(f"Output manifest omits required artifacts: {sorted(expected_declared-declared_names)}")
     ws=_read_json(root/'world_state.json')
-    if ws.get('schema_version')!='3.1' or ws.get('module0_fallback_active') is not False:
+    if ws.get('schema_version')!='3.2' or ws.get('module0_fallback_active') is not False:
         raise ValueError('Invalid world_state schema/provenance flags')
     if ws.get('world_viability') not in ('VIABLE_LIFE','STERILE_WORLD','NUDGED_VIABLE'):
         raise ValueError('Invalid world_viability')
