@@ -15,6 +15,7 @@ from .planetary import _physics
 from .planetary_history import build_planetary_history, build_downstream_environment_handoff
 from .seeds import derive_seed
 from .system_generation import generate_system_population
+from .world_biases import select_earth_analogue
 from .worldgen import generate_world
 
 
@@ -79,6 +80,23 @@ def generate_systems(
     )
     if canonical_map is not None:
         _validate_canonical_map_targets(canonical_map, systems)
+
+    world_bias_settings = settings.get("world_generation_biases", {})
+    if not isinstance(world_bias_settings, dict):
+        raise ValueError("settings.world_generation_biases must be an object")
+    earth_policy = world_bias_settings.get("earth_analogue", {})
+    if not isinstance(earth_policy, dict):
+        raise ValueError("world_generation_biases.earth_analogue must be an object")
+    earth_selection = select_earth_analogue(systems, earth_policy)
+    if earth_selection["status"] == "unmet":
+        raise ValueError(
+            "The required Earth-analogue world bias could not be satisfied by the "
+            "generated population. Increase the system sample or change the seed; "
+            "the engine will not fabricate or relabel an unsuitable planet."
+        )
+    earth_target = earth_selection.get("selected") or {}
+    earth_target_pair = (earth_target.get("system_id"), earth_target.get("planet_id"))
+
     out = Path(output_root).expanduser().resolve()
     out.mkdir(parents=True, exist_ok=True)
     results: list[dict[str, Any]] = []
@@ -105,12 +123,18 @@ def generate_systems(
             for planet in system.planets:
                 planet_dir = system_dir / planet.planet_id
                 try:
+                    world_profile = (
+                        "earth_analogue"
+                        if (str(system.system_id), str(planet.planet_id)) == earth_target_pair
+                        else None
+                    )
                     cfg = build_planet_config(
                         planet=planet,
                         system=system,
                         root_seed=root_seed,
                         server_id=str(settings.get("server_id", "genosx")),
                         snapshot=snapshot,
+                        world_profile=world_profile,
                     )
                     result = generate_world(
                         cfg, planet_dir, snapshot=snapshot,
@@ -228,6 +252,10 @@ def generate_systems(
         "planet_count_semantics": "emergent_after_disk_growth_and_merger_screen",
         "path_reference_root": ".",
         "canonical_system_map": canonical_map or {},
+        "world_generation_biases": {
+            "earth_analogue": earth_selection,
+            "selection_is_population_conditional": True,
+        },
         "systems": results,
         "status": manifest_status,
     }
