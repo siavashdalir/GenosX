@@ -1,9 +1,14 @@
 module: 1_worlds
 name: World Generation
-status: build_pending; three-model candidate comparison not yet merged
-purpose: Generate deterministic planetary, biome, climate, cycle, viability and world-state artifacts.
-legacy_reference: archive/v0/1_worlds
-inputs: Module 0 registry snapshot and frozen world-generation specification.
-outputs: world_state.json, biomes_summary.csv, biome_adjacency.csv, unique_pockets.csv.
-rebuild_protocol: Build independent ChatGPT, Gemini and Claude candidates against one frozen contract; run identical fixtures and regression tests; compare evidence; merge only the best validated implementation.
-rule: v0 code is archived only and is not the active Module 1 implementation.
+status: active
+release: v3.1.0-final-hybrid
+purpose: Deterministic planetary, tectonic, hydrologic, climatic, biome, geologic-cycle, chemistry-candidate, viability and physical niche generation.
+inputs: Strict immutable Module0Snapshot from modules/0_registry/code/module0_registry; canonical fixtures under fixtures/six_worlds.
+outputs: world_state.json, world_geography_grid.npz, biomes_summary.csv, biome_adjacency.csv, biome_period_timeseries.csv, world_geologic_timescale.csv, perturbation histories, chemistry candidate/pool tables, unique_pockets.csv, grid and file manifests.
+public_package: code/module1_world_engine
+compatibility_facade: code/module1_world_engine/v3_engine.py
+subsystems: planetary, surface_grid, climate, hydrology, geochemistry, biomes, geology, pockets, serialization, worldgen.
+tests: tests; run with PYTHONPATH=modules/0_registry/code:modules/1_worlds/code MODULE0_DATA_DIR=modules/0_registry/data python -m pytest -q modules/1_worlds/tests
+validation: Strict live Module 0 snapshot required; no registry stubs, injected snapshots, fabricated elemental inventories or synthetic niche cells.
+reference_outputs: Box GenosX/module_1_final_v3_1/outputs/GenosX_Module1_Selected_Reference_Outputs_v3.1.0.zip
+merge_record: docs/COMPARATIVE_REVIEW.md; validation record: docs/LOCAL_VALIDATION.md

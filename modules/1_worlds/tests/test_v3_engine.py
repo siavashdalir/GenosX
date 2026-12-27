@@ -1,0 +1,134 @@
+from __future__ import annotations
+import csv
+import json
+import math
+from pathlib import Path
+import numpy as np
+import pytest
+from module1_world_engine.v3_engine import WorldGenerationConfig, _physics, generate_world, validate_world_output
+
+EXPECTED_PERTURBATIONS = {"THERMAL_SHIFT", "PRESSURE_PULSE", "TIDAL_DISRUPTION", "SOLVENT_VOLATILITY",
+                          "RADIATION_SPIKE", "REALM_FLUX_SURGE", "TECTONIC_UPLIFT_OR_RIFT", "IMPACT_BOTTLENECK"}
+
+def read_csv(path: Path):
+    with path.open(encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+def test_live_snapshot_is_strict_and_immutable(m0_snapshot):
+    assert m0_snapshot.state == "ready_immutable"
+    assert m0_snapshot.any_fallback is False
+    assert tuple(m0_snapshot.cross_ref_warnings) == ()
+
+@pytest.mark.parametrize("world_id", ["earth_prime", "boron_nitrogen", "cryogenic_silane", "siloxane_dense", "sulfur_chain", "nyx_sterile"])
+def test_six_world_contracts(world_id, six_world_outputs):
+    output = six_world_outputs[world_id]
+    result = validate_world_output(output)
+    assert result["valid"] and 12 <= result["biome_count"] <= 20
+    ws = json.loads((output / "world_state.json").read_text())
+    assert ws["module0_fallback_active"] is False
+    assert ws["module0_provenance"]["registry_state"] == "ready_immutable"
+    assert all(b["biome_id"].split("::")[1] == world_id for b in ws["biomes"])
+    assert all({p["realm_level"] for p in b["common_exotic_pools"]} ==
+               {"AIR", "LIQUID", "SOLID", "PLASMA", "SUPERCRITICAL", "COMPOUND"} for b in ws["biomes"])
+    events = read_csv(output / "perturbation_events.csv")
+    assert EXPECTED_PERTURBATIONS.issubset({e["perturbation_id"] for e in events})
+
+@pytest.mark.parametrize("world_id", ["earth_prime", "nyx_sterile"])
+def test_sterile_worlds_never_claim_biotic_realization(world_id, six_world_outputs):
+    output = six_world_outputs[world_id]
+    ws = json.loads((output / "world_state.json").read_text())
+    assert ws["world_viability"] == "STERILE_WORLD"
+    rows = read_csv(output / "world_geologic_timescale.csv")
+    assert rows and all(r["biotic_realized"].lower() == "false" for r in rows)
+
+def test_earth_physical_sanity(six_world_outputs):
+    output = six_world_outputs["earth_prime"]
+    ws = json.loads((output / "world_state.json").read_text())
+    p = ws["planetary_globals"]
+    assert 0.95 <= p["gravity_g"] <= 1.05
+    assert 0.95 <= p["base_surface_pressure_atm"] <= 1.05
+    assert 245 <= p["radiative_eq_temp_K"] <= 265
+    rows = [r for r in read_csv(output / "biomes_summary.csv") if r["vertical_layer"] == "SURFACE"]
+    mean_temp = np.mean([float(r["temp_mean_K"]) for r in rows])
+    assert 283 <= mean_temp <= 293
+    with np.load(output / "world_geography_grid.npz") as grid:
+        coverage = float(np.mean(grid["solvent_mask"]))
+        relief = float(np.max(grid["elevation_m"]) - np.min(grid["elevation_m"]))
+        assert 0.60 <= coverage <= 0.80
+        assert 15000 <= relief <= 25000
+        coast = [float(r["temp_swing_K"]) for r in rows if r["primary_stratum"] in ("coastal", "ocean", "abyssal")]
+        inland = [float(r["temp_swing_K"]) for r in rows if r["primary_stratum"] not in ("coastal", "ocean", "abyssal")]
+        assert coast and inland and np.mean(coast) < np.mean(inland)
+        assert "environment_pressure_atm_map" in grid.files
+        assert np.all(grid["environment_pressure_atm_map"] >= grid["pressure_map"])
+        for field in ("wind_shear_map", "erosion_rate_map", "radiation_flux_map", "uv_shield_map", "shadow_map"):
+            assert field in grid.files
+            assert np.all(np.isfinite(grid[field]))
+        assert np.all((grid["erosion_rate_map"] >= 0) & (grid["erosion_rate_map"] <= 1))
+        assert np.all((grid["uv_shield_map"] >= 0) & (grid["uv_shield_map"] <= 1))
+
+def test_history_sums_and_current_state_are_exact(six_world_outputs):
+    for output in six_world_outputs.values():
+        validate_world_output(output)
+        ws = json.loads((output / "world_state.json").read_text())
+        current = ws["timescale_summary"]["current_period_id"]
+        base = {r["biome_id"]: r for r in read_csv(output / "biomes_summary.csv")}
+        period = [r for r in read_csv(output / "biome_period_timeseries.csv") if r["timeslice_id"] == current]
+        assert len(period) == len(base)
+        for r in period:
+            b = base[r["biome_id"]]
+            assert float(r["temp_day_peak_K"]) == pytest.approx(float(b["temp_day_peak_K"]))
+            assert float(r["temp_night_min_K"]) == pytest.approx(float(b["temp_night_min_K"]))
+            assert float(r["local_pressure_atm"]) == pytest.approx(float(b["local_pressure_atm"]))
+            assert json.loads(r["active_perturbation_ids_json"]) == []
+
+def test_corridor_history_has_opening_and_closing_in_viable_worlds(six_world_outputs):
+    for world_id in ("boron_nitrogen", "cryogenic_silane", "siloxane_dense", "sulfur_chain"):
+        output = six_world_outputs[world_id]
+        base = read_csv(output / "biome_adjacency.csv")
+        history = read_csv(output / "biome_adjacency_periods.csv")
+        base_state = {(r["from_biome_id"], r["to_biome_id"]): r["corridor_state"] for r in base}
+        seen = {}
+        for r in history:
+            seen.setdefault((r["from_biome_id"], r["to_biome_id"]), set()).add(r["corridor_state"])
+        opened = any(base_state[k] in ("RESTRICTED", "CLOSED") and "OPEN" in states for k, states in seen.items())
+        closed = any(base_state[k] in ("OPEN", "RESTRICTED") and "CLOSED" in states for k, states in seen.items())
+        assert opened and closed
+
+def test_determinism_and_pocket_budget_independence(tmp_path, configs, m0_snapshot, m0_data):
+    raw = dict(configs["boron_nitrogen"]); raw["pocket_budget"] = 36
+    a = generate_world(raw, tmp_path / "a", snapshot=m0_snapshot, module0_data_dir=m0_data, grid_override=(24, 48))
+    b = generate_world(raw, tmp_path / "b", snapshot=m0_snapshot, module0_data_dir=m0_data, grid_override=(24, 48))
+    for name in ("world_state.json", "biomes_summary.csv", "biome_adjacency.csv", "unique_pockets.csv", "biome_period_timeseries.csv"):
+        assert (Path(a["output_dir"]) / name).read_bytes() == (Path(b["output_dir"]) / name).read_bytes()
+    raw["pocket_budget"] = 40
+    c = generate_world(raw, tmp_path / "c", snapshot=m0_snapshot, module0_data_dir=m0_data, grid_override=(24, 48))
+    with np.load(Path(a["output_dir"]) / "world_geography_grid.npz") as za, np.load(Path(c["output_dir"]) / "world_geography_grid.npz") as zc:
+        for key in ("elevation_m", "plate_id_map", "biome_index_map", "solvent_mask", "temp_day_map", "temp_night_map"):
+            assert np.array_equal(za[key], zc[key])
+    assert len(read_csv(Path(a["output_dir"]) / "unique_pockets.csv")) == 36
+    assert len(read_csv(Path(c["output_dir"]) / "unique_pockets.csv")) == 40
+
+def test_require_life_is_bounded_and_does_not_invent_chemistry(tmp_path, configs, m0_snapshot, m0_data):
+    raw = dict(configs["nyx_sterile"]); raw["require_life"] = True
+    original_abundances = dict(raw["planet"]["element_abundances"])
+    result = generate_world(raw, tmp_path / "nyx_require_life", snapshot=m0_snapshot,
+                            module0_data_dir=m0_data, grid_override=(24, 48))
+    ws = json.loads((Path(result["output_dir"]) / "world_state.json").read_text())
+    manifest = json.loads((Path(result["output_dir"]) / "module1_manifest.json").read_text())
+    assert ws["world_viability"] == "STERILE_WORLD"
+    assert manifest["nudges_applied"]
+    assert raw["planet"]["element_abundances"] == original_abundances
+    assert set(raw["planet"]["element_abundances"]) == {"He", "Ne"}
+
+def test_multiple_moons_and_tidal_lock_are_finite():
+    raw = {"world_id": "tidal_test", "seed": 12, "star": {"luminosity_solar": 1.0},
+           "planet": {"mass_earth": 1.0, "radius_earth": 1.0, "orbital_au": 1.0,
+                      "tidally_locked": True, "axial_tilt_deg": 8.0},
+           "cycle_triggers": {"rotation_hours": 100.0, "orbital_period_hours": 8760.0},
+           "moons": [{"mass_ratio": 0.01, "orbital_distance_earth_moon": 1.0},
+                     {"mass_ratio": 0.002, "orbital_distance_earth_moon": 2.0}]}
+    p = _physics(WorldGenerationConfig.from_dict(raw))
+    assert p["moon_count"] == 2 and p["tidal_heating_index"] > 0
+    assert p["tidally_locked"] is True
+    assert math.isfinite(p["solar_cycle_hours"]) and p["solar_cycle_hours"] > 0

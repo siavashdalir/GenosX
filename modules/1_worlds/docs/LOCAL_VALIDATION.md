@@ -1,0 +1,30 @@
+# Module 1 v3.1.0 — Validation Record
+
+## Evidence carried into this release
+
+The selected ChatGPT v3 reference package reported its own strict Module 1 test run as 15 passed, 0 failed, and 0 skipped with the live Module 0 dependency available. Its six-world production batch and separate Earth Prime 96×192 run were generated with the live registry. Its Module 2 compatibility checks succeeded for all six worlds. The Module 3A loader accepted all six world inputs; a complete Module 3A simulation was not certified because a downstream adapter currently fails when it calls `dataclasses.asdict()` on a `mappingproxy` value.
+
+The six-world output manifests carried with the candidate package were independently checked during this merge: all 114 recorded file hashes match. The emitted niche/pocket rows use distinct physical `grid_cell_id` values. The preserved generated outputs are the CGPT reference run, not newly regenerated outputs from the refactored source.
+
+## Validation performed in the isolated merge workspace
+
+The merge workspace did not contain the sibling `modules/0_registry` checkout or its live data directory. The test harness therefore skips the strict live-Module-0 integration suite when that dependency is unavailable; it does not substitute a mock registry or fallback data.
+
+- `python -m compileall -q code`: passed.
+- `PYTHONPATH=code python -c 'from module1_world_engine.v3_engine import ...'`: passed; compatibility facade imports expected public functions.
+- `python -m pytest -q`: 5 passed, 14 skipped in this isolated environment.
+
+The 14 skips are environment-dependent integration tests, not passing claims. They must be rerun in the full GenosX checkout with `MODULE0_DATA_DIR=modules/0_registry/data` and `PYTHONPATH=modules/0_registry/code:modules/1_worlds/code` before treating CI as release-certified.
+
+## Canonical reference outcomes
+
+| World | Outcome | Biomes | Unique pockets | Rationale |
+|---|---:|---:|---:|---|
+| boron_nitrogen | VIABLE_LIFE | 16 | 360 | Abiotic-to-biotic gate passed |
+| cryogenic_silane | VIABLE_LIFE | 16 | 360 | Abiotic-to-biotic gate passed |
+| earth_prime | STERILE_WORLD | 16 | 36 | Catalyst trace inventory absent; no invented catalysts |
+| nyx_sterile | STERILE_WORLD | 16 | 0 | No qualifying solvent/redox environment |
+| siloxane_dense | VIABLE_LIFE | 16 | 360 | Abiotic-to-biotic gate passed |
+| sulfur_chain | VIABLE_LIFE | 16 | 360 | Abiotic-to-biotic gate passed |
+
+Earth Prime's sterile result is intentional under the supplied fixture. A human-habitable label is not inferred from the familiar name; the scenario must provide the chemistry and catalyst inventory needed by the Module 0 contract.

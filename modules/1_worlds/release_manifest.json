@@ -1,0 +1,15 @@
+{
+  "release": "GenosX Module 1 Final Hybrid v3.1.0",
+  "generation_core": "CGPT v3.0 strict gate + cell-backed pockets",
+  "structural_model": "Gemini subsystem decomposition, with legacy API facade",
+  "claude_contribution": "physics/geography test principles; source rejection for invented rock background and quota-filled pockets",
+  "module0_contract": "strict ready_immutable / no fallback / no cross-reference warnings; omitted elements remain absent",
+  "reference_outputs": "selected CGPT six-world 64x128 outputs plus Earth Prime 96x192 check",
+  "module2_compatibility": "existing selected CGPT compatibility report included",
+  "module3a_status": "input-loader compatibility was examined; full run remains blocked by downstream asdict(mappingproxy) adapter error",
+  "source_layout": "domain modules plus v3_engine.py compatibility facade",
+  "tests": [
+    "tests/test_reference_outputs.py",
+    "tests/test_v3_engine.py"
+  ]
+}
