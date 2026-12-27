@@ -291,6 +291,7 @@ def test_canonical_handoff_rejects_eligible_world_without_final_landscape_balanc
 
 def test_required_earth_analogue_fails_before_world_generation_when_population_has_no_candidate(tmp_path, monkeypatch):
     monkeypatch.setattr(system_runner, "generate_system_population", lambda **kwargs: [_FakeSystem()])
+    monkeypatch.setattr(system_runner, "generate_planetary_system", lambda **kwargs: _FakeSystem())
     monkeypatch.setattr(system_runner, "audit_system", lambda system: {
         "system_id": system.system_id, "embryo_mass_ledger_complete": True,
         "resolution_cap_reported": False,
@@ -303,7 +304,7 @@ def test_required_earth_analogue_fails_before_world_generation_when_population_h
             {
                 "seed": 5, "systems": 1, "formation": {},
                 "world_generation_biases": {
-                    "earth_analogue": {"enabled": True, "required": True},
+                    "earth_analogue": {"enabled": True, "required": True, "max_target_attempts": 2},
                     "final_iteration_landscapes": {"enabled": True},
                 },
             },
