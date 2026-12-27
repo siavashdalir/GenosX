@@ -296,6 +296,12 @@ def generate_systems(
                         config=cfg, physics=physics, history=history,
                         output_path=planet_dir / "module1_environment_handoff.json",
                     )
+                    module_manifest.setdefault("artifacts", {})["world_character.json"] = {
+                        "sha256": _hash_file(planet_dir / "world_character.json"),
+                        "schema_version": "1.0",
+                        "role": "present_day_scenic_and_dangerous_region_inventory",
+                        "downstream_default": True,
+                    }
                     module_manifest.setdefault("artifacts", {})["planetary_evolution.json"] = {
                         "sha256": _hash_file(planet_dir / "planetary_evolution.json"),
                         "schema_version": history["schema_version"],
