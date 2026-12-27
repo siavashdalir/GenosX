@@ -79,6 +79,15 @@ def build_planetary_history(
         },
         "model": "reduced_order_thermal_and_impact_chronology",
         "planet_age_myr": age_myr,
+        "environment_field_quality": {
+            "mantle_temperature_K": "modeled_reduced_order_thermal_state",
+            "surface_temperature_K": "constant_present_day_equilibrium_proxy_not_time_evolved",
+            "surface_pressure_atm": "constant_configured_pressure_proxy_not_time_evolved",
+            "solvent_coverage": "placeholder_zero_not_simulated",
+            "redox_score": "placeholder_zero_not_simulated",
+            "tectonic_activity": "thermal_melt_fraction_proxy_not_tectonic_solver",
+            "magnetic_field_strength": "thermal_dynamo_proxy_not_magnetosphere_solver",
+        },
         "time_direction": "age_myr_before_present; records sorted oldest_to_youngest",
         "thermal_states": [
             {
@@ -238,13 +247,16 @@ def build_downstream_environment_handoff(
                 "allow downstream modules to query the detailed archive by event ID when needed",
             ],
         },
+        "environment_field_quality": history.get("environment_field_quality", {}),
         "provenance": {
             "root_subseed": history.get("root_subseed"),
             "module0_schema_versions": history.get("module0_schema_versions", {}),
             "source_history_model": history.get("model"),
         },
         "limitations": [
-            "Current thermal, solvent and redox entries are reduced-order proxies; climate, hydrology, volatile cycling and geochemistry are not yet fully coupled through time.",
+            "Surface temperature and pressure are constant proxies; solvent coverage and redox are placeholders and must not be interpreted as simulated history.",
+            "Tectonic and magnetic values are proxies, not coupled tectonic or dynamo solvers.",
+            "Climate, hydrology, volatile cycling and geochemistry are not yet fully coupled through time.",
             "A geological boundary is a candidate transition, not proof of a biological evolutionary event.",
             "The handoff is an initial consumer contract and must be expanded when validated climate, hydrology and geochemistry time-series solvers are integrated.",
         ],
