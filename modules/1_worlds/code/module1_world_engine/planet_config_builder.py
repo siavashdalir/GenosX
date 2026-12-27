@@ -174,6 +174,7 @@ def build_planet_config(
             "additional_novel_evolutionary_lineages": True,
             "copy_earth_species_verbatim": False,
             "owner": "downstream_biological_evolution_module",
+            "activation_condition": "only_if_module1_environmentally_eligible",
         }
 
     # Activity values are age/mass-dependent reduced-order proxies, not stellar
