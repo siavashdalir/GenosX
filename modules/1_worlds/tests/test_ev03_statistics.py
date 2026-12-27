@@ -370,6 +370,11 @@ def test_ev03_reports_population_generator_failure_without_false_manifest(monkey
             output_dir=tmp_path,
         )
     assert not (tmp_path / "ensemble_manifest.json").exists()
+    failure = json.loads((tmp_path / "ev03_generation_failure.json").read_text())
+    assert failure["status"] == "population_generation_failed"
+    assert failure["requested_system_count"] == 3
+    assert failure["failed_generation_count"] == 3
+    assert failure["statistics_emitted"] is False
 
 
 def test_ev03_rejects_requested_count_above_configured_limit(monkeypatch, tmp_path):
