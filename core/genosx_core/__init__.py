@@ -10,6 +10,7 @@ from .pee import (
 )
 from .registry import CapabilityRegistry, PayloadValidationError, RegistryLoadError
 from .sar import ArtifactIntegrityError, ArtifactNotFoundError, SQLiteArtifactRegistrar
+from .sddg import GraphConflictError, GraphError, MissingGraphNodeError, SQLiteScientificDependencyGraph
 
 __all__ = [
     "ArtifactIntegrityError",
@@ -22,10 +23,14 @@ __all__ = [
     "EnrichmentPlan",
     "EnrichmentPlanningError",
     "EnrichmentRequest",
+    "GraphConflictError",
+    "GraphError",
     "InMemoryArtifactRegistrar",
     "PayloadValidationError",
+    "MissingGraphNodeError",
     "ProductionReadinessApproval",
     "ProgressiveEnrichmentEngine",
     "SQLiteArtifactRegistrar",
+    "SQLiteScientificDependencyGraph",
     "RegistryLoadError",
 ]
