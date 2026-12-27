@@ -53,6 +53,6 @@ python genosx.py preview-systems \
   --output outputs/system_population_preview.json
 ```
 
-This preview is not the full EV-02 production batch. The full EV-02 batch remains a separate production operation and requires explicit authorization. EV-03 is a descriptive synthetic-population statistics layer; it is not observational calibration. EV-04/EV-05 own observational catalog ingestion and detection-bias-aware comparisons.
+This preview is not the full EV-02 production batch. EV-02 is split into EV-02A (independent generation and world-design behavior) and EV-02B (spatial, geological and temporal completeness for eventual 3D reconstruction). Existing 2D grids and reduced-order geology do not establish 3D readiness. The full EV-02 batch remains a separate production operation and requires both gates plus explicit authorization. EV-03 is a descriptive synthetic-population statistics layer; it is not observational calibration. EV-04/EV-05 own observational catalog ingestion and detection-bias-aware comparisons.
 
 Keep API keys, OAuth tokens, credentials and run-time state outside this repository.
