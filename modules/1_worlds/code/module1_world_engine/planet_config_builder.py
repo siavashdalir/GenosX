@@ -33,16 +33,22 @@ def _module0_relative_inventory(
         abundance = max(0.0, float(element.cosmic_abundance))
         if abundance <= 0:
             continue
-        flags = set(element.role_flags)
-        # Atomic records use their catalog abundance as a relative refractory/
-        # elemental inventory proxy. H and He are not scaled by stellar metallicity.
-        if element_id == element.symbol_or_formula:
-            scale = 1.0 if element_id in {"H", "He"} else metal_scale
-            inventory[element_id] = abundance * scale
-        elif "SOLVENT_CANDIDATE" in flags:
-            # Volatile-bearing species are retained more efficiently beyond the
-            # irradiation/snow-line proxy. This is a coarse formation assumption.
-            inventory[element_id] = abundance * volatile_retention * metal_scale
+        raw_flags = element.role_flags
+        flags = set(raw_flags.split("|")) if isinstance(raw_flags, str) else set(raw_flags)
+        chemical_class = str(getattr(element, "chemical_class", "")).upper()
+        volatile_classes = {
+            "POLAR_SOLVENT", "NONPOLAR_SOLVENT", "SUPERCRITICAL_FLUID",
+            "REACTIVE_HYDRIDE", "NOBLE_GAS",
+        }
+        is_volatile = "SOLVENT_CANDIDATE" in flags or chemical_class in volatile_classes
+        # H and He are primordial carriers and are not scaled by metallicity.
+        # Every other catalog species receives the stellar-metallicity proxy;
+        # volatile classes additionally receive a smooth snow-line retention
+        # factor. This fixes the former unreachable compound/volatile branch.
+        scale = 1.0 if element_id in {"H", "He"} else metal_scale
+        if is_volatile:
+            scale *= volatile_retention
+        inventory[element_id] = abundance * scale * metal_scale
     if not inventory:
         raise ValueError("Module 0A produced an empty relative elemental inventory.")
     return {key: round(value, 8) for key, value in sorted(inventory.items())}
@@ -100,6 +106,7 @@ def build_planet_config(
             "mass_solar": star_mass,
             "luminosity_solar": luminosity,
             "uv_radiation": uv_proxy,
+            "uv_radiation_reference_au": 1.0,
             "flare_activity": flare_proxy,
         },
         "planet": {
@@ -136,7 +143,8 @@ def build_planet_config(
             "properties": {
                 "star.mass_solar": "sampled_stellar_population_prior",
                 "star.luminosity_solar": "derived_main_sequence_mass_luminosity_proxy",
-                "star.uv_radiation": "assumed_age_mass_activity_proxy",
+                "star.uv_radiation": "assumed_age_mass_activity_proxy_at_1_au",
+                "star.uv_radiation_reference_au": "explicit_1_au_reference_for_inverse_square_scaling",
                 "star.flare_activity": "assumed_age_mass_activity_proxy",
                 "planet.mass_earth": "disk_growth_and_merger_model",
                 "planet.radius_earth": "provisional_mass_radius_proxy",
