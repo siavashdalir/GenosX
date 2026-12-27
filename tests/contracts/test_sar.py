@@ -120,6 +120,7 @@ def test_sar_lineage_outbox_is_durable_and_sddg_projection_is_replay_safe(tmp_pa
     pending = registrar.list_lineage_outbox()
     assert len(pending) == 1
     assert pending[0]["status"] == "pending"
+    assert pending[0]["payload"]["schema_version"] == "1.0"
     assert pending[0]["payload"]["artifacts"]["result"]["artifact_id"] == artifacts["result"]["artifact_id"]
 
     graph = SQLiteScientificDependencyGraph(database)
