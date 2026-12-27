@@ -107,6 +107,8 @@ def test_sar_lineage_outbox_is_durable_and_sddg_projection_is_replay_safe(tmp_pa
         "input_sha256": "a" * 64,
         "source_artifact_ids": [],
         "owner": "module1",
+        "capability_id": "module1.test.calculate",
+        "capability_version": "1.0.0",
     }
     artifacts = registrar.register(
         request_id="outbox-request",
