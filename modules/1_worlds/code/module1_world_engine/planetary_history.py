@@ -8,6 +8,7 @@ high-resolution mantle, climate, or N-body simulation.
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 from typing import Any
 
@@ -29,10 +30,13 @@ def build_planetary_history(
     heat = float(physics["internal_heat_index"])
     thermal = evolve_thermal_history(
         mass_kg=mass, radius_m=radius, age_myr=age_myr,
-        radiogenic_power_w=2.0e13 * max(0.05, mass / 5.9722e24),
+        radiogenic_power_w=6.0e13 * max(0.05, mass / 5.9722e24) * max(0.25, heat),
+        radiogenic_half_life_myr=3000.0,
         tidal_power_w=2.0e12 * max(0.0, float(physics["tidal_heating_index"])),
-        initial_mantle_temperature_K=1900.0 + 250.0 * min(2.0, heat),
+        initial_mantle_temperature_K=2200.0 + 100.0 * (min(2.0, heat) - 1.0),
         initial_core_temperature_K=4800.0 + 300.0 * min(2.0, heat),
+        reference_surface_heat_flux_w_m2=0.08,
+        core_mantle_conductance_w_m2_k=1.0e-6,
         step_myr=max(1.0, min(10.0, age_myr / 500.0 if age_myr else 1.0)),
     )
     priors = getattr(snapshot.s0b, "planetary_priors", {})
@@ -58,10 +62,16 @@ def build_planetary_history(
     events = [GeologicalEvent(
         event_id=impact.event_id, age_myr=age_myr - impact.age_myr,
         event_type="IMPACT", magnitude=min(1.0, impact.surface_energy_j / 1.0e22),
-        duration_myr=max(0.01, impact.crater_diameter_m / 1000.0),
-        spatial_fraction=min(1.0, (impact.crater_diameter_m / (2.0 * radius)) ** 2),
-        evidence={"diameter_m": impact.diameter_m, "surface_energy_j": impact.surface_energy_j,
-                  "airburst": impact.airburst, "multiplicity": impact.multiplicity},
+        duration_myr=max(0.001, min(5.0, 0.03 * (
+            max(1.0, impact.surface_energy_j * impact.multiplicity) / 1.0e22
+        ) ** 0.25)),
+        spatial_fraction=min(1.0, (impact.crater_diameter_m / (2.0 * radius)) ** 2
+                             * math.sqrt(max(1, impact.multiplicity))),
+        evidence={"diameter_m": impact.diameter_m,
+                  "surface_energy_j_per_impact": impact.surface_energy_j,
+                  "aggregate_surface_energy_j": impact.surface_energy_j * impact.multiplicity,
+                  "airburst": impact.airburst, "multiplicity": impact.multiplicity,
+                  "duration_model": "energy_scaled_environmental_recovery_proxy_not_crater_diameter"},
     ) for impact in impacts]
     boundaries = detect_geological_boundaries(events, state_history)
     impact_records = sorted(
@@ -211,7 +221,12 @@ def build_downstream_environment_handoff(
             "boundary_after": index - 1 if index > 1 else None,
             "environment_regime": environment,
             "impact_event_count": len(epoch_impacts),
-            "impact_energy_total_j": sum(float(x["surface_energy_j"]) for x in epoch_impacts),
+            "impact_energy_total_j": sum(
+                float(x["surface_energy_j"]) * int(x.get("multiplicity", 1))
+                for x in epoch_impacts
+            ),
+            "impact_event_count": len(epoch_impacts),
+            "impact_multiplicity_total": sum(int(x.get("multiplicity", 1)) for x in epoch_impacts),
             "impact_event_ids": [str(x["event_id"]) for x in epoch_impacts],
         })
 
