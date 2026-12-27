@@ -10,7 +10,7 @@ def test_module_owned_contracts_and_capabilities_load():
 
 def test_versioned_resolution_does_not_import_implementation():
     r=CapabilityRegistry.load(ROOT/"contracts"/"registry.json")
-    assert r.implementation_target("module1.ev01.catalogue_sizing","1.0.0")==("module1_world_engine.ensemble_sizing","calculate_system_requirements")
+    assert r.implementation_target("module1.ev01.catalogue_sizing","1.0.0")==("module1_world_engine.capability_adapters","calculate_catalogue_sizing")
     with pytest.raises(LookupError): r.resolve("module1.ev01.catalogue_sizing","2.0.0")
     with pytest.raises(KeyError): r.resolve("module1.unknown")
 

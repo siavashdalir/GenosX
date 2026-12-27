@@ -130,8 +130,18 @@ def test_repository_root_discovery_uses_config_ancestors_and_not_fixed_depth(tmp
         s0e=SimpleNamespace(schema_version="0E.3.0"),
         s0f=SimpleNamespace(schema_version="0F.1.0"),
     )
-    monkeypatch.setattr(pipeline.Module0Registry, "require_live_snapshot", lambda _: snapshot)
-    monkeypatch.setattr(pipeline, "generate_systems", lambda *args, **kwargs: {"status": "completed"})
+    class FakeExecutor:
+        def __init__(self, registry):
+            pass
+
+        def execute(self, capability_id, inputs, *, context=None, version=None):
+            if capability_id == "module0.snapshot.load_live":
+                return {"snapshot": snapshot}
+            if capability_id == "module1.systems.generate":
+                return {"generation_manifest": {"status": "completed"}}
+            raise AssertionError(f"unexpected capability: {capability_id}")
+
+    monkeypatch.setattr(pipeline, "CapabilityExecutor", FakeExecutor)
     result = pipeline.run_pipeline(settings, config_path=config_path)
     assert result["status"] == "completed"
     assert result["module_results"]["1"]["status"] == "completed"
