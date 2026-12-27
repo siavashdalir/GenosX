@@ -40,4 +40,4 @@ jobs:
         env:
           PYTHONPATH: modules/0_registry/code:modules/1_worlds/code
           MODULE0_DATA_DIR: modules/0_registry/data
-        run: python -m pytest -q tests/0_registry modules/1_worlds/tests
+        run: python -m pytest -q tests modules/1_worlds/tests
