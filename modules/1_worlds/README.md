@@ -30,7 +30,7 @@ The default profile is independent of historical-world mappings. It includes an 
 - Select the best physically compatible generated planet within documented stellar-mass, incident-flux, planet-mass, radius and pressure limits.
 - Apply a reproducible Earth-analogue climate/spin prior to that selected world only.
 - Never overwrite its generated host star, mass, radius, orbit or pressure to force a match.
-- If the configured target is required and no eligible candidate exists, fail before planetary-world generation rather than silently relabeling an unsuitable planet. Increase the population sample or change the seed deliberately.
+- If the configured target is required and no eligible candidate exists in the initial population, the runner performs bounded, deterministic conditional resampling of the configured target system (128 attempts in the default profile). If no candidate is found, it fails before planetary-world generation rather than silently relabeling an unsuitable planet. The resampling seed and attempt count are recorded.
 
 This is a familiarity bias, not a claim of an exact Earth clone. In particular, Module 1 does not add atmospheric oxygen as evidence of life or generate lions, orcas, or other organisms. A downstream biological module may use the Earth-analogue profile as an ecological design target and generate recognizable terrestrial and marine animal analogues alongside novel, more evolved organisms.
 
