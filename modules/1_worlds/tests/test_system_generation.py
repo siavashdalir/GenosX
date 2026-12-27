@@ -111,6 +111,7 @@ def test_per_annulus_mass_ledger_is_independently_reconciled_and_tamper_evident(
 
 
 def test_snow_line_enhancement_redistributes_fixed_solid_inventory():
+    import pytest
     from module1_world_engine.system_generation import generate_planetary_system
 
     low_settings = settings()
