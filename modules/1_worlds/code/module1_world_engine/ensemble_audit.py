@@ -26,7 +26,10 @@ def audit_system(system: Any, *, relative_tolerance: float = 1e-9) -> dict[str, 
     unaccreted = float(budget["unaccreted_local_solids_earth"])
     unprocessed = float(budget["unprocessed_or_unresolved_solids_earth"])
     mass_residual = disk_solids - embryo_mass - unaccreted - unprocessed
+    recorded_merger_residual = float(budget["merger_mass_residual_earth"])
     merger_residual = embryo_mass - float(budget["surviving_planet_mass_earth"])
+    if not math.isclose(merger_residual, recorded_merger_residual, rel_tol=relative_tolerance, abs_tol=1e-10):
+        raise ValueError("recorded merger mass residual does not match recomputed residual")
     planet_mass = sum(float(p.mass_earth) for p in system.planets)
     if not (math.isfinite(disk_solids) and math.isfinite(planet_mass)) or disk_solids < 0 or planet_mass < 0:
         raise ValueError("disk or planet mass must be finite and non-negative")
