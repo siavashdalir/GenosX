@@ -180,6 +180,8 @@ def validate_world_output(path: str | Path) -> dict[str,Any]:
     ws=_read_json(root/'world_state.json')
     if ws.get('schema_version')!='3.2' or ws.get('module0_fallback_active') is not False:
         raise ValueError('Invalid world_state schema/provenance flags')
+    if isinstance(ws.get('world_design_seed'), bool) or not isinstance(ws.get('world_design_seed'), int):
+        raise ValueError('world_state must record an integer world_design_seed')
     if ws.get('world_viability') not in ('VIABLE_LIFE','STERILE_WORLD','NUDGED_VIABLE'):
         raise ValueError('Invalid world_viability')
     character = _read_json(root/'world_character.json')
