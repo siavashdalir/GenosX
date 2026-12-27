@@ -66,6 +66,12 @@ def build_planetary_history(
     boundaries = detect_geological_boundaries(events, state_history)
     result = {
         "schema_version": "1.0",
+        "root_subseed": int(seed),
+        "module0_schema_versions": {
+            "0A": snapshot.s0a.schema_version, "0B": snapshot.s0b.schema_version,
+            "0C": snapshot.s0c.schema_version, "0D": snapshot.s0d.schema_version,
+            "0E": snapshot.s0e.schema_version, "0F": snapshot.s0f.schema_version,
+        },
         "model": "reduced_order_coupled_thermal_impact_history",
         "planet_age_myr": age_myr,
         "time_direction": "age_myr_before_present; records sorted oldest_to_youngest",
