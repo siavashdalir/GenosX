@@ -2,19 +2,20 @@ module: 1_worlds
 name: Planetary and World Generation
 status: active
 release: v3.1.0 with reduced-order system-formation extension
-purpose: Strict Module 0-driven planetary environment generation plus deterministic stellar-system population synthesis and reduced-order thermal/impact histories.
-inputs: Immutable live Module0Snapshot; JSON world template; master seed; stellar/disk/population priors; output settings.
-outputs: Per-planet Module 1 world bundle and planetary_evolution.json; per-system system.json; root generation_manifest.json.
+purpose: Independent, reproducible stellar-system and abiotic planetary-world generation, with explicit Earth-analogue familiarity and latest-state landscape-balance biases; reduced-order thermal/impact histories.
+inputs: Immutable live Module0Snapshot; master seed; stellar/disk/population priors; world-generation bias policy; output settings. Historical scenario files are optional test references, not required generation inputs.
+outputs: Per-planet Module 1 world bundle (world_state schema 3.2); planetary_evolution.json; Module 1 → Module 3A environment handoff schema 1.1 with spatial artifact references; per-system system.json; root generation_manifest.json.
 public_package: code/module1_world_engine
 system_generation: code/module1_world_engine/system_generation.py
 planetary_history: code/module1_world_engine/planetary_history.py
 system_runner: code/module1_world_engine/system_runner.py
+world_biases: code/module1_world_engine/world_biases.py
 ev03_statistics: code/module1_world_engine/ensemble_statistics.py
 resolution_sensitivity: code/module1_world_engine/resolution_analysis.py
 ev03_schemas: schemas/ensemble_summary.schema.json; schemas/ensemble_manifest.schema.json
 ev03_smoke_fixture: fixtures/ensemble/ev03_smoke_formation.json
 compatibility_facade: code/module1_world_engine/v3_engine.py
-subsystems: planetary, surface_grid, climate, hydrology, geochemistry, biomes, geology, pockets, serialization, worldgen, system_generation, planetary_history, system_runner.
+subsystems: planetary, surface_grid, climate, hydrology, geochemistry, biomes, geology, pockets, serialization, worldgen, system_generation, planetary_history, system_runner, world_biases.
 tests: tests; run with PYTHONPATH=modules/0_registry/code:modules/1_worlds/code MODULE0_DATA_DIR=modules/0_registry/data python -m pytest -q modules/1_worlds/tests
 validation: Strict live Module 0 snapshot required for full-world generation; deterministic population tests, per-annulus conservation audits, bundle/hash validation and EV-03 schema/statistics tests. The EV-03 smoke fixture is bounded and synthetic. System formation and planetary history are reduced-order models; no N-body or fully coupled geophysical solver is claimed.
-reference_outputs: Box GenosX/module_1_final_v3_1/outputs/GenosX_Module1_Selected_Reference_Outputs_v3.1.0.zip
+historical_reference_outputs: Optional reference/test material only; never a required production input or canonical regeneration target.
