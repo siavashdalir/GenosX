@@ -45,7 +45,9 @@ def run_pipeline(settings: dict[str, Any], *, config_path: str | Path) -> dict[s
     result; missing executors fail closed rather than silently skipping a stage.
     """
     config_file = Path(config_path).resolve()
-    base = config_file.parent.parent
+    base = Path(settings.get("repository_root", config_file.parent.parent)).resolve()
+    if not (base / "pyproject.toml").is_file():
+        raise FileNotFoundError(f"Cannot resolve GenosX repository root from {base}")
     module0_dir = (base / settings.get("module0_data_dir", "modules/0_registry/data")).resolve()
     output_root = (base / settings.get("output_dir", "outputs")).resolve()
     output_root.mkdir(parents=True, exist_ok=True)
@@ -68,7 +70,7 @@ def run_pipeline(settings: dict[str, Any], *, config_path: str | Path) -> dict[s
         if module_id == "1":
             result = generate_systems(
                 runtime_settings, output_root / "module1",
-                module0_data_dir=module0_dir,
+                module0_data_dir=module0_dir, snapshot=snapshot,
                 module0_archive_path=(base / settings["module0_archive"])
                 if settings.get("module0_archive") else None,
             )
