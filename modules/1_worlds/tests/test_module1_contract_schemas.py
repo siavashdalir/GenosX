@@ -54,6 +54,7 @@ def test_module1_to_module3a_environment_handoff_matches_versioned_schema(tmp_pa
     assert handoff["schema_version"] == "1.2"
     assert handoff["handoff_type"] == "module1_to_module3a_environment"
     assert handoff["evolution_inputs"]["life_presence"] == "not_asserted"
+    assert handoff["world_character_artifact_ref"] == "world_character.json"
     assert handoff["present_day_world_character"]["prior_epochs_backfilled"] is False
     assert handoff["biosphere_design_bias"] is None
     assert handoff["full_planetary_history"]["default_downstream_input"] is False
