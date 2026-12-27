@@ -32,7 +32,7 @@ The generated planet count emerges from stellar mass, disk mass, metallicity, di
 The default configuration contains two explicit biases:
 
 1. **Earth-familiar target:** the first generated system receives a conditional solar-type/temperate-orbit formation prior. A surviving planet is scored against recorded mass, radius, stellar-mass and insolation ranges. Only a candidate satisfying the envelope receives the Earth-familiar world profile. The profile sets bounded atmospheric/spin/albedo priors, prefers H2O only when the live Module 0 phase model supports it, and requests downstream environmental eligibility. The migration trap is an explicit reduced-order prior, not a coupled disk-torque or N-body calculation. It never invents chemistry or overrides the formed orbit.
-2. **Present-day scenic and dangerous regions:** every environmentally eligible world receives a spatial inventory of scenic and hazardous regions derived from current biome/topography/environment fields. The inventory is explicitly current-state-only; prior eons and epochs are not assigned these present-day labels.
+2. **Present-day scenic and dangerous regions:** every environmentally eligible world is deterministically resampled within a bounded attempt limit until its current biome/topography/environment fields support both scenic and hazardous region inventories, or the unmet gate is recorded. The inventory is explicitly current-state-only; prior eons and epochs are not assigned these present-day labels.
 
 If either bias cannot be satisfied, the generation manifest reports it as unmet and the root status becomes `completed_with_errors`. A prior or profile name is not evidence that its target was achieved.
 
