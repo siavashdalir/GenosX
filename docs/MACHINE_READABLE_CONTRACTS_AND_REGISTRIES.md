@@ -14,7 +14,7 @@ Module 0 owns 0A-0F domain semantics and its snapshot contract. Module 1 owns pl
 - `core/genosx_core/sar.py`: persistent immutable artifact revisions and content-integrity lookup.
 - `core/genosx_core/sddg.py`: typed runtime dependency graph, lineage registration and impact queries.
 - `core/genosx_core/sfmr.py`: exact-version scientific formula/model metadata registry.
-- `core/genosx_core/scpe.py`: review-only change-impact and recomputation planning, including explicit conditional, entity/region and Myr-interval scope evaluation.
+- `core/genosx_core/scpe.py`: review-only change-impact and recomputation planning, including explicit conditional, entity/region and Myr-interval scope evaluation plus exact SFMR coupled-solver contract checks for affected feedback groups.
 - `modules/1_worlds/code/module1_world_engine/gravity.py`: bounded Newtonian surface gravity, first-order uncertainty propagation and fixed-column isothermal hydrostatic profile.
 - `modules/1_worlds/contracts/scientific_models.json`: Module 1-owned initial scientific model declarations.
 - `modules/0_registry/contracts/module_contract.json`: Module 0 capability declaration.
