@@ -273,7 +273,6 @@ def generate_systems(
         "formation_model": "reduced_order_disk_growth_v2",
         "planet_count_semantics": "emergent_after_disk_growth_and_merger_screen",
         "path_reference_root": ".",
-        "canonical_system_map": canonical_map or {},
         "world_generation_biases": {
             "earth_analogue": earth_selection,
             "final_iteration_landscapes": {
@@ -287,6 +286,8 @@ def generate_systems(
         "systems": results,
         "status": manifest_status,
     }
+    if canonical_map is not None:
+        manifest["canonical_system_map"] = canonical_map
     (out / "generation_manifest.json").write_text(
         json.dumps(manifest, indent=2, allow_nan=False) + "\n",
         encoding="utf-8",
