@@ -1,0 +1,158 @@
+"""Persistent Scientific Artifact Registry (SAR).
+
+The first runtime adapter stores JSON-compatible artifact payloads in SQLite.
+Artifacts are append-only revisions; published payloads are never overwritten.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import sqlite3
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+
+class ArtifactNotFoundError(KeyError):
+    """A requested artifact identity does not exist."""
+
+
+class ArtifactIntegrityError(RuntimeError):
+    """Stored artifact bytes do not match their registered content hash."""
+
+
+def _canonical_json(value: Any) -> str:
+    try:
+        return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"SAR currently accepts JSON-compatible values only: {exc}") from exc
+
+
+class SQLiteArtifactRegistrar:
+    """SQLite-backed, immutable artifact revision store implementing ArtifactRegistrar."""
+
+    def __init__(self, database_path: str | Path):
+        self.database_path = str(database_path)
+        if self.database_path != ":memory:":
+            Path(self.database_path).expanduser().resolve().parent.mkdir(parents=True, exist_ok=True)
+        self._initialize()
+
+    def _connect(self):
+        connection = sqlite3.connect(self.database_path, timeout=30.0)
+        connection.row_factory = sqlite3.Row
+        connection.execute("PRAGMA foreign_keys = ON")
+        connection.execute("PRAGMA busy_timeout = 30000")
+        return connection
+
+    def _initialize(self):
+        with self._connect() as db:
+            db.execute("PRAGMA journal_mode = WAL")
+            db.execute("""
+                CREATE TABLE IF NOT EXISTS artifacts (
+                    artifact_id TEXT PRIMARY KEY,
+                    logical_key TEXT NOT NULL,
+                    revision INTEGER NOT NULL CHECK (revision > 0),
+                    port TEXT NOT NULL,
+                    capability_id TEXT NOT NULL,
+                    capability_version TEXT NOT NULL,
+                    content_sha256 TEXT NOT NULL,
+                    payload_json TEXT NOT NULL,
+                    provenance_json TEXT NOT NULL,
+                    created_at TEXT NOT NULL,
+                    UNIQUE(logical_key, revision)
+                )
+            """)
+            db.execute("CREATE INDEX IF NOT EXISTS idx_artifacts_content_hash ON artifacts(content_sha256)")
+            db.execute("CREATE INDEX IF NOT EXISTS idx_artifacts_logical_key ON artifacts(logical_key, revision)")
+
+    @staticmethod
+    def _row_to_record(row: sqlite3.Row) -> dict[str, Any]:
+        return {
+            "artifact_id": row["artifact_id"],
+            "logical_key": row["logical_key"],
+            "revision": row["revision"],
+            "port": row["port"],
+            "capability_id": row["capability_id"],
+            "capability_version": row["capability_version"],
+            "content_sha256": row["content_sha256"],
+            "payload": json.loads(row["payload_json"]),
+            "provenance": json.loads(row["provenance_json"]),
+            "created_at": row["created_at"],
+            "persistence": "sqlite_persistent_sar",
+        }
+
+    def register(self, *, request_id: str, capability_id: str, capability_version: str,
+                 outputs: dict[str, Any], provenance: dict[str, Any]) -> dict[str, dict[str, Any]]:
+        """Register every output atomically, creating a revision only when content changes."""
+        registered: dict[str, dict[str, Any]] = {}
+        with self._connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            for port_name, payload in sorted(outputs.items()):
+                payload_json = _canonical_json(payload)
+                content_hash = hashlib.sha256(payload_json.encode("utf-8")).hexdigest()
+                identity = {
+                    "entity_id": provenance.get("entity_id") or provenance.get("world_id") or "global",
+                    "capability_id": capability_id,
+                    "capability_version": capability_version,
+                    "port": port_name,
+                }
+                logical_key = hashlib.sha256(_canonical_json(identity).encode("utf-8")).hexdigest()
+                latest = db.execute(
+                    "SELECT * FROM artifacts WHERE logical_key=? ORDER BY revision DESC LIMIT 1",
+                    (logical_key,),
+                ).fetchone()
+                if latest is not None and latest["content_sha256"] == content_hash:
+                    registered[port_name] = self._row_to_record(latest)
+                    continue
+                revision = 1 if latest is None else latest["revision"] + 1
+                artifact_id = hashlib.sha256(
+                    f"{logical_key}:{revision}:{content_hash}".encode("utf-8")
+                ).hexdigest()
+                record_provenance = dict(provenance)
+                record_provenance["request_id"] = request_id
+                created_at = datetime.now(timezone.utc).isoformat()
+                db.execute(
+                    """INSERT INTO artifacts
+                    (artifact_id, logical_key, revision, port, capability_id,
+                     capability_version, content_sha256, payload_json, provenance_json, created_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                    (artifact_id, logical_key, revision, port_name, capability_id,
+                     capability_version, content_hash, payload_json,
+                     _canonical_json(record_provenance), created_at),
+                )
+                row = db.execute("SELECT * FROM artifacts WHERE artifact_id=?", (artifact_id,)).fetchone()
+                registered[port_name] = self._row_to_record(row)
+        return registered
+
+    def get(self, artifact_id: str) -> dict[str, Any]:
+        with self._connect() as db:
+            row = db.execute("SELECT * FROM artifacts WHERE artifact_id=?", (artifact_id,)).fetchone()
+        if row is None:
+            raise ArtifactNotFoundError(artifact_id)
+        return self._row_to_record(row)
+
+    def get_by_content_hash(self, content_sha256: str) -> list[dict[str, Any]]:
+        with self._connect() as db:
+            rows = db.execute(
+                "SELECT * FROM artifacts WHERE content_sha256=? ORDER BY logical_key, revision",
+                (content_sha256,),
+            ).fetchall()
+        return [self._row_to_record(row) for row in rows]
+
+    def list_revisions(self, logical_key: str) -> list[dict[str, Any]]:
+        with self._connect() as db:
+            rows = db.execute(
+                "SELECT * FROM artifacts WHERE logical_key=? ORDER BY revision",
+                (logical_key,),
+            ).fetchall()
+        return [self._row_to_record(row) for row in rows]
+
+    def verify(self, artifact_id: str) -> bool:
+        record = self.get(artifact_id)
+        actual = hashlib.sha256(_canonical_json(record["payload"]).encode("utf-8")).hexdigest()
+        if actual != record["content_sha256"]:
+            raise ArtifactIntegrityError(
+                f"Artifact {artifact_id} content hash mismatch: expected "
+                f"{record['content_sha256']}, got {actual}"
+            )
+        return True
