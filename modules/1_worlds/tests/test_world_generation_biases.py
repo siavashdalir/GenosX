@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import pytest
+import numpy as np
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -244,6 +245,41 @@ def test_earth_familiar_profile_is_a_downstream_biosphere_brief_not_life_asserti
     )
     assert config["planet"]["atm_pressure_atm"] >= 0.8
     assert config["planet"]["atm_pressure_atm"] <= 1.2
+
+
+def test_world_design_seed_changes_only_the_surface_grid_stream():
+    from module1_world_engine._shared import WorldGenerationConfig
+    from module1_world_engine.planetary import _physics
+    from module1_world_engine.surface_grid import _grid
+
+    element = SimpleNamespace(
+        cosmic_abundance=1.0,
+        role_flags="SOLVENT_CANDIDATE",
+        chemical_class="POLAR_SOLVENT",
+    )
+    snapshot = SimpleNamespace(s0a=SimpleNamespace(elements={"H2O": element}))
+    planet = SimpleNamespace(
+        planet_id="p-grid", mass_earth=1.0, radius_earth=1.0, orbital_au=1.0,
+        core_heat_index=1.0, atm_pressure_atm=1.0, formation_mass_fraction=0.1,
+        formation_stage="POST_DISK_GROWTH_AND_HILL_MERGER_SCREEN",
+    )
+    system = SimpleNamespace(
+        system_id="s-grid", model="test",
+        star={"mass_solar": 1.0, "luminosity_solar": 1.0, "age_myr": 5000.0, "metallicity_dex": 0.0},
+        disk={"snow_line_au": 2.7, "lifetime_myr": 3.0, "solid_mass_earth": 50.0},
+    )
+    base = build_planet_config(
+        planet=planet, system=system, root_seed=99, server_id="test", snapshot=snapshot,
+    )
+    cfg_a = WorldGenerationConfig.from_dict({**base, "world_design_seed": 111})
+    cfg_b = WorldGenerationConfig.from_dict({**base, "world_design_seed": 222})
+    cfg_a_repeat = WorldGenerationConfig.from_dict({**base, "world_design_seed": 111})
+    grid_a = _grid(cfg_a, _physics(cfg_a))
+    grid_b = _grid(cfg_b, _physics(cfg_b))
+    grid_a_repeat = _grid(cfg_a_repeat, _physics(cfg_a_repeat))
+    assert cfg_a.seed == cfg_b.seed
+    assert np.array_equal(grid_a["elevation_m"], grid_a_repeat["elevation_m"])
+    assert not np.array_equal(grid_a["elevation_m"], grid_b["elevation_m"])
 
 
 def test_world_character_inventory_is_present_day_only_and_requires_both_classes():
