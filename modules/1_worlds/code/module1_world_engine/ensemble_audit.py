@@ -12,13 +12,18 @@ def audit_system(system: Any, *, relative_tolerance: float = 1e-9) -> dict[str, 
     solids and embryo mass is unaccreted material and is reported separately.
     """
     disk_solids = float(system.disk["solid_mass_earth"])
-    embryo_mass = sum(
-        float(event.get("embryo_mass_earth", 0.0))
-        for event in system.formation_events
-    )
-    # Existing generator currently does not write per-annulus embryo creation
-    # events, so derive embryo total from merger/planet products is not safe.
-    # Report the missing accounting as an explicit audit limitation.
+    budget_events = [
+        event for event in system.formation_events
+        if event.get("event_type") == "SOLID_MASS_BUDGET"
+    ]
+    if len(budget_events) != 1:
+        raise ValueError("exactly one SOLID_MASS_BUDGET event is required")
+    budget = budget_events[0]
+    embryo_mass = float(budget["embryo_mass_before_mergers_earth"])
+    unaccreted = float(budget["unaccreted_local_solids_earth"])
+    unprocessed = float(budget["unprocessed_or_unresolved_solids_earth"])
+    mass_residual = disk_solids - embryo_mass - unaccreted - unprocessed
+    merger_residual = embryo_mass - float(budget["surviving_planet_mass_earth"])
     planet_mass = sum(float(p.mass_earth) for p in system.planets)
     if not (disk_solids >= 0 and planet_mass >= 0):
         raise ValueError("negative disk or planet mass")
@@ -28,16 +33,24 @@ def audit_system(system: Any, *, relative_tolerance: float = 1e-9) -> dict[str, 
     if orbits != sorted(orbits):
         raise ValueError("planet orbital ordering invariant failed")
     accounted_ratio = planet_mass / disk_solids if disk_solids else 0.0
+    if abs(mass_residual) > max(1e-10, disk_solids * relative_tolerance):
+        raise ValueError(f"solid mass budget residual too large: {mass_residual}")
+    if abs(merger_residual) > max(1e-10, embryo_mass * relative_tolerance):
+        raise ValueError(f"merger mass residual too large: {merger_residual}")
     return {
         "system_id": system.system_id,
         "disk_solid_mass_earth": disk_solids,
         "surviving_planet_mass_earth": planet_mass,
+        "embryo_mass_before_mergers_earth": embryo_mass,
+        "unaccreted_local_solids_earth": unaccreted,
+        "unprocessed_or_unresolved_solids_earth": unprocessed,
+        "solid_mass_budget_residual_earth": mass_residual,
+        "merger_mass_residual_earth": merger_residual,
         "surviving_to_initial_solid_fraction": accounted_ratio,
         "orbit_ordered": True,
         "positive_mass_radius_orbits": True,
-        "embryo_mass_ledger_complete": False,
-        "limitations": [
-            "The current generator does not expose per-annulus unaccreted and embryo mass ledgers.",
-            "This audit cannot certify exact mass conservation until those ledgers are emitted by the generator.",
-        ],
+        "embryo_mass_ledger_complete": bool(budget["mass_accounting_complete"]),
+        "limitations": ([] if budget["mass_accounting_complete"] else [
+            "Embryo resolution cap reached; unprocessed solid inventory is reported separately."
+        ]),
     }
