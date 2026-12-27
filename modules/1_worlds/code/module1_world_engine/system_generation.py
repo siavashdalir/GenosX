@@ -551,14 +551,22 @@ def generate_system_population(
     for index in range(count):
         if target_enabled and index == target_index:
             best_system = None
+            target_attempts = []
             for attempt in range(max_attempts):
                 attempt_seed = _seed(root_seed, "earth_familiar_target", str(index), str(attempt))
                 candidate = generate_planetary_system(
                     root_seed=attempt_seed, system_index=index, settings=settings
                 )
+                matched = _earth_target_has_candidate(candidate, target)
+                target_attempts.append({
+                    "attempt_index": attempt,
+                    "attempt_root_seed": attempt_seed,
+                    "planet_count": len(candidate.planets),
+                    "target_envelope_satisfied": matched,
+                })
                 if best_system is None or len(candidate.planets) > len(best_system.planets):
                     best_system = candidate
-                if _earth_target_has_candidate(candidate, target):
+                if matched:
                     sampling_event = {
                         "event_id": f"{candidate.system_id}_earth_familiar_sampling",
                         "event_type": "EARTH_FAMILIAR_CONDITIONAL_SAMPLING",
@@ -567,6 +575,7 @@ def generate_system_population(
                         "attempt_count": attempt + 1,
                         "attempt_root_seed": attempt_seed,
                         "max_attempts": max_attempts,
+                        "attempts": target_attempts,
                         "note": "The system is selected by deterministic conditional sampling; the target planet remains an emergent formation result.",
                     }
                     candidate = replace(candidate, formation_events=candidate.formation_events + (sampling_event,))
@@ -581,6 +590,7 @@ def generate_system_population(
                     "status": "TARGET_ENVELOPE_UNMET",
                     "attempt_count": max_attempts,
                     "max_attempts": max_attempts,
+                    "attempts": target_attempts,
                     "note": "No sampled system satisfied the configured target envelope; the best populated attempt is retained and the unmet target is reported.",
                 }
                 best_system = replace(best_system, formation_events=best_system.formation_events + (sampling_event,))
