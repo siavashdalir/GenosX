@@ -3,6 +3,108 @@ from __future__ import annotations
 from ._shared import *
 from .geology import _period_tables
 
+
+def _world_character_inventory(cfg, biomes, timescale):
+    """Classify present-day scenic and hazardous regions from modeled biome evidence."""
+    policy = cfg.raw.get("world_generation_biases", {}).get(
+        "present_day_scenic_and_dangerous_regions", {}
+    )
+    enabled = bool(policy.get("enabled", False))
+    scenic_regions = []
+    dangerous_regions = []
+    scenic_archetypes = {"ALPINE_PEAK", "MOUNTAIN_RIDGE", "LOWLAND_COAST", "MID_PLATEAU"}
+    for biome in biomes:
+        if biome.get("vertical_layer") != "SURFACE":
+            continue
+        relief_span = max(0.0, float(biome.get("elevation_max_m", 0.0)) - float(biome.get("elevation_min_m", 0.0)))
+        relief_score = float(np.clip(relief_span / 8000.0, 0.0, 1.0))
+        solvent_score = float(np.clip(biome.get("solvent_depth_ratio", 0.0), 0.0, 1.0)) if biome.get("solvent_id") else 0.0
+        moisture_score = float(np.clip(biome.get("cloud_condensation_index", 0.0), 0.0, 1.0))
+        archetype_score = 0.8 if biome.get("relief_archetype") in scenic_archetypes else 0.35
+        scenic_score = float(np.clip(0.40 * relief_score + 0.30 * solvent_score + 0.20 * moisture_score + 0.10 * archetype_score, 0.0, 1.0))
+        scenic_tags = []
+        archetype = str(biome.get("relief_archetype", ""))
+        if archetype in {"ALPINE_PEAK", "MOUNTAIN_RIDGE"}:
+            scenic_tags.append("dramatic_high_relief")
+        if archetype == "LOWLAND_COAST" and biome.get("solvent_id"):
+            scenic_tags.append("coastline_or_solvent_shore")
+        if archetype == "DEEP_TRENCH_BASIN":
+            scenic_tags.append("deep_trench_landscape")
+        if moisture_score >= 0.45:
+            scenic_tags.append("moisture_and_cloud_features")
+        if relief_score >= 0.55:
+            scenic_tags.append("strong_topographic_contrast")
+        if scenic_score >= 0.25 and scenic_tags:
+            scenic_regions.append({
+                "biome_id": biome["biome_id"],
+                "coordinates": {"latitude_deg": float(biome["lat_deg"]), "longitude_deg": float(biome["lon_deg"])},
+                "scenic_score": scenic_score,
+                "feature_tags": scenic_tags,
+                "evidence": {
+                    "relief_span_m": relief_span,
+                    "relief_score": relief_score,
+                    "solvent_id": str(biome.get("solvent_id", "")),
+                    "solvent_depth_ratio": solvent_score,
+                    "cloud_condensation_index": moisture_score,
+                    "relief_archetype": archetype,
+                },
+            })
+
+        hazard_score = float(np.clip(biome.get("hazard_index", 0.0), 0.0, 1.0))
+        hazard_tags = []
+        if float(biome.get("radiation_flux", 0.0)) >= 2.0:
+            hazard_tags.append("high_radiation_exposure")
+        if float(biome.get("temp_day_peak_K", 0.0)) >= 330.0 or float(biome.get("temp_night_min_K", 1e9)) <= 180.0:
+            hazard_tags.append("extreme_thermal_conditions")
+        if float(biome.get("wind_shear", 0.0)) >= 0.70:
+            hazard_tags.append("severe_wind_corridor")
+        if float(biome.get("geothermal_flux", 0.0)) >= 0.75:
+            hazard_tags.append("intense_geothermal_activity")
+        if archetype == "DEEP_TRENCH_BASIN":
+            hazard_tags.append("deep_trench_exposure")
+        if float(biome.get("local_pressure_atm", 1.0)) < 0.02:
+            hazard_tags.append("near_vacuum_surface_pressure")
+        if hazard_score >= 0.15 and hazard_tags:
+            dangerous_regions.append({
+                "biome_id": biome["biome_id"],
+                "coordinates": {"latitude_deg": float(biome["lat_deg"]), "longitude_deg": float(biome["lon_deg"])},
+                "hazard_score": hazard_score,
+                "feature_tags": hazard_tags,
+                "evidence": {
+                    "hazard_index": hazard_score,
+                    "temperature_day_peak_K": float(biome.get("temp_day_peak_K", 0.0)),
+                    "temperature_night_min_K": float(biome.get("temp_night_min_K", 0.0)),
+                    "pressure_atm": float(biome.get("local_pressure_atm", 0.0)),
+                    "radiation_flux_proxy": float(biome.get("radiation_flux", 0.0)),
+                    "wind_shear_proxy": float(biome.get("wind_shear", 0.0)),
+                    "geothermal_flux_proxy": float(biome.get("geothermal_flux", 0.0)),
+                },
+            })
+    scenic_regions.sort(key=lambda row: row["scenic_score"], reverse=True)
+    dangerous_regions.sort(key=lambda row: row["hazard_score"], reverse=True)
+    life_eligible = bool(timescale.get("abiotic_to_biotic_gate", False))
+    require_both = enabled and life_eligible
+    met = bool(scenic_regions and dangerous_regions)
+    status = "not_required" if not require_both else ("met" if met else "unmet")
+    return {
+        "schema_version": "1.0",
+        "scope": "present_day_current_state_only",
+        "current_period_id": next((node["node_id"] for node in timescale.get("nodes", []) if node.get("level") == "PERIOD" and node.get("is_current")), None),
+        "environmentally_eligible": life_eligible,
+        "bias_enabled": enabled,
+        "requires_scenic_and_dangerous_regions": require_both,
+        "design_bias_status": status,
+        "beautiful_regions": scenic_regions,
+        "terrifying_regions": dangerous_regions,
+        "prior_epochs_backfilled": False,
+        "interpretation": "Relative spatial classifications derived from current-state modeled environmental fields; not calibrated aesthetic judgments or hazard probabilities.",
+        "limitations": [
+            "A scenic or dangerous classification is only emitted when supported by present-day biome evidence.",
+            "The scores are engineering indices and are not observationally calibrated.",
+            "Earlier eons and epochs are not assigned these present-day classifications.",
+        ],
+    }
+
 def _serialize_bundle(out: Path, cfg, physics, grid, climate, hydro, biomes, surface_map, adjacency, plates, timescale, pockets, pocket_history, budget, provenance, seeds, assumptions, viability, nudges_applied=None):
     out.mkdir(parents=True,exist_ok=True)
     # Convert ndarray-backed masks to pure values only for final JSON; masks remain internal.
@@ -35,16 +137,19 @@ def _serialize_bundle(out: Path, cfg, physics, grid, climate, hydro, biomes, sur
     # Fix current period expression separately, maintaining no temporal data leakage.
     timeline_summary['current_period_id']=next((n['node_id'] for n in timescale['nodes'] if n['level']=="PERIOD" and n['is_current']),
   next((n['node_id'] for n in timescale['nodes'] if n['level']=="EON" and n['is_current']),""))
-    world_state={"schema_version":"3.1","world_id":cfg.world_id,"seed":cfg.seed,
+    world_character = _world_character_inventory(cfg, biomes, timescale)
+    world_state={"schema_version":"3.2","world_id":cfg.world_id,"seed":cfg.seed,
       "world_viability":("NUDGED_VIABLE" if timescale['abiotic_to_biotic_gate'] and nudges_applied else ("VIABLE_LIFE" if timescale['abiotic_to_biotic_gate'] else "STERILE_WORLD")),
       "environmental_eligibility":("ELIGIBLE" if timescale['abiotic_to_biotic_gate'] else "NOT_ESTABLISHED"),
       "world_viability_semantics":"environmental_eligibility_only",
       "life_presence":"NOT_ASSERTED",
       "module0_fallback_active":False,"planetary_globals":globals_out,"biomes":state_biomes,"emergent_params":{"biome_count":len(biomes),"surface_biome_count":sum(b['vertical_layer']=="SURFACE" for b in biomes),
         "nudge_iterations":len([n for n in (nudges_applied or []) if n.get('status')=='APPLIED']),"history_gate_passed":timescale['abiotic_to_biotic_gate']},"module0_provenance":provenance,"seed_provenance":seeds,
-      "world_shape_spec":shape,"timescale_summary":timeline_summary,"world_cycle_drivers":global_cycles,"contract_warnings":[]}
+      "world_shape_spec":shape,"timescale_summary":timeline_summary,"world_cycle_drivers":global_cycles,
+      "world_character":world_character,"contract_warnings":[]}
     _atomic_json(out/"world_state.json",world_state)
     _atomic_json(out/"world_shape_spec.json",shape)
+    _atomic_json(out/"world_character.json",world_character)
     # Stable row maps and legacy compatible CSVs.
     biome_rows=[]
     for b in biomes:
