@@ -152,7 +152,7 @@ def test_downstream_environment_handoff_is_compact_and_keeps_history_by_referenc
         output_path=output,
     )
     assert output.is_file()
-    assert result["handoff_type"] == "module1_to_life_evolution_environment"
+    assert result["handoff_type"] == "module1_to_module3a_environment"
     assert result["planet_id"] == "planet_A"
     assert result["full_planetary_history"]["artifact"] == "planetary_evolution.json"
     assert len(result["geological_epochs"]) == 2
