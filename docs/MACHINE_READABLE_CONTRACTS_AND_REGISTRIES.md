@@ -11,6 +11,11 @@ Module 0 owns 0A-0F domain semantics and its snapshot contract. Module 1 owns pl
 - `core/genosx_core/registry.py`: typed contracts, deterministic registry loader, capability resolver and JSON Schema port validation.
 - `core/genosx_core/executor.py`: common adapter execution protocol and fail-closed external-review gate.
 - `core/genosx_core/pee.py`: resolve, validate, plan, enrich and artifact-receipt orchestration.
+- `core/genosx_core/sar.py`: persistent immutable artifact revisions and content-integrity lookup.
+- `core/genosx_core/sddg.py`: typed runtime dependency graph, lineage registration and impact queries.
+- `core/genosx_core/sfmr.py`: exact-version scientific formula/model metadata registry.
+- `core/genosx_core/scpe.py`: review-only change-impact and recomputation planning.
+- `modules/1_worlds/contracts/scientific_models.json`: Module 1-owned initial scientific model declarations.
 - `modules/0_registry/contracts/module_contract.json`: Module 0 capability declaration.
 - `modules/1_worlds/contracts/module_contract.json`: Module 1 and EV capability declarations.
 - `contracts/schemas/`: shared request/result schemas.
