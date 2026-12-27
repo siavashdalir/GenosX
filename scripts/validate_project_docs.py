@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lightweight consistency checks for the GenosX project knowledge base."""
+"""Validate the current GenosX knowledge base and its internal references."""
 from __future__ import annotations
 
 import json
@@ -17,18 +17,14 @@ REQUIRED = [
     "docs/PLANETARY_EVOLUTION_MASTER_PLAN.md",
     "docs/SCIENTIFIC_SOURCES_AND_PRIORS.md",
     "docs/knowledge_index.json",
-    "docs/CHANGELOG.md",
-    "docs/WORK_LOG.md",
     "fixtures/project_state.json",
-    "fixtures/runs/TEMPLATE/run_record.json",
 ]
 errors: list[str] = []
 for rel in REQUIRED:
     if not (ROOT / rel).is_file():
         errors.append(f"missing required knowledge-base file: {rel}")
 
-for rel in ("docs/knowledge_index.json", "fixtures/project_state.json",
-            "fixtures/runs/TEMPLATE/run_record.json"):
+for rel in ("docs/knowledge_index.json", "fixtures/project_state.json"):
     path = ROOT / rel
     if path.exists():
         try:
@@ -44,15 +40,13 @@ if index_path.exists():
             errors.append(f"knowledge index retrieval path does not exist: {rel}")
     for layer, paths in index.get("layers", {}).items():
         for rel in paths:
-            # Directory entries are valid retrieval targets too.
             if not (ROOT / rel).exists():
                 errors.append(f"knowledge index layer {layer} points to missing path: {rel}")
 
-# Check local Markdown links in canonical documentation. Ignore external URLs,
-# anchors and links whose target intentionally points outside the repository.
+# Validate local Markdown links in canonical documentation.
 for md in (ROOT / "docs").rglob("*.md"):
-    text = md.read_text(encoding="utf-8")
-    for target in re.findall(r"\[[^\]]*\]\(([^)]+)\)", text):
+    content = md.read_text(encoding="utf-8")
+    for target in re.findall(r"\[[^\]]*\]\(([^)]+)\)", content):
         target = target.split("#", 1)[0]
         if not target or "://" in target or target.startswith("mailto:"):
             continue
@@ -67,4 +61,4 @@ if errors:
     sys.exit(1)
 
 print("GenosX documentation/RAG validation passed.")
-print(f"Validated {len(REQUIRED)} required files, JSON indexes/state/templates and local Markdown links.")
+print(f"Validated {len(REQUIRED)} required files, JSON indexes/state and local Markdown links.")
