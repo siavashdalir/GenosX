@@ -1,0 +1,183 @@
+{
+  "schema_version": "1.0",
+  "models": [
+    {
+      "model_id": "module1.formation.reduced_order_disk_growth",
+      "version": "2.0.0",
+      "name": "Reduced-order stellar disk growth and planet population synthesis",
+      "domain": "planetary_system_formation",
+      "kind": "population_model",
+      "description": "Deterministic seeded reduced-order model for stellar and disk properties, annular solid growth, migration and mutual-Hill merger screening, producing an emergent surviving planet population.",
+      "inputs": [
+        {
+          "name": "root_seed",
+          "type": "integer",
+          "unit": "1"
+        },
+        {
+          "name": "system_index",
+          "type": "integer",
+          "unit": "1"
+        },
+        {
+          "name": "settings",
+          "type": "object",
+          "unit": "not_applicable"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "planetary_system",
+          "type": "PlanetarySystem",
+          "unit": "not_applicable"
+        }
+      ],
+      "units": {
+        "stellar_mass": "solar_mass",
+        "disk_mass": "earth_mass",
+        "orbital_distance": "AU",
+        "planet_mass": "earth_mass"
+      },
+      "governing_description": "Seeded reduced-order disk population synthesis. Planet count emerges from disk mass, growth, migration and merger screening; annuli are numerical resolution elements rather than predetermined planets.",
+      "assumptions": [
+        "Main-sequence stellar mass-luminosity scaling is used; evolved-star luminosity evolution is not modeled.",
+        "Disk growth and migration are reduced-order statistical approximations, not hydrodynamic integration.",
+        "Adjacent-body interactions use mutual-Hill merger screening rather than direct N-body integration.",
+        "Disk priors and population distributions require calibration against observed exoplanet populations."
+      ],
+      "validity_domain": {
+        "stellar_mass_solar": "positive configured interval",
+        "disk_mass_ratio": "positive configured interval",
+        "population_count": "emergent; no fixed planet-count bounds"
+      },
+      "parameters": {
+        "default_mass_luminosity_exponent": 3.5
+      },
+      "uncertainty_method": "Deterministic per root seed and system index; population uncertainty is explored by ensemble seed/configuration sampling.",
+      "references": [
+        "modules/1_worlds/code/module1_world_engine/system_generation.py",
+        "docs/SCIENTIFIC_DEPENDENCY_AND_ENRICHMENT_ARCHITECTURE.md"
+      ],
+      "implementation_ref": "module1_world_engine.system_generation:generate_planetary_system",
+      "implementation_blob_sha": "777de07e37c50947ad2f3340e0912bc306990256",
+      "validation_tests": [],
+      "validation_status": "pending",
+      "executable_authority": false,
+      "propagation_actions": [
+        "simulation_rerun",
+        "stale_mark",
+        "scientific_review"
+      ],
+      "capability_ids": [
+        "module1.systems.generate"
+      ]
+    },
+    {
+      "model_id": "module1.thermal.two_reservoir_heat_budget",
+      "version": "1.0.0",
+      "name": "Reduced-order two-reservoir planetary thermal evolution",
+      "domain": "planetary_thermal_evolution",
+      "kind": "numerical_model",
+      "description": "Explicit time integration of mantle/core sensible heat, radiogenic and tidal input, core-mantle exchange and surface convective loss.",
+      "inputs": [
+        {
+          "name": "mass_kg",
+          "type": "number",
+          "unit": "kg"
+        },
+        {
+          "name": "radius_m",
+          "type": "number",
+          "unit": "m"
+        },
+        {
+          "name": "age_myr",
+          "type": "number",
+          "unit": "Myr"
+        },
+        {
+          "name": "initial_mantle_temperature_K",
+          "type": "number",
+          "unit": "K"
+        },
+        {
+          "name": "initial_core_temperature_K",
+          "type": "number",
+          "unit": "K"
+        },
+        {
+          "name": "radiogenic_power_w",
+          "type": "number",
+          "unit": "W"
+        },
+        {
+          "name": "radiogenic_half_life_myr",
+          "type": "number",
+          "unit": "Myr"
+        },
+        {
+          "name": "tidal_power_w",
+          "type": "number",
+          "unit": "W"
+        },
+        {
+          "name": "step_myr",
+          "type": "number",
+          "unit": "Myr"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "thermal_states",
+          "type": "list[ThermalState]",
+          "unit": "mixed declared SI units"
+        }
+      ],
+      "units": {
+        "mass": "kg",
+        "radius": "m",
+        "age": "Myr",
+        "temperature": "K",
+        "power": "W",
+        "heat_flux": "W/m2"
+      },
+      "governing_description": "Two-reservoir heat-budget integration with exponential radiogenic decay, constant configured tidal heating, signed core-mantle conductive exchange and a calibrated surface heat-flux cooling law.",
+      "assumptions": [
+        "Earth-reference engineering priors are used for heat capacities and surface cooling.",
+        "The model is reduced-order and is not a mantle-convection calculation.",
+        "Tidal power is held constant over the integration.",
+        "Melt fraction and dynamo outputs are proxies, not full tectonic or magnetosphere solvers."
+      ],
+      "validity_domain": {
+        "mass_kg": "positive",
+        "radius_m": "positive",
+        "age_myr": "non-negative",
+        "step_myr": "positive",
+        "temperature_K": "integration constrained to 100..8000 K"
+      },
+      "parameters": {
+        "mantle_mass_fraction": 0.67,
+        "radiogenic_half_life_myr": 3000,
+        "reference_surface_heat_flux_w_m2": 0.08
+      },
+      "uncertainty_method": "Deterministic for fixed inputs; uncertainty requires external parameter and prior sampling.",
+      "references": [
+        "modules/1_worlds/code/module1_world_engine/thermal_evolution.py",
+        "docs/SCIENTIFIC_DEPENDENCY_AND_ENRICHMENT_ARCHITECTURE.md"
+      ],
+      "implementation_ref": "module1_world_engine.thermal_evolution:evolve_thermal_history",
+      "implementation_blob_sha": "aef4142a549f59cd158098cba2d6a7da0d543e98",
+      "validation_tests": [],
+      "validation_status": "pending",
+      "executable_authority": false,
+      "propagation_actions": [
+        "simulation_rerun",
+        "stale_mark",
+        "scientific_review"
+      ],
+      "capability_ids": [
+        "module1.systems.generate"
+      ]
+    }
+  ]
+}
