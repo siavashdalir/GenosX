@@ -396,6 +396,7 @@ def generate_planetary_system(
             "outer_edge_au": outer,
             "surface_density_exponent": exponent,
             "snow_line_au": snow_line,
+            "snow_line_solid_enhancement": snow_line_enhancement,
             "annulus_count": float(annulus_count),
             "embryo_count": float(len(embryos)),
             "surviving_planet_count": float(len(planets)),
