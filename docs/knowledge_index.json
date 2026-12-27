@@ -7,6 +7,7 @@
     "docs/GENOSX_HANDOUT.md",
     "fixtures/project_state.json",
     "docs/PLANETARY_EVOLUTION_MASTER_PLAN.md",
+    "docs/JSON_PIPELINE_AND_MODULE_CONTRACT.md",
     "docs/SCIENTIFIC_SOURCES_AND_PRIORS.md",
     "docs/PROMPT_ENGINEERING_PLAYBOOK.md"
   ],
@@ -25,7 +26,8 @@
     ],
     "architecture": [
       "docs/PLANETARY_EVOLUTION_MASTER_PLAN.md",
-      "docs/decisions/"
+      "docs/decisions/",
+      "docs/JSON_PIPELINE_AND_MODULE_CONTRACT.md"
     ],
     "science": [
       "docs/SCIENTIFIC_SOURCES_AND_PRIORS.md",
@@ -33,7 +35,11 @@
     ],
     "implementation_review": [
       "docs/MODULE1_CANDIDATE_IMPLEMENTATION_REVIEW.md",
-      "modules/1_worlds/code/module1_world_engine/"
+      "modules/1_worlds/code/module1_world_engine/",
+      "modules/1_worlds/code/module1_world_engine/system_generation.py",
+      "modules/1_worlds/code/module1_world_engine/planetary_history.py",
+      "modules/1_worlds/code/module1_world_engine/system_runner.py",
+      "modules/1_worlds/code/module1_world_engine/pipeline.py"
     ],
     "prompts": [
       "docs/PROMPT_ENGINEERING_PLAYBOOK.md",
