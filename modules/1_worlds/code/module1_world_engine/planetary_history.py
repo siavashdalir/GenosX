@@ -203,9 +203,6 @@ def build_downstream_environment_handoff(
             "impact_event_count": len(epoch_impacts),
             "impact_energy_total_j": sum(float(x["surface_energy_j"]) for x in epoch_impacts),
             "impact_event_ids": [str(x["event_id"]) for x in epoch_impacts],
-            "impact_events_reference": [
-                str(x["event_id"]) for x in epoch_impacts
-            ],
         })
 
     result = {
