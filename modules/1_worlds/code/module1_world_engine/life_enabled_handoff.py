@@ -77,9 +77,9 @@ def build_environment_eligible_handoff(
             if str(planet.get("world_viability", "")) not in _ELIGIBLE_STATUSES:
                 continue
             character_status = str(planet.get("world_character_design_bias_status", "not_required"))
-            if character_status == "unmet":
+            if character_status != "met":
                 raise ValueError(
-                    f"environmentally eligible planet {planet_id!r} failed the required present-day scenic/dangerous region gate"
+                    f"environmentally eligible planet {planet_id!r} does not satisfy the required present-day scenic/dangerous region gate (status={character_status!r})"
                 )
             selected.append({
                 "planet_id": planet_id,
