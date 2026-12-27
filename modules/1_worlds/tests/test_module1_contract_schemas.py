@@ -37,7 +37,7 @@ def test_module1_to_module3a_environment_handoff_matches_versioned_schema(tmp_pa
     }
     history = {
         "schema_version": "1.0", "model": "test_reduced_order",
-        "root_subseed": 123, "module0_schema_versions": {},
+        "planet_age_myr": 20.0, "root_subseed": 123, "module0_schema_versions": {},
         "environment_field_quality": {"surface_temperature_K": "constant_proxy"},
         "thermal_states": [
             dict(state_template, age_myr=20.0),
@@ -69,7 +69,7 @@ def test_module1_to_module3a_schema_rejects_life_assertion(tmp_path):
         "solvent_coverage": 0.4, "redox_score": 0.3,
     }
     history = {
-        "schema_version": "1.0", "model": "test", "root_subseed": 1,
+        "schema_version": "1.0", "model": "test", "planet_age_myr": 20.0, "root_subseed": 1,
         "module0_schema_versions": {}, "environment_field_quality": {},
         "thermal_states": [state], "impact_events": [], "geological_boundaries": [],
     }
