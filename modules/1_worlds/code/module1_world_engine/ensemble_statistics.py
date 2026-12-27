@@ -539,7 +539,7 @@ def run_ensemble_experiment(
             "statistics_emitted": False,
         }
         (failure_root / "ev03_generation_failure.json").write_text(
-            json.dumps(failure_record, indent=2, sort_keys=True, allow_nan=False) + "\\n",
+            json.dumps(failure_record, indent=2, sort_keys=True, allow_nan=False) + "\n",
             encoding="utf-8",
         )
         raise RuntimeError(
