@@ -54,13 +54,13 @@ def _generate_world_with_design_bias(
     """Conditionally sample world state until required present-day design gates pass."""
     policy = dict(world_biases.get("present_day_scenic_and_dangerous_regions", {}))
     max_attempts = int(policy.get("max_attempts", 4)) if policy.get("enabled", False) else 1
+    if is_earth_target:
+        max_attempts = max(max_attempts, int(earth_target.get("world_state_max_attempts", 4)))
     if max_attempts < 1 or max_attempts > 32:
         raise ValueError("present_day_scenic_and_dangerous_regions.max_attempts must be between 1 and 32")
     base_seed = int(config["seed"])
     attempts: list[dict[str, Any]] = []
     best: tuple[tuple[float, ...], Path, dict[str, Any], dict[str, Any], bool] | None = None
-    selected_attempt = None
-
     for attempt_index in range(max_attempts):
         attempt_cfg = dict(config)
         attempt_seed = base_seed if attempt_index == 0 else derive_seed(
@@ -129,7 +129,6 @@ def _generate_world_with_design_bias(
             best = (quality, attempt_dir, attempt_cfg, result, fully_met)
         if fully_met:
             best = (quality, attempt_dir, attempt_cfg, result, True)
-            selected_attempt = attempt_index
             break
 
     if best is None:
