@@ -10,23 +10,24 @@
     "Prompt engineering guidance retrieves current source, contracts, tests and scientific references",
     "Documentation consistency checks run in CI",
     "Initial planetary science priors are versioned in Module 0",
-    "Initial impact, thermal-evolution and state-derived geological-event algorithms are implemented in Module 1"
+    "Module 1 deterministic reduced-order stellar/disk/planet population synthesis with migration and mutual-Hill merger screening",
+    "Module 1 per-planet reduced-order thermal history, atmosphere-coupled impact records and state/event geological-boundary candidates",
+    "JSON-driven GenosX entry point bootstraps Module 0 and dispatches Module 1 plus registered later-module adapters"
   ],
   "known_limitations": [
-    "Current Module 1 uses game-scale approximations rather than full coupled planetary physics",
-    "Current geological hierarchy is substantially slot/archetype driven and boundary events are selected to satisfy hierarchy thresholds, not wholly detected from simulated planetary state transitions",
-    "Current Module 1 does not yet simulate star/disk/planet formation as a complete solar-system process",
-    "Impact flux, atmospheric entry, interior cooling and event-driven geological transitions are not yet implemented as fully coupled models",
+    "Module 1 system formation is statistical and does not yet use direct N-body or hydrodynamic disk integration",
+    "Planetary thermal history is a lumped heat-budget model; climate, hydrology, atmosphere loss, tectonics and geochemistry are not yet coupled through the full timeline",
+    "Impact frequencies use Earth-normalized NEO priors with target scaling and an explicit population multiplier",
+    "Candidate geological boundaries are heuristic and do not yet replace the legacy Module 0 slot/archetype timescale in all output consumers",
+    "Modules 2 and later require explicit executor adapters before they can be run by the whole-project orchestrator",
     "Earlier six-world outputs are reference data and not a fresh full regeneration from the final modularized Module 1 source"
   ],
   "next_priorities": [
-    "Complete candidate implementation source inspection (Claude, Gemini, CGPT)",
-    "Promote sourced planetary evolution priors into versioned Module 0 data with uncertainty and applicability metadata",
-    "Implement deterministic solar-system and planetary formation/evolution subsystems",
-    "Replace fixed geological hierarchy sampling with event/state-derived geological boundaries",
-    "Complete moving six-world scenario configs from module fixtures to root fixtures and make the generator generic",
-    "Implement one-command multi-system generation, output manifests and validation",
-    "Generate ensemble outputs and calibrate statistical distributions",
+    "Couple thermal, atmospheric/volatile, magnetic, tectonic, climate, hydrology and geochemical state in an event-aware adaptive planetary solver",
+    "Replace mutual-Hill merger screening with calibrated dynamical integration at higher fidelity",
+    "Derive canonical geological hierarchy and time-dependent spatial outputs from the coupled state/event history",
+    "Connect Module 2+ adapters to the JSON pipeline and validate every cross-module contract",
+    "Generate ensemble outputs and calibrate system-population, impact and thermal distributions",
     "Run Module 0, Module 1 and downstream compatibility suites"
   ],
   "rag_system": {
