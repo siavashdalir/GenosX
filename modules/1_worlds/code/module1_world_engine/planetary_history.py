@@ -264,6 +264,13 @@ def build_downstream_environment_handoff(
             "stellar_mass_solar": float(config.get("star", {}).get("mass_solar", 0.0)),
             "stellar_luminosity_solar": float(config.get("star", {}).get("luminosity_solar", 0.0)),
         },
+        "world_generation_provenance": {
+            "world_seed": int(config.get("seed", 0)),
+            "world_design_seed": int(config.get("world_design_seed", config.get("seed", 0))),
+            "profile": str(config.get("world_generation_profile", "unbiased")),
+            "biases": config.get("world_generation_biases", {}),
+            "sampling": config.get("provenance", {}).get("world_character_sampling", {}),
+        },
         "present_day_world_character": world_character,
         "biosphere_design_bias": config.get("biosphere_design_bias"),
         "geological_epochs": epochs,
