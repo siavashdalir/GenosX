@@ -113,7 +113,7 @@ def test_world_generation_resamples_until_present_day_region_gate_is_met(tmp_pat
 
     def fake_generate_world(config, output_dir, **kwargs):
         attempt = len(calls)
-        calls.append(config["seed"])
+        calls.append((config["seed"], config["world_design_seed"]))
         output_dir.mkdir(parents=True, exist_ok=True)
         (output_dir / "attempt.txt").write_text(str(attempt), encoding="utf-8")
         status = "unmet" if attempt == 0 else "met"
