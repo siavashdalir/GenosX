@@ -8,6 +8,7 @@ from typing import Any
 
 @dataclass(frozen=True, slots=True)
 class ThermalState:
+    """Internal solver state; ``age_myr`` is elapsed time since formation."""
     age_myr: float
     mantle_temperature_K: float
     core_temperature_K: float
