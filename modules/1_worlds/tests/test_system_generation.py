@@ -60,3 +60,29 @@ def test_legacy_planet_count_bounds_are_rejected():
         assert "Fixed population" in str(exc)
     else:
         raise AssertionError("fixed planet-count bounds must be rejected")
+
+
+
+def test_formation_mass_ledger_accounts_for_embryos_unaccreted_solids_and_mergers():
+    from module1_world_engine.ensemble_audit import audit_system
+
+    system = generate_planetary_system(
+        root_seed=912, system_index=0, settings=settings(disk_ratio=0.03)
+    )
+    audit = audit_system(system)
+    assert abs(audit["solid_mass_budget_residual_earth"]) < 1e-7
+    assert abs(audit["merger_mass_residual_earth"]) < 1e-7
+    assert audit["embryo_mass_ledger_complete"] is True
+    assert audit["unaccreted_local_solids_earth"] >= 0
+    assert audit["unprocessed_or_unresolved_solids_earth"] >= 0
+
+
+def test_zero_planet_system_is_a_valid_population_outcome():
+    system = generate_planetary_system(
+        root_seed=77, system_index=0, settings=settings(disk_ratio=1e-8)
+    )
+    assert len(system.planets) == 0
+    from module1_world_engine.ensemble_audit import audit_system
+    result = audit_system(system)
+    assert result["positive_mass_radius_orbits"] is True
+    assert result["surviving_planet_mass_earth"] == 0
