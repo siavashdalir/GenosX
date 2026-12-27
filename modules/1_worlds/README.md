@@ -52,7 +52,9 @@ The preview uses the same configured formation bias and reports whether an Earth
 
 ## EVs
 
-- **EV-02:** controlled production generation and complete world-output validation. It no longer reconstructs six historical worlds or requires canonical mappings. The full production batch is not run by unit tests or the population preview and requires explicit authorization.
+- **EV-02A:** independent system/world generation, Earth-familiar target assessment, current-state scenic/dangerous region evidence and handoff correctness.
+- **EV-02B:** spatial/geological/temporal completeness for eventual 3D reconstruction, including stratigraphic geometry, resources, subsurface structures and time-indexed world state. Existing 2D grids and reduced-order summaries do not pass this gate automatically.
+- **Full EV-02 production:** requires the applicable EV-02A and EV-02B gates to pass, does not reconstruct six historical worlds, and requires explicit authorization.
 - **EV-03:** reproducible descriptive statistics for synthetic stellar/planetary populations. Its audit states, sample accounting, Pearson/Spearman correlations, bootstrap metadata and artifact verification remain in force. Earth-familiar conditioned records must be stratified separately from unconditioned population records.
 - **EV-04/EV-05:** observational catalog provenance and detection-bias-aware comparison; EV-03 does not claim observational calibration.
 
