@@ -125,3 +125,64 @@ def test_scpe_gravity_chain_distinguishes_direct_hydrostatic_and_unsupported_cou
     assert any(a.action == "unsupported" for a in plan.actions)
     assert "module1.atmosphere.coupled_climate_response" in plan.missing_model_references
     assert any("not authorization" in warning for warning in plan.warnings)
+
+
+def test_scpe_excludes_proven_disjoint_conditional_spatial_and_temporal_edges(tmp_path):
+    database = tmp_path / "genosx.sqlite3"
+    graph = SQLiteScientificDependencyGraph(database)
+    graph.add_node(node_id="input:scenario", node_type="generated_primary_input", entity_id="planet-A")
+    cases = [
+        ("artifact:wrong-condition", {"phase": "ocean"}, {}, {}, "condition"),
+        ("artifact:wrong-region", {}, {"region_ids": ["north"]}, {}, "region"),
+        ("artifact:wrong-time", {}, {}, {"start_myr": 100.0, "end_myr": 200.0}, "time"),
+        ("artifact:in-scope", {"phase": "dry"}, {"region_ids": ["south"]},
+         {"start_myr": 10.0, "end_myr": 40.0}, "included"),
+    ]
+    for node_id, conditions, spatial, temporal, _ in cases:
+        graph.add_node(node_id=node_id, node_type="artifact_revision",
+                       artifact_id=node_id, entity_id="planet-A")
+        graph.add_edge(
+            source_node_id="input:scenario", target_node_id=node_id,
+            relationship_type="conditional_influence", relationship_id="test.unmapped",
+            conditions=conditions, spatial_scope=spatial, temporal_scope=temporal,
+        )
+    engine = ScientificChangePropagationEngine(
+        graph, SQLiteScientificModelRegistry(database)
+    )
+    plan = engine.dry_run({
+        "change_id": "scoped-change", "target_node_id": "input:scenario",
+        "change_type": "physical_scenario_change", "reason": "scope filtering proof",
+        "scope": {
+            "entity_id": "planet-A", "conditions": {"phase": "dry"},
+            "region_ids": ["south"], "temporal_interval_myr": [0.0, 50.0],
+        },
+    })
+    assert plan.affected_node_ids == ("artifact:in-scope",)
+    assert plan.affected_artifact_ids == ("artifact:in-scope",)
+    assert any("excluded by explicit mismatch" in decision for decision in plan.scope_decisions)
+    assert any("disjoint regions" in decision for decision in plan.scope_decisions)
+    assert any("disjoint intervals" in decision for decision in plan.scope_decisions)
+
+
+def test_scpe_unknown_scope_is_conservatively_included_and_reported(tmp_path):
+    database = tmp_path / "genosx.sqlite3"
+    graph = SQLiteScientificDependencyGraph(database)
+    graph.add_node(node_id="input:x", node_type="generated_primary_input")
+    graph.add_node(node_id="artifact:y", node_type="artifact_revision", artifact_id="artifact-y")
+    graph.add_edge(
+        source_node_id="input:x", target_node_id="artifact:y",
+        relationship_type="conditional_influence", relationship_id="unknown.capability",
+        conditions={"requires_ocean": True},
+        spatial_scope={"region_ids": ["basin-1"]},
+        temporal_scope={"start_myr": 10.0, "end_myr": 20.0},
+    )
+    engine = ScientificChangePropagationEngine(
+        graph, SQLiteScientificModelRegistry(database)
+    )
+    plan = engine.dry_run({
+        "change_id": "unknown-scope", "target_node_id": "input:x",
+        "change_type": "physical_scenario_change", "reason": "missing scope context",
+    })
+    assert plan.affected_artifact_ids == ("artifact-y",)
+    assert any("unknown or unsupported" in warning for warning in plan.warnings)
+    assert any("conservatively included" in decision for decision in plan.scope_decisions)
