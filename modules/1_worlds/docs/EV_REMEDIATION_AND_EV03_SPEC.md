@@ -240,3 +240,24 @@ referential integrity only; it does not prove that a generated planet is
 scientifically equivalent to a historical named scenario. That semantic
 relationship must remain explicit in the canonical mapping's provenance and
 must not be inferred from matching labels.
+
+
+### Population-only canonical mapping preview
+
+Use the root CLI command below to inspect deterministic system and emergent
+planet IDs before preparing the canonical map:
+
+```bash
+python genosx.py preview-systems \
+  --config fixtures/generation/default.json \
+  --output outputs/canonical_population_preview.json
+```
+
+This command invokes only the reduced-order system-population generator. It
+does not bootstrap Module 0, create planetary worlds, write planetary histories,
+or create environmental/downstream handoffs. The output explicitly marks
+`production_generation: false` and `canonical_mapping_status: not_assigned`.
+Review the star/disk/planet records and prepare the six-world map separately;
+matching a scenario label to a generated planet is a scientific/modeling
+decision, not an automatic ID assignment. The preview is not the EV-02
+production batch and is not observational calibration.
