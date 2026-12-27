@@ -92,6 +92,8 @@ def generate_systems(
         raise ValueError("world_generation_biases.final_iteration_landscapes must be an object")
     if landscape_policy.get("enabled", True) is not True:
         raise ValueError("final-iteration landscape assessment is mandatory and cannot be disabled")
+    if landscape_policy.get("require_beautiful_and_terrifying_for_environmentally_eligible_worlds", True) is not True:
+        raise ValueError("environmentally eligible worlds must require both landscape categories")
     if landscape_policy.get("scope", "latest_generated_world_state_only") != "latest_generated_world_state_only":
         raise ValueError("final-iteration landscape scope must be latest_generated_world_state_only")
     earth_selection = select_earth_analogue(systems, earth_policy)
