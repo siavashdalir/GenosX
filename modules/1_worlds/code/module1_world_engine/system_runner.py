@@ -127,6 +127,7 @@ def generate_systems(
                         snapshot=snapshot,
                         world_profile="earth_familiar" if is_earth_target else None,
                     )
+                    cfg["world_generation_biases"] = world_biases
                     result = generate_world(
                         cfg, planet_dir, snapshot=snapshot,
                         module0_data_dir=module0_data_dir,
@@ -140,6 +141,7 @@ def generate_systems(
                     )
                     module_manifest_path = planet_dir / "module1_manifest.json"
                     module_manifest = json.loads(module_manifest_path.read_text(encoding="utf-8"))
+                    cfg["world_character"] = result["world_state"].get("world_character", {})
                     handoff = build_downstream_environment_handoff(
                         config=cfg, physics=physics, history=history,
                         output_path=planet_dir / "module1_environment_handoff.json",
@@ -179,6 +181,7 @@ def generate_systems(
                         "world_generation_profile": "earth_familiar" if is_earth_target else "unbiased",
                         "earth_familiarity_score": earth_selection.get("score") if is_earth_target and earth_selection else None,
                         "biosphere_design_bias": cfg.get("biosphere_design_bias"),
+                        "world_character_design_bias_status": result["world_state"].get("world_character", {}).get("design_bias_status", "not_required"),
                         "thermal_state_count": len(history["thermal_states"]),
                         "impact_record_count": len(history["impact_events"]),
                         "environment_epoch_count": len(handoff["geological_epochs"]),
@@ -227,7 +230,11 @@ def generate_systems(
     )
     failed_systems = sum(item["status"] in {"failed", "failed_formation_audit"} for item in results)
     earth_target_unmet = bool(earth_target.get("enabled", False) and (not earth_selection or earth_selection.get("status") != "selected"))
-    manifest_status = "completed" if all(item["status"] == "completed" for item in results) and not earth_target_unmet else "completed_with_errors"
+    character_bias_unmet_count = sum(
+        planet.get("world_character_design_bias_status") == "unmet"
+        for system in results for planet in system["planets"]
+    )
+    manifest_status = "completed" if all(item["status"] == "completed" for item in results) and not earth_target_unmet and character_bias_unmet_count == 0 else "completed_with_errors"
     manifest = {
         "schema_version": "1.2",
         "root_seed": root_seed,
@@ -249,6 +256,7 @@ def generate_systems(
         "world_generation_biases": world_biases,
         "earth_familiar_target": earth_selection or {"status": "disabled"},
         "earth_familiar_target_unmet": earth_target_unmet,
+        "world_character_design_bias_unmet_count": character_bias_unmet_count,
         "canonical_system_map": canonical_map or {},
         "systems": results,
         "status": manifest_status,
