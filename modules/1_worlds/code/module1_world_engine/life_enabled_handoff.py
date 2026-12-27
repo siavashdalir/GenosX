@@ -76,11 +76,17 @@ def build_environment_eligible_handoff(
                 continue
             if str(planet.get("world_viability", "")) not in _ELIGIBLE_STATUSES:
                 continue
+            character_status = str(planet.get("world_character_design_bias_status", "not_required"))
+            if character_status == "unmet":
+                raise ValueError(
+                    f"environmentally eligible planet {planet_id!r} failed the required present-day scenic/dangerous region gate"
+                )
             selected.append({
                 "planet_id": planet_id,
                 "system_id": system_id,
                 "output": _safe_relative_path(planet["output"], "planet output"),
                 "world_viability": str(planet["world_viability"]),
+                "world_character_design_bias_status": character_status,
                 "life_presence": "NOT_ASSERTED",
                 "planetary_history_archive": _safe_relative_path(
                     planet["planetary_history_archive"], "planetary history archive"
