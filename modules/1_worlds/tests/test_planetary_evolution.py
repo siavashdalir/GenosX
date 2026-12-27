@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from module1_world_engine.impact_model import atmospheric_entry, earth_interval_prior
+from module1_world_engine.impact_model import atmospheric_entry, earth_interval_prior, sample_impact_events
 from module1_world_engine.thermal_evolution import evolve_thermal_history
 from module1_world_engine.geological_history import GeologicalEvent, detect_geological_boundaries
 
@@ -45,3 +45,15 @@ def test_geological_boundaries_require_state_or_event_evidence():
     assert boundaries
     assert boundaries[0].rank in {"PERIOD", "ERA", "EON"}
     assert boundaries[0].contributing_event_ids == ("e1",)
+
+
+def test_impact_history_is_bounded_deterministic_and_preserves_multiplicity():
+    priors = json.loads(DATA.read_text())
+    args = dict(priors=priors, seed=17, planet_age_myr=4500,
+                radius_m=6.371e6, mass_kg=5.97e24, gravity_m_s2=9.81,
+                surface_pressure_atm=1.0, max_events_per_bin=12)
+    first = sample_impact_events(**args)
+    second = sample_impact_events(**args)
+    assert first == second
+    assert len(first) <= 6 * 12
+    assert all(event.multiplicity >= 1 for event in first)
