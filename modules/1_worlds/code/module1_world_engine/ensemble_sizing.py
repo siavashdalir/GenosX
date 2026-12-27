@@ -112,7 +112,7 @@ def main() -> None:
         minimum_total_systems=args.minimum_total,
         maximum_total_systems=args.maximum_total,
     ).to_dict()
-    payload = json.dumps(result, indent=2, allow_nan=False) + "\\n"
+    payload = json.dumps(result, indent=2, allow_nan=False) + "\n"
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(payload, encoding="utf-8")
