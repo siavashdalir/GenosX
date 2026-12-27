@@ -87,6 +87,13 @@ def generate_systems(
     earth_policy = world_bias_settings.get("earth_analogue", {})
     if not isinstance(earth_policy, dict):
         raise ValueError("world_generation_biases.earth_analogue must be an object")
+    landscape_policy = world_bias_settings.get("final_iteration_landscapes", {})
+    if not isinstance(landscape_policy, dict):
+        raise ValueError("world_generation_biases.final_iteration_landscapes must be an object")
+    if landscape_policy.get("enabled", True) is not True:
+        raise ValueError("final-iteration landscape assessment is mandatory and cannot be disabled")
+    if landscape_policy.get("scope", "latest_generated_world_state_only") != "latest_generated_world_state_only":
+        raise ValueError("final-iteration landscape scope must be latest_generated_world_state_only")
     earth_selection = select_earth_analogue(systems, earth_policy)
     if earth_selection["status"] == "unmet":
         raise ValueError(
@@ -122,6 +129,7 @@ def generate_systems(
         else:
             for planet in system.planets:
                 planet_dir = system_dir / planet.planet_id
+                landscape_status = "not_assessed"
                 try:
                     world_profile = (
                         "earth_analogue"
@@ -210,6 +218,7 @@ def generate_systems(
                         "output": planet_dir.relative_to(out).as_posix(),
                         "error_type": type(exc).__name__,
                         "error": str(exc),
+                        "final_iteration_landscape_status": landscape_status,
                     })
             system_status = (
                 "completed" if all(item["status"] == "completed" for item in planet_results)
@@ -266,6 +275,12 @@ def generate_systems(
         "canonical_system_map": canonical_map or {},
         "world_generation_biases": {
             "earth_analogue": earth_selection,
+            "final_iteration_landscapes": {
+                "enabled": True,
+                "scope": "latest_generated_world_state_only",
+                "required_for_environmentally_eligible_worlds": True,
+                "policy": landscape_policy,
+            },
             "selection_is_population_conditional": True,
         },
         "systems": results,
