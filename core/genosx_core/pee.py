@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+from dataclasses import asdict, is_dataclass
 from typing import Any, Protocol
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from .executor import CapabilityExecutionError, CapabilityExecutor, ProductionReadinessApproval
@@ -11,6 +12,8 @@ from .sar import SQLiteArtifactRegistrar
 
 def _json_default(value: Any):
     """Serialize supported domain objects deterministically for provenance fingerprints."""
+    if is_dataclass(value):
+        return asdict(value)
     if hasattr(value, "model_dump"):
         return value.model_dump(mode="json")
     if hasattr(value, "to_dict"):
