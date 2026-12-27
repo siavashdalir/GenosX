@@ -2,10 +2,12 @@
 from __future__ import annotations
 import hashlib
 import json
+import os
 from typing import Any, Protocol
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from .executor import CapabilityExecutionError, CapabilityExecutor, ProductionReadinessApproval
 from .registry import CapabilityRegistry, PayloadValidationError
+from .sar import SQLiteArtifactRegistrar
 
 class EnrichmentPlanningError(ValueError): pass
 class EnrichmentBlockedError(RuntimeError): pass
@@ -78,7 +80,9 @@ class ProgressiveEnrichmentEngine:
                  artifact_registrar: ArtifactRegistrar | None = None):
         self.registry = registry
         self.executor = executor or CapabilityExecutor(registry)
-        self.artifact_registrar = artifact_registrar or InMemoryArtifactRegistrar()
+        self.artifact_registrar = artifact_registrar or SQLiteArtifactRegistrar(
+            os.environ.get("GENOSX_SAR_PATH", ".genosx/sar.sqlite3")
+        )
 
     @staticmethod
     def _request(value: EnrichmentRequest | dict[str, Any]) -> EnrichmentRequest:
@@ -141,8 +145,20 @@ class ProgressiveEnrichmentEngine:
             approval=req.approval,
             expected_commit_sha=req.expected_commit_sha,
         )
+        _, _, capability, _ = self.registry.resolve(req.capability_id, plan.capability_version)
+        input_json = json.dumps(req.inputs, sort_keys=True, separators=(",", ":"), allow_nan=False)
         provenance = {
             "request_id": req.request_id,
+            "entity_id": req.context.get("entity_id") or req.context.get("world_id"),
+            "world_id": req.context.get("world_id"),
+            "code_revision": req.context.get("code_revision"),
+            "source_artifact_ids": sorted(req.context.get("source_artifact_ids", [])),
+            "formula_model_versions": req.context.get("formula_model_versions", {}),
+            "input_sha256": hashlib.sha256(input_json.encode("utf-8")).hexdigest(),
+            "output_contracts": {
+                port.name: {"kind": port.contract.kind, "ref": port.contract.ref}
+                for port in capability.outputs
+            },
             "capability_id": plan.capability_id,
             "capability_version": plan.capability_version,
             "owner": plan.owner,
