@@ -29,7 +29,8 @@ def _manifest(viability="VIABLE_LIFE"):
             "status": "completed",
             "planets": [{
                 "planet_id": "planet_alpha", "status": "completed",
-                "world_viability": viability, "output": "system_0001/planet_alpha",
+                "world_viability": viability, "final_iteration_landscape_status": "passed",
+                "output": "system_0001/planet_alpha",
                 "planetary_history_archive": "system_0001/planet_alpha/planetary_evolution.json",
                 "environment_handoff": "system_0001/planet_alpha/module1_environment_handoff.json",
             }],
@@ -275,3 +276,13 @@ def test_system_runner_rejects_canonical_mapping_to_absent_generated_planet_befo
         )
     assert called == []
     assert not (tmp_path / "generation_manifest.json").exists()
+
+
+
+def test_canonical_handoff_rejects_eligible_world_without_final_landscape_balance():
+    broken = _manifest()
+    broken["systems"][0]["planets"][0]["final_iteration_landscape_status"] = "needs_generation_review"
+    with pytest.raises(ValueError, match="latest-iteration"):
+        life_enabled_handoff.build_life_enabled_handoff(
+            broken, required_world_ids=["boron_nitrogen"]
+        )
