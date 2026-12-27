@@ -22,7 +22,7 @@ python -m pytest -q modules/1_worlds/tests
 The default configuration is `fixtures/generation/default.json`. It runs without `canonical_mode` or `canonical_system_map`.
 
 ```bash
-python genosx.py --config fixtures/generation/default.json
+python genosx.py generate --config fixtures/generation/default.json
 ```
 
 The generated planet count emerges from stellar mass, disk mass, metallicity, disk lifetime, radial solid distribution, embryo growth, migration and merger screening. It is not a fixed planets-per-system quota.
