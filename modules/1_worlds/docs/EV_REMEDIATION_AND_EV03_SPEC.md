@@ -122,6 +122,24 @@ EV-03 is a code-and-test milestone, not a production data run and not an observa
 
 This implementation phase may run tiny deterministic unit fixtures and tests only. It must not produce the full production ensemble.
 
+### Implemented EV-03 entry point and bounded smoke run
+
+From the repository root, run the three-system smoke fixture (the fixture explicitly caps the generator at five systems):
+
+```bash
+PYTHONPATH=modules/1_worlds/code python -m module1_world_engine.ensemble_statistics \
+  --count 3 \
+  --seed 222 \
+  --bootstrap-seed 9 \
+  --bootstrap-replicates 20 \
+  --formation-json fixtures/ensemble/ev03_smoke_formation.json \
+  --output /tmp/genosx-ev03-smoke
+```
+
+The command writes `ensemble_manifest.json`, `systems.jsonl`, `ensemble_summary.json` and `ensemble_diagnostics.json`. The summary and manifest are validated by the versioned schemas in `modules/1_worlds/schemas/`. Each distribution and correlation reports its sample accounting; the summary preserves all generated systems, marks audit failures/incomplete systems, and explicitly states that statistics are not conditioned on audit success. Rank-based stratified summaries cover stellar mass, metallicity, disk mass, disk solid inventory and disk lifetime. The recorded quantile, histogram, confidence-interval, bootstrap and correlation methods make the calculations reproducible.
+
+This smoke command is a bounded software-validation example only. It is not the EV-02 production run, not a full ensemble experiment, and not an observational calibration.
+
 ## 5. Test and validation strategy
 
 1. Add regression tests that reproduce each confirmed defect before fixing it.

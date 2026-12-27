@@ -39,3 +39,18 @@ module1-world-engine validate --world-dir outputs/module1/earth_prime
 - `docs/`: schema/API, assumptions, implementation rationale, validation and cross-module evidence.
 
 See `docs/COMPARATIVE_REVIEW.md` for candidate-by-candidate analysis and merge rationale.
+
+## Experimental system-population and EV-03 tools
+
+The EV extension is developed on `feat/module1-ev03-remediation`; it does not replace or silently revise the selected v3.1.0 reference outputs. The procedural system generator, audited formation ledger, reduced-order history, canonical handoff contracts and EV-03 statistics remain explicitly limited by the assumptions documented in [EV remediation and EV-03 specification](docs/EV_REMEDIATION_AND_EV03_SPEC.md).
+
+A bounded three-system EV-03 smoke run is available from the repository root:
+
+```bash
+PYTHONPATH=modules/1_worlds/code python -m module1_world_engine.ensemble_statistics \
+  --count 3 --seed 222 --bootstrap-seed 9 --bootstrap-replicates 20 \
+  --formation-json fixtures/ensemble/ev03_smoke_formation.json \
+  --output /tmp/genosx-ev03-smoke
+```
+
+This command is for software validation only. It does not run the EV-02 production batch, regenerate the six historical Module 0/v0 worlds, or perform EV-04/EV-05 observational comparison.
