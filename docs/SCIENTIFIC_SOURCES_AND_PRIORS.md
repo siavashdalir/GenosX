@@ -63,3 +63,20 @@ These are starting references, not a complete literature review. Do not use a nu
 - Breuer et al. (2021), *Interiors of Earth-Like Planets and Satellites of the Solar System*, Surveys in Geophysics. DOI: 10.1007/s10712-021-09677-x. Review of interior structure, heat transport, melting/volcanism, magnetic-field generation and the diversity of planetary interiors.
 - Patočka, Šrámek & Tosi (2020), *Minimum heat flow from the core and thermal evolution of the Earth*, Physics of the Earth and Planetary Interiors. DOI: 10.1016/j.pepi.2020.106457. Shows the importance of core heat flow and non-monotonic thermal histories in Earth evolution models.
 - The existing National Academies (2023), *Origins, Worlds, and Life*, Chapter 10 and the existing Earth thermal-evolution review remain useful entry points; consult the original work and its cited datasets before adopting numerical priors.
+
+
+## Formation-model calibration and dynamical validation
+- Andrews (2020), *Observations of Protoplanetary Disk Structures*, Annual Review of Astronomy and Astrophysics 58, 483–528. DOI: 10.1146/annurev-astro-031220-010302. Review of ALMA disk structures, host-star/environment dependence, dust growth and migration, and observed substructures.
+- Pfalzner et al. (2026), *Disk Lifetime Distribution as a Function of the Mass of Host Star*, ApJ 1003, 119. DOI: 10.3847/1538-4357/ae63c8. A mass-dependent phenomenological disk-lifetime distribution; the authors emphasize remaining sample limitations and should be treated as a benchmark, not a universal prior.
+- NASA Exoplanet Archive, Kepler Completeness and Reliability Products: https://exoplanetarchive.ipac.caltech.edu/docs/Kepler_completeness_reliability.html. DR25 target-specific detection completeness and reliability products for forward-observation modeling.
+- Pu & Wu (2015), *Spacing of Kepler Planets: Sculpting by Dynamical Instability*, ApJ 807, 44. DOI: 10.1088/0004-637X/807/1/44. N-body stability analysis and observed mutual-Hill spacing; instability spacing is not a direct collision/merger criterion.
+- Gladman (1993), *Dynamics of Systems of Two Close Planets*, Icarus 106, 247–263. DOI: 10.1006/icar.1993.1169. Analytic Hill-stability criterion for initially circular two-planet systems; do not reinterpret a stability boundary as a physical collision radius.
+- Emsenhuber et al. (2021), *The New Generation Planetary Population Synthesis (NGPPS)*, A&A 656, A69. DOI: 10.1051/0004-6361/202038863. Population synthesis benchmark incorporating solid growth, migration and gas accretion processes.
+- Zeng et al. (2016), *Mass-Radius Relation for Rocky Planets Based on PREM*, ApJ 819, 127. DOI: 10.3847/0004-637X/819/2/127. Composition-dependent interior models for rocky-planet mass-radius comparisons.
+
+## Thermal-model calibration and energy-budget validation
+- Dye (2012), *Geoneutrinos and the radioactive power of the Earth*, Reviews of Geophysics 50. DOI: 10.1029/2012RG000400. Reviews uncertainty in Earth's radiogenic power, total surface heat loss and core-to-mantle heat flow.
+- Patočka, Šrámek & Tosi (2020), *Minimum heat flow from the core and thermal evolution of the Earth*, Physics of the Earth and Planetary Interiors 305, 106457. DOI: 10.1016/j.pepi.2020.106457. Demonstrates the importance of core heat flow and non-monotonic preferred mantle-temperature/core-heat-flow histories.
+- Driscoll & Bercovici (2014), *A Model for the Thermal and Magnetic Evolution of Terrestrial Planets*, Physics of the Earth and Planetary Interiors 236, 36–51. DOI: 10.1016/j.pepi.2014.08.004. Coupled parameterized thermal/magnetic evolution framework; use as a model-structure benchmark, not an unexamined parameter source.
+- McDonough & Watanabe (2023), *Neutrino Geoscience: Review, Survey, Future Prospects*, AGU Geophysical Monograph. DOI: 10.1002/9781119526919.ch1. Reviews uncertainty in terrestrial radiogenic heating estimates and geoneutrino constraints.
+
