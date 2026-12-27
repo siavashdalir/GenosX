@@ -198,6 +198,8 @@ def test_environment_eligible_handoff_does_not_require_historical_world_ids():
         }]
     }
     result = build_environment_eligible_handoff(manifest)
+    schema_path = Path(__file__).resolve().parents[1] / "schemas" / "environment_eligible_worlds_handoff.schema.json"
+    jsonschema.validate(result, json.loads(schema_path.read_text(encoding="utf-8")))
     assert result["historical_reference_dependency"] is False
     assert result["selected_world_count"] == 1
     assert result["systems"][0]["planets"][0]["life_presence"] == "NOT_ASSERTED"
