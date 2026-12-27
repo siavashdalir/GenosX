@@ -26,7 +26,7 @@ The target is selected from the actual generated population. Candidate eligibili
 
 The default candidate limits are in `fixtures/generation/default.json`. They are configurable and must be versioned with the generation settings.
 
-The selection is conditional on the generated population. It must never edit the candidate's host-star mass, luminosity, orbital distance, planet mass, radius or pressure to manufacture a match. If a required candidate is absent, generation fails before world generation with an actionable message. Increase the sampled population or change the seed; do not silently relax the limits or relabel a different planet.
+The selection is conditional on the generated population. It must never edit the candidate's host-star mass, luminosity, orbital distance, planet mass, radius or pressure to manufacture a match. If a required candidate is absent from the initial population, the runner performs bounded deterministic conditional resampling of one configured target system (128 attempts in the default profile). The derived formation seed and attempt count are recorded. If the target remains absent, generation fails before world generation with an actionable message; do not silently relax limits or relabel an unsuitable planet.
 
 ### 2.2 Targeted climate and spin profile
 
