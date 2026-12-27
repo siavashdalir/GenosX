@@ -20,4 +20,7 @@ compatibility_facade: code/module1_world_engine/v3_engine.py
 subsystems: planetary, surface_grid, climate, hydrology, geochemistry, biomes, geology, pockets, serialization, worldgen, system_generation, planetary_history, system_runner.
 tests: tests; run with PYTHONPATH=modules/0_registry/code:modules/1_worlds/code MODULE0_DATA_DIR=modules/0_registry/data python -m pytest -q modules/1_worlds/tests
 validation: Strict live Module 0 snapshot required for full-world generation; deterministic population tests, per-annulus conservation audits, world bundle/hash validation, current-state feature contracts and EV-03 schema/statistics tests. Formation, climate, geological and history models remain reduced-order and are not observationally calibrated.
+ev02a_scope: Independent formation and world-generation behavior; code and CI validation in progress.
+ev02b_scope: Spatial/geological/temporal completeness for 3D reconstruction; not yet established by current 2D grids and reduced-order summaries.
+3d_readiness: NOT_CLAIMED
 historical_references: Six prior worlds are optional test/reference data only; no reproduction, canonical mapping or production dependency is required.
