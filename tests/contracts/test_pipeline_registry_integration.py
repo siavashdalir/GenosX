@@ -28,7 +28,7 @@ def test_pipeline_bootstraps_and_dispatches_module1_through_registry(tmp_path, m
             return {"snapshot": snapshot}
 
     class FakePEE:
-        def __init__(self, registry, executor=None):
+        def __init__(self, registry, executor=None, artifact_registrar=None):
             pass
 
         def enrich(self, request):
