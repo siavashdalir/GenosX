@@ -155,6 +155,11 @@ def generate_systems(
                     world_state = json.loads(world_state_path.read_text(encoding="utf-8"))
                     landscape_assessment = world_state.get("final_iteration_landscape_assessment", {})
                     landscape_status = str(landscape_assessment.get("status", "missing"))
+                    if world_profile == "earth_analogue" and result.get("world_viability") not in {"VIABLE_LIFE", "NUDGED_VIABLE"}:
+                        raise RuntimeError(
+                            "selected Earth-analogue candidate did not meet Module 1's "
+                            "environmental-eligibility gate"
+                        )
                     if result.get("world_viability") in {"VIABLE_LIFE", "NUDGED_VIABLE"} and landscape_status != "passed":
                         raise RuntimeError(
                             "environmentally eligible world failed the latest-iteration "
