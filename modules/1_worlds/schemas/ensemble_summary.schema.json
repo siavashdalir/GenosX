@@ -35,7 +35,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "1.0"
+      "const": "1.1"
     },
     "milestone": {
       "const": "EV-03"
