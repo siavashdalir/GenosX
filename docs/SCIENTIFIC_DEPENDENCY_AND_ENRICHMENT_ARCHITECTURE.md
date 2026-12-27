@@ -3,7 +3,7 @@
 ## Status and authority
 
 **Status:** Accepted architecture with an initial persistent SAR runtime implementation.  
-**Implementation status:** SQLite-backed SAR persistence and PEE integration are implemented. SDDG, SFMR runtime resolution and SCPE remain architectural specifications.
+**Implementation status:** SQLite-backed SAR, typed SDDG persistence/queries and PEE lineage registration are implemented. SFMR runtime resolution and SCPE remain architectural specifications.
 
 This document defines the target cross-GenosX architecture for tracking scientific data relationships, registering equations and scientific models, analyzing changes, propagating recalculation, and progressively enriching existing generated artifacts. Only the initial persistent SAR adapter and its PEE integration are currently implemented from this target architecture; SDDG, SFMR runtime resolution and SCPE propagation remain planned.
 
@@ -140,6 +140,21 @@ The graph must identify strongly connected dependency groups. Acyclic portions c
 - uncertainty treatment.
 
 A cyclic group must never be resolved by arbitrary node ordering or by silently accepting the last iteration.
+
+### 3.7 Initial runtime implementation
+
+The shared runtime provides `core/genosx_core/sddg.py` with `SQLiteScientificDependencyGraph`. It stores typed nodes and directional edges in the same SQLite database used by SAR.
+
+- Nodes identify source inputs, assumptions, formula/model records, derived data, spatial/time-series products, validation records and artifact revisions.
+- Edges distinguish computational inputs, mathematical dependencies, physical/chemical influence, constraints, conditional influence, temporal transitions, validation dependencies and provenance references.
+- Node and edge identities are deterministic and immutable; repeated identical registrations are idempotent, while conflicting reuse fails.
+- Edge registration rejects missing endpoint nodes.
+- The API supports direct edge lookup, upstream/downstream traversal, transitive impact queries and strongly connected component detection. Cycles are retained as explicit feedback groups rather than silently linearized.
+- PEE registers an input-fingerprint node, output artifact nodes and computational lineage edges after SAR registration. The pipeline manifest carries the resulting lineage receipts.
+- Source artifact IDs supplied in the PEE context are resolved through SAR before their graph nodes are registered.
+
+SAR and SDDG writes currently use separate SQLite transactions. Both operations are idempotent, so a retry can complete missing lineage after a partial failure, but atomic cross-service publication is not yet guaranteed. Spatial/temporal scopes and conditional metadata are stored on edges; automated scientific interpretation of those scopes remains future work.
+
 
 ## 4. Scientific Formula and Model Registry (SFMR)
 
