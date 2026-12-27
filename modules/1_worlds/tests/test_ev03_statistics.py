@@ -1,0 +1,97 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from module1_world_engine.ensemble_statistics import (
+    summarize_ensemble,
+    write_ensemble_artifacts,
+)
+
+
+def sample_systems():
+    return [
+        {
+            "system_id": "s1", "seed": 11,
+            "star": {"mass_solar": 1.0, "age_myr": 4500.0},
+            "disk": {"initial_mass_solar": 0.03, "solid_mass_earth": 99.0,
+                     "metallicity_dex": 0.0, "lifetime_myr": 3.0},
+            "planets": [
+                {"planet_id": "s1p1", "mass_earth": 1.0, "radius_earth": 1.0, "orbital_au": 1.0},
+                {"planet_id": "s1p2", "mass_earth": 2.0, "radius_earth": 1.2, "orbital_au": 2.0},
+            ],
+        },
+        {
+            "system_id": "s2", "seed": 12,
+            "star": {"mass_solar": 0.8, "age_myr": 2000.0},
+            "disk": {"initial_mass_solar": 0.01, "solid_mass_earth": 20.0,
+                     "metallicity_dex": -0.2, "lifetime_myr": 1.5},
+            "planets": [],
+        },
+        {
+            "system_id": "s3", "seed": 13,
+            "star": {"mass_solar": 1.2, "age_myr": 7000.0},
+            "disk": {"initial_mass_solar": 0.06, "solid_mass_earth": 150.0,
+                     "metallicity_dex": 0.3, "lifetime_myr": 5.0},
+            "planets": [
+                {"planet_id": "s3p1", "mass_earth": 0.5, "radius_earth": 0.8, "orbital_au": 0.5},
+            ],
+        },
+    ]
+
+
+def test_ev03_counts_zero_planet_systems_and_separates_weighting():
+    result = summarize_ensemble(
+        sample_systems(), root_seed=44, configuration_sha256="abc",
+        bootstrap_seed=7, bootstrap_replicates=100,
+    )
+    assert result["system_count"] == 3
+    assert result["planet_count"] == 3
+    assert result["zero_planet_systems"] == 1
+    assert result["zero_planet_fraction"] == pytest.approx(1 / 3)
+    assert result["multiplicity_distribution_system_weighted"] == {"0": 1, "1": 1, "2": 1}
+    assert result["system_weighted"]["planets_per_system"]["sample_count"] == 3
+    assert result["planet_weighted"]["planet_mass_earth"]["sample_count"] == 3
+    assert result["quality"]["calibrated_occurrence_claim_permitted"] is False
+
+
+def test_ev03_is_deterministic_for_fixed_seed_and_configuration():
+    args = dict(root_seed=44, configuration_sha256="abc", bootstrap_seed=9, bootstrap_replicates=100)
+    a = summarize_ensemble(sample_systems(), **args)
+    b = summarize_ensemble(sample_systems(), **args)
+    assert a == b
+
+
+def test_ev03_correlations_are_reported_without_causal_claims():
+    result = summarize_ensemble(
+        sample_systems(), root_seed=44, configuration_sha256="abc",
+        bootstrap_replicates=20,
+    )
+    assert "disk_mass_solar" in result["system_level_correlations_pearson"]
+    assert result["system_level_correlations_pearson"]["disk_mass_solar"]["planet_count"] is not None
+    assert result["limitations"]
+
+
+def test_ev03_rejects_duplicate_ids_and_invalid_planet_values():
+    rows = sample_systems()
+    with pytest.raises(ValueError, match="duplicated"):
+        summarize_ensemble([rows[0], rows[0]], root_seed=1, configuration_sha256="x")
+    rows[0]["planets"][0]["mass_earth"] = 0
+    with pytest.raises(ValueError, match="non-positive"):
+        summarize_ensemble(rows, root_seed=1, configuration_sha256="x")
+
+
+def test_ev03_artifacts_are_written_with_hashes_and_relative_names(tmp_path):
+    summary = summarize_ensemble(
+        sample_systems(), root_seed=5, configuration_sha256="cfg",
+        bootstrap_replicates=10,
+    )
+    manifest = write_ensemble_artifacts(summary, tmp_path)
+    assert set(manifest["artifacts"]) == {
+        "systems.jsonl", "ensemble_summary.json", "ensemble_diagnostics.json"
+    }
+    assert all(Path(item["path"]).name == item["path"] for item in manifest["artifacts"].values())
+    assert json.loads((tmp_path / "ensemble_summary.json").read_text())["system_count"] == 3
+    assert len((tmp_path / "systems.jsonl").read_text().splitlines()) == 3

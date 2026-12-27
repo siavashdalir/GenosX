@@ -1,0 +1,359 @@
+"""Reproducible descriptive statistics for synthetic planetary-system ensembles.
+
+EV-03 diagnoses the current formation model. It does not compare to observed
+exoplanet catalogues or claim occurrence-rate calibration; those are EV-04/EV-05.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import random
+import statistics
+from pathlib import Path
+from typing import Any, Iterable, Mapping
+
+
+GENERATOR_VERSION = "ev03-ensemble-statistics-1.0"
+
+
+def _as_dict(system: Any) -> dict[str, Any]:
+    return system.to_dict() if hasattr(system, "to_dict") else dict(system)
+
+
+def _number(value: Any, field: str) -> float:
+    try:
+        result = float(value)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"{field} must be numeric") from exc
+    if not math.isfinite(result):
+        raise ValueError(f"{field} must be finite")
+    return result
+
+
+def _quantile(values: list[float], q: float) -> float | None:
+    if not values:
+        return None
+    if not 0.0 <= q <= 1.0:
+        raise ValueError("quantile probability must be in [0, 1]")
+    ordered = sorted(values)
+    position = (len(ordered) - 1) * q
+    low = int(math.floor(position))
+    high = int(math.ceil(position))
+    if low == high:
+        return ordered[low]
+    fraction = position - low
+    return ordered[low] * (1.0 - fraction) + ordered[high] * fraction
+
+
+def _histogram(values: list[float], bins: int = 16) -> dict[str, Any]:
+    if bins < 1:
+        raise ValueError("histogram bins must be positive")
+    if not values:
+        return {"edges": [], "counts": []}
+    low, high = min(values), max(values)
+    if math.isclose(low, high):
+        width = max(abs(low) * 0.05, 0.5)
+        low, high = low - width, high + width
+    width = (high - low) / bins
+    edges = [low + i * width for i in range(bins + 1)]
+    counts = [0] * bins
+    for value in values:
+        index = min(bins - 1, max(0, int((value - low) / width)))
+        counts[index] += 1
+    return {"edges": edges, "counts": counts}
+
+
+def _distribution(values: list[float], *, bins: int = 16) -> dict[str, Any]:
+    if not values:
+        return {
+            "sample_count": 0, "mean": None, "std_population": None,
+            "min": None, "max": None, "quantiles": {},
+            "histogram": {"edges": [], "counts": []},
+        }
+    return {
+        "sample_count": len(values),
+        "mean": statistics.fmean(values),
+        "std_population": statistics.pstdev(values),
+        "min": min(values),
+        "max": max(values),
+        "quantiles": {
+            "p05": _quantile(values, 0.05),
+            "p25": _quantile(values, 0.25),
+            "p50": _quantile(values, 0.50),
+            "p75": _quantile(values, 0.75),
+            "p95": _quantile(values, 0.95),
+        },
+        "histogram": _histogram(values, bins),
+    }
+
+
+def _pearson(xs: list[float], ys: list[float]) -> float | None:
+    if len(xs) != len(ys) or len(xs) < 3:
+        return None
+    mx, my = statistics.fmean(xs), statistics.fmean(ys)
+    dx, dy = [x - mx for x in xs], [y - my for y in ys]
+    denom = math.sqrt(sum(x*x for x in dx) * sum(y*y for y in dy))
+    if denom <= 0:
+        return None
+    return sum(x*y for x, y in zip(dx, dy)) / denom
+
+
+def _wilson_interval(successes: int, total: int, z: float = 1.959963984540054) -> list[float] | None:
+    if total <= 0:
+        return None
+    p = successes / total
+    z2 = z * z
+    denom = 1.0 + z2 / total
+    center = (p + z2 / (2.0 * total)) / denom
+    half = z * math.sqrt((p * (1.0 - p) / total) + z2 / (4.0 * total * total)) / denom
+    return [max(0.0, center - half), min(1.0, center + half)]
+
+
+def _bootstrap_mean_interval(
+    values: list[float], *, seed: int, replicates: int = 500, confidence: float = 0.95
+) -> list[float] | None:
+    if not values:
+        return None
+    if replicates < 1 or not 0.0 < confidence < 1.0:
+        raise ValueError("bootstrap replicates/confidence are invalid")
+    rng = random.Random(seed)
+    n = len(values)
+    means = [
+        statistics.fmean(values[rng.randrange(n)] for _ in range(n))
+        for _ in range(replicates)
+    ]
+    alpha = (1.0 - confidence) / 2.0
+    return [_quantile(means, alpha), _quantile(means, 1.0 - alpha)]
+
+
+def _normalise_systems(systems: Iterable[Any]) -> list[dict[str, Any]]:
+    rows = []
+    seen_ids: set[str] = set()
+    for source in systems:
+        system = _as_dict(source)
+        system_id = str(system.get("system_id", ""))
+        if not system_id or system_id in seen_ids:
+            raise ValueError(f"system_id is missing or duplicated: {system_id!r}")
+        seen_ids.add(system_id)
+        star = dict(system.get("star", {}))
+        disk = dict(system.get("disk", {}))
+        planets = list(system.get("planets", []))
+        star_mass = _number(star.get("mass_solar"), f"{system_id}.star.mass_solar")
+        metallicity = _number(disk.get("metallicity_dex", star.get("metallicity_dex", 0.0)),
+                              f"{system_id}.metallicity_dex")
+        disk_mass = _number(disk.get("initial_mass_solar"), f"{system_id}.disk.initial_mass_solar")
+        disk_solids = _number(disk.get("solid_mass_earth"), f"{system_id}.disk.solid_mass_earth")
+        lifetime = _number(disk.get("lifetime_myr"), f"{system_id}.disk.lifetime_myr")
+        if star_mass <= 0 or disk_mass < 0 or disk_solids < 0 or lifetime < 0:
+            raise ValueError(f"{system_id} has negative or non-positive stellar/disk properties")
+        normalised_planets = []
+        for index, planet in enumerate(planets):
+            mass = _number(planet.get("mass_earth"), f"{system_id}.planet[{index}].mass_earth")
+            radius = _number(planet.get("radius_earth"), f"{system_id}.planet[{index}].radius_earth")
+            orbit = _number(planet.get("orbital_au"), f"{system_id}.planet[{index}].orbital_au")
+            if min(mass, radius, orbit) <= 0:
+                raise ValueError(f"{system_id}.planet[{index}] has non-positive mass/radius/orbit")
+            period = math.sqrt(orbit**3 / star_mass) * 365.256
+            normalised_planets.append({
+                "planet_id": str(planet.get("planet_id", f"{system_id}_planet_{index+1:02d}")),
+                "mass_earth": mass, "radius_earth": radius,
+                "orbital_au": orbit, "orbital_period_days": period,
+            })
+        normalised_planets.sort(key=lambda row: row["orbital_au"])
+        period_ratios = [
+            normalised_planets[i+1]["orbital_period_days"] / normalised_planets[i]["orbital_period_days"]
+            for i in range(len(normalised_planets) - 1)
+        ]
+        star_mass_earth = star_mass * 332946.0
+        hill_spacings = []
+        for inner, outer in zip(normalised_planets, normalised_planets[1:]):
+            mean_a = (inner["orbital_au"] + outer["orbital_au"]) / 2.0
+            mutual_hill = mean_a * (
+                (inner["mass_earth"] + outer["mass_earth"]) / (3.0 * star_mass_earth)
+            ) ** (1.0 / 3.0)
+            hill_spacings.append((outer["orbital_au"] - inner["orbital_au"]) / mutual_hill)
+        events = list(system.get("formation_events", []))
+        capped = any(e.get("event_type") == "EMBRYO_RESOLUTION_CAP_REACHED" for e in events)
+        budget = next((e for e in events if e.get("event_type") == "SOLID_MASS_BUDGET"), {})
+        rows.append({
+            "system_id": system_id,
+            "seed": int(system.get("seed", 0)),
+            "star_mass_solar": star_mass,
+            "star_age_myr": _number(star.get("age_myr", 0.0), f"{system_id}.star.age_myr"),
+            "metallicity_dex": metallicity,
+            "disk_mass_solar": disk_mass,
+            "disk_solid_mass_earth": disk_solids,
+            "disk_lifetime_myr": lifetime,
+            "planet_count": len(normalised_planets),
+            "zero_planet_system": len(normalised_planets) == 0,
+            "total_planet_mass_earth": sum(p["mass_earth"] for p in normalised_planets),
+            "planets": normalised_planets,
+            "adjacent_period_ratios": period_ratios,
+            "mutual_hill_spacing": hill_spacings,
+            "resolution_capped": capped,
+            "mass_accounting_complete": bool(budget.get("mass_accounting_complete", not capped)),
+        })
+    if not rows:
+        raise ValueError("EV-03 requires at least one system")
+    return rows
+
+
+def summarize_ensemble(
+    systems: Iterable[Any], *, root_seed: int, configuration_sha256: str,
+    bootstrap_seed: int | None = None, bootstrap_replicates: int = 500,
+    histogram_bins: int = 16,
+) -> dict[str, Any]:
+    """Build deterministic EV-03 descriptive statistics from generated systems."""
+    rows = _normalise_systems(systems)
+    n = len(rows)
+    planet_rows = [planet for system in rows for planet in system["planets"]]
+    zero_count = sum(system["zero_planet_system"] for system in rows)
+    count_values = [float(system["planet_count"]) for system in rows]
+    multiplicity: dict[str, int] = {}
+    for system in rows:
+        key = str(system["planet_count"])
+        multiplicity[key] = multiplicity.get(key, 0) + 1
+    mass_values = [p["mass_earth"] for p in planet_rows]
+    radius_values = [p["radius_earth"] for p in planet_rows]
+    orbit_values = [p["orbital_au"] for p in planet_rows]
+    period_values = [p["orbital_period_days"] for p in planet_rows]
+    period_ratios = [x for system in rows for x in system["adjacent_period_ratios"]]
+    hill_spacings = [x for system in rows for x in system["mutual_hill_spacing"]]
+    seed = int(root_seed if bootstrap_seed is None else bootstrap_seed)
+    correlations = {}
+    predictors = ("star_mass_solar", "metallicity_dex", "disk_mass_solar", "disk_solid_mass_earth", "disk_lifetime_myr")
+    outcomes = ("planet_count", "total_planet_mass_earth")
+    for predictor in predictors:
+        correlations[predictor] = {
+            outcome: _pearson([float(r[predictor]) for r in rows], [float(r[outcome]) for r in rows])
+            for outcome in outcomes
+        }
+    return {
+        "schema_version": "1.0",
+        "milestone": "EV-03",
+        "status": "synthetic_model_diagnostics_not_observational_calibration",
+        "generator_version": GENERATOR_VERSION,
+        "root_seed": int(root_seed),
+        "bootstrap_seed": seed,
+        "bootstrap_replicates": int(bootstrap_replicates),
+        "configuration_sha256": str(configuration_sha256),
+        "system_count": n,
+        "planet_count": len(planet_rows),
+        "zero_planet_systems": zero_count,
+        "zero_planet_fraction": zero_count / n,
+        "zero_planet_fraction_wilson_95": _wilson_interval(zero_count, n),
+        "zero_planet_fraction_bootstrap_mean_95": _bootstrap_mean_interval(
+            [1.0 if r["zero_planet_system"] else 0.0 for r in rows],
+            seed=seed, replicates=bootstrap_replicates,
+        ),
+        "multiplicity_distribution_system_weighted": dict(sorted(multiplicity.items(), key=lambda x: int(x[0]))),
+        "system_weighted": {
+            "planets_per_system": _distribution(count_values, bins=histogram_bins),
+            "total_planet_mass_earth": _distribution([r["total_planet_mass_earth"] for r in rows], bins=histogram_bins),
+            "stellar_mass_solar": _distribution([r["star_mass_solar"] for r in rows], bins=histogram_bins),
+            "metallicity_dex": _distribution([r["metallicity_dex"] for r in rows], bins=histogram_bins),
+            "disk_mass_solar": _distribution([r["disk_mass_solar"] for r in rows], bins=histogram_bins),
+            "disk_solid_mass_earth": _distribution([r["disk_solid_mass_earth"] for r in rows], bins=histogram_bins),
+            "disk_lifetime_myr": _distribution([r["disk_lifetime_myr"] for r in rows], bins=histogram_bins),
+        },
+        "planet_weighted": {
+            "planet_mass_earth": _distribution(mass_values, bins=histogram_bins),
+            "planet_radius_earth": _distribution(radius_values, bins=histogram_bins),
+            "orbital_distance_au": _distribution(orbit_values, bins=histogram_bins),
+            "orbital_period_days": _distribution(period_values, bins=histogram_bins),
+            "adjacent_period_ratio": _distribution(period_ratios, bins=histogram_bins),
+            "mutual_hill_spacing": _distribution(hill_spacings, bins=histogram_bins),
+        },
+        "system_level_correlations_pearson": correlations,
+        "quality": {
+            "systems_with_zero_planets_in_denominator": True,
+            "planet_weighted_and_system_weighted_statistics_separated": True,
+            "resolution_capped_system_count": sum(r["resolution_capped"] for r in rows),
+            "mass_accounting_incomplete_system_count": sum(not r["mass_accounting_complete"] for r in rows),
+            "systems_with_no_adjacent_pairs": sum(not r["adjacent_period_ratios"] for r in rows),
+            "observational_comparison_performed": False,
+            "detection_bias_correction_performed": False,
+            "calibrated_occurrence_claim_permitted": False,
+        },
+        "system_records": rows,
+        "limitations": [
+            "EV-03 summarizes synthetic output from the current reduced-order generator only.",
+            "No observed exoplanet catalogue is ingested or compared in EV-03.",
+            "No transit, radial-velocity, microlensing or imaging selection function is applied.",
+            "Pearson correlations are descriptive and do not establish causal relationships.",
+            "Population distributions are not calibrated occurrence-rate predictions.",
+        ],
+    }
+
+
+def write_ensemble_artifacts(summary: Mapping[str, Any], output_dir: str | Path) -> dict[str, Any]:
+    """Write the compact EV-03 summary, JSONL system table and provenance manifest."""
+    root = Path(output_dir)
+    root.mkdir(parents=True, exist_ok=True)
+    records = list(summary.get("system_records", []))
+    summary_payload = {k: v for k, v in summary.items() if k != "system_records"}
+    systems_path = root / "systems.jsonl"
+    with systems_path.open("w", encoding="utf-8") as stream:
+        for record in records:
+            stream.write(json.dumps(record, sort_keys=True, allow_nan=False) + "\n")
+    summary_path = root / "ensemble_summary.json"
+    summary_path.write_text(json.dumps(summary_payload, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
+    diagnostics = {
+        "system_count": len(records),
+        "zero_planet_system_ids": [r["system_id"] for r in records if r["zero_planet_system"]],
+        "resolution_capped_system_ids": [r["system_id"] for r in records if r["resolution_capped"]],
+        "mass_accounting_incomplete_system_ids": [r["system_id"] for r in records if not r["mass_accounting_complete"]],
+    }
+    diagnostics_path = root / "ensemble_diagnostics.json"
+    diagnostics_path.write_text(json.dumps(diagnostics, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
+    manifest = {
+        "schema_version": "1.0",
+        "milestone": "EV-03",
+        "status": summary["status"],
+        "generator_version": summary["generator_version"],
+        "root_seed": summary["root_seed"],
+        "configuration_sha256": summary["configuration_sha256"],
+        "system_count": len(records),
+        "planet_count": summary["planet_count"],
+        "artifacts": {},
+    }
+    for name, path in (
+        ("systems.jsonl", systems_path),
+        ("ensemble_summary.json", summary_path),
+        ("ensemble_diagnostics.json", diagnostics_path),
+    ):
+        manifest["artifacts"][name] = {
+            "path": name,
+            "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+            "size_bytes": path.stat().st_size,
+        }
+    manifest_path = root / "ensemble_manifest.json"
+    manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
+    return manifest
+
+
+def run_ensemble_experiment(
+    *, count: int, root_seed: int, formation_settings: dict[str, Any],
+    output_dir: str | Path, bootstrap_replicates: int = 500,
+) -> dict[str, Any]:
+    """Run the EV-03 generator and summarize it; callers choose the ensemble size."""
+    from .system_generation import generate_system_population
+    from .ensemble_audit import audit_system
+
+    systems = generate_system_population(count=count, root_seed=root_seed, settings=formation_settings)
+    audits = [audit_system(system) for system in systems]
+    if any(not audit["embryo_mass_ledger_complete"] for audit in audits):
+        status = "completed_with_resolution_warnings"
+    else:
+        status = "completed"
+    config_hash = hashlib.sha256(
+        json.dumps(formation_settings, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+    summary = summarize_ensemble(
+        systems, root_seed=root_seed, configuration_sha256=config_hash,
+        bootstrap_replicates=bootstrap_replicates,
+    )
+    summary["status"] = status
+    summary["audit_results"] = audits
+    return write_ensemble_artifacts(summary, output_dir)
