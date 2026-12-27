@@ -5,6 +5,7 @@ exoplanet catalogues or claim occurrence-rate calibration; those are EV-04/EV-05
 """
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import math
