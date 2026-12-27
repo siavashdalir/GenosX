@@ -26,7 +26,17 @@ def generate_world(config: dict[str,Any] | WorldGenerationConfig, output_dir: st
       snapshot=Module0Registry.require_live_snapshot(module0_data_dir)
     if snapshot.state!="ready_immutable" or snapshot.any_fallback or snapshot.cross_ref_warnings:
       raise RuntimeError("Module 0 snapshot must be ready_immutable, fallback-free, and warning-free")
-    root=cfg.seed; seeds=seed_tree(root,cfg.server_id,cfg.world_id); streams=seeds['streams']; nudge_history=list(_nudge_history or [])
+    root=cfg.seed
+    seeds=seed_tree(root,cfg.server_id,cfg.world_id)
+    streams=dict(seeds['streams'])
+    world_design_seed=int(cfg.raw.get('world_design_seed', root))
+    design_streams=seed_tree(world_design_seed,cfg.server_id,cfg.world_id)['streams']
+    streams['plates']=design_streams['plates']
+    streams['relief']=design_streams['relief']
+    seeds['streams']=streams
+    seeds['world_design_seed']=world_design_seed
+    seeds['world_design_streams']={"plates":design_streams['plates'],"relief":design_streams['relief']}
+    nudge_history=list(_nudge_history or [])
     out=Path(output_dir); stage=out.with_name(out.name+".staging")
     if stage.exists(): shutil.rmtree(stage)
     stage.mkdir(parents=True)
