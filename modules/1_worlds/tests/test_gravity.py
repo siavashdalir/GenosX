@@ -68,6 +68,7 @@ def test_fixed_column_profile_uncertainty_is_finite_and_deterministic():
     assert first == second
     assert first.gravity_sigma_m_s2 > 0
     assert first.scale_height_sigma_m > 0
+    assert first.surface_pressure_sigma_pa > 0
     assert all(math.isfinite(p) and p > 0 for _, p in first.pressure_by_altitude_pa)
 
 
