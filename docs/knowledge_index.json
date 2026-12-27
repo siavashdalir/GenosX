@@ -7,6 +7,8 @@
     "docs/GENOSX_HANDOUT.md",
     "fixtures/project_state.json",
     "docs/PLANETARY_EVOLUTION_MASTER_PLAN.md",
+    "docs/SCIENTIFIC_DEPENDENCY_AND_ENRICHMENT_ARCHITECTURE.md",
+    "docs/GENERATION_MODULE_GUIDELINES.md",
     "docs/JSON_PIPELINE_AND_MODULE_CONTRACT.md",
     "docs/SCIENTIFIC_SOURCES_AND_PRIORS.md",
     "docs/PROMPT_ENGINEERING_PLAYBOOK.md"
@@ -27,6 +29,8 @@
     "architecture": [
       "docs/PLANETARY_EVOLUTION_MASTER_PLAN.md",
       "docs/decisions/",
+      "docs/SCIENTIFIC_DEPENDENCY_AND_ENRICHMENT_ARCHITECTURE.md",
+      "docs/GENERATION_MODULE_GUIDELINES.md",
       "docs/JSON_PIPELINE_AND_MODULE_CONTRACT.md"
     ],
     "science": [
@@ -39,7 +43,8 @@
       "modules/1_worlds/code/module1_world_engine/system_generation.py",
       "modules/1_worlds/code/module1_world_engine/planetary_history.py",
       "modules/1_worlds/code/module1_world_engine/system_runner.py",
-      "modules/1_worlds/code/module1_world_engine/pipeline.py"
+      "modules/1_worlds/code/module1_world_engine/pipeline.py",
+      "modules/1_worlds/docs/GENERATION_AND_ENRICHMENT_GUIDELINES.md"
     ],
     "prompts": [
       "docs/PROMPT_ENGINEERING_PLAYBOOK.md",
@@ -118,6 +123,16 @@
         "fixtures/project_state.json",
         "current source/docs",
         "open PRs and latest CI"
+      ]
+    },
+    {
+      "intent": "change_generation_architecture_or_add_scientific_capability",
+      "read": [
+        "docs/SCIENTIFIC_DEPENDENCY_AND_ENRICHMENT_ARCHITECTURE.md",
+        "docs/GENERATION_MODULE_GUIDELINES.md",
+        "owning module generation/enrichment guide",
+        "module manifest, schemas/contracts, source and tests",
+        "docs/SCIENTIFIC_SOURCES_AND_PRIORS.md"
       ]
     }
   ],
