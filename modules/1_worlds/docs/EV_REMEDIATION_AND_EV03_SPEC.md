@@ -163,3 +163,37 @@ This smoke command is a bounded software-validation example only. It is not the 
 ## 7. Explicit remaining scientific limitations
 
 The current formation model remains reduced order. Mutual-Hill merger screening is not N-body integration. Gas giant formation, hydrodynamic disk evolution, pebble accretion, atmospheric escape, satellite formation, long-term orbital stability, calibrated condensation chemistry and stellar atmosphere spectra remain outside the current model unless separately implemented and validated. EV-03 distributions cannot establish agreement with nature without EV-04/EV-05 reference data and selection-function treatment.
+
+
+### EV-03 reliability hardening
+
+The EV-03 implementation distinguishes audit outcomes as `passed`, `failed`,
+`incomplete`, `invalid_result` and `not_run`. A caught audit exception remains
+a failed audit and cannot be collapsed into the incomplete-ledger category.
+All generated systems remain in the descriptive population unless an explicit
+future analysis defines a separate exclusion policy.
+
+System-level correlations include Pearson and Spearman coefficients. Spearman
+uses average ranks for ties; both measures are descriptive, have explicit sample
+counts and do not imply causality. The prior
+`system_level_correlations_pearson` key remains as a compatibility alias while
+consumers migrate to `system_level_correlations`.
+
+The EV-03 runner validates positive requested counts, configured system limits
+and positive bootstrap replicate counts before generation. It rejects a
+generator result whose returned system count differs from the requested count.
+A population-generator exception is raised with requested-count and seed
+context; no successful-looking manifest is written for a population that never
+produced system records. This is deliberately not represented as a fabricated
+zero-system statistical sample.
+
+The artifact verifier independently checks every manifest-declared artifact's
+relative path, containment within the output root, existence, byte size and
+SHA-256 digest. EV-03 verifies its artifacts after writing the manifest
+metadata. Tampered, missing and path-traversing artifacts are rejected.
+
+The manifest records requested, generated and failed-generation counts. These
+counts are distinct from the number of planet records and from the number of
+systems with formation-audit failures. Software validation includes injected
+generator failures, invalid count/limit inputs, tied-rank correlation behavior,
+audit-status distinctions and artifact tampering.
