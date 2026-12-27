@@ -339,6 +339,9 @@
         },
         "owner": {
           "const": "downstream_biological_evolution_module"
+        },
+        "activation_condition": {
+          "const": "only_if_module1_environmentally_eligible"
         }
       },
       "required": [
@@ -347,7 +350,8 @@
         "familiar_ecological_roles",
         "additional_novel_evolutionary_lineages",
         "copy_earth_species_verbatim",
-        "owner"
+        "owner",
+        "activation_condition"
       ],
       "additionalProperties": false
     }
