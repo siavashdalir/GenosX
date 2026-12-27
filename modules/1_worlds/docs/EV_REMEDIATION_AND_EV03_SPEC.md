@@ -43,7 +43,7 @@ Severity meanings: **Critical** blocks scientific/environmental correctness or d
 | H5 | Existing tests can exercise archived v0 rather than current contracts | Freeze versioned Module 1 → Module 2 and Module 1 → Module 3A environment schemas; validate current EV handoffs against them | Schema validation and contract tests run against current package outputs |
 | H6 | Mass residual is zero by construction | Persist every annulus including below-threshold, skipped and unresolved material; independently sum source inventory and destinations | Per-annulus ledger independently reconciles disk solids; deliberate ledger corruption fails |
 | H7 | Resolution changes population; audit is not enforced by runner | Run audit inside system generation; fail closed on unresolved resolution cap for production; add resolution sensitivity/convergence experiment | Runner cannot mark a failed audit completed; convergence report quantifies sensitivity |
-| H8 | Canonical fixtures are not assembled into six canonical systems; life index accepts arbitrary IDs | Keep six named worlds as immutable scenario fixtures; define a separate canonical-system mapping/manifest and require explicit viability eligibility before a life-enabled handoff | Exactly six canonical mappings validated; sterile/missing/unknown IDs rejected; no implicit scenario inheritance |
+| H8 | Historical reference fixtures were incorrectly elevated into production dependencies | Treat the six historical worlds only as optional reference/test data; independent population generation must require no canonical IDs or host-system map | A clean population run succeeds without historical-world files or mappings; reference tests remain isolated and optional |
 | H9 | Sky catalogue lacks renderable spatial/photometric data and can collide with full-system IDs | Add deterministic 3D positions, distance, apparent-magnitude/color proxies and a distinct catalogue ID namespace | Same seed reproduces catalogue; no ID collision with physical systems; values finite and documented |
 | M1 | Subsurface biome solvent depth is not local | Derive depth ratio from that biome's own solvent identity and depth | No solvent ID means zero solvent depth ratio |
 | M2 | Output promotion can lose the prior output on a second rename failure | Make promotion transactional with backup restoration and staging cleanup | Fault-injection tests preserve prior output and remove temporary artifacts |
@@ -68,11 +68,38 @@ Module 1 must not assert that life exists, that an ecosystem emerged, or that ev
 
 Use planet age as the time-domain bound. Star age may inform stellar activity, but it must not be used as a minimum planet age or cause a young planet to abort history generation. Use one time convention at every interface: age before present in Myr, descending from formation age to zero; elapsed time since formation is a separately named derived field.
 
-### 3.2 Canonical scenarios and procedural systems remain distinct
+### 3.2 Independent population generation is the primary Module 1 mode
 
-The six historical Module 0/v0 worlds remain named scenario inputs. Population mode must never inherit a scenario template. A separate canonical-system manifest maps each named canonical scenario to a host star/system context when such a mapping is explicitly defined. A life-enabled handoff is a selection contract, not a claim that Module 1 created life. It must require the selected canonical world to satisfy the declared environmental eligibility rule and must not accept arbitrary IDs.
+Module 1 must generate arbitrary new planetary worlds from generated stars, disks, planets, initial conditions and reproducible seeds. It must not require any of the six historical Module 0/v0 worlds, canonical identifiers, scenario files or host-system mappings. Planet count remains an emergent result of the stellar/disk/formation model, not a fixed planets-per-system range.
 
-### 3.3 EV-02 production remains gated
+The six historical worlds are optional reference and test data. Their useful environmental, chemical, geological and viability information may inform regression cases and scientific model evaluation, but they are not production templates, required inputs, canonical targets or regeneration obligations. Historical outputs must remain untouched by ordinary population-mode generation.
+
+The existing explicit canonical-map validation may remain as an opt-in compatibility utility for a separately requested historical-reference experiment. It must never gate the ordinary population generation path. The default generation profile therefore sets `canonical_mode: false`.
+
+### 3.3 World-generation design biases
+
+Two world-generation biases are product requirements and must be visible in configuration, output provenance and tests.
+
+**Earth-like familiarity target**
+
+- The configured generation batch targets at least one physically compatible Earth-analogue candidate.
+- Candidate selection uses generated host-star mass/luminosity, incident stellar flux at the actual orbit, planet mass, radius and surface pressure.
+- The selector must not rewrite formation-derived stellar mass, luminosity, orbit, planet mass, radius or pressure to make a candidate pass.
+- Only after a candidate passes the configured physical limits may the deterministic Earth-analogue profile narrow uncertain spin/climate priors (axial tilt, rotation, albedo and atmospheric bulk heat-capacity/molar-mass proxies).
+- A required target that cannot be found fails closed before planetary-world generation. It must not silently choose or relabel an unsuitable planet. The population sample or seed must be deliberately adjusted.
+- This is an Earth-like environmental/familiarity target, not an Earth clone. Module 1 must not insert oxygen as a biosignature or create animals. A downstream biological module owns organisms and may create recognizable terrestrial and marine animal analogues (including large terrestrial predators and marine apex predators analogous in ecological role to lions and orcas), together with additional novel and more evolved organisms.
+
+**Latest-iteration beauty and danger balance**
+
+- Every environmentally eligible world must be assessed for both beautiful/scenic and terrifying/hazardous surface places in its latest generated state.
+- The assessment uses traceable physical evidence: relief, solvent presence/depth, cloud/moisture proxies, temperature, geothermal flux, radiation and wind shear.
+- The result is written to the latest `world_state.json` as a final-iteration assessment. It must not rewrite or retroactively annotate earlier eons, eras or periods.
+- If either category is absent, report `needs_generation_review`; do not invent a feature or claim that the requirement passed.
+- Aesthetic labels are presentation descriptors, not scientific measurements. A hazardous landscape is not automatically uninhabitable.
+
+Module 1 remains abiotic. Environmental eligibility is not proof of abiogenesis or life. Module 3A (or its eventual successor) owns life emergence, organism identity, ecosystem structure, ecological succession and evolutionary history. The biological handoff must consume the generated world's actual spatial and temporal environmental data rather than a prewritten Earth-like organism list.
+
+### 3.4 EV-02 production remains gated
 
 EV-02 implementation and its tests may be repaired and run. The full six-system production batch, full 138-system catalogue, and production planetary-history/handoff outputs are not to be generated in this phase. EV-02 production begins only after the owner explicitly authorizes it after reviewing this work.
 
@@ -112,6 +139,7 @@ EV-03 is a code-and-test milestone, not a production data run and not an observa
 - Use bootstrap confidence intervals with a recorded bootstrap seed and replicate count where appropriate; small samples must be labelled exploratory.
 - Do not silently clip outliers or discard failed systems. Report failures and state whether a statistic is conditional on successful systems.
 - Do not compare with observed exoplanet occurrence rates in EV-03. EV-04 owns observational data ingestion/provenance; EV-05 owns detection-bias-aware comparisons. EV-03 outputs are synthetic model diagnostics, not calibrated predictions.
+- EV-03 population statistics must describe the unselected formation population. Earth-analogue target selection is a conditional design bias and must be reported separately; do not mix the selected candidate into unbiased occurrence or multiplicity statistics as though it were randomly selected.
 
 ### Required artifacts from a future explicitly authorized EV-03 run
 - `ensemble_manifest.json`: inputs, versions, seeds, hashes, status and counts;
@@ -156,7 +184,8 @@ This smoke command is a bounded software-validation example only. It is not the 
 
 - **R1 — Core remediation:** C1/C2/C3/H1/H2/H3/H4/H5 and M1/M2/M5 corrected with tests.
 - **R2 — EV-02 trustworthiness:** C4/C5/C6/C7/H6/H7 corrected; tests pass; production generation remains unrun.
-- **R3 — System and sky contracts:** H8/H9/M6 corrected and tested; canonical scenario identity preserved.
+- **R3 — Independent world-generation and reference-data separation:** H8 corrected and tested; population generation works without historical-world mappings; optional reference fixtures remain isolated; Earth-analogue selection and latest-state landscape assessment are recorded and tested.
+- **R3a — Sky and artifact contracts:** H9/M6 corrected and tested; spatial/photometric sky records use a distinct identifier namespace and safe relative artifact references.
 - **R4 — EV-03 implementation:** reproducible ensemble summarizer, schemas, tests, diagnostics and documentation complete.
 - **R5 — Validation:** focused tests and configured CI pass; failures and limitations documented. No merge or production generation implied.
 
@@ -208,56 +237,57 @@ their schema reference rather than silently treating the expanded contract as
 the old version.
 
 
-### Canonical-runner fail-closed guard
+### Optional canonical-reference compatibility guard
 
-The system runner validates a supplied canonical mapping even when it is empty;
-an empty object cannot bypass validation. Configurations that set
-`canonical_mode: true` must supply the complete six-world mapping before
-population generation starts. The runner also rejects non-integer, boolean,
-zero and negative system counts rather than silently coercing them. This is a
-pre-generation safety gate, not a substitute for proving that each mapped
-system/planet pair exists in a generated manifest. Canonical IDs must be
-populated from verified generation evidence; placeholders and inferred
-scenario-to-planet assignments are not valid provenance.
+The system runner still validates a canonical map if one is explicitly supplied,
+and `canonical_mode: true` remains an opt-in compatibility mode. This path is
+not used by the default population configuration and must not become a
+precondition for ordinary world generation. The six historical worlds are
+reference/test fixtures only; no host-system mapping is required for production
+population generation.
 
+The runner rejects non-integer, boolean, zero and negative system counts. If an
+explicit optional canonical map is supplied, each system/planet pair is resolved
+against the generated population before world generation. This is referential
+integrity for that optional experiment, not a claim of historical identity or
+scientific equivalence.
 
-### EV-02 pipeline status and default profile
+### EV-02 pipeline status, default profile and design-bias reporting
 
-The root pipeline manifest now propagates a module's non-completed status as
-`completed_with_errors`; a partially failed Module 1 generation can no longer
-be reported as a fully completed GenosX pipeline. The six-system default
-generation profile explicitly sets `canonical_mode: true`. It remains
-intentionally incomplete until its six verified system/planet mappings are
-supplied. Running it without that mapping must stop before population
-generation; do not add guessed IDs to make the configuration pass.
+The root pipeline manifest propagates a module's non-completed status as
+`completed_with_errors`; a partially failed Module 1 generation cannot be
+reported as a fully completed GenosX pipeline. The default six-system profile
+sets `canonical_mode: false` and declares the Earth-analogue and
+latest-iteration landscape policies. The Earth-analogue target is selected only
+from generated planets that pass the configured physical limits. When the
+target is required and no eligible candidate exists, the runner stops before
+planetary-world generation instead of fabricating a match.
 
+The selected profile and its selection criteria are recorded in the generation
+manifest and the planet configuration provenance. It narrows uncertain spin and
+climate priors only; it does not modify generated formation properties. EV-03
+must keep this conditional target selection separate from unbiased population
+statistics.
 
-Before creating any world bundles, the system runner resolves every supplied
-canonical system/planet pair against the actual generated population. Missing
-systems, missing planets and duplicate planet matches stop the run before
-expensive planetary generation or manifest creation. This establishes
-referential integrity only; it does not prove that a generated planet is
-scientifically equivalent to a historical named scenario. That semantic
-relationship must remain explicit in the canonical mapping's provenance and
-must not be inferred from matching labels.
+Every world bundle records a latest-state landscape assessment. Environmentally
+eligible worlds are expected to contain both scenic and hazardous surface
+candidates. A missing category is explicitly marked for generation review.
+This assessment does not annotate prior eons or claim that Module 1 generated
+life.
 
+### Population-only formation preview
 
-### Population-only canonical mapping preview
-
-Use the root CLI command below to inspect deterministic system and emergent
-planet IDs before preparing the canonical map:
+Use the root CLI command to inspect deterministic star, disk and emergent
+planet records without generating planetary worlds:
 
 ```bash
 python genosx.py preview-systems \
   --config fixtures/generation/default.json \
-  --output outputs/canonical_population_preview.json
+  --output outputs/population_preview.json
 ```
 
-This command invokes only the reduced-order system-population generator. It
-does not bootstrap Module 0, create planetary worlds, write planetary histories,
-or create environmental/downstream handoffs. The output explicitly marks
-`production_generation: false` and `canonical_mapping_status: not_assigned`.
-Review the star/disk/planet records and prepare the six-world map separately;
-matching a scenario label to a generated planet is a scientific/modeling
-decision, not an automatic ID assignment. The preview is not the EV-02
-production batch and is not observational calibration.
+The command invokes only the reduced-order system-population generator. It does
+not bootstrap Module 0, create planetary worlds, apply world-level climate
+profiles, write planetary histories or create environmental handoffs. It is a
+formation diagnostic, not a canonical mapping exercise, not the EV-02
+production batch and not observational calibration.
