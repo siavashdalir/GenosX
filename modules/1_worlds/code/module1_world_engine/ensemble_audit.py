@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from typing import Any
+import math
 
 
 def audit_system(system: Any, *, relative_tolerance: float = 1e-9) -> dict[str, Any]:
@@ -12,6 +13,8 @@ def audit_system(system: Any, *, relative_tolerance: float = 1e-9) -> dict[str, 
     solids and embryo mass is unaccreted material and is reported separately.
     """
     disk_solids = float(system.disk["solid_mass_earth"])
+    if relative_tolerance < 0:
+        raise ValueError("relative_tolerance cannot be negative")
     budget_events = [
         event for event in system.formation_events
         if event.get("event_type") == "SOLID_MASS_BUDGET"
@@ -25,9 +28,12 @@ def audit_system(system: Any, *, relative_tolerance: float = 1e-9) -> dict[str, 
     mass_residual = disk_solids - embryo_mass - unaccreted - unprocessed
     merger_residual = embryo_mass - float(budget["surviving_planet_mass_earth"])
     planet_mass = sum(float(p.mass_earth) for p in system.planets)
-    if not (disk_solids >= 0 and planet_mass >= 0):
-        raise ValueError("negative disk or planet mass")
-    if any(p.orbital_au <= 0 or p.mass_earth <= 0 or p.radius_earth <= 0 for p in system.planets):
+    if not (math.isfinite(disk_solids) and math.isfinite(planet_mass)) or disk_solids < 0 or planet_mass < 0:
+        raise ValueError("disk or planet mass must be finite and non-negative")
+    if any(
+        not all(math.isfinite(value) and value > 0 for value in (p.orbital_au, p.mass_earth, p.radius_earth))
+        for p in system.planets
+    ):
         raise ValueError("planet physical invariants failed")
     orbits = [p.orbital_au for p in system.planets]
     if orbits != sorted(orbits):
