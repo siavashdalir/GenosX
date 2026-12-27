@@ -84,6 +84,19 @@ class SQLiteArtifactRegistrar:
             """)
             db.execute("CREATE INDEX IF NOT EXISTS idx_artifacts_content_hash ON artifacts(content_sha256)")
             db.execute("CREATE INDEX IF NOT EXISTS idx_artifacts_logical_key ON artifacts(logical_key, revision)")
+            db.execute("""
+                CREATE TABLE IF NOT EXISTS sar_lineage_outbox (
+                    event_id TEXT PRIMARY KEY,
+                    request_id TEXT NOT NULL,
+                    event_json TEXT NOT NULL,
+                    status TEXT NOT NULL CHECK(status IN ('pending','retryable','applied','permanent_failure')),
+                    attempts INTEGER NOT NULL DEFAULT 0,
+                    last_error TEXT,
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                )
+            """)
+            db.execute("CREATE INDEX IF NOT EXISTS idx_sar_outbox_status ON sar_lineage_outbox(status, created_at)")
 
     @staticmethod
     def _row_to_record(row: sqlite3.Row, *, include_payload: bool = False) -> dict[str, Any]:
@@ -144,7 +157,67 @@ class SQLiteArtifactRegistrar:
                 )
                 row = db.execute("SELECT * FROM artifacts WHERE artifact_id=?", (artifact_id,)).fetchone()
                 registered[port_name] = self._row_to_record(row)
+            if provenance.get("input_sha256"):
+                event_payload = {
+                    "request_id": request_id,
+                    "capability_id": capability_id,
+                    "capability_version": capability_version,
+                    "provenance": dict(provenance),
+                    "artifacts": registered,
+                }
+                event_json = _canonical_json(event_payload)
+                event_id = hashlib.sha256(event_json.encode("utf-8")).hexdigest()
+                now = datetime.now(timezone.utc).isoformat()
+                db.execute(
+                    """INSERT OR IGNORE INTO sar_lineage_outbox
+                    (event_id, request_id, event_json, status, attempts, created_at, updated_at)
+                    VALUES (?, ?, ?, 'pending', 0, ?, ?)""",
+                    (event_id, request_id, event_json, now, now),
+                )
         return registered
+
+    def list_lineage_outbox(self, *, limit: int = 100) -> list[dict[str, Any]]:
+        """Return pending or retryable lineage events in deterministic creation order."""
+        if limit < 1:
+            raise ValueError("outbox limit must be positive")
+        with closing(self._connect()) as db, db:
+            rows = db.execute(
+                """SELECT event_id, request_id, event_json, status, attempts, last_error,
+                          created_at, updated_at
+                   FROM sar_lineage_outbox
+                   WHERE status IN ('pending', 'retryable')
+                   ORDER BY created_at, event_id LIMIT ?""",
+                (limit,),
+            ).fetchall()
+        return [{
+            "event_id": row["event_id"],
+            "request_id": row["request_id"],
+            "payload": json.loads(row["event_json"]),
+            "status": row["status"],
+            "attempts": row["attempts"],
+            "last_error": row["last_error"],
+            "created_at": row["created_at"],
+            "updated_at": row["updated_at"],
+        } for row in rows]
+
+    def mark_lineage_event_applied(self, event_id: str) -> None:
+        with closing(self._connect()) as db, db:
+            db.execute(
+                """UPDATE sar_lineage_outbox
+                   SET status='applied', attempts=attempts+1, last_error=NULL, updated_at=?
+                   WHERE event_id=?""",
+                (datetime.now(timezone.utc).isoformat(), event_id),
+            )
+
+    def mark_lineage_event_failed(self, event_id: str, error: str, *, retryable: bool = True) -> None:
+        status = "retryable" if retryable else "permanent_failure"
+        with closing(self._connect()) as db, db:
+            db.execute(
+                """UPDATE sar_lineage_outbox
+                   SET status=?, attempts=attempts+1, last_error=?, updated_at=?
+                   WHERE event_id=?""",
+                (status, str(error)[:2000], datetime.now(timezone.utc).isoformat(), event_id),
+            )
 
     def get(self, artifact_id: str) -> dict[str, Any]:
         with closing(self._connect()) as db, db:
