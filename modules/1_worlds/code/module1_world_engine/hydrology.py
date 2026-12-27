@@ -12,6 +12,7 @@ def _hydrology(cfg, physics, grid, climate, snapshot, streams):
     surface_pressure_map=climate['pressure_map'].copy()
     chosen=None; phase_map=np.zeros((nlat,nlon),dtype=np.uint8)
     sea_level=None; best_score=-1.0
+    preferred_solvent_id = str(cfg.raw.get("preferred_solvent_id") or "")
     for el in sorted(solvents,key=lambda e:e.id):
       # Inventory maps to a bounded reservoir coverage prior; phase stability
       # and abundance jointly decide which solvent dominates surface hydrology.
@@ -24,6 +25,10 @@ def _hydrology(cfg, physics, grid, climate, snapshot, streams):
       eff_phase=np.vectorize(lambda t,p: __import__('module0_registry').determine_matter_state(el,float(t),float(p)) in ('LIQUID','SUPERCRITICAL'))(tmean,pressure_column)
       eff_phase = eff_phase & (provisional_depth > 1.0)
       coverage=float(eff_phase.mean()); score=coverage*inventory
+      # A requested solvent is only preferred when the live Module 0 phase
+      # model confirms it is physically stable; it is never injected.
+      if el.id == preferred_solvent_id:
+        score *= 1.5
       if coverage>.001 and score>best_score:
         chosen=el; phase_map=eff_phase.astype(np.uint8); sea_level=provisional_level; best_score=score
     mask=phase_map.astype(bool)
