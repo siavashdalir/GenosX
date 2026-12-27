@@ -17,6 +17,7 @@ from .worldgen import generate_world
 def generate_systems(
     settings: dict[str, Any], output_root: str | Path, *,
     module0_data_dir: str | Path, module0_archive_path: str | Path | None = None,
+    snapshot: Any | None = None,
 ) -> dict[str, Any]:
     """Generate N star systems and run Module 1 for each formed planet.
 
@@ -29,7 +30,7 @@ def generate_systems(
     count = int(settings.get("systems", 1))
     template_path = Path(settings["world_template"])
     template = json.loads(template_path.read_text(encoding="utf-8"))
-    snapshot = Module0Registry.require_live_snapshot(module0_data_dir)
+    snapshot = snapshot or Module0Registry.require_live_snapshot(module0_data_dir)
     systems = generate_system_population(
         count=count, root_seed=root_seed,
         settings=settings.get("formation", {}),
