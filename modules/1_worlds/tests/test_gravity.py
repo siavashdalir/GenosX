@@ -5,6 +5,7 @@ import pytest
 
 from module1_world_engine.gravity import (
     GravityUncertainty,
+    MissingGravityInputsError,
     calculate_surface_gravity,
     fixed_column_isothermal_profile,
 )
@@ -93,3 +94,75 @@ def test_hydrostatic_profile_rejects_negative_altitude_and_unknown_zero_inputs()
     with pytest.raises(ValueError, match="atmospheric_column_mass"):
         fixed_column_isothermal_profile(**{**base, "altitudes_m": (0.0,),
                                             "atmospheric_column_mass_kg_m2": 0.0})
+
+
+def test_gravity_reports_missing_inputs_without_defaulting_them():
+    with pytest.raises(MissingGravityInputsError) as missing_gravity:
+        calculate_surface_gravity()
+    assert missing_gravity.value.missing_inputs == ("mass_kg", "radius_m")
+
+    with pytest.raises(MissingGravityInputsError) as missing_atmosphere:
+        fixed_column_isothermal_profile(
+            radius_m=6.371e6, temperature_k=288.0,
+            mean_molar_mass_kg_mol=0.02897,
+            atmospheric_column_mass_kg_m2=10332.0, altitudes_m=(0.0,),
+        )
+    assert missing_atmosphere.value.missing_inputs == ("mass_kg",)
+
+
+def test_gravity_uncertainty_accounts_for_declared_mass_radius_covariance():
+    independent, _ = calculate_surface_gravity(
+        mass_kg=10.0, radius_m=2.0, mass_sigma_kg=0.2, radius_sigma_m=0.1,
+    )
+    _, independent_sigma = calculate_surface_gravity(
+        mass_kg=10.0, radius_m=2.0, mass_sigma_kg=0.2, radius_sigma_m=0.1,
+    )
+    _, correlated_sigma = calculate_surface_gravity(
+        mass_kg=10.0, radius_m=2.0, mass_sigma_kg=0.2, radius_sigma_m=0.1,
+        mass_radius_covariance_kg_m=0.01,
+    )
+    assert independent > 0
+    assert correlated_sigma < independent_sigma
+    with pytest.raises(ValueError, match="covariance bound"):
+        calculate_surface_gravity(
+            mass_kg=10.0, radius_m=2.0, mass_sigma_kg=0.2, radius_sigma_m=0.1,
+            mass_radius_covariance_kg_m=0.03,
+        )
+
+
+def test_hydrostatic_profile_propagates_correlated_uncertainty_by_altitude():
+    base = dict(
+        mass_kg=5.9722e24, radius_m=6.371e6, temperature_k=288.0,
+        mean_molar_mass_kg_mol=0.02897, atmospheric_column_mass_kg_m2=10332.0,
+        altitudes_m=(0.0, 1000.0, 10000.0),
+    )
+    independent = fixed_column_isothermal_profile(
+        **base,
+        uncertainty=GravityUncertainty(
+            temperature_sigma_k=2.0, molar_mass_sigma_kg_mol=1e-5,
+        ),
+    )
+    correlated = fixed_column_isothermal_profile(
+        **base,
+        uncertainty=GravityUncertainty(
+            temperature_sigma_k=2.0, molar_mass_sigma_kg_mol=1e-5,
+            temperature_molar_mass_covariance_k_kg_mol=1e-5,
+        ),
+    )
+    assert correlated.scale_height_sigma_m < independent.scale_height_sigma_m
+    assert correlated.pressure_sigma_by_altitude_pa[0][1] == pytest.approx(
+        correlated.surface_pressure_sigma_pa
+    )
+    assert len(correlated.pressure_sigma_by_altitude_pa) == len(base["altitudes_m"])
+    assert all(
+        math.isfinite(sigma) and sigma >= 0
+        for _, sigma in correlated.pressure_sigma_by_altitude_pa
+    )
+    with pytest.raises(ValueError, match="covariance bound"):
+        fixed_column_isothermal_profile(
+            **base,
+            uncertainty=GravityUncertainty(
+                temperature_sigma_k=2.0, molar_mass_sigma_kg_mol=1e-5,
+                temperature_molar_mass_covariance_k_kg_mol=3e-5,
+            ),
+        )
