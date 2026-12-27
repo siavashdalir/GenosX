@@ -6,7 +6,7 @@ M1 world-design policies: target one physically eligible Earth analogue with sta
 M1-to-M2 static contract: modules/1_worlds/schemas/module1_to_module2_input.schema.json; emitted as module1_to_module2_input.json.
 M1-to-M3A environment contract: modules/1_worlds/schemas/module1_to_module3a_environment.schema.json; emitted as module1_environment_handoff.json.
 M1 history archive: planetary_evolution.json is the complete research/archive record and is not the default downstream payload.
-M1 environment handoff: module1_environment_handoff.json schema 1.1 is the compact abiotic environmental-history input for Module 3A and references the latest world_state.json, spatial grid/metadata, biome catalogue/time series, chemical-pocket inventory/history, tectonic/hydrology tables, perturbation records and geological timescale and latest-state landscape assessment.
+M1 environment handoff: module1_environment_handoff.json schema 1.1 is the compact abiotic environmental-history input for Module 3A and references the latest world_state.json, spatial grid/metadata, biome catalogue/time series, chemical-pocket inventory/history, tectonic/hydrology tables, perturbation records and geological timescale Earth-analogue environmental acceptance evidence and latest-state landscape assessment.
 Life boundary: Module 1 must set life_presence=NOT_ASSERTED. Environmental eligibility is not evidence of abiogenesis, organisms, ecosystems or evolution; Module 3A owns those outcomes.
 M2 output bundle: world_realm_pair.json + biome_chemistries.csv + unique_solvent_registry.csv.
 Join key: world_id; biome-level joins additionally use biome_id.
