@@ -60,3 +60,20 @@ def test_sfmr_registers_bounded_gravity_and_hydrostatic_formulas_without_executi
     assert gravity.executable_authority is atmosphere.executable_authority is False
     assert gravity.implementation_blob_sha
     assert atmosphere.implementation_blob_sha
+
+
+def test_sfmr_solver_kind_requires_complete_contract(tmp_path):
+    registry = SQLiteScientificModelRegistry(tmp_path / "genosx.sqlite3")
+    invalid = {
+        "model_id": "test.coupled_solver",
+        "version": "1.0.0",
+        "name": "Incomplete solver",
+        "domain": "test",
+        "kind": "solver",
+        "description": "Incomplete solver fixture.",
+        "governing_description": "A solver without its planning contract.",
+        "validation_status": "pending",
+        "executable_authority": False,
+    }
+    with pytest.raises(ScientificModelError, match="complete coupled solver contract"):
+        registry.register_model(invalid)
