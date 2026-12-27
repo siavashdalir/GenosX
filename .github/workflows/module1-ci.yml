@@ -26,6 +26,8 @@ jobs:
           python-version: '3.12'
       - name: Install Module 1 test dependencies
         run: python -m pip install --upgrade pip pytest numpy
+      - name: Validate project RAG and documentation
+        run: python scripts/validate_project_docs.py
       - name: Compile Module 1
         run: python -m compileall -q modules/1_worlds/code
       - name: Run Module 0 and Module 1 tests
