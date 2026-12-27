@@ -93,12 +93,19 @@ def build_life_enabled_handoff(
         viability = str(planet.get("world_viability", ""))
         if viability not in _ELIGIBLE_STATUSES:
             raise ValueError(f"canonical planet {planet_id} is not environmentally eligible")
+        landscape_status = str(planet.get("final_iteration_landscape_status", ""))
+        if landscape_status != "passed":
+            raise ValueError(
+                f"canonical planet {planet_id} does not satisfy the latest-iteration "
+                "beautiful-and-terrifying landscape requirement"
+            )
         selected.append({
             "canonical_world_id": world_id,
             "planet_id": planet_id,
             "system_id": system_id,
             "output": _safe_relative_path(planet["output"], "planet output"),
             "world_viability": viability,
+            "final_iteration_landscape_status": landscape_status,
             "life_presence": "NOT_ASSERTED",
             "planetary_history_archive": _safe_relative_path(
                 planet["planetary_history_archive"], "planetary history archive"
