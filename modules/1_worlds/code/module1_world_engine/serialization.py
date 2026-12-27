@@ -153,6 +153,7 @@ def _serialize_bundle(out: Path, cfg, physics, grid, climate, hydro, biomes, sur
   next((n['node_id'] for n in timescale['nodes'] if n['level']=="EON" and n['is_current']),""))
     world_character = _world_character_inventory(cfg, biomes, timescale)
     world_state={"schema_version":"3.2","world_id":cfg.world_id,"seed":cfg.seed,
+      "world_design_seed":cfg.raw.get("world_design_seed", cfg.seed),
       "world_generation_profile":cfg.raw.get("world_generation_profile", "unbiased"),
       "world_generation_biases":cfg.raw.get("world_generation_biases", {}),
       "biosphere_design_bias":cfg.raw.get("biosphere_design_bias"),
