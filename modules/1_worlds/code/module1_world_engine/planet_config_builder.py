@@ -203,6 +203,21 @@ def build_planet_config(
         snow_line_au=snow_line,
     )
     seed = derive_seed(root_seed, system.system_id, planet.planet_id)
+    profile_completeness = {
+        "status": "partial_bulk_environmental_profile",
+        "implemented": [
+            "conditional_solar_type_host_star_and_age",
+            "planet_mass_radius_and_temperate_insolation_envelope",
+            "spin_tilt_albedo_and_bulk_atmospheric_pressure_molar_mass_heat_capacity_priors",
+            "live_module0_inventory_and_stable_surface_water_check",
+        ] if earth_profile else [],
+        "not_yet_modeled_or_validated": [
+            "atmospheric_gas_species_composition_and_vertical_chemical_profiles",
+            "earth_calibrated_cloud_weather_and_long_term_climate_cycles",
+            "earth_comparable_continent_ocean_and_biome_distribution",
+            "actual_biosphere_and_species_generation_downstream_in_module3a",
+        ] if earth_profile else [],
+    }
     return {
         "server_id": str(server_id),
         "world_id": str(planet.planet_id),
@@ -236,7 +251,8 @@ def build_planet_config(
         "unique_quota": 4,
         "require_life": bool(earth_profile),
         "preferred_solvent_id": "H2O" if earth_profile else None,
-        "world_generation_profile": "earth_familiar" if earth_profile else "unbiased",
+        "world_generation_profile": "earth_familiar_bulk_environment" if earth_profile else "unbiased",
+        "world_generation_profile_completeness": profile_completeness,
         "biosphere_design_bias": biosphere_design_bias,
         "formation": {
             "system_id": system.system_id,
@@ -250,8 +266,9 @@ def build_planet_config(
         "provenance": {
             "configuration_mode": "population_generated",
             "scenario_template": None,
-            "world_generation_profile": "earth_familiar" if earth_profile else "unbiased",
-            "world_generation_profile_status": "conditional_design_prior" if earth_profile else "unbiased_sampling",
+            "world_generation_profile": "earth_familiar_bulk_environment" if earth_profile else "unbiased",
+            "world_generation_profile_status": "partial_bulk_environmental_profile" if earth_profile else "unbiased_sampling",
+            "world_generation_profile_completeness": profile_completeness,
             "biosphere_design_bias": biosphere_design_bias,
             "properties": {
                 "star.mass_solar": "sampled_stellar_population_prior",
