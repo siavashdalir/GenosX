@@ -1,0 +1,147 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from types import SimpleNamespace
+
+import jsonschema
+
+from module1_world_engine.life_enabled_handoff import build_environment_eligible_handoff
+from module1_world_engine.planet_config_builder import (
+    build_planet_config,
+    earth_familiarity_score,
+    select_earth_familiar_planet,
+)
+from module1_world_engine.serialization import _world_character_inventory
+from module1_world_engine.system_generation import generate_system_population
+
+
+def _default_settings():
+    root = Path(__file__).resolve().parents[3]
+    return json.loads((root / "fixtures/generation/default.json").read_text(encoding="utf-8"))
+
+
+def test_default_population_generates_a_deterministic_earth_familiar_candidate():
+    settings = _default_settings()
+    formation = settings["formation"]
+    target = settings["world_generation_biases"]["earth_familiar_world"]
+    first = generate_system_population(count=6, root_seed=12345, settings=formation)
+    second = generate_system_population(count=6, root_seed=12345, settings=formation)
+
+    selected = select_earth_familiar_planet(first, target)
+    selected_again = select_earth_familiar_planet(second, target)
+
+    assert selected is not None
+    assert selected["status"] == "selected", selected
+    assert selected["system_id"] == "system_0001"
+    assert selected["metrics"]["insolation_earth"] >= target["insolation_min_earth"]
+    assert selected["metrics"]["insolation_earth"] <= target["insolation_max_earth"]
+    assert selected_again == selected
+    target_system = next(system for system in first if system.system_id == "system_0001")
+    event = next(
+        event for event in target_system.formation_events
+        if event.get("event_type") == "EARTH_FAMILIAR_CONDITIONAL_FORMATION_PRIOR"
+    )
+    assert event["solid_inventory_conserved"] is True
+
+
+def test_earth_familiarity_score_rejects_out_of_envelope_planet():
+    planet = SimpleNamespace(mass_earth=4.0, radius_earth=1.6, orbital_au=1.0)
+    system = SimpleNamespace(star={"mass_solar": 1.0, "luminosity_solar": 1.0})
+    score = earth_familiarity_score(planet, system)
+    assert score["eligible"] is False
+    assert 0.0 < score["score"] < 1.0
+
+
+def test_earth_familiar_profile_is_a_downstream_biosphere_brief_not_life_assertion():
+    element = SimpleNamespace(
+        cosmic_abundance=1.0,
+        role_flags="SOLVENT_CANDIDATE",
+        chemical_class="POLAR_SOLVENT",
+    )
+    snapshot = SimpleNamespace(s0a=SimpleNamespace(elements={"H2O": element}))
+    planet = SimpleNamespace(
+        planet_id="p1", mass_earth=1.0, radius_earth=1.0, orbital_au=1.0,
+        core_heat_index=1.0, atm_pressure_atm=1.0, formation_mass_fraction=0.1,
+        formation_stage="POST_DISK_GROWTH_AND_HILL_MERGER_SCREEN",
+    )
+    system = SimpleNamespace(
+        system_id="s1", model="test",
+        star={"mass_solar": 1.0, "luminosity_solar": 1.0, "age_myr": 5000.0, "metallicity_dex": 0.0},
+        disk={"snow_line_au": 2.7, "lifetime_myr": 3.0, "solid_mass_earth": 50.0},
+    )
+    config = build_planet_config(
+        planet=planet, system=system, root_seed=42, server_id="test",
+        snapshot=snapshot, world_profile="earth_familiar",
+    )
+    assert config["require_life"] is True
+    assert config["preferred_solvent_id"] == "H2O"
+    assert config["world_generation_profile"] == "earth_familiar"
+    assert config["biosphere_design_bias"]["activation_condition"] == "only_if_module1_environmentally_eligible"
+    assert config["biosphere_design_bias"]["copy_earth_species_verbatim"] is False
+    assert config["planet"]["atm_pressure_atm"] >= 0.8
+    assert config["planet"]["atm_pressure_atm"] <= 1.2
+
+
+def test_world_character_inventory_is_present_day_only_and_requires_both_classes():
+    cfg = SimpleNamespace(raw={
+        "world_generation_biases": {
+            "present_day_scenic_and_dangerous_regions": {"enabled": True}
+        }
+    })
+    biomes = [
+        {
+            "biome_id": "world::mountains", "vertical_layer": "SURFACE",
+            "elevation_min_m": 0.0, "elevation_max_m": 9000.0,
+            "solvent_depth_ratio": 0.6, "solvent_id": "H2O",
+            "cloud_condensation_index": 0.7, "relief_archetype": "ALPINE_PEAK",
+            "hazard_index": 0.5, "radiation_flux": 0.5,
+            "temp_day_peak_K": 290.0, "temp_night_min_K": 270.0,
+            "wind_shear": 0.2, "geothermal_flux": 0.2,
+            "local_pressure_atm": 1.0, "lat_deg": 20.0, "lon_deg": 30.0,
+        },
+        {
+            "biome_id": "world::volcanic", "vertical_layer": "SURFACE",
+            "elevation_min_m": -100.0, "elevation_max_m": 1500.0,
+            "solvent_depth_ratio": 0.0, "solvent_id": "",
+            "cloud_condensation_index": 0.1, "relief_archetype": "MID_PLATEAU",
+            "hazard_index": 0.8, "radiation_flux": 3.0,
+            "temp_day_peak_K": 390.0, "temp_night_min_K": 250.0,
+            "wind_shear": 0.8, "geothermal_flux": 0.9,
+            "local_pressure_atm": 1.0, "lat_deg": -10.0, "lon_deg": 80.0,
+        },
+    ]
+    timescale = {
+        "abiotic_to_biotic_gate": True,
+        "nodes": [{"node_id": "period_now", "level": "PERIOD", "is_current": True}],
+    }
+    result = _world_character_inventory(cfg, biomes, timescale)
+    schema_path = Path(__file__).resolve().parents[1] / "schemas" / "world_character.schema.json"
+    jsonschema.validate(result, json.loads(schema_path.read_text(encoding="utf-8")))
+    assert result["design_bias_status"] == "met"
+    assert result["scope"] == "present_day_current_state_only"
+    assert result["current_period_id"] == "period_now"
+    assert result["prior_epochs_backfilled"] is False
+    assert result["beautiful_regions"][0]["biome_id"] == "world::mountains"
+    assert result["terrifying_regions"][0]["biome_id"] == "world::volcanic"
+
+
+def test_environment_eligible_handoff_does_not_require_historical_world_ids():
+    manifest = {
+        "systems": [{
+            "system_id": "generated_system_01",
+            "status": "completed",
+            "planets": [{
+                "planet_id": "generated_planet_01",
+                "status": "completed",
+                "world_viability": "VIABLE_LIFE",
+                "output": "generated_system_01/generated_planet_01",
+                "planetary_history_archive": "generated_system_01/generated_planet_01/planetary_evolution.json",
+                "environment_handoff": "generated_system_01/generated_planet_01/module1_environment_handoff.json",
+            }],
+        }]
+    }
+    result = build_environment_eligible_handoff(manifest)
+    assert result["historical_reference_dependency"] is False
+    assert result["selected_world_count"] == 1
+    assert result["systems"][0]["planets"][0]["life_presence"] == "NOT_ASSERTED"
