@@ -5,7 +5,7 @@
 **Status:** Accepted architecture with an initial persistent SAR runtime implementation.  
 **Implementation status:** SQLite-backed SAR, typed SDDG persistence/queries, versioned SFMR metadata and SCPE dry-run planning are implemented. Scientific model execution authority and automatic propagation remain disabled.
 
-This document defines the target cross-GenosX architecture for tracking scientific data relationships, registering equations and scientific models, analyzing changes, propagating recalculation, and progressively enriching existing generated artifacts. Only the initial persistent SAR adapter and its PEE integration are currently implemented from this target architecture; SDDG, SFMR runtime resolution and SCPE propagation remain planned.
+This document defines the target cross-GenosX architecture for tracking scientific data relationships, registering equations and scientific models, analyzing changes, propagating recalculation, and progressively enriching existing generated artifacts. Initial runtime foundations for SAR, SDDG, SFMR metadata and SCPE dry-run planning are implemented; scientific execution authority, automatic propagation and full PEE enrichment remain planned.
 
 The architecture applies to every generation and simulation module. Module 1 is the first major provider and the initial proving ground, not the sole owner of the infrastructure.
 
@@ -400,12 +400,12 @@ A module may own a scientific domain and its implementations; it must not create
 
 This is a target architecture, not a claim of current implementation. Implement incrementally:
 
-1. Define stable artifact, datum, capability, model/formula and dependency contracts.
-2. Define machine-readable schemas and registries; validate them in CI.
-3. Add generation-time lineage registration to one bounded Module 1 path.
-4. Implement graph queries and read-only impact analysis.
-5. Implement the SFMR with a small validated set of existing Module 1 calculations.
-6. Implement a dry-run SCPE plan for a gravity change.
+1. Define stable artifact, datum, capability, model/formula and dependency contracts. **Initial contracts implemented.**
+2. Define machine-readable schemas and registries; validate them in CI. **Capability registry and initial SFMR catalog implemented; current branch CI evidence is pending.**
+3. Add generation-time lineage registration to one bounded Module 1 path. **Initial PEE-to-SAR/SDDG registration implemented.**
+4. Implement graph queries and read-only impact analysis. **Typed graph traversal and generic impact planning implemented.**
+5. Implement the SFMR with a small validated set of existing Module 1 calculations. **Two existing model definitions are registered; scientific validation remains pending.**
+6. Implement a dry-run SCPE plan for a gravity change. **Generic dry-run planning is implemented; a gravity-specific end-to-end proof remains pending.**
 7. Add a controlled executor for direct recalculation and stale-artifact marking.
 8. Add solver orchestration for a deliberately selected coupled system.
 9. Implement PEE capability resolution and one enrichment provider.
@@ -427,7 +427,7 @@ Do not start with a full-world rewrite or full EV-02 production run. Prove the a
 
 ## Initial machine-readable contract and capability registry
 
-**Status:** Machine-readable module contracts, the shared capability executor and an initial PEE orchestration kernel are implemented. This remains a partial implementation, not completion of SDDG, SFMR, persistent SAR, SCPE, the coupled solver framework or full PEE.
+**Status:** Machine-readable module contracts, the shared capability executor, persistent SAR, typed SDDG, versioned SFMR metadata, SCPE dry-run planning and initial PEE integration are implemented. This remains a partial implementation: SFMR entries are not yet executable authority, SCPE does not execute changes, and the coupled solver framework and full PEE enrichment remain incomplete.
 
 - `contracts/registry.json` indexes module-owned contract documents.
 - `core/genosx_core/registry.py` validates declarations, ownership, unique IDs, required dependencies and contract references; it resolves exact capability versions and validates JSON-Schema-backed ports.
