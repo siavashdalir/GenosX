@@ -95,3 +95,31 @@ def test_ev03_artifacts_are_written_with_hashes_and_relative_names(tmp_path):
     assert all(Path(item["path"]).name == item["path"] for item in manifest["artifacts"].values())
     assert json.loads((tmp_path / "ensemble_summary.json").read_text())["system_count"] == 3
     assert len((tmp_path / "systems.jsonl").read_text().splitlines()) == 3
+
+
+def test_repository_root_discovery_uses_config_ancestors_and_not_fixed_depth(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from module1_world_engine import pipeline
+
+    repo_root = Path(__file__).resolve().parents[3]
+    config_path = repo_root / "fixtures" / "generation" / "default.json"
+    monkeypatch.chdir(tmp_path)
+    assert pipeline.discover_repository_root(config_path) == repo_root
+
+    # Exercise run_pipeline with the actual default config, but replace the
+    # production generator and registry bootstrap so no world/system batch runs.
+    settings = json.loads(config_path.read_text(encoding="utf-8"))
+    settings["output_dir"] = str(tmp_path / "pipeline-output")
+    snapshot = SimpleNamespace(
+        s0a=SimpleNamespace(schema_version="0A.3.0"),
+        s0b=SimpleNamespace(schema_version="0B.3.0"),
+        s0c=SimpleNamespace(schema_version="0C.3.0"),
+        s0d=SimpleNamespace(schema_version="0D.1.0"),
+        s0e=SimpleNamespace(schema_version="0E.3.0"),
+        s0f=SimpleNamespace(schema_version="0F.1.0"),
+    )
+    monkeypatch.setattr(pipeline.Module0Registry, "require_live_snapshot", lambda _: snapshot)
+    monkeypatch.setattr(pipeline, "generate_systems", lambda *args, **kwargs: {"status": "test-double"})
+    result = pipeline.run_pipeline(settings, config_path=config_path)
+    assert result["status"] == "completed"
+    assert result["module_results"]["1"]["status"] == "test-double"

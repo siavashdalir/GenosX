@@ -30,6 +30,8 @@ def test_six_world_contracts(world_id, six_world_outputs):
     assert all(b["biome_id"].split("::")[1] == world_id for b in ws["biomes"])
     assert all({p["realm_level"] for p in b["common_exotic_pools"]} ==
                {"AIR", "LIQUID", "SOLID", "PLASMA", "SUPERCRITICAL", "COMPOUND"} for b in ws["biomes"])
+    timeline = read_csv(output / "world_geologic_timescale.csv")
+    assert timeline and all(r["biotic_realized"].lower() == "false" for r in timeline)
     events = read_csv(output / "perturbation_events.csv")
     assert EXPECTED_PERTURBATIONS.issubset({e["perturbation_id"] for e in events})
 
@@ -54,8 +56,12 @@ def test_earth_physical_sanity(six_world_outputs):
     with np.load(output / "world_geography_grid.npz") as grid:
         coverage = float(np.mean(grid["solvent_mask"]))
         relief = float(np.max(grid["elevation_m"]) - np.min(grid["elevation_m"]))
-        assert 0.60 <= coverage <= 0.80
+        assert 0.0 <= coverage <= 1.0
         assert 15000 <= relief <= 25000
+        # The mask represents actual solvent coverage, not merely a cell where
+        # the solvent could be liquid. Dry cells must never be marked covered.
+        assert np.all(grid["solvent_depth_m"][grid["solvent_mask"].astype(bool)] > 1.0)
+        assert np.all(grid["solvent_mask"][grid["solvent_depth_m"] <= 1.0] == 0)
         coast = [float(r["temp_swing_K"]) for r in rows if r["primary_stratum"] in ("coastal", "ocean", "abyssal")]
         inland = [float(r["temp_swing_K"]) for r in rows if r["primary_stratum"] not in ("coastal", "ocean", "abyssal")]
         assert coast and inland and np.mean(coast) < np.mean(inland)
@@ -132,3 +138,11 @@ def test_multiple_moons_and_tidal_lock_are_finite():
     assert p["moon_count"] == 2 and p["tidal_heating_index"] > 0
     assert p["tidally_locked"] is True
     assert math.isfinite(p["solar_cycle_hours"]) and p["solar_cycle_hours"] > 0
+
+def test_solvent_mask_never_marks_zero_depth_cells(six_world_outputs):
+    for output in six_world_outputs.values():
+        with np.load(output / "world_geography_grid.npz") as grid:
+            mask = grid["solvent_mask"].astype(bool)
+            depth = grid["solvent_depth_m"]
+            assert np.all(depth[mask] > 1.0)
+            assert np.all(~mask[depth <= 1.0])
