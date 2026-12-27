@@ -247,7 +247,7 @@ def _serialize_bundle(out: Path, cfg, physics, grid, climate, hydro, biomes, sur
         "biome_adjacency":"biome_adjacency.csv","unique_pockets":"unique_pockets.csv",
         "world_geography_grid":"world_geography_grid.npz","grid_manifest":"grid_manifest.json",
         "module1_manifest":"module1_manifest.json"},
-      "module1_provenance":{"release":str(cfg.raw.get("module1_version","3.1.0-final-hybrid")),
+      "module1_provenance":{"release":str(cfg.raw.get("module1_version","3.2.0-independent-worlds")),
         "module0":provenance}}
     _atomic_json(out/"module1_to_module2_input.json",module2_contract)
     # Assumption/provenance labels and output digests, excluding self-referential manifest.
