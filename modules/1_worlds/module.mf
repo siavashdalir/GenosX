@@ -10,6 +10,7 @@ public_package: code/module1_world_engine
 system_generation: code/module1_world_engine/system_generation.py
 planetary_history: code/module1_world_engine/planetary_history.py
 system_runner: code/module1_world_engine/system_runner.py
+calibration_tools: code/module1_world_engine/calibration/lupus_2016.py (offline catalog ingestion only; never invoked by production generation)
 world_biases: code/module1_world_engine/world_biases.py
 ev03_statistics: code/module1_world_engine/ensemble_statistics.py
 resolution_sensitivity: code/module1_world_engine/resolution_analysis.py

@@ -58,7 +58,8 @@ module1-world-engine validate --world-dir outputs/module1/<system_id>/<planet_id
 
 ## Layout
 
-- `code/module1_world_engine/`: formation orchestration, world configuration, geophysics, surface grid, climate, hydrology, geochemistry, biomes, geology, history, serialization, validation and world-bias assessment.
+- `code/module1_world_engine/`: formation orchestration, world configuration, geophysics, surface grid, climate, hydrology, geochemistry, biomes, geology, history, serialization, validation and world-bias assessment. Its `calibration/` subpackage contains offline observational-catalog importers; it is not called by production generation.
+- `code/module1_world_engine/calibration/lupus_2016.py`: fixed-width CDS/VizieR importer for Ansdell et al. (2016), catalog `J/ApJ/828/46`. It preserves the parent sample, observed-target subset, signed continuum fluxes, statistical errors, CO limit flags and reported gas-mass bounds. It does not fit or change priors.
 - `tests/`: deterministic population tests, physical invariants, formation-ledger audits, world-bias tests, environmental-history contracts and regression coverage.
 - `fixtures/generation/`: independent population-generation settings.
 - `fixtures/six_worlds/`: optional historical reference scenarios; not required by population mode.
