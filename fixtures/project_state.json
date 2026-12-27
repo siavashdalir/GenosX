@@ -2,7 +2,7 @@
   "schema_version": "1.1",
   "project": "GenosX",
   "current_focus": "planetary formation, solar-system evolution and causal geological history",
-  "branch": "architecture/planetary-evolution-v4",
+  "branch": "feat/module1-ev03-remediation",
   "baseline_main_commit": "c4597a40a3c46de797f6b6d30317b099157f3d48",
   "implemented_capabilities": [
     "Layered repository-grounded RAG with task-based retrieval routing",
@@ -12,7 +12,11 @@
     "Initial planetary science priors are versioned in Module 0",
     "Module 1 deterministic reduced-order stellar/disk/planet population synthesis with migration and mutual-Hill merger screening",
     "Module 1 per-planet reduced-order thermal history, atmosphere-coupled impact records and state/event geological-boundary candidates",
-    "JSON-driven GenosX entry point bootstraps Module 0 and dispatches Module 1 plus registered later-module adapters"
+    "JSON-driven GenosX entry point bootstraps Module 0 and dispatches Module 1 plus registered later-module adapters",
+    "Versioned machine-readable Module 0 and Module 1 module contracts indexed by a shared capability registry",
+    "Strict registry loader with module/capability ownership, duplicate-ID, dependency and contract-reference validation",
+    "Exact-version capability resolution and JSON Schema validation for declared capability ports",
+    "Module 0 live snapshot loading, Module 1 generation, and EV-01/EV-02/EV-03 registered as capabilities"
   ],
   "known_limitations": [
     "Module 1 system formation is statistical and does not yet use direct N-body or hydrodynamic disk integration",
@@ -20,9 +24,15 @@
     "Impact frequencies use Earth-normalized NEO priors with target scaling and an explicit population multiplier",
     "Candidate geological boundaries are heuristic and do not yet replace the legacy Module 0 slot/archetype timescale in all output consumers",
     "Modules 2 and later require explicit executor adapters before they can be run by the whole-project orchestrator",
-    "Earlier six-world outputs are reference data and not a fresh full regeneration from the final modularized Module 1 source"
+    "Earlier six-world outputs are reference data and not a fresh full regeneration from the final modularized Module 1 source",
+    "The shared capability registry does not yet integrate into the JSON pipeline execution path",
+    "PEE execution, SDDG runtime lineage, SFMR scientific model metadata, SAR artifact persistence and SCPE propagation are not yet implemented",
+    "Registry tests have been added to CI; full CI result for the latest registry commit is pending"
   ],
   "next_priorities": [
+    "Integrate machine-readable capability resolution into the JSON pipeline without changing current module behavior",
+    "Implement the generic PEE request/resolve/validate/plan/enrich/record lifecycle on top of the shared contracts",
+    "Implement SDDG, SFMR, SAR and SCPE runtime services with provenance and propagation tests",
     "Couple thermal, atmospheric/volatile, magnetic, tectonic, climate, hydrology and geochemical state in an event-aware adaptive planetary solver",
     "Replace mutual-Hill merger screening with calibrated dynamical integration at higher fidelity",
     "Derive canonical geological hierarchy and time-dependent spatial outputs from the coupled state/event history",

@@ -8,6 +8,7 @@
     "fixtures/project_state.json",
     "docs/PLANETARY_EVOLUTION_MASTER_PLAN.md",
     "docs/SCIENTIFIC_DEPENDENCY_AND_ENRICHMENT_ARCHITECTURE.md",
+    "docs/MACHINE_READABLE_CONTRACTS_AND_REGISTRIES.md",
     "docs/GENERATION_MODULE_GUIDELINES.md",
     "docs/JSON_PIPELINE_AND_MODULE_CONTRACT.md",
     "docs/SCIENTIFIC_SOURCES_AND_PRIORS.md",
@@ -19,7 +20,8 @@
     "versioned contracts and schemas",
     "automated tests",
     "scientific source records",
-    "generated-output manifests"
+    "generated-output manifests",
+    "root machine-readable contract and capability registry"
   ],
   "layers": {
     "orientation": [
@@ -31,7 +33,10 @@
       "docs/decisions/",
       "docs/SCIENTIFIC_DEPENDENCY_AND_ENRICHMENT_ARCHITECTURE.md",
       "docs/GENERATION_MODULE_GUIDELINES.md",
-      "docs/JSON_PIPELINE_AND_MODULE_CONTRACT.md"
+      "docs/JSON_PIPELINE_AND_MODULE_CONTRACT.md",
+      "docs/MACHINE_READABLE_CONTRACTS_AND_REGISTRIES.md",
+      "contracts/registry.json",
+      "core/genosx_core/"
     ],
     "science": [
       "docs/SCIENTIFIC_SOURCES_AND_PRIORS.md",
@@ -44,7 +49,12 @@
       "modules/1_worlds/code/module1_world_engine/planetary_history.py",
       "modules/1_worlds/code/module1_world_engine/system_runner.py",
       "modules/1_worlds/code/module1_world_engine/pipeline.py",
-      "modules/1_worlds/docs/GENERATION_AND_ENRICHMENT_GUIDELINES.md"
+      "modules/1_worlds/docs/GENERATION_AND_ENRICHMENT_GUIDELINES.md",
+      "core/genosx_core/registry.py",
+      "contracts/",
+      "modules/0_registry/contracts/",
+      "modules/1_worlds/contracts/",
+      "tests/contracts/"
     ],
     "prompts": [
       "docs/PROMPT_ENGINEERING_PLAYBOOK.md",
@@ -131,6 +141,9 @@
         "docs/SCIENTIFIC_DEPENDENCY_AND_ENRICHMENT_ARCHITECTURE.md",
         "docs/GENERATION_MODULE_GUIDELINES.md",
         "owning module generation/enrichment guide",
+        "docs/MACHINE_READABLE_CONTRACTS_AND_REGISTRIES.md",
+        "contracts/registry.json",
+        "core/genosx_core/registry.py",
         "module manifest, schemas/contracts, source and tests",
         "docs/SCIENTIFIC_SOURCES_AND_PRIORS.md"
       ]
