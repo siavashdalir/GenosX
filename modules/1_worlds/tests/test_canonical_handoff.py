@@ -8,11 +8,20 @@ import pytest
 from module1_world_engine import life_enabled_handoff, system_runner
 
 
+def _canonical_map():
+    return {
+        "boron_nitrogen": {"system_id": "system_0001", "planet_id": "planet_alpha"},
+        "cryogenic_silane": {"system_id": "system_0002", "planet_id": "planet_beta"},
+        "earth_prime": {"system_id": "system_0003", "planet_id": "planet_gamma"},
+        "nyx_sterile": {"system_id": "system_0004", "planet_id": "planet_delta"},
+        "siloxane_dense": {"system_id": "system_0005", "planet_id": "planet_epsilon"},
+        "sulfur_chain": {"system_id": "system_0006", "planet_id": "planet_zeta"},
+    }
+
+
 def _manifest(viability="VIABLE_LIFE"):
     return {
-        "canonical_system_map": {
-            "world_alpha": {"system_id": "system_0001", "planet_id": "planet_alpha"}
-        },
+        "canonical_system_map": _canonical_map(),
         "systems": [{
             "system_id": "system_0001",
             "status": "completed",
@@ -29,11 +38,11 @@ def _manifest(viability="VIABLE_LIFE"):
 def test_canonical_handoff_requires_explicit_exact_mapping():
     with pytest.raises(ValueError, match="explicit canonical_system_map"):
         life_enabled_handoff.build_life_enabled_handoff(
-            {"systems": []}, required_world_ids=["world_alpha"]
+            {"systems": []}, required_world_ids=["boron_nitrogen"]
         )
-    with pytest.raises(ValueError, match="exactly match"):
+    with pytest.raises(ValueError, match="non-canonical IDs"):
         life_enabled_handoff.build_life_enabled_handoff(
-            _manifest(), required_world_ids=["world_alpha", "world_beta"]
+            _manifest(), required_world_ids=["boron_nitrogen", "unknown_world"]
         )
 
 
@@ -55,6 +64,9 @@ def test_canonical_handoff_uses_relative_references_and_never_asserts_life():
         _manifest(), required_world_ids=["world_alpha"]
     )
     planet = result["systems"][0]["planets"][0]
+    assert result["canonical_world_registry_count"] == 6
+    assert result["selected_world_count"] == 1
+    assert planet["canonical_world_id"] == "boron_nitrogen"
     assert result["handoff_type"] == "canonical_environment_eligible_worlds"
     assert planet["life_presence"] == "NOT_ASSERTED"
     assert planet["environment_handoff"].endswith("module1_environment_handoff.json")
@@ -158,3 +170,21 @@ def test_system_runner_records_audit_exception_and_blocks_world_generation(tmp_p
     assert called == []
     assert result["systems"][0]["status"] == "failed_formation_audit"
     assert result["systems"][0]["formation_audit"]["error"] == "bad ledger"
+
+
+
+def test_canonical_handoff_rejects_incomplete_or_duplicate_six_world_mapping():
+    incomplete = _manifest()
+    incomplete["canonical_system_map"].pop("nyx_sterile")
+    with pytest.raises(ValueError, match="exactly the six canonical world IDs"):
+        life_enabled_handoff.build_life_enabled_handoff(
+            incomplete, required_world_ids=["boron_nitrogen"]
+        )
+    duplicate = _manifest()
+    duplicate["canonical_system_map"]["nyx_sterile"] = {
+        "system_id": "system_0001", "planet_id": "planet_alpha"
+    }
+    with pytest.raises(ValueError, match="duplicate canonical system/planet mapping"):
+        life_enabled_handoff.build_life_enabled_handoff(
+            duplicate, required_world_ids=["boron_nitrogen"]
+        )

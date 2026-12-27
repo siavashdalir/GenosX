@@ -10,7 +10,40 @@ from pathlib import PurePosixPath
 from typing import Any
 
 
+CANONICAL_WORLD_IDS = (
+    "boron_nitrogen",
+    "cryogenic_silane",
+    "earth_prime",
+    "nyx_sterile",
+    "siloxane_dense",
+    "sulfur_chain",
+)
 _ELIGIBLE_STATUSES = {"VIABLE_LIFE", "NUDGED_VIABLE"}
+
+
+def validate_canonical_system_map(canonical_map: Any) -> dict[str, dict[str, str]]:
+    """Require a complete, unambiguous mapping for the six named scenarios."""
+    if not isinstance(canonical_map, dict) or set(canonical_map) != set(CANONICAL_WORLD_IDS):
+        raise ValueError(
+            "canonical_system_map must contain exactly the six canonical world IDs: "
+            + ", ".join(CANONICAL_WORLD_IDS)
+        )
+    validated: dict[str, dict[str, str]] = {}
+    seen_pairs: set[tuple[str, str]] = set()
+    for world_id in CANONICAL_WORLD_IDS:
+        mapping = canonical_map[world_id]
+        if not isinstance(mapping, dict):
+            raise ValueError(f"canonical mapping for {world_id} must be an object")
+        system_id = str(mapping.get("system_id", "")).strip()
+        planet_id = str(mapping.get("planet_id", world_id)).strip()
+        if not system_id or not planet_id:
+            raise ValueError(f"canonical mapping for {world_id} needs system_id and planet_id")
+        pair = (system_id, planet_id)
+        if pair in seen_pairs:
+            raise ValueError(f"duplicate canonical system/planet mapping: {pair}")
+        seen_pairs.add(pair)
+        validated[world_id] = {"system_id": system_id, "planet_id": planet_id}
+    return validated
 
 
 def _safe_relative_path(value: Any, field: str) -> str:
@@ -26,14 +59,13 @@ def build_life_enabled_handoff(
     required_world_ids: list[str],
 ) -> dict[str, Any]:
     """Select exactly the explicitly mapped, completed, environmentally eligible canonical worlds."""
-    canonical_map = generation_manifest.get("canonical_system_map")
-    if not isinstance(canonical_map, dict) or not canonical_map:
-        raise ValueError("generation manifest must provide an explicit canonical_system_map")
+    canonical_map = validate_canonical_system_map(generation_manifest.get("canonical_system_map"))
     required = list(required_world_ids)
     if not required or len(required) != len(set(required)):
         raise ValueError("required_world_ids must be non-empty and unique")
-    if set(required) != set(canonical_map):
-        raise ValueError("required_world_ids must exactly match canonical_system_map keys")
+    unknown = sorted(set(required) - set(canonical_map))
+    if unknown:
+        raise ValueError(f"required_world_ids contain non-canonical IDs: {unknown}")
 
     systems = generation_manifest.get("systems", [])
     by_system = {str(system.get("system_id")): system for system in systems}
@@ -62,6 +94,7 @@ def build_life_enabled_handoff(
         if viability not in _ELIGIBLE_STATUSES:
             raise ValueError(f"canonical planet {planet_id} is not environmentally eligible")
         selected.append({
+            "canonical_world_id": world_id,
             "planet_id": planet_id,
             "system_id": system_id,
             "output": _safe_relative_path(planet["output"], "planet output"),
@@ -76,9 +109,11 @@ def build_life_enabled_handoff(
         })
 
     return {
-        "schema_version": "1.1",
+        "schema_version": "1.2",
         "handoff_type": "canonical_environment_eligible_worlds",
         "full_worlds_only": True,
+        "canonical_world_registry_count": len(CANONICAL_WORLD_IDS),
+        "selected_world_count": len(selected),
         "system_count": len({item["system_id"] for item in selected}),
         "planet_count": len(selected),
         "systems": [
@@ -90,7 +125,8 @@ def build_life_enabled_handoff(
             for system_id in sorted({item["system_id"] for item in selected})
         ],
         "contract": {
-            "canonical_mapping_is_explicit_and_required": True,
+            "canonical_registry_contains_exactly_six_named_worlds": True,
+            "selected_ids_must_be_subset_of_canonical_registry": True,
             "only_completed_environmentally_eligible_worlds_are_selected": True,
             "life_presence_is_never_asserted_by_module1": True,
             "downstream_should_load_world_artifacts_by_reference": True,

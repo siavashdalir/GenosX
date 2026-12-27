@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GenosX canonical six-world system mapping",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "boron_nitrogen",
+    "cryogenic_silane",
+    "earth_prime",
+    "nyx_sterile",
+    "siloxane_dense",
+    "sulfur_chain"
+  ],
+  "properties": {
+    "boron_nitrogen": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "system_id",
+        "planet_id"
+      ],
+      "properties": {
+        "system_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "planet_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "cryogenic_silane": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "system_id",
+        "planet_id"
+      ],
+      "properties": {
+        "system_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "planet_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "earth_prime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "system_id",
+        "planet_id"
+      ],
+      "properties": {
+        "system_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "planet_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "nyx_sterile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "system_id",
+        "planet_id"
+      ],
+      "properties": {
+        "system_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "planet_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "siloxane_dense": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "system_id",
+        "planet_id"
+      ],
+      "properties": {
+        "system_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "planet_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "sulfur_chain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "system_id",
+        "planet_id"
+      ],
+      "properties": {
+        "system_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "planet_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}
