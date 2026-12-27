@@ -108,7 +108,7 @@ EV-02 is the controlled production execution of the independent Module 1 pipelin
 Before EV-02A passes, bounded end-to-end acceptance tests must prove:
 1. generation succeeds with no historical world fixtures or canonical mappings supplied;
 2. stellar/disk/planet populations are emergent from physical parameters, configured priors and seed;
-3. one configured Earth-familiar target is either achieved and fully evidenced or explicitly reported unmet;
+3. one configured Earth-familiar target either reaches a verified bulk-environment match (stellar/planetary envelope, spin/tilt, bulk atmosphere and stable surface water) or is explicitly reported unmet; its completeness metadata must clearly distinguish this partial match from a fully Earth-like atmosphere, climate, biome distribution or biosphere;
 4. every environmentally eligible world has present-day scenic and dangerous region inventories, or a failed design-bias gate;
 5. previous eons/epochs are not backfilled with present-day-only feature labels;
 6. Module 1 never asserts organism presence;
@@ -124,11 +124,11 @@ Before a large production batch is described as complete or 3D-ready, every gene
 4. geological structures and processes, including tectonic/volcanic features where modeled;
 5. mineral/resource deposits and mineable zones with location, 3D geometry, composition, quantity/grade, depth/accessibility and formation provenance; simulated excavation/mining geometry and its chronology must be stored separately from natural geology;
 6. caves, fractures, basins, vents and subsurface structures where modeled;
-7. atmospheric and climate fields with altitude/vertical coordinates and time coverage;
+7. atmospheric gas-species composition, partial pressures, vertical chemical profiles, cloud/aerosol state and climate fields with altitude/vertical coordinates and time coverage;
 8. historical snapshots/events with a consistent time convention, uncertainty and explicit interpolation limits;
 9. stable spatial references that allow the 3D renderer to reconstruct the same features from saved artifacts rather than prose descriptions.
 
-A feature that is not modeled must be explicitly marked unavailable/not modeled; it must not be filled with fabricated geometry. Existing 2D grids, reduced-order geological summaries or placeholder time series do not by themselves pass EV-02B.
+A feature that is not modeled must be explicitly marked unavailable/not modeled; it must not be filled with fabricated geometry. In particular, the current Earth-familiar profile is only a partial bulk-environment prior: it does not yet model N2/O2/Ar/CO2/H2O atmospheric speciation, Earth-calibrated weather/climate cycles, or Earth-comparable continent/ocean/biome distribution. It must not be presented as a complete Earth analogue until those EV-02B requirements are implemented and validated. Actual lions/orcas or novel organisms are not Module 1 outputs; their analogues and ecosystem targets are passed to Module 3A. Existing 2D grids, reduced-order geological summaries or placeholder time series do not by themselves pass EV-02B.
 
 **Production authorization:** the full EV-02 production batch remains a separate, explicitly authorized operation. Bounded acceptance fixtures and CI tests are not the production batch. Do not launch it until the applicable EV-02A and EV-02B gates have passed and the user has authorized production execution.
 
