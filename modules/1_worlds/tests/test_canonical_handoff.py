@@ -188,3 +188,19 @@ def test_canonical_handoff_rejects_incomplete_or_duplicate_six_world_mapping():
         life_enabled_handoff.build_life_enabled_handoff(
             duplicate, required_world_ids=["boron_nitrogen"]
         )
+
+
+
+def test_system_runner_rejects_incomplete_canonical_mapping_before_generation(tmp_path, monkeypatch):
+    called = []
+    monkeypatch.setattr(
+        system_runner, "generate_system_population",
+        lambda **kwargs: called.append(True),
+    )
+    with pytest.raises(ValueError, match="exactly the six canonical world IDs"):
+        system_runner.generate_systems(
+            {"seed": 1, "systems": 1, "formation": {},
+             "canonical_system_map": {"earth_prime": {"system_id": "s", "planet_id": "p"}}},
+            tmp_path, module0_data_dir=tmp_path, snapshot=_snapshot(),
+        )
+    assert called == []

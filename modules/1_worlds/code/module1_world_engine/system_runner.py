@@ -9,6 +9,7 @@ from typing import Any
 from module0_registry import Module0Registry
 from ._shared import _hash_file, WorldGenerationConfig
 from .ensemble_audit import audit_system
+from .life_enabled_handoff import validate_canonical_system_map
 from .planet_config_builder import build_planet_config
 from .planetary import _physics
 from .planetary_history import build_planetary_history, build_downstream_environment_handoff
@@ -36,6 +37,8 @@ def generate_systems(
         )
     root_seed = int(settings.get("seed", 42))
     count = int(settings.get("systems", 1))
+    if "canonical_system_map" in settings and settings["canonical_system_map"]:
+        validate_canonical_system_map(settings["canonical_system_map"])
     snapshot = snapshot or Module0Registry.require_live_snapshot(module0_data_dir)
     systems = generate_system_population(
         count=count, root_seed=root_seed,
