@@ -172,6 +172,8 @@ def generate_systems(
             for planet in system.planets:
                 planet_dir = system_dir / planet.planet_id
                 landscape_status = "not_assessed"
+                landscape_attempts = 0
+                world_profile = None
                 try:
                     world_profile = (
                         "earth_analogue"
