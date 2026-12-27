@@ -5,10 +5,14 @@ import argparse
 import hashlib
 import importlib
 import json
+import os
 from pathlib import Path
 from typing import Any
 
-from genosx_core import CapabilityExecutor, CapabilityRegistry, ProgressiveEnrichmentEngine
+from genosx_core import (
+    CapabilityExecutor, CapabilityRegistry, ProgressiveEnrichmentEngine,
+    SQLiteArtifactRegistrar,
+)
 from .system_generation import generate_system_population
 
 
@@ -144,7 +148,11 @@ def run_pipeline(settings: dict[str, Any], *, config_path: str | Path) -> dict[s
 
     registry = CapabilityRegistry.load(base / "contracts" / "registry.json")
     executor = CapabilityExecutor(registry)
-    pee = ProgressiveEnrichmentEngine(registry, executor=executor)
+    sar_path = os.environ.get("GENOSX_SAR_PATH", str(base / ".genosx" / "sar.sqlite3"))
+    artifact_registrar = SQLiteArtifactRegistrar(sar_path)
+    pee = ProgressiveEnrichmentEngine(
+        registry, executor=executor, artifact_registrar=artifact_registrar
+    )
     bootstrap = executor.execute(
         "module0.snapshot.load_live",
         {"data_root": str(module0_dir)},
