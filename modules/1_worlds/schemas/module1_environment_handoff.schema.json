@@ -9,6 +9,7 @@
     "planet_id",
     "planet_age_myr",
     "time_convention",
+    "latest_world_state",
     "full_planetary_history",
     "planet_fundamentals",
     "geological_epochs",
@@ -20,7 +21,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "1.0"
+      "const": "1.1"
     },
     "handoff_type": {
       "const": "module1_to_module3a_environment"
@@ -285,6 +286,30 @@
       "type": "array",
       "items": {
         "type": "string"
+      }
+    },
+    "latest_world_state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact",
+        "artifact_role",
+        "schema_version",
+        "final_iteration_landscape_assessment"
+      ],
+      "properties": {
+        "artifact": {
+          "const": "world_state.json"
+        },
+        "artifact_role": {
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "3.2"
+        },
+        "final_iteration_landscape_assessment": {
+          "type": "object"
+        }
       }
     }
   }
