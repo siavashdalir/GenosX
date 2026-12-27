@@ -10,11 +10,12 @@
     "life_presence",
     "world_viability_semantics",
     "artifact_refs",
+    "world_generation_provenance",
     "module1_provenance"
   ],
   "properties": {
     "schema_version": {
-      "const": "1.0"
+      "const": "1.1"
     },
     "contract_type": {
       "const": "module1_to_module2_static_world"
@@ -34,6 +35,7 @@
       "additionalProperties": false,
       "required": [
         "world_state",
+        "world_character",
         "biomes_summary",
         "biome_adjacency",
         "unique_pockets",
@@ -62,6 +64,9 @@
         },
         "module1_manifest": {
           "const": "module1_manifest.json"
+        },
+        "world_character": {
+          "const": "world_character.json"
         }
       }
     },
@@ -79,6 +84,30 @@
           "type": "object"
         }
       }
+    },
+    "world_generation_provenance": {
+      "type": "object",
+      "required": [
+        "world_seed",
+        "world_design_seed",
+        "profile",
+        "biases"
+      ],
+      "properties": {
+        "world_seed": {
+          "type": "integer"
+        },
+        "world_design_seed": {
+          "type": "integer"
+        },
+        "profile": {
+          "type": "string"
+        },
+        "biases": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": false
     }
   }
 }
