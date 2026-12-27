@@ -379,6 +379,7 @@ def summarize_ensemble(
             "mutual_hill_spacing": _distribution(hill_spacings, bins=histogram_bins),
         },
         "system_level_correlations": correlations,
+        "system_level_correlations_pearson": correlations,  # compatibility alias
         "stratified_system_summaries": {
             predictor: _stratified_system_summary(rows, predictor)
             for predictor in predictors
