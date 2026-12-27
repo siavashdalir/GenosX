@@ -3,7 +3,7 @@
 ## Status and authority
 
 **Status:** Accepted architecture with an initial persistent SAR runtime implementation.  
-**Implementation status:** SQLite-backed SAR, typed SDDG persistence/queries and PEE lineage registration are implemented. SFMR runtime resolution and SCPE remain architectural specifications.
+**Implementation status:** SQLite-backed SAR, typed SDDG persistence/queries, versioned SFMR metadata and SCPE dry-run planning are implemented. Scientific model execution authority and automatic propagation remain disabled.
 
 This document defines the target cross-GenosX architecture for tracking scientific data relationships, registering equations and scientific models, analyzing changes, propagating recalculation, and progressively enriching existing generated artifacts. Only the initial persistent SAR adapter and its PEE integration are currently implemented from this target architecture; SDDG, SFMR runtime resolution and SCPE propagation remain planned.
 
@@ -208,6 +208,15 @@ Scientific sources, empirical priors and model implementations must remain trace
 
 Changes to a formula or model version are first-class change requests. They may invalidate every artifact produced by the prior version, even when no input datum changed.
 
+### 4.5 Initial runtime implementation
+
+The shared runtime provides `core/genosx_core/sfmr.py` with `SQLiteScientificModelRegistry`. Module-owned definitions are stored in `modules/1_worlds/contracts/scientific_models.json` and registered into the shared SQLite database.
+
+The initial catalog records two existing Module 1 implementations: reduced-order disk growth/population synthesis and the two-reservoir thermal heat-budget model. Definitions retain input/output names and units, governing descriptions, assumptions, validity domains, uncertainty notes, implementation references and source paths. Model IDs and semantic versions are immutable; resolution requires an exact version.
+
+Both initial entries have `validation_status=pending` and `executable_authority=false`. Their registration documents the current implementations; it does not certify scientific validity or authorize recomputation. Executable authority requires validation status, implementation identity and explicit test evidence.
+
+
 ## 5. Scientific Artifact Registry (SAR)
 
 Every generated artifact must have a stable identity independent of its current file path.
@@ -293,6 +302,13 @@ If no valid propagation rule exists, SCPE must stop and report the unresolved de
 After approval, execute the plan in dependency order, delegating coupled groups to their registered solvers. Validate outputs and invariants before publication. Publish a new revision atomically or mark the operation incomplete; never expose a partially updated world as a consistent completed revision.
 
 Unchanged artifacts may be reused only when their complete dependency fingerprints remain valid. Recalculation should be scoped to affected artifacts and regions, not indiscriminately regenerate an entire planet.
+
+### 6.5 Initial dry-run implementation
+
+The shared runtime provides `core/genosx_core/scpe.py` with `ScientificChangePropagationEngine.dry_run()`. It accepts an explicit change type, target graph node, reason, optional proposed value/units and scope. It queries SDDG downstream lineage, resolves exact SFMR models or capability-to-model mappings, proposes model-declared propagation actions, identifies unsupported dependencies and lists unaffected artifact revisions that may be reusable.
+
+The result is an immutable review plan. It always has `execution_enabled=false`; it does not modify graph nodes, artifacts or world revisions. Models still awaiting scientific validation produce review-required actions, never executable recomputation. Hypothetical changes are labeled as hypothetical branches. This is impact planning only, not automatic propagation.
+
 
 ## 7. Progressive Enrichment Engine (PEE)
 
