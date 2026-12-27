@@ -49,7 +49,7 @@ def test_default_population_generates_a_deterministic_earth_familiar_candidate()
 
 def test_earth_familiarity_score_rejects_out_of_envelope_planet():
     planet = SimpleNamespace(mass_earth=4.0, radius_earth=1.6, orbital_au=1.0)
-    system = SimpleNamespace(star={"mass_solar": 1.0, "luminosity_solar": 1.0})
+    system = SimpleNamespace(star={"mass_solar": 1.0, "luminosity_solar": 1.0, "age_myr": 5000.0})
     score = earth_familiarity_score(planet, system)
     assert score["eligible"] is False
     assert 0.0 < score["score"] < 1.0
