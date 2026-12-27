@@ -47,6 +47,39 @@ def test_default_population_generates_a_deterministic_earth_familiar_candidate()
     assert event["solid_inventory_conserved"] is True
 
 
+def test_production_runner_accepts_independent_generation_without_canonical_map(tmp_path, monkeypatch):
+    from module1_world_engine import system_runner
+
+    class _System:
+        system_id = "generated_system_01"
+        seed = 123
+        planets = ()
+        formation_events = ()
+
+        def to_dict(self):
+            return {
+                "system_id": self.system_id, "seed": self.seed,
+                "star": {"mass_solar": 1.0}, "disk": {"solid_mass_earth": 10.0},
+                "planets": [], "formation_events": [],
+            }
+
+    snapshot = SimpleNamespace()
+    monkeypatch.setattr(system_runner, "generate_system_population", lambda **kwargs: [_System()])
+    monkeypatch.setattr(system_runner, "audit_system", lambda system: {
+        "system_id": system.system_id, "embryo_mass_ledger_complete": True,
+        "resolution_cap_reported": False,
+    })
+    result = system_runner.generate_systems(
+        {"systems": 1, "seed": 123, "formation": {}, "world_generation_biases": {}},
+        tmp_path / "independent",
+        module0_data_dir=tmp_path,
+        snapshot=snapshot,
+    )
+    assert result["status"] == "completed"
+    assert result["canonical_system_map"] == {}
+    assert result["system_count"] == 1
+
+
 def test_earth_familiarity_score_rejects_out_of_envelope_planet():
     planet = SimpleNamespace(mass_earth=4.0, radius_earth=1.6, orbital_au=1.0)
     system = SimpleNamespace(star={"mass_solar": 1.0, "luminosity_solar": 1.0, "age_myr": 5000.0})
