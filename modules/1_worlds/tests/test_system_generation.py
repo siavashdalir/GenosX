@@ -141,3 +141,22 @@ def test_resolution_cap_is_explicit_and_audit_marks_system_incomplete():
     assert audit["resolution_cap_reported"] is True
     assert audit["embryo_mass_ledger_complete"] is False
     assert audit["unprocessed_or_unresolved_solids_earth"] > 0
+
+
+
+def test_resolution_sensitivity_is_reproducible_and_reports_convergence_deltas():
+    from module1_world_engine.resolution_analysis import analyze_resolution_sensitivity
+
+    args = dict(
+        root_seed=445, system_index=0, settings=settings(),
+        radial_resolution_log_values=(0.28, 0.14, 0.07),
+    )
+    first = analyze_resolution_sensitivity(**args)
+    second = analyze_resolution_sensitivity(**args)
+    assert first == second
+    assert first["convergence_status"] == "measured_not_certified"
+    assert [row["radial_resolution_log"] for row in first["runs"]] == [0.28, 0.14, 0.07]
+    assert all(row["annulus_count"] > 0 for row in first["runs"])
+    assert first["runs"][-1]["relative_total_planet_mass_delta_to_finest"] == 0.0
+    assert first["runs"][-1]["planet_count_delta_to_finest"] == 0
+    assert all(row["mass_accounting_complete"] for row in first["runs"])
