@@ -48,16 +48,16 @@ This is a *selective engineering merge*, not concatenation. The three candidates
 
 **Limitations to keep visible**
 - The generator is a game-scale physics proxy, not a numerical GCM, mantle convection solver or climate/erosion reconstruction. Several host parameters are explicitly assumed.
-- Six canonical worlds were generated at 64×128; the additional Earth run is 96×192.
+- The six historical reference scenarios were generated at 64×128; the separate Earth Prime diagnostic run is 96×192. These are historical output facts, not target generation settings.
 - Core v3 generation had been concentrated in a long file. The final source now splits the same implementations into subsystem modules while retaining `v3_engine.py` as a compatibility facade.
 
-## Final canonical decisions
+## Historical v0 findings and limitations (reference only)
 
-1. **Missing chemistry stays missing.** No background rock inventory or automatic catalyst insertion is allowed. If Earth should be biologically viable, change its canonical scenario configuration with deliberate trace-element values sourced from the project specification; do not change Module 0 or fake the abundance at runtime.
+1. **Missing chemistry stays missing.** No background rock inventory or automatic catalyst insertion is allowed. The old Earth Prime reference result is not a production target. The new Earth-familiar world must be generated independently and may be considered environmentally eligible only when its actual live Module 0 inventory and abiotic gate support that result; do not edit a historical scenario to force viability.
 2. **World life status uses the biotic gate, not merely chemistry candidates.** Polymer/solvent candidates are necessary evidence, but not enough to claim a biotic transition.
 3. **Pockets are physical candidate cells.** Unique cell IDs, module-0-resolved phase, real local environment and shield threshold determine which pockets exist. Requested budget caps the returned set only.
 4. **Module 0 remains strict and immutable.** No stub snapshots, injected fallback records or modification of Module 0.
-5. **The v3 output schema remains canonical** for downstream Modules 2 and 3A consumers.
+5. **The v3 output schema remains the Module 1 data contract** for downstream Modules 2 and 3A consumers; this does not make the six historical worlds canonical production entities.
 6. **Validation status is stratified**: existing Module 1 unit/integration evidence, independent offline integrity checks, Module 2 compatibility, and the outstanding Module 3A adapter blocker are reported separately.
 
 ## Reference-world outcomes selected
@@ -79,3 +79,9 @@ Counts shown here use the generated summary's SURFACE layer count and physical p
 - A new local offline test suite validates the committed reference outcome matrix and high-level gate invariants without a mock Module 0.
 - The original strict live Module 0 integration suite remains in `tests/test_v3_engine.py`; it must run in the complete GenosX repository with `PYTHONPATH=../0_registry/code` and `MODULE0_DATA_DIR=../0_registry/data`.
 - The earlier candidate packages did not pass a fresh independent re-run in this working container because their required Module 0 package was absent from the extracted upload. Their own reported test results are cited as reported, not newly certified.
+
+## Current project interpretation
+
+The six-world data in this review is retained only as optional reference/test material. It may be used to check that the new generator handles diverse solvent, chemistry, atmospheric, surface and subsurface cases, and to identify old inconsistencies. It must not define a required production world list, host-system map or reproduction target.
+
+The current independent-generation requirements and the two requested world-design biases are specified in [INDEPENDENT_WORLD_GENERATION_SPEC.md](INDEPENDENT_WORLD_GENERATION_SPEC.md).
