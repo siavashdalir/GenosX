@@ -10,6 +10,7 @@ except ModuleNotFoundError:
     Module0Registry = None
 
 ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 
 def module0_data_dir() -> Path:
     candidates = [os.environ.get("MODULE0_DATA_DIR"),
@@ -34,7 +35,7 @@ def m0_snapshot(m0_data):
 @pytest.fixture(scope="session")
 def configs():
     out = {}
-    for path in sorted((ROOT / "fixtures" / "six_worlds").glob("*.json")):
+    for path in sorted((REPO_ROOT / "fixtures" / "scenarios" / "six_worlds").glob("*.json")):
         raw = json.loads(path.read_text(encoding="utf-8"))
         out[str(raw["world_id"])] = raw
     return out
