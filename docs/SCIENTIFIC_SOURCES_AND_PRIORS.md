@@ -50,3 +50,16 @@ The Module 1 gravity proof uses these relationships only within a declared spher
 
 ## Use restrictions
 These are starting references, not a complete literature review. Do not use a number as a universal constant without checking the original paper's definitions and applicability. Before finalizing a scientific prior, read the source in context and store the exact source metadata and uncertainty in the Module 0 dataset.
+
+
+## Population synthesis and observational calibration
+- National Academies of Sciences, Engineering, and Medicine (2018), *Exoplanet Science Strategy*, DOI: 10.17226/25187. The report discusses disk initial conditions, the need to connect disk populations to observed exoplanet demographics, and uncertainties in disk masses, sizes and lifetimes.
+- Mulders et al. (2019), *The Exoplanet Population Observation Simulator. II. Population Synthesis in the Era of Kepler*, ApJ 887, 157. DOI: 10.3847/1538-4357/ab5187. Population-synthesis comparisons require accounting for survey selection effects and use occurrence-rate and multi-planet architecture diagnostics.
+- Mulders et al. (2021), *The Mass Budgets and Spatial Scales of Exoplanet Systems and Protoplanetary Disks*, ApJ 920, 66. DOI: 10.3847/1538-4357/ac178e. Discusses disk/planet mass budgets, spatial distributions and the importance of observational biases.
+- van der Marel & Mulders (2021), *A Stellar Mass Dependence of Structured Disks: A Possible Link with Exoplanet Demographics*, AJ 162, 28. DOI: 10.3847/1538-3881/ac0255. Relevant to stellar-mass-dependent disk structure and population constraints.
+- NASA Exoplanet Archive, *Kepler Completeness and Reliability Products*: https://exoplanetarchive.ipac.caltech.edu/docs/Kepler_completeness_reliability.html. DR25 products provide target-specific completeness and reliability information; use the relevant product definitions and release documentation when constructing a forward observation model.
+
+## Planetary interior and thermal evolution
+- Breuer et al. (2021), *Interiors of Earth-Like Planets and Satellites of the Solar System*, Surveys in Geophysics. DOI: 10.1007/s10712-021-09677-x. Review of interior structure, heat transport, melting/volcanism, magnetic-field generation and the diversity of planetary interiors.
+- Patočka, Šrámek & Tosi (2020), *Minimum heat flow from the core and thermal evolution of the Earth*, Physics of the Earth and Planetary Interiors. DOI: 10.1016/j.pepi.2020.106457. Shows the importance of core heat flow and non-monotonic thermal histories in Earth evolution models.
+- The existing National Academies (2023), *Origins, Worlds, and Life*, Chapter 10 and the existing Earth thermal-evolution review remain useful entry points; consult the original work and its cited datasets before adopting numerical priors.
