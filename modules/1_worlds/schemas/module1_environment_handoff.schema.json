@@ -342,6 +342,15 @@
         },
         "activation_condition": {
           "const": "only_if_module1_environmentally_eligible"
+        },
+        "ecological_complexity_target": {
+          "type": "string"
+        },
+        "familiar_ecosystem_analogues": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         }
       },
       "required": [
@@ -351,7 +360,9 @@
         "additional_novel_evolutionary_lineages",
         "copy_earth_species_verbatim",
         "owner",
-        "activation_condition"
+        "activation_condition",
+        "ecological_complexity_target",
+        "familiar_ecosystem_analogues"
       ],
       "additionalProperties": false
     }
