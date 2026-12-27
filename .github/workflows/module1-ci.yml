@@ -9,11 +9,17 @@ on:
       - 'pyproject.toml'
       - 'fixtures/**'
       - 'docs/**'
+      - 'scripts/validate_project_docs.py'
       - '.github/workflows/module1-ci.yml'
   pull_request:
     paths:
       - 'modules/1_worlds/**'
       - 'modules/0_registry/**'
+      - 'tests/0_registry/**'
+      - 'pyproject.toml'
+      - 'fixtures/**'
+      - 'docs/**'
+      - 'scripts/validate_project_docs.py'
       - '.github/workflows/module1-ci.yml'
 
 jobs:
@@ -26,7 +32,7 @@ jobs:
           python-version: '3.12'
       - name: Install Module 1 test dependencies
         run: python -m pip install --upgrade pip pytest numpy
-      - name: Validate project RAG and documentation
+      - name: Validate project knowledge base
         run: python scripts/validate_project_docs.py
       - name: Compile Module 1
         run: python -m compileall -q modules/1_worlds/code
