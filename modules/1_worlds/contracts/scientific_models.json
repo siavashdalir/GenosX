@@ -226,7 +226,7 @@
         "docs/SCIENTIFIC_DEPENDENCY_AND_ENRICHMENT_ARCHITECTURE.md"
       ],
       "implementation_ref": "module1_world_engine.gravity:calculate_surface_gravity",
-      "implementation_blob_sha": "PLACEHOLDER_GRAVITY_BLOB_SHA",
+      "implementation_blob_sha": "9e9e3cba991523f783a945bca7084f5dbeed01f1",
       "validation_tests": [
         "modules/1_worlds/tests/test_gravity.py::test_surface_gravity_matches_earth_reference_and_inverse_square_scaling",
         "modules/1_worlds/tests/test_gravity.py::test_gravity_uncertainty_uses_mass_and_twice_radius_sensitivity"
@@ -318,7 +318,7 @@
         "docs/SCIENTIFIC_DEPENDENCY_AND_ENRICHMENT_ARCHITECTURE.md"
       ],
       "implementation_ref": "module1_world_engine.gravity:fixed_column_isothermal_profile",
-      "implementation_blob_sha": "PLACEHOLDER_GRAVITY_BLOB_SHA",
+      "implementation_blob_sha": "9e9e3cba991523f783a945bca7084f5dbeed01f1",
       "validation_tests": [
         "modules/1_worlds/tests/test_gravity.py::test_fixed_column_hydrostatic_profile_responds_to_gravity_consistently",
         "modules/1_worlds/tests/test_gravity.py::test_fixed_column_profile_uncertainty_is_finite_and_deterministic"
