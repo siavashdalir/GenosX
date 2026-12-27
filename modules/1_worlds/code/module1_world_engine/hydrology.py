@@ -82,7 +82,8 @@ def _hydrology(cfg, physics, grid, climate, snapshot, streams):
     if 'environment_pressure_atm_map' not in climate:
       climate['hydrostatic_pressure_atm_map']=np.zeros_like(climate['pressure_map'],dtype=np.float32)
       climate['environment_pressure_atm_map']=np.asarray(climate['pressure_map'],dtype=np.float32).copy()
-    return {"solvent_id":chosen.id if chosen else "", "solvent_mask":mask.astype(np.uint8),"solvent_depth_m":depth,
+    return {"solvent_id":chosen.id if chosen else "", "solvent_mask":sea.astype(np.uint8),
+        "solvent_coverage_fraction":float(np.mean(sea)), "solvent_depth_m":depth,
         "flow_direction_map":flow,"river_flux_map":river,"basin_id_map":basin,"basins":basins,
         "sea_level_m":sea_level if chosen else None,"inventory_abundance":float(_f(abund.get(chosen.id),0)) if chosen else 0.0}
 
