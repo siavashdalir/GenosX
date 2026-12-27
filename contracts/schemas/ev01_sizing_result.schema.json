@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EV-01 sizing result",
+  "type": "object",
+  "required": [
+    "canonical_life_enabled_systems",
+    "impact_context_systems",
+    "sky_visibility_systems",
+    "recommended_total_systems",
+    "additional_lightweight_systems",
+    "full_world_systems",
+    "confidence",
+    "assumptions",
+    "caveats"
+  ],
+  "properties": {
+    "canonical_life_enabled_systems": {
+      "type": "integer"
+    },
+    "impact_context_systems": {
+      "type": "integer"
+    },
+    "sky_visibility_systems": {
+      "type": "integer"
+    },
+    "recommended_total_systems": {
+      "type": "integer"
+    },
+    "additional_lightweight_systems": {
+      "type": "integer"
+    },
+    "full_world_systems": {
+      "type": "integer"
+    },
+    "confidence": {
+      "type": "string"
+    },
+    "assumptions": {
+      "type": "object"
+    },
+    "caveats": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false
+}

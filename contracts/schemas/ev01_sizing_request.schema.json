@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EV-01 sizing request",
+  "type": "object",
+  "required": [
+    "canonical_life_enabled_systems"
+  ],
+  "properties": {
+    "canonical_life_enabled_systems": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "visible_systems_per_sky_field": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "sky_fields_per_canonical_world": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "impact_context_systems_per_world": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "minimum_total_systems": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "maximum_total_systems": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "additionalProperties": false
+}

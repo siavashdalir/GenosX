@@ -1,0 +1,206 @@
+{
+  "contract_version": "1.0",
+  "module_id": "1_worlds",
+  "name": "Module 1 Planetary and World Generation",
+  "version": "3.1.0",
+  "status": "active",
+  "description": "Deterministic reduced-order stellar-system and abiotic planetary-world generation; Module 1 owns its science and schemas.",
+  "owns": [
+    "stellar/disk population model",
+    "planetary world and history",
+    "environment handoff",
+    "EV-01",
+    "EV-02",
+    "EV-03"
+  ],
+  "dependencies": [
+    {
+      "target": "0_registry",
+      "required": true
+    }
+  ],
+  "source_contracts": [
+    {
+      "ref": "../schemas/generated_planet_config.schema.json",
+      "kind": "json_schema"
+    },
+    {
+      "ref": "../schemas/module1_environment_handoff.schema.json",
+      "kind": "json_schema"
+    },
+    {
+      "ref": "../schemas/generation_manifest.schema.json",
+      "kind": "json_schema"
+    }
+  ],
+  "capabilities": [
+    {
+      "capability_id": "module1.systems.generate",
+      "version": "1.0.0",
+      "kind": "generator",
+      "owner": "1_worlds",
+      "status": "active",
+      "description": "Generate seeded planetary systems and canonical worlds using the live Module 0 snapshot.",
+      "inputs": [
+        {
+          "name": "generation_request",
+          "description": "Seeded Module 1 settings and formation parameters.",
+          "contract": {
+            "ref": "../../../contracts/schemas/module1_generation_request.schema.json"
+          }
+        },
+        {
+          "name": "module0_snapshot",
+          "description": "Strict immutable Module 0 snapshot.",
+          "contract": {
+            "ref": "../../0_registry/contracts/module0_contract.json#/snapshot_contract",
+            "kind": "domain_contract"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "generation_manifest",
+          "description": "Versioned generated-system manifest.",
+          "contract": {
+            "ref": "../schemas/generation_manifest.schema.json"
+          }
+        }
+      ],
+      "dependencies": [
+        {
+          "target": "module0.snapshot.load_live",
+          "required": true
+        }
+      ],
+      "implementation": "module1_world_engine.system_runner:generate_systems",
+      "validation": [
+        "Formation audits gate world generation."
+      ],
+      "tags": [
+        "module1",
+        "generation"
+      ]
+    },
+    {
+      "capability_id": "module1.system.generate_single",
+      "version": "1.0.0",
+      "kind": "generator",
+      "owner": "1_worlds",
+      "description": "Generate one deterministic reduced-order planetary system.",
+      "inputs": [
+        {
+          "name": "request",
+          "description": "Root seed, system index and formation settings.",
+          "contract": {
+            "ref": "../../../contracts/schemas/single_system_generation_request.schema.json"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "planetary_system",
+          "description": "Planetary system and formation event ledger.",
+          "contract": {
+            "ref": "../../../contracts/schemas/planetary_system_formation.schema.json"
+          }
+        }
+      ],
+      "implementation": "module1_world_engine.system_generation:generate_planetary_system",
+      "tags": [
+        "module1",
+        "formation"
+      ]
+    },
+    {
+      "capability_id": "module1.ev01.catalogue_sizing",
+      "version": "1.0.0",
+      "kind": "calculator",
+      "owner": "1_worlds",
+      "description": "EV-01 canonical-world and lightweight sky-catalogue sizing.",
+      "inputs": [
+        {
+          "name": "sizing_request",
+          "description": "Canonical-world count and presentation constraints.",
+          "contract": {
+            "ref": "../../../contracts/schemas/ev01_sizing_request.schema.json"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "sizing_result",
+          "description": "Sizing estimate with assumptions and caveats.",
+          "contract": {
+            "ref": "../../../contracts/schemas/ev01_sizing_result.schema.json"
+          }
+        }
+      ],
+      "implementation": "module1_world_engine.ensemble_sizing:calculate_system_requirements",
+      "tags": [
+        "EV-01",
+        "ensemble-validation"
+      ]
+    },
+    {
+      "capability_id": "module1.ev02.formation_audit",
+      "version": "1.0.0",
+      "kind": "analyzer",
+      "owner": "1_worlds",
+      "description": "EV-02 per-annulus mass conservation, merger retention and physical invariant audit.",
+      "inputs": [
+        {
+          "name": "planetary_system",
+          "description": "Generated system and mass ledger.",
+          "contract": {
+            "ref": "../../../contracts/schemas/planetary_system_formation.schema.json"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "audit_result",
+          "description": "Formation audit report.",
+          "contract": {
+            "ref": "../../../contracts/schemas/ev02_audit_result.schema.json"
+          }
+        }
+      ],
+      "implementation": "module1_world_engine.ensemble_audit:audit_system",
+      "tags": [
+        "EV-02",
+        "ensemble-validation"
+      ]
+    },
+    {
+      "capability_id": "module1.ev03.ensemble_statistics",
+      "version": "1.0.0",
+      "kind": "analyzer",
+      "owner": "1_worlds",
+      "description": "EV-03 reproducible descriptive diagnostics for synthetic system ensembles.",
+      "inputs": [
+        {
+          "name": "ensemble_request",
+          "description": "Systems, root seed, configuration hash and optional audit/bootstrap settings.",
+          "contract": {
+            "ref": "../../../contracts/schemas/ev03_ensemble_request.schema.json"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "ensemble_summary",
+          "description": "Ensemble statistical summary.",
+          "contract": {
+            "ref": "../schemas/ensemble_summary.schema.json"
+          }
+        }
+      ],
+      "implementation": "module1_world_engine.ensemble_statistics:summarize_ensemble",
+      "tags": [
+        "EV-03",
+        "ensemble-validation"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EV-02 audit result",
+  "type": "object",
+  "required": [
+    "system_id",
+    "disk_solid_mass_earth",
+    "annulus_input_mass_earth",
+    "surviving_planet_mass_earth",
+    "embryo_mass_before_mergers_earth",
+    "unaccreted_local_solids_earth",
+    "unprocessed_or_unresolved_solids_earth",
+    "disk_to_annulus_mass_residual_earth",
+    "solid_mass_budget_residual_earth",
+    "merger_mass_residual_earth",
+    "surviving_to_initial_solid_fraction",
+    "orbit_ordered",
+    "positive_mass_radius_orbits",
+    "annulus_ledger_complete",
+    "embryo_mass_ledger_complete",
+    "resolution_cap_reported",
+    "limitations"
+  ],
+  "properties": {
+    "system_id": {
+      "type": "string"
+    },
+    "disk_solid_mass_earth": {
+      "type": "number"
+    },
+    "annulus_input_mass_earth": {
+      "type": "number"
+    },
+    "surviving_planet_mass_earth": {
+      "type": "number"
+    },
+    "embryo_mass_before_mergers_earth": {
+      "type": "number"
+    },
+    "unaccreted_local_solids_earth": {
+      "type": "number"
+    },
+    "unprocessed_or_unresolved_solids_earth": {
+      "type": "number"
+    },
+    "disk_to_annulus_mass_residual_earth": {
+      "type": "number"
+    },
+    "solid_mass_budget_residual_earth": {
+      "type": "number"
+    },
+    "merger_mass_residual_earth": {
+      "type": "number"
+    },
+    "surviving_to_initial_solid_fraction": {
+      "type": "number"
+    },
+    "orbit_ordered": {
+      "type": "boolean"
+    },
+    "positive_mass_radius_orbits": {
+      "type": "boolean"
+    },
+    "annulus_ledger_complete": {
+      "type": "boolean"
+    },
+    "embryo_mass_ledger_complete": {
+      "type": "boolean"
+    },
+    "resolution_cap_reported": {
+      "type": "boolean"
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false
+}

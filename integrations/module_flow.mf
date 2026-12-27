@@ -8,3 +8,7 @@ version: v0 historical contracts + current Module 0 V3 registry
 3a_evolution -> 3b_lore: Module 3B discovers Module 3A output trees and constructs prompt context from the upstream scientific artifacts.
 implementation_rule: Adapters live with the module that owns them; this file is the single map of ownership and data direction, not a second copy of adapter code.
 validation: tests/integration/test_module_boundaries.py checks Module 0 loading, Module 1-to-2 adaptation and Module 1/2-to-3A artifact joins against the archived v0 snapshots.
+
+shared_contract_registry: contracts/registry.json
+registry_runtime: core/genosx_core/registry.py
+contract_ownership: Module-owned contracts remain authoritative; the root registry indexes and validates them without taking ownership of domain science.

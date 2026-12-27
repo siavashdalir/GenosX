@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Module 1 generation manifest",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "root_seed",
+    "system_count",
+    "completed_system_count",
+    "total_planet_count",
+    "requested_planet_count",
+    "failed_system_count",
+    "failed_planet_count",
+    "configuration_sha256",
+    "module0_schema_versions",
+    "formation_model",
+    "planet_count_semantics",
+    "systems",
+    "status"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.2"
+    },
+    "root_seed": {
+      "type": "integer"
+    },
+    "system_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "completed_system_count": {
+      "type": "integer"
+    },
+    "total_planet_count": {
+      "type": "integer"
+    },
+    "requested_planet_count": {
+      "type": "integer"
+    },
+    "failed_system_count": {
+      "type": "integer"
+    },
+    "failed_planet_count": {
+      "type": "integer"
+    },
+    "configuration_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "module0_schema_versions": {
+      "type": "object"
+    },
+    "formation_model": {
+      "type": "string"
+    },
+    "planet_count_semantics": {
+      "type": "string"
+    },
+    "systems": {
+      "type": "array"
+    },
+    "status": {
+      "enum": [
+        "completed",
+        "completed_with_errors"
+      ]
+    }
+  },
+  "additionalProperties": true
+}

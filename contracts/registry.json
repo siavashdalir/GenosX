@@ -1,0 +1,15 @@
+{
+  "registry_schema_version": "1.0",
+  "registry_id": "genosx.core.capabilities",
+  "description": "Root index of module-owned scientific contracts and capabilities.",
+  "modules": [
+    {
+      "module_id": "0_registry",
+      "contract_file": "modules/0_registry/contracts/module_contract.json"
+    },
+    {
+      "module_id": "1_worlds",
+      "contract_file": "modules/1_worlds/contracts/module_contract.json"
+    }
+  ]
+}

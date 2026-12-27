@@ -377,3 +377,17 @@ Do not start with a full-world rewrite or full EV-02 production run. Prove the a
 - [Scientific Sources and Priors](SCIENTIFIC_SOURCES_AND_PRIORS.md)
 - [Planetary Evolution Master Plan](PLANETARY_EVOLUTION_MASTER_PLAN.md)
 - [Module 1 generation and enrichment guidelines](../modules/1_worlds/docs/GENERATION_AND_ENRICHMENT_GUIDELINES.md)
+
+
+## Initial machine-readable contract and capability registry
+
+**Status:** The first contract/registry foundation is implemented. This is a partial implementation, not completion of SDDG, SFMR, SAR, SCPE, the solver framework or PEE.
+
+- `contracts/registry.json` indexes module-owned contract documents.
+- `core/genosx_core/registry.py` validates declarations, ownership, unique IDs, required dependencies and contract references; it resolves exact capability versions and validates JSON-Schema-backed ports.
+- Module 0 owns `modules/0_registry/contracts/module_contract.json`; its existing `module0_contract.json` remains authoritative for detailed 0A-0F semantics.
+- Module 1 owns `modules/1_worlds/contracts/module_contract.json`; existing Module 1 schemas remain domain-owned.
+- EV-01, EV-02 and EV-03 are registered as Module 1 validation capabilities, not independent modules.
+- Registration never imports or executes implementation code. Domain-contract ports remain subject to owning-module validation.
+
+Runtime artifact lineage, SDDG persistence, full SFMR model metadata, SAR, SCPE propagation and PEE execution remain future implementation gates.

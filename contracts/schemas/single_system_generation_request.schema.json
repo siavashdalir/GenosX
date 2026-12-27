@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Single planetary-system generation request",
+  "type": "object",
+  "required": [
+    "root_seed",
+    "system_index",
+    "settings"
+  ],
+  "properties": {
+    "root_seed": {
+      "type": "integer"
+    },
+    "system_index": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "settings": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": false
+}

@@ -10,6 +10,7 @@ readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
   "pydantic>=2.7",
+  "jsonschema>=4.22",
 ]
 
 [project.optional-dependencies]
@@ -27,17 +28,19 @@ genosx-module3b = "module3b:main"
 genosx = "module1_world_engine.pipeline:main"
 
 [tool.setuptools]
-packages = ["module0_registry", "module1_world_engine"]
+packages = ["module0_registry", "module1_world_engine", "genosx_core"]
 py-modules = ["module3b"]
 
 [tool.setuptools.package-dir]
 module0_registry = "modules/0_registry/code/module0_registry"
 module1_world_engine = "modules/1_worlds/code/module1_world_engine"
+genosx_core = "core/genosx_core"
 "" = "modules/3b_lore/code"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = [
+  "core",
   "modules/0_registry/code",
   "modules/1_worlds/code",
   "modules/3b_lore/code",

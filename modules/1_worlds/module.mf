@@ -4,6 +4,7 @@ status: active
 release: v3.1.0 with reduced-order system-formation extension
 purpose: Independent, reproducible stellar-system and abiotic planetary-world generation, with explicit Earth-analogue familiarity and latest-state landscape-balance biases; reduced-order thermal/impact histories.
 inputs: Immutable live Module0Snapshot; master seed; stellar/disk/population priors; world-generation bias policy; output settings. Historical scenario files are optional test references, not required generation inputs.
+contracts: contracts/module_contract.json; EV-01/EV-02/EV-03 are registered Module 1 validation capabilities, not standalone modules.
 outputs: Per-planet Module 1 world bundle (world_state schema 3.2); planetary_evolution.json; Module 1 → Module 3A environment handoff schema 1.1 with spatial artifact references; per-system system.json; root generation_manifest.json.
 public_package: code/module1_world_engine
 system_generation: code/module1_world_engine/system_generation.py

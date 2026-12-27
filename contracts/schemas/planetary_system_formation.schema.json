@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Planetary system formation record",
+  "type": "object",
+  "required": [
+    "system_id",
+    "seed",
+    "star",
+    "disk",
+    "planets",
+    "formation_events",
+    "formation_model"
+  ],
+  "properties": {
+    "system_id": {
+      "type": "string"
+    },
+    "seed": {
+      "type": "integer"
+    },
+    "star": {
+      "type": "object"
+    },
+    "disk": {
+      "type": "object"
+    },
+    "planets": {
+      "type": "array"
+    },
+    "formation_events": {
+      "type": "array"
+    },
+    "formation_model": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}
