@@ -6,7 +6,7 @@ GenosX is a deterministic, reproducible procedural planetary and life-simulation
 ## Current baseline
 - Repository: `siavashdalir/GenosX`.
 - Module 0: `modules/0_registry` (0A–0F registries, evaluators, immutable snapshot).
-- Module 1: `modules/1_worlds` (v3.1 hybrid planetary/world engine, with ongoing planetary-evolution development).
+- Module 1: `modules/1_worlds` (strict Module 0-driven world generation plus a reduced-order stellar-system population and planetary thermal/impact history extension).
 - Historical Module 1 candidate implementations: Claude, Gemini and CGPT packages in Box under GenosX candidate folders. Their comparative review and selected reference outputs are retained as historical reference material.
 - The six-world reference output bundles are not fresh regenerations from the final modularized source. Do not claim otherwise.
 - Existing Module 1 assumptions include game-scale climate, tectonic, erosion and historical proxies rather than a high-resolution geophysical simulation.
@@ -25,11 +25,11 @@ Every empirical parameter must carry value/range, units, target population, epoc
 8. Export versioned, checksummed, provenance-rich outputs for downstream modules.
 
 ## One-command target
-The intended interface is a single command taking number of systems and seed, for example:
+The implemented entry point accepts one JSON settings file and uses its system count and master seed:
 ```bash
-genosx generate --systems 6 --seed 12345
+genosx generate --config fixtures/generation/default.json
 ```
-Defaults and generation constraints come from Module 0 and a versioned global configuration. Outputs are written outside modules, under `outputs/`.
+The JSON settings file selects Module 1 and any registered later-module adapters. Module 0 is loaded strictly before execution. Outputs are written outside modules, under `outputs/`. See `docs/JSON_PIPELINE_AND_MODULE_CONTRACT.md` for the shared context and adapter contract.
 
 ## Directory contract
 - `modules/`: reusable source, tests, contracts and module-specific technical documentation.
@@ -40,6 +40,12 @@ Defaults and generation constraints come from Module 0 and a versioned global co
 
 ## Module boundaries
 Module 0 owns canonical scientific registries, empirical priors, units, provenance and reusable evaluators. Module 1 owns stochastic/physical generation and planetary time evolution. Module 1 may consume Module 0 data but must not silently rewrite registry semantics. Changes to Module 0 schemas require versioning, contract updates and migration tests.
+
+## Current implementation boundary
+
+Module 1 now generates seeded stellar/disk/planet populations using a reduced-order statistical accretion, migration and mutual-Hill merger screen. Each generated planet is passed through the existing strict world generator and receives a `planetary_evolution.json` sidecar containing a lumped thermal history, sampled atmosphere-coupled impacts and heuristic geological boundary candidates. This is not an N-body formation solver or a fully coupled billion-year simulation: time-dependent climate, hydrology, atmosphere loss, tectonics and geochemistry still need to be coupled in the next solver stage.
+
+The top-level runner bootstraps Module 0 and executes Module 1. Modules 2 and later plug into the same runner through explicit `module_executors` adapters; requesting a module without an adapter fails rather than silently skipping it.
 
 ## Validation requirements
 - Deterministic replay for identical seed, config and registry version.
