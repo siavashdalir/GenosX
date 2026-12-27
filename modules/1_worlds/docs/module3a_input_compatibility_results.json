@@ -1,0 +1,44 @@
+[
+  {
+    "world_id": "boron_nitrogen",
+    "status": "PASS",
+    "biomes": 16,
+    "realm_layers": 6,
+    "unique_solvents": 360
+  },
+  {
+    "world_id": "cryogenic_silane",
+    "status": "PASS",
+    "biomes": 16,
+    "realm_layers": 6,
+    "unique_solvents": 360
+  },
+  {
+    "world_id": "earth_prime",
+    "status": "PASS",
+    "biomes": 16,
+    "realm_layers": 6,
+    "unique_solvents": 36
+  },
+  {
+    "world_id": "nyx_sterile",
+    "status": "PASS",
+    "biomes": 16,
+    "realm_layers": 6,
+    "unique_solvents": 0
+  },
+  {
+    "world_id": "siloxane_dense",
+    "status": "PASS",
+    "biomes": 16,
+    "realm_layers": 6,
+    "unique_solvents": 360
+  },
+  {
+    "world_id": "sulfur_chain",
+    "status": "PASS",
+    "biomes": 16,
+    "realm_layers": 6,
+    "unique_solvents": 360
+  }
+]

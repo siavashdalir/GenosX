@@ -1,0 +1,30 @@
+{
+  "seed": 999,
+  "world_id": "nyx_sterile",
+  "star": {
+    "luminosity_solar": 0.2,
+    "uv_radiation": 6.0,
+    "flare_activity": 2.8
+  },
+  "planet": {
+    "mass_earth": 0.08,
+    "radius_earth": 0.42,
+    "orbital_au": 12.0,
+    "axial_tilt_deg": 0.5,
+    "core_heat_index": 0.02,
+    "atm_pressure_atm": 1e-06,
+    "element_abundances": {
+      "He": 0.8,
+      "Ne": 0.2
+    }
+  },
+  "cycle_triggers": {
+    "has_moon": false,
+    "moon_mass_ratio": 0.0,
+    "moon_orbit_dist": 0.0,
+    "rotation_hours": 480.0,
+    "geothermal_vent_density": 0.0
+  },
+  "unique_quota": 2,
+  "require_life": false
+}

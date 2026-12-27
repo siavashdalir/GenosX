@@ -1,0 +1,80 @@
+[
+  {
+    "world_id": "boron_nitrogen",
+    "status": "PASS",
+    "viability": "VIABLE_LIFE",
+    "biomes": 16,
+    "unique_recipes": 360,
+    "output_files": [
+      "world_realm_pair.json",
+      "biome_chemistries.csv",
+      "unique_solvent_registry.csv"
+    ],
+    "runtime_seconds": 0.04410862922668457
+  },
+  {
+    "world_id": "cryogenic_silane",
+    "status": "PASS",
+    "viability": "VIABLE_LIFE",
+    "biomes": 16,
+    "unique_recipes": 360,
+    "output_files": [
+      "world_realm_pair.json",
+      "biome_chemistries.csv",
+      "unique_solvent_registry.csv"
+    ],
+    "runtime_seconds": 0.10027742385864258
+  },
+  {
+    "world_id": "earth_prime",
+    "status": "PASS",
+    "viability": "STERILE_WORLD",
+    "biomes": 16,
+    "unique_recipes": 36,
+    "output_files": [
+      "world_realm_pair.json",
+      "biome_chemistries.csv",
+      "unique_solvent_registry.csv"
+    ],
+    "runtime_seconds": 0.010109663009643555
+  },
+  {
+    "world_id": "nyx_sterile",
+    "status": "PASS",
+    "viability": "STERILE_WORLD",
+    "biomes": 16,
+    "unique_recipes": 0,
+    "output_files": [
+      "world_realm_pair.json",
+      "biome_chemistries.csv",
+      "unique_solvent_registry.csv"
+    ],
+    "runtime_seconds": 0.005716800689697266
+  },
+  {
+    "world_id": "siloxane_dense",
+    "status": "PASS",
+    "viability": "VIABLE_LIFE",
+    "biomes": 16,
+    "unique_recipes": 360,
+    "output_files": [
+      "world_realm_pair.json",
+      "biome_chemistries.csv",
+      "unique_solvent_registry.csv"
+    ],
+    "runtime_seconds": 0.03803277015686035
+  },
+  {
+    "world_id": "sulfur_chain",
+    "status": "PASS",
+    "viability": "VIABLE_LIFE",
+    "biomes": 16,
+    "unique_recipes": 360,
+    "output_files": [
+      "world_realm_pair.json",
+      "biome_chemistries.csv",
+      "unique_solvent_registry.csv"
+    ],
+    "runtime_seconds": 0.03684425354003906
+  }
+]

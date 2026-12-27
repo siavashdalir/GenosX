@@ -1,0 +1,259 @@
+{
+  "module0_archive_sha256": "746f433c3ad979bc1094df8d2cc33226b2850fb72380766841f78d919b3d0191",
+  "module0_schema_versions": {
+    "0A": "0A.3.0",
+    "0B": "0B.3.0",
+    "0C": "0C.3.0",
+    "0D": "0D.1.0",
+    "0E": "0E.3.0",
+    "0F": "0F.1.0"
+  },
+  "worlds": [
+    {
+      "world_id": "boron_nitrogen",
+      "viability": "VIABLE_LIFE",
+      "layers": {
+        "SURFACE": 12,
+        "ATMOSPHERIC": 2,
+        "SUBSURFACE": 2
+      },
+      "surface_biomes": 12,
+      "viable_surface_biomes": 12,
+      "polymer_ids": [
+        "BORANE_NITRIDE_POLYMER"
+      ],
+      "eons": 3,
+      "eras": 6,
+      "periods": 12,
+      "total_myr": 2519.153044545776,
+      "pockets": 360,
+      "pocket_realms": {
+        "SOLID": 58,
+        "LIQUID": 302
+      },
+      "selected_solvent": "N2H4",
+      "coverage": 0.896484375,
+      "grid": [
+        64,
+        128
+      ],
+      "runtime": 4.8468311219994575,
+      "peak_mb": 7.047124,
+      "opened_edges": 34,
+      "closed_edges": 59,
+      "gate": true,
+      "gate_metrics": {
+        "stable_solvent": true,
+        "persistent_energy_gradient": true,
+        "redox_score": 1.0,
+        "catalytic_score": 1.0
+      },
+      "mean_surface_temp": 336.04635744498074,
+      "gravity_g": 0.6513749844031853,
+      "pressure_atm": 2.5
+    },
+    {
+      "world_id": "cryogenic_silane",
+      "viability": "VIABLE_LIFE",
+      "layers": {
+        "SURFACE": 12,
+        "ATMOSPHERIC": 2,
+        "SUBSURFACE": 2
+      },
+      "surface_biomes": 12,
+      "viable_surface_biomes": 12,
+      "polymer_ids": [
+        "SILANE_POLYMER"
+      ],
+      "eons": 3,
+      "eras": 6,
+      "periods": 12,
+      "total_myr": 2514.51928751622,
+      "pockets": 360,
+      "pocket_realms": {
+        "LIQUID": 360
+      },
+      "selected_solvent": "SiH4",
+      "coverage": 1.0,
+      "grid": [
+        64,
+        128
+      ],
+      "runtime": 4.141616552000414,
+      "peak_mb": 7.016454,
+      "opened_edges": 24,
+      "closed_edges": 60,
+      "gate": true,
+      "gate_metrics": {
+        "stable_solvent": true,
+        "persistent_energy_gradient": true,
+        "redox_score": 0.81125,
+        "catalytic_score": 0.976
+      },
+      "mean_surface_temp": 149.0190977517095,
+      "gravity_g": 0.5625622994549925,
+      "pressure_atm": 0.45
+    },
+    {
+      "world_id": "earth_prime",
+      "viability": "STERILE_WORLD",
+      "layers": {
+        "SURFACE": 12,
+        "ATMOSPHERIC": 2,
+        "SUBSURFACE": 2
+      },
+      "surface_biomes": 12,
+      "viable_surface_biomes": 0,
+      "polymer_ids": [],
+      "eons": 3,
+      "eras": 5,
+      "periods": 12,
+      "total_myr": 2656.445101422977,
+      "pockets": 36,
+      "pocket_realms": {
+        "SOLID": 36
+      },
+      "selected_solvent": "H2O",
+      "coverage": 0.6002197265625,
+      "grid": [
+        64,
+        128
+      ],
+      "runtime": 3.0419943940005396,
+      "peak_mb": 5.971865,
+      "opened_edges": 22,
+      "closed_edges": 85,
+      "gate": false,
+      "gate_metrics": {
+        "stable_solvent": true,
+        "persistent_energy_gradient": true,
+        "redox_score": 0.7329687500000001,
+        "catalytic_score": 0.0
+      },
+      "mean_surface_temp": 291.43659865521846,
+      "gravity_g": 1.0013921464909674,
+      "pressure_atm": 1.0
+    },
+    {
+      "world_id": "nyx_sterile",
+      "viability": "STERILE_WORLD",
+      "layers": {
+        "SURFACE": 14,
+        "SUBSURFACE": 2
+      },
+      "surface_biomes": 14,
+      "viable_surface_biomes": 0,
+      "polymer_ids": [],
+      "eons": 3,
+      "eras": 6,
+      "periods": 12,
+      "total_myr": 2007.93116342392,
+      "pockets": 0,
+      "pocket_realms": {},
+      "selected_solvent": "",
+      "coverage": 0.0,
+      "grid": [
+        64,
+        128
+      ],
+      "runtime": 1.0119423830001324,
+      "peak_mb": 5.392593,
+      "opened_edges": 0,
+      "closed_edges": 22,
+      "gate": false,
+      "gate_metrics": {
+        "stable_solvent": false,
+        "persistent_energy_gradient": true,
+        "redox_score": 0.0,
+        "catalytic_score": 0.0
+      },
+      "mean_surface_temp": 48.1504716835935,
+      "gravity_g": 0.45414609818184454,
+      "pressure_atm": 1e-06
+    },
+    {
+      "world_id": "siloxane_dense",
+      "viability": "VIABLE_LIFE",
+      "layers": {
+        "SURFACE": 12,
+        "ATMOSPHERIC": 2,
+        "SUBSURFACE": 2
+      },
+      "surface_biomes": 12,
+      "viable_surface_biomes": 12,
+      "polymer_ids": [
+        "SILOXANE_POLYMER"
+      ],
+      "eons": 3,
+      "eras": 6,
+      "periods": 12,
+      "total_myr": 2228.5424891229904,
+      "pockets": 360,
+      "pocket_realms": {
+        "SOLID": 360
+      },
+      "selected_solvent": "H2SO4",
+      "coverage": 0.9107666015625,
+      "grid": [
+        64,
+        128
+      ],
+      "runtime": 4.701171661000444,
+      "peak_mb": 9.294084,
+      "opened_edges": 22,
+      "closed_edges": 87,
+      "gate": true,
+      "gate_metrics": {
+        "stable_solvent": true,
+        "persistent_energy_gradient": true,
+        "redox_score": 1.0,
+        "catalytic_score": 1.0
+      },
+      "mean_surface_temp": 376.84574198205,
+      "gravity_g": 1.402485455774188,
+      "pressure_atm": 8.0
+    },
+    {
+      "world_id": "sulfur_chain",
+      "viability": "VIABLE_LIFE",
+      "layers": {
+        "SURFACE": 12,
+        "ATMOSPHERIC": 2,
+        "SUBSURFACE": 2
+      },
+      "surface_biomes": 12,
+      "viable_surface_biomes": 12,
+      "polymer_ids": [
+        "SULFUR_CHAIN_CHALCOGENIDE"
+      ],
+      "eons": 3,
+      "eras": 5,
+      "periods": 10,
+      "total_myr": 2087.848278075075,
+      "pockets": 360,
+      "pocket_realms": {
+        "SOLID": 360
+      },
+      "selected_solvent": "H2SO4",
+      "coverage": 0.8743896484375,
+      "grid": [
+        64,
+        128
+      ],
+      "runtime": 4.067534299000727,
+      "peak_mb": 6.548576,
+      "opened_edges": 23,
+      "closed_edges": 36,
+      "gate": true,
+      "gate_metrics": {
+        "stable_solvent": true,
+        "persistent_energy_gradient": true,
+        "redox_score": 1.0,
+        "catalytic_score": 1.0
+      },
+      "mean_surface_temp": 362.4452446491935,
+      "gravity_g": 1.4020669539698571,
+      "pressure_atm": 3.5
+    }
+  ]
+}

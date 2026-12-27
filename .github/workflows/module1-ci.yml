@@ -1,0 +1,31 @@
+name: Module 1 validation
+
+on:
+  push:
+    paths:
+      - 'modules/1_worlds/**'
+      - 'modules/0_registry/**'
+      - '.github/workflows/module1-ci.yml'
+  pull_request:
+    paths:
+      - 'modules/1_worlds/**'
+      - 'modules/0_registry/**'
+      - '.github/workflows/module1-ci.yml'
+
+jobs:
+  module1-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Module 1 test dependencies
+        run: python -m pip install --upgrade pip pytest numpy
+      - name: Compile Module 1
+        run: python -m compileall -q modules/1_worlds/code
+      - name: Run Module 1 tests against live Module 0
+        env:
+          PYTHONPATH: modules/0_registry/code:modules/1_worlds/code
+          MODULE0_DATA_DIR: modules/0_registry/data
+        run: python -m pytest -q modules/1_worlds/tests
