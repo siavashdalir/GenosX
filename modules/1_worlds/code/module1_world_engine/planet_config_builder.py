@@ -168,6 +168,15 @@ def build_planet_config(
         biosphere_design_bias = {
             "profile": "earth_familiar_high_biodiversity",
             "ecological_breadth": "earth_comparable_or_greater",
+            "ecological_complexity_target": "high_biodiversity_multi_trophic_food_webs",
+            "familiar_ecosystem_analogues": [
+                "open_ocean_and_coastal_marine_ecosystems",
+                "freshwater_rivers_lakes_and_wetlands",
+                "temperate_and_tropical_forest_analogues",
+                "grassland_and_open_plains_analogues",
+                "mountain_and_highland_ecosystems",
+                "polar_or_cold_region_ecosystems_where_supported",
+            ],
             "familiar_ecological_roles": [
                 "large_terrestrial_apex_predators_lion_analogues",
                 "marine_megafauna_orca_cetacean_analogues",
