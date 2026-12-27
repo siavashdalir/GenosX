@@ -74,6 +74,7 @@ class ScientificImpactPlan(BaseModel):
     actions: tuple[ProposedPropagationAction, ...]
     warnings: tuple[str, ...] = ()
     scope_decisions: tuple[str, ...] = ()
+    coupled_solver_plans: tuple[CoupledSolverPlan, ...] = ()
 
 
 class ScientificChangePropagationEngine:
