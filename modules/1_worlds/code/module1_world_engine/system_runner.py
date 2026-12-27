@@ -93,7 +93,7 @@ def generate_systems(
             }
             temp_manifest = module_manifest_path.with_suffix(".json.tmp")
             temp_manifest.write_text(
-                json.dumps(module_manifest, indent=2, allow_nan=False) + "\\n",
+                json.dumps(module_manifest, indent=2, allow_nan=False) + "\n",
                 encoding="utf-8",
             )
             temp_manifest.replace(module_manifest_path)
