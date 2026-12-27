@@ -31,6 +31,8 @@ def _canonical_json(value: Any) -> str:
 class SQLiteArtifactRegistrar:
     """SQLite-backed, immutable artifact revision store implementing ArtifactRegistrar."""
 
+    registry_name = "sqlite_persistent_sar"
+
     def __init__(self, database_path: str | Path):
         self.database_path = str(database_path)
         if self.database_path != ":memory:":
