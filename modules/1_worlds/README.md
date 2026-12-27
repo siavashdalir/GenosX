@@ -64,7 +64,7 @@ module1-world-engine validate --world-dir outputs/module1/<system_id>/<planet_id
 - `fixtures/six_worlds/`: optional historical reference scenarios; not required by population mode.
 - `docs/`: scientific assumptions, architecture, EV specifications, schemas and validation evidence.
 
-See [World-generation design biases](docs/WORLD_GENERATION_DESIGN_BIASES.md) for the Earth-analogue and latest-state landscape requirements. See [EV remediation and EV-03 specification](docs/EV_REMEDIATION_AND_EV03_SPEC.md) for the implementation and experiment gates.
+See [World-generation design biases](docs/WORLD_GENERATION_DESIGN_BIASES.md) for the Earth-analogue and latest-state landscape requirements. See [EV remediation and EV-03 specification](docs/EV_REMEDIATION_AND_EV03_SPEC.md) for the implementation and experiment gates. See [Implementation and project state](docs/IMPLEMENTATION_AND_PROJECT_STATE.md) for the verified branch, completed changes, validation evidence, remaining work and production-generation status.
 
 ## EV-03 bounded software smoke run
 
