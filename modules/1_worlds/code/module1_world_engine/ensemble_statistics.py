@@ -319,7 +319,7 @@ def summarize_ensemble(
                 "excluded_count": 0,
             }
     return {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "milestone": "EV-03",
         "status": "synthetic_model_diagnostics_not_observational_calibration",
         "generator_version": GENERATOR_VERSION,
@@ -444,7 +444,7 @@ def write_ensemble_artifacts(summary: Mapping[str, Any], output_dir: str | Path)
     diagnostics_path = root / "ensemble_diagnostics.json"
     diagnostics_path.write_text(json.dumps(diagnostics, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
     manifest = {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "milestone": "EV-03",
         "status": summary["status"],
         "generator_version": summary["generator_version"],
