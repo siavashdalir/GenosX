@@ -141,6 +141,17 @@ def generate_systems(
                         module0_data_dir=module0_data_dir,
                         module0_archive_path=module0_archive_path,
                     )
+                    world_state_path = planet_dir / "world_state.json"
+                    world_state = json.loads(world_state_path.read_text(encoding="utf-8"))
+                    landscape_assessment = world_state.get("final_iteration_landscape_assessment", {})
+                    landscape_status = str(landscape_assessment.get("status", "missing"))
+                    if result.get("world_viability") in {"VIABLE_LIFE", "NUDGED_VIABLE"} and landscape_status != "passed":
+                        raise RuntimeError(
+                            "environmentally eligible world failed the latest-iteration "
+                            "beautiful-and-terrifying landscape requirement"
+                        )
+                    if result.get("world_viability") not in {"VIABLE_LIFE", "NUDGED_VIABLE"}:
+                        landscape_status = "not_required_for_sterile_world"
                     physics = _physics(WorldGenerationConfig.from_dict(cfg))
                     history = build_planetary_history(
                         config=cfg, physics=physics, snapshot=snapshot,
@@ -185,6 +196,7 @@ def generate_systems(
                         "output": planet_dir.relative_to(out).as_posix(),
                         "world_viability": result["world_viability"],
                         "life_presence": "NOT_ASSERTED",
+                        "final_iteration_landscape_status": landscape_status,
                         "thermal_state_count": len(history["thermal_states"]),
                         "impact_record_count": len(history["impact_events"]),
                         "environment_epoch_count": len(handoff["geological_epochs"]),
