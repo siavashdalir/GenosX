@@ -44,6 +44,21 @@ class ProposedPropagationAction(BaseModel):
     reason: str
 
 
+class CoupledSolverPlan(BaseModel):
+    """Review-only description of a solver contract for one affected feedback group."""
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    component_node_ids: tuple[str, ...]
+    solver_model_id: str | None = None
+    solver_model_version: str | None = None
+    status: Literal["planned", "missing_inputs", "unsupported"]
+    missing_model_references: tuple[str, ...] = ()
+    missing_state_variables: tuple[str, ...] = ()
+    missing_initial_conditions: tuple[str, ...] = ()
+    missing_boundary_conditions: tuple[str, ...] = ()
+    reason: str
+    execution_enabled: Literal[False] = False
+
+
 class ScientificImpactPlan(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
     change_id: str
@@ -124,6 +139,131 @@ class ScientificChangePropagationEngine:
             else:
                 decisions.append("temporal scope: unsupported shape; conservatively included")
         return True, "; ".join(decisions) if decisions else "unscoped dependency: included"
+
+    def _plan_coupled_groups(self, affected_node_ids: set[str]) -> tuple[CoupledSolverPlan, ...]:
+        """Resolve exact solver contracts for affected SDDG strongly connected components."""
+        nodes = {node["node_id"]: node for node in self.graph.list_nodes()}
+        plans: list[CoupledSolverPlan] = []
+        for component in self.graph.strongly_connected_components():
+            component_set = set(component)
+            if not component_set.intersection(affected_node_ids):
+                continue
+            component_nodes = [nodes[node_id] for node_id in component]
+            solver_refs = set()
+            malformed_solver_ref = False
+            for node in component_nodes:
+                metadata = node.get("metadata", {})
+                model_id = metadata.get("coupled_solver_model_id")
+                version = metadata.get("coupled_solver_model_version")
+                if model_id is not None or version is not None:
+                    if not model_id or not version:
+                        malformed_solver_ref = True
+                    else:
+                        solver_refs.add((str(model_id), str(version)))
+
+            if malformed_solver_ref or len(solver_refs) != 1:
+                plans.append(CoupledSolverPlan(
+                    component_node_ids=tuple(component),
+                    status="unsupported",
+                    reason="Feedback group must declare exactly one complete coupled_solver_model_id/version reference.",
+                ))
+                continue
+
+            solver_id, solver_version = next(iter(solver_refs))
+            try:
+                solver = self.model_registry.resolve(solver_id, solver_version)
+            except KeyError:
+                plans.append(CoupledSolverPlan(
+                    component_node_ids=tuple(component),
+                    solver_model_id=solver_id,
+                    solver_model_version=solver_version,
+                    status="unsupported",
+                    missing_model_references=(f"{solver_id}@{solver_version}",),
+                    reason="The exact coupled solver model version is not registered in SFMR.",
+                ))
+                continue
+            if solver.kind != "solver" or solver.solver_contract is None:
+                plans.append(CoupledSolverPlan(
+                    component_node_ids=tuple(component),
+                    solver_model_id=solver_id,
+                    solver_model_version=solver_version,
+                    status="unsupported",
+                    reason="The referenced SFMR entry is not a solver with a complete coupled solver contract.",
+                ))
+                continue
+
+            internal_edges = []
+            for node_id in component:
+                internal_edges.extend(
+                    edge for edge in self.graph.edges_for(node_id, "downstream")
+                    if edge["target_node_id"] in component_set
+                )
+            observed_refs = {
+                (edge["relationship_id"], edge["relationship_version"])
+                for edge in internal_edges
+                if edge.get("relationship_id") and edge.get("relationship_version")
+            }
+            required_refs = {
+                (item.model_id, item.version)
+                for item in solver.solver_contract.governing_model_refs
+            }
+            missing_refs = tuple(sorted(
+                f"{model_id}@{version}" for model_id, version in required_refs - observed_refs
+            ))
+            undeclared_refs = tuple(sorted(
+                f"{model_id}@{version}" for model_id, version in observed_refs - required_refs
+            ))
+            state_names = {
+                node.get("metadata", {}).get("state_variable")
+                for node in component_nodes
+                if node.get("metadata", {}).get("state_variable")
+            }
+            missing_states = tuple(sorted(
+                item.name for item in solver.solver_contract.state_variables
+                if item.name not in state_names
+            ))
+            known_node_ids = set(nodes)
+            missing_initial = tuple(sorted(
+                item.name for item in solver.solver_contract.initial_conditions
+                if item.source_node_id not in known_node_ids
+            ))
+            missing_boundary = tuple(sorted(
+                item.name for item in solver.solver_contract.boundary_conditions
+                if item.source_node_id not in known_node_ids
+            ))
+
+            if missing_refs or undeclared_refs:
+                plans.append(CoupledSolverPlan(
+                    component_node_ids=tuple(component),
+                    solver_model_id=solver_id,
+                    solver_model_version=solver_version,
+                    status="unsupported",
+                    missing_model_references=tuple(sorted(set(missing_refs + undeclared_refs))),
+                    missing_state_variables=missing_states,
+                    missing_initial_conditions=missing_initial,
+                    missing_boundary_conditions=missing_boundary,
+                    reason="The solver's exact governing model references do not match the feedback group's internal SDDG edges.",
+                ))
+            elif missing_states or missing_initial or missing_boundary:
+                plans.append(CoupledSolverPlan(
+                    component_node_ids=tuple(component),
+                    solver_model_id=solver_id,
+                    solver_model_version=solver_version,
+                    status="missing_inputs",
+                    missing_state_variables=missing_states,
+                    missing_initial_conditions=missing_initial,
+                    missing_boundary_conditions=missing_boundary,
+                    reason="The feedback group is mapped to a solver, but required state variables or condition source nodes are missing.",
+                ))
+            else:
+                plans.append(CoupledSolverPlan(
+                    component_node_ids=tuple(component),
+                    solver_model_id=solver_id,
+                    solver_model_version=solver_version,
+                    status="planned",
+                    reason="Exact solver contract, governing model versions, state variables and condition source nodes are present; execution remains disabled.",
+                ))
+        return tuple(plans)
 
     def dry_run(self, request: ScientificChangeRequest | dict[str, Any]) -> ScientificImpactPlan:
         req = request if isinstance(request, ScientificChangeRequest) else ScientificChangeRequest.model_validate(request)
@@ -240,6 +380,9 @@ class ScientificChangePropagationEngine:
                 or node.get("entity_id") in {None, root.get("entity_id")}
             )
         )
+        coupled_solver_plans = self._plan_coupled_groups(affected_ids)
+        if any(plan.status != "planned" for plan in coupled_solver_plans):
+            warnings.append("Some affected feedback groups have no complete, compatible coupled solver plan.")
         return ScientificImpactPlan(
             change_id=req.change_id,
             target_node_id=req.target_node_id,
@@ -256,4 +399,5 @@ class ScientificChangePropagationEngine:
             actions=tuple(actions),
             warnings=tuple(warnings),
             scope_decisions=tuple(scope_decisions),
+            coupled_solver_plans=coupled_solver_plans,
         )
