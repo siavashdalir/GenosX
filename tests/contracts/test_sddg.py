@@ -2,6 +2,7 @@ import pytest
 
 from genosx_core.sddg import (
     GraphConflictError,
+    GraphError,
     MissingGraphNodeError,
     SQLiteScientificDependencyGraph,
 )
@@ -60,5 +61,5 @@ def test_sddg_rejects_unknown_relationship_types(tmp_path):
     graph = SQLiteScientificDependencyGraph(tmp_path / "graph.sqlite3")
     graph.add_node(node_id="a", node_type="source_observation")
     graph.add_node(node_id="b", node_type="derived_datum")
-    with pytest.raises(Exception, match="Unsupported SDDG relationship type"):
+    with pytest.raises(GraphError, match="Unsupported SDDG relationship type"):
         graph.add_edge(source_node_id="a", target_node_id="b", relationship_type="depends_on")
