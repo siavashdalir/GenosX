@@ -69,6 +69,6 @@ PYTHONPATH=modules/1_worlds/code python -m module1_world_engine.ensemble_statist
 
 World bundles include spatial grid arrays/manifests, biome and adjacency tables, hydrology, geological timescale, environmental history, chemistry candidates, physical pockets, provenance and checksums. `world_character.json` records current-state scenic/hazard region evidence.
 
-The Module 1 → Module 3A handoff carries abiotic environmental epochs, current-state world character and an optional Earth-familiar biosphere design brief. Module 3A owns abiogenesis, organisms, species, ecosystems and evolution. Environmental eligibility is not proof of life.
+The Module 1 → Module 3A handoff carries abiotic environmental epochs, current-state world character and an optional Earth-familiar biosphere design brief. The generated-world eligibility selector is independent of historical IDs and is validated by `schemas/environment_eligible_worlds_handoff.schema.json`. Module 3A owns abiogenesis, organisms, species, ecosystems and evolution. Environmental eligibility is not proof of life.
 
 The six prior worlds remain optional reference/test data only. They are not production targets or required inputs. Their data may inform test cases and scientific review, but ordinary generation must not load, reproduce or map them.
