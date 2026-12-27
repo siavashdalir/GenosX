@@ -34,7 +34,8 @@ def generate_world(config: dict[str,Any] | WorldGenerationConfig, output_dir: st
     provenance=_provenance(snapshot,Path(module0_data_dir or "<in-memory>"),Path(module0_archive_path) if module0_archive_path else None)
     physics=_physics(cfg); grid=_grid(cfg,physics,streams)
     # Heat flow is spatially variable from core state, plate boundaries and latitude.
-    geo_base=physics['internal_heat_index']; grid['geothermal_flux_map']=np.clip(geo_base*(.35+.55*(grid['boundary_type_map']>0)+.15*np.cos(np.radians(grid['lat_deg']))),0,2).astype(np.float32)
+    geo_base=physics['internal_heat_index']; grid['geothermal_flux_map']=np.clip(geo_base*(.35+.55*(grid['boundary_type_map']>0)+.15*np.cos(np.radians(grid['lat_deg'])))
+      + .2*physics['geothermal_vent_density'],0,2).astype(np.float32)
     climate=_climate(cfg,physics,grid)
     hydro=_hydrology(cfg,physics,grid,climate,snapshot,streams)
     # _hydrology resolves the hydrostatic map once the solvent column is known.

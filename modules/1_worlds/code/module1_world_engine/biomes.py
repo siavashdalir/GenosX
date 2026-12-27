@@ -109,9 +109,6 @@ def _build_biomes(cfg, physics, grid, climate, hydro, snapshot, streams):
     for k in range(2):
       mask=sub_map==k; weights=area[mask]; region_area=float(weights.sum()); tmean=float(np.average((climate['temp_day_map'][mask]+climate['temp_night_map'][mask])/2,weights=weights))+8*physics['internal_heat_index']
       abundance,_=_local_abundances(cfg,snapshot,{**grid,**climate,**hydro},mask,"SUBSURFACE")
-      subsurface_solvent_fraction=float(np.mean(hydro['solvent_mask'][mask]))
-      subsurface_solvent_id=hydro['solvent_id'] if subsurface_solvent_fraction>.1 else ""
-      subsurface_solvent_depth=float(np.average(hydro['solvent_depth_m'][mask],weights=weights)) if region_area else 0.0
       bi=biome_defs[0]
       bid=f"{cfg.server_id}::{cfg.world_id}::{cfg.world_id}_b{len(biome_defs)+1:02d}_subsurface_refugium"
       biome_defs.append({"biome_id":bid,"relief_archetype":"DEEP_TRENCH_BASIN","vertical_layer":"SUBSURFACE","primary_stratum":"subsurface","physical_strata":["subsurface","shallow_subsurface"],
@@ -119,9 +116,9 @@ def _build_biomes(cfg, physics, grid, climate, hydro, snapshot, streams):
         "elevation_m":float(np.average(grid['elevation_m'][mask],weights=weights)-1500),"elevation_min_m":float(np.min(grid['elevation_m'][mask])-2500),"elevation_max_m":float(np.max(grid['elevation_m'][mask])-500),
         "temp_day_peak_K":tmean+1,"temp_night_min_K":tmean-1,"temp_mean_K":tmean,"temp_swing_K":2.0,"temp_seasonal_swing_K":0.0,"local_pressure_atm":float(np.average(climate['pressure_map'][mask],weights=weights)+max(.02,physics['gravity_g']*.15)),
         "day_length_hours":(physics['solar_cycle_hours']/2 if physics.get('tidally_locked',False) else physics['rotation_hours']/2),"night_length_hours":(physics['solar_cycle_hours']/2 if physics.get('tidally_locked',False) else physics['rotation_hours']/2),"mountain_shadow_factor":.8,"uv_shielding_factor":.95,"cloud_condensation_index":0.0,
-        "solvent_id":subsurface_solvent_id,"solvent_depth_ratio":float(np.clip(subsurface_solvent_depth/5000,0,1)) if subsurface_solvent_id else 0.0,
+        "solvent_id":hydro['solvent_id'] if hydro['solvent_id'] and np.mean(hydro['solvent_mask'][mask])>.1 else "","solvent_depth_ratio":.8 if hydro['solvent_id'] else 0.0,
         "radiation_flux":float(np.mean(climate['radiation_flux_map'][mask])*.05),"wind_shear":0.0,"geothermal_flux":float(np.mean(grid['geothermal_flux_map'][mask])),"local_abundances":abundance,
-        "geochemical_setting":"SUBSURFACE","solvent_volatility":float(np.clip(1/(1+float(np.average(climate['pressure_map'][mask],weights=weights))),0,1)) if subsurface_solvent_id else 0.0,"hazard_index":0.0,"realm_bleed":0.0,
+        "geochemical_setting":"SUBSURFACE","solvent_volatility":.1 if hydro['solvent_id'] else 0.0,"hazard_index":0.0,"realm_bleed":0.0,
         "viability_ranked_backbones":[],"solvent_pools":[],"common_exotic_pools":[],"chemical_viability_precheck":{},"terrain_physics":{},"cycle_driver":{},"env_profile":{}})
     # Clamp requested count to generated actual: 12 surface + supported overlays => 14 or 16.
     if len(biome_defs)<12: raise RuntimeError("v3 biome count fell below required 12")

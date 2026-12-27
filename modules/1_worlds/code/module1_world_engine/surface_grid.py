@@ -2,6 +2,20 @@
 from __future__ import annotations
 from ._shared import *
 
+def _smooth_spherical_noise(noise: np.ndarray, iterations: int = 5) -> np.ndarray:
+    """Smooth with periodic longitude and reflected latitude; poles never wrap."""
+    result = np.asarray(noise, dtype=np.float64).copy()
+    if result.ndim != 2 or result.shape[0] < 2 or result.shape[1] < 2:
+        raise ValueError("spherical noise grid must be a 2D array of at least 2x2")
+    for _ in range(max(0, int(iterations))):
+        lat_padded = np.pad(result, ((1, 1), (0, 0)), mode="reflect")
+        result = (
+            result + lat_padded[:-2] + lat_padded[2:]
+            + np.roll(result, 1, axis=1) + np.roll(result, -1, axis=1)
+        ) / 5.0
+    return result
+
+
 def _grid(cfg, physics, streams):
     nlat,nlon=cfg.grid_rows,cfg.grid_cols
     radius=physics['radius_m']; dphi=math.pi/nlat; dlambda=2*math.pi/nlon
@@ -45,7 +59,7 @@ def _grid(cfg, physics, streams):
         if boundary_type: bmap[i,j]=boundary_type
     # Relief: low-order spherical harmonics, smoothed stochastic field and tectonic bands.
     noise=rngr.normal(0,1,(nlat,nlon))
-    for _ in range(5): noise=(noise+np.roll(noise,1,0)+np.roll(noise,-1,0)+np.roll(noise,1,1)+np.roll(noise,-1,1))/5
+    noise=_smooth_spherical_noise(noise,iterations=5)
     large=4200*np.sin(2*lat2+0.4)*np.cos(2*lon2-0.2)+2500*np.sin(4*lon2+lat2)
     tect=np.where(bmap==1,3500,np.where(bmap==2,-1900,np.where(bmap==3,520,0)))
     # Continental/basaltic contrast, with deterministic per-plate assignment.
@@ -55,7 +69,10 @@ def _grid(cfg, physics, streams):
     # Preserve cratered relief on dry/airless bodies.
     for _ in range(max(3,nplates*2)):
       ci=int(rngr.integers(0,nlat)); cj=int(rngr.integers(0,nlon)); rr=float(rngr.uniform(2,8)); depth=float(rngr.uniform(150,1800))
-      di=np.minimum(np.abs(np.arange(nlat)[:,None]-ci),nlat); dj=np.minimum(np.abs(np.arange(nlon)[None,:]-cj),nlon); dist=np.sqrt((di/(rr*.6))**2+(dj/rr)**2)
+      di=np.abs(np.arange(nlat)[:,None]-ci)
+      dlon=np.abs(np.arange(nlon)[None,:]-cj)
+      dj=np.minimum(dlon,nlon-dlon)
+      dist=np.sqrt((di/(rr*.6))**2+(dj/rr)**2)
       elevation-=depth*np.exp(-dist**2*2)
     smooth= np.maximum(1e-4,physics['gravity_g'])**-0.35
     maxrelief=20000*smooth
