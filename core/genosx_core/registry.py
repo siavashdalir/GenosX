@@ -28,6 +28,7 @@ class Capability(Model):
     owner: str
     status: Literal["active","experimental","deprecated","disabled"] = "active"
     description: str
+    execution_gate: Literal["none","external_production_review"] = "none"
     inputs: tuple[Port,...] = ()
     outputs: tuple[Port,...] = ()
     dependencies: tuple[Dependency,...] = ()

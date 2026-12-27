@@ -1,0 +1,170 @@
+"""Progressive Enrichment Engine: resolve, validate, plan, execute and record."""
+from __future__ import annotations
+import hashlib
+import json
+from typing import Any, Protocol
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from .executor import CapabilityExecutionError, CapabilityExecutor, ProductionReadinessApproval
+from .registry import CapabilityRegistry, PayloadValidationError
+
+class EnrichmentPlanningError(ValueError): pass
+class EnrichmentBlockedError(RuntimeError): pass
+class ArtifactRegistrationError(RuntimeError): pass
+
+class EnrichmentRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    request_id: str = Field(min_length=1, max_length=128)
+    capability_id: str = Field(min_length=1)
+    capability_version: str | None = None
+    inputs: dict[str, Any]
+    context: dict[str, Any] = Field(default_factory=dict)
+    dependency_results: dict[str, Any] = Field(default_factory=dict)
+    approval: dict[str, Any] | None = None
+    expected_commit_sha: str | None = None
+
+class EnrichmentPlan(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    request_id: str
+    capability_id: str
+    capability_version: str
+    owner: str
+    required_dependencies: tuple[str, ...]
+    input_ports: tuple[str, ...]
+    output_ports: tuple[str, ...]
+    deterministic: bool
+    execution_gate: str
+    execution_allowed: bool
+    blocked_reason: str | None = None
+
+class ArtifactRegistrar(Protocol):
+    def register(self, *, request_id: str, capability_id: str, capability_version: str,
+                 outputs: dict[str, Any], provenance: dict[str, Any]) -> dict[str, dict[str, Any]]:
+        ...
+
+class InMemoryArtifactRegistrar:
+    """Temporary deterministic registrar; replace with SAR persistence adapter."""
+    def __init__(self):
+        self.records: dict[str, dict[str, Any]] = {}
+
+    def register(self, *, request_id, capability_id, capability_version, outputs, provenance):
+        registered = {}
+        for port_name, payload in sorted(outputs.items()):
+            try:
+                canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), allow_nan=False)
+            except (TypeError, ValueError) as exc:
+                raise ArtifactRegistrationError(
+                    f"Output port {port_name!r} is not JSON serializable; SAR adapter required for this type."
+                ) from exc
+            digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+            identity = f"{capability_id}@{capability_version}:{port_name}:{digest}"
+            artifact_id = hashlib.sha256(identity.encode("utf-8")).hexdigest()
+            record = {
+                "artifact_id": artifact_id,
+                "port": port_name,
+                "capability_id": capability_id,
+                "capability_version": capability_version,
+                "content_sha256": digest,
+                "request_id": request_id,
+                "provenance": provenance,
+                "persistence": "in_memory_only_not_sar",
+            }
+            self.records[artifact_id] = record
+            registered[port_name] = record
+        return registered
+
+class ProgressiveEnrichmentEngine:
+    """Generic PEE orchestration; scientific semantics stay in module adapters."""
+    def __init__(self, registry: CapabilityRegistry, executor: CapabilityExecutor | None = None,
+                 artifact_registrar: ArtifactRegistrar | None = None):
+        self.registry = registry
+        self.executor = executor or CapabilityExecutor(registry)
+        self.artifact_registrar = artifact_registrar or InMemoryArtifactRegistrar()
+
+    @staticmethod
+    def _request(value: EnrichmentRequest | dict[str, Any]) -> EnrichmentRequest:
+        return value if isinstance(value, EnrichmentRequest) else EnrichmentRequest.model_validate(value)
+
+    def resolve(self, request: EnrichmentRequest | dict[str, Any]):
+        req = self._request(request)
+        return self.registry.resolve(req.capability_id, req.capability_version)
+
+    def validate(self, request: EnrichmentRequest | dict[str, Any]) -> EnrichmentRequest:
+        req = self._request(request)
+        self.registry.validate_payload(req.capability_id, "inputs", req.inputs, req.capability_version)
+        return req
+
+    def plan(self, request: EnrichmentRequest | dict[str, Any]) -> EnrichmentPlan:
+        req = self.validate(request)
+        row = self.registry.resolve(req.capability_id, req.capability_version)
+        module_id, module_version, cap, _ = row
+        required = tuple(sorted(dep.target for dep in cap.dependencies if dep.required))
+        missing = [dep for dep in required if dep not in req.dependency_results]
+        if missing:
+            raise EnrichmentPlanningError(
+                f"{req.capability_id} is missing required dependency results: {', '.join(missing)}"
+            )
+        allowed, reason = True, None
+        if cap.execution_gate == "external_production_review":
+            if req.approval is None or req.expected_commit_sha is None:
+                allowed, reason = False, "Claude production-readiness approval and exact reviewed commit are required."
+            else:
+                try:
+                    approval = ProductionReadinessApproval.model_validate(req.approval)
+                    if approval.reviewed_commit_sha != req.expected_commit_sha:
+                        allowed, reason = False, "Review approval is for a different code commit."
+                except ValidationError:
+                    allowed, reason = False, "Production-readiness approval is invalid."
+        return EnrichmentPlan(
+            request_id=req.request_id,
+            capability_id=cap.capability_id,
+            capability_version=cap.version,
+            owner=module_id,
+            required_dependencies=required,
+            input_ports=tuple(port.name for port in cap.inputs),
+            output_ports=tuple(port.name for port in cap.outputs),
+            deterministic=cap.deterministic,
+            execution_gate=cap.execution_gate,
+            execution_allowed=allowed,
+            blocked_reason=reason,
+        )
+
+    def enrich(self, request: EnrichmentRequest | dict[str, Any]) -> dict[str, Any]:
+        req = self._request(request)
+        plan = self.plan(req)
+        if not plan.execution_allowed:
+            raise EnrichmentBlockedError(plan.blocked_reason or "Capability execution is blocked.")
+        outputs = self.executor.execute(
+            req.capability_id,
+            req.inputs,
+            context=req.context,
+            version=plan.capability_version,
+            approval=req.approval,
+            expected_commit_sha=req.expected_commit_sha,
+        )
+        provenance = {
+            "request_id": req.request_id,
+            "capability_id": plan.capability_id,
+            "capability_version": plan.capability_version,
+            "owner": plan.owner,
+            "root_seed": req.context.get("root_seed"),
+            "configuration_sha256": req.context.get("configuration_sha256"),
+            "dependency_results": sorted(req.dependency_results),
+            "deterministic": plan.deterministic,
+        }
+        artifacts = self.artifact_registrar.register(
+            request_id=req.request_id,
+            capability_id=plan.capability_id,
+            capability_version=plan.capability_version,
+            outputs=outputs,
+            provenance=provenance,
+        )
+        return {
+            "request_id": req.request_id,
+            "status": "completed",
+            "capability_id": plan.capability_id,
+            "capability_version": plan.capability_version,
+            "outputs": outputs,
+            "artifacts": artifacts,
+            "provenance": provenance,
+            "artifact_registry": "in_memory_adapter_not_production_sar",
+        }

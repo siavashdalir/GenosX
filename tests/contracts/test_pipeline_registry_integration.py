@@ -22,19 +22,31 @@ def test_pipeline_bootstraps_and_dispatches_module1_through_registry(tmp_path, m
         def __init__(self, registry):
             pass
 
-        def execute(self, capability_id, inputs, *, context=None, version=None):
+        def execute(self, capability_id, inputs, *, context=None, version=None, **kwargs):
             calls.append((capability_id, inputs, context, version))
-            if capability_id == "module0.snapshot.load_live":
-                return {"snapshot": snapshot}
-            if capability_id == "module1.systems.generate":
-                assert inputs["module0_snapshot"] is snapshot
-                assert inputs["generation_request"]["seed"] == 17
-                assert context["module0"] is snapshot
-                return {"generation_manifest": {"status": "completed", "system_count": 1}}
-            raise AssertionError(f"unexpected capability: {capability_id}")
+            assert capability_id == "module0.snapshot.load_live"
+            return {"snapshot": snapshot}
+
+    class FakePEE:
+        def __init__(self, registry, executor=None):
+            pass
+
+        def enrich(self, request):
+            assert request["capability_id"] == "module1.systems.generate"
+            assert request["inputs"]["module0_snapshot"] is snapshot
+            assert request["inputs"]["generation_request"]["seed"] == 17
+            assert request["context"]["module0"] is snapshot
+            assert "module0.snapshot.load_live" in request["dependency_results"]
+            return {
+                "outputs": {"generation_manifest": {"status": "completed", "system_count": 1}},
+                "artifacts": {"generation_manifest": {"artifact_id": "a" * 64}},
+                "provenance": {},
+                "artifact_registry": "test",
+            }
 
     monkeypatch.setattr(pipeline, "CapabilityRegistry", FakeRegistry)
     monkeypatch.setattr(pipeline, "CapabilityExecutor", FakeExecutor)
+    monkeypatch.setattr(pipeline, "ProgressiveEnrichmentEngine", FakePEE)
     settings = {
         "repository_root": str(tmp_path),
         "module0_data_dir": "data",
@@ -48,10 +60,7 @@ def test_pipeline_bootstraps_and_dispatches_module1_through_registry(tmp_path, m
     config.write_text("{}")
     result = pipeline.run_pipeline(settings, config_path=config)
 
-    assert [call[0] for call in calls] == [
-        "module0.snapshot.load_live",
-        "module1.systems.generate",
-    ]
-    assert calls[1][3] == "1.0.0"
+    assert [call[0] for call in calls] == ["module0.snapshot.load_live"]
     assert result["module_results"]["1"]["system_count"] == 1
+    assert result["enrichment_receipts"]["1"]["artifact_registry"] == "test"
     assert result["executed_modules"] == ["0", "1"]

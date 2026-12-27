@@ -16,7 +16,12 @@
     "Versioned machine-readable Module 0 and Module 1 module contracts indexed by a shared capability registry",
     "Strict registry loader with module/capability ownership, duplicate-ID, dependency and contract-reference validation",
     "Exact-version capability resolution and JSON Schema validation for declared capability ports",
-    "Module 0 live snapshot loading, Module 1 generation, and EV-01/EV-02/EV-03 registered as capabilities"
+    "Module 0 live snapshot loading, Module 1 generation, and EV-01/EV-02/EV-03 registered as capabilities",
+    "Generic capability executor using a shared execute(inputs, context) adapter protocol with input/output contract validation",
+    "Module 0 snapshot bootstrap and Module 1 generation routed through registered capability adapters",
+    "Initial PEE orchestration kernel resolves, validates, plans, executes and records enrichment receipts for registered JSON capabilities",
+    "Pipeline manifests now include content hashes and provenance receipts from the initial in-memory artifact registrar",
+    "EV-02 execution is fail-closed behind a Claude production-readiness attestation bound to the exact reviewed commit SHA"
   ],
   "known_limitations": [
     "Module 1 system formation is statistical and does not yet use direct N-body or hydrodynamic disk integration",
@@ -25,14 +30,17 @@
     "Candidate geological boundaries are heuristic and do not yet replace the legacy Module 0 slot/archetype timescale in all output consumers",
     "Modules 2 and later require explicit executor adapters before they can be run by the whole-project orchestrator",
     "Earlier six-world outputs are reference data and not a fresh full regeneration from the final modularized Module 1 source",
-    "The shared capability registry does not yet integrate into the JSON pipeline execution path",
-    "PEE execution, SDDG runtime lineage, SFMR scientific model metadata, SAR artifact persistence and SCPE propagation are not yet implemented",
-    "Registry tests have been added to CI; full CI result for the latest registry commit is pending"
+    "The initial PEE registrar is in-memory and its receipts are copied into the pipeline manifest; this is not the persistent Scientific Artifact Registry (SAR)",
+    "The PEE kernel does not yet perform SDDG graph queries, SFMR formula/model resolution, SCPE impact analysis, coupled solver scheduling or external enrichment-provider execution",
+    "EV-02 is intentionally blocked until Claude reviews the production implementation and approves the exact code commit"
   ],
   "next_priorities": [
-    "Integrate machine-readable capability resolution into the JSON pipeline without changing current module behavior",
-    "Implement the generic PEE request/resolve/validate/plan/enrich/record lifecycle on top of the shared contracts",
-    "Implement SDDG, SFMR, SAR and SCPE runtime services with provenance and propagation tests",
+    "Implement persistent SAR artifact identity, immutable revisions, checksums and lineage registration",
+    "Implement SDDG runtime graph registration and dependency/impact queries",
+    "Implement SFMR versioned scientific formula/model definitions and parameter provenance",
+    "Implement SCPE dry-run impact and recomputation plans, including unaffected-artifact reuse",
+    "Expand PEE to consume SDDG/SFMR/SCPE services and controlled enrichment providers",
+    "Add a bounded end-to-end dependency propagation proof on a test fixture",
     "Couple thermal, atmospheric/volatile, magnetic, tectonic, climate, hydrology and geochemical state in an event-aware adaptive planetary solver",
     "Replace mutual-Hill merger screening with calibrated dynamical integration at higher fidelity",
     "Derive canonical geological hierarchy and time-dependent spatial outputs from the coupled state/event history",

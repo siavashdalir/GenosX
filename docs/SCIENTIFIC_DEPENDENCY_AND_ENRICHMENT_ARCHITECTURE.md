@@ -381,7 +381,7 @@ Do not start with a full-world rewrite or full EV-02 production run. Prove the a
 
 ## Initial machine-readable contract and capability registry
 
-**Status:** The first contract/registry foundation is implemented. This is a partial implementation, not completion of SDDG, SFMR, SAR, SCPE, the solver framework or PEE.
+**Status:** Machine-readable module contracts, the shared capability executor and an initial PEE orchestration kernel are implemented. This remains a partial implementation, not completion of SDDG, SFMR, persistent SAR, SCPE, the coupled solver framework or full PEE.
 
 - `contracts/registry.json` indexes module-owned contract documents.
 - `core/genosx_core/registry.py` validates declarations, ownership, unique IDs, required dependencies and contract references; it resolves exact capability versions and validates JSON-Schema-backed ports.
@@ -391,3 +391,12 @@ Do not start with a full-world rewrite or full EV-02 production run. Prove the a
 - Registration never imports or executes implementation code. Domain-contract ports remain subject to owning-module validation.
 
 Runtime artifact lineage, SDDG persistence, full SFMR model metadata, SAR, SCPE propagation and PEE execution remain future implementation gates.
+
+
+## Initial PEE orchestration kernel and execution gate
+
+The shared runtime now includes a generic PEE kernel in `core/genosx_core/pee.py`. It provides explicit resolve, input validation, dependency-aware planning, execution through the common capability executor, output validation and artifact-receipt registration. Module 1's JSON pipeline now routes generation through PEE and records the receipt in `pipeline_manifest.json`.
+
+The current `InMemoryArtifactRegistrar` computes deterministic content hashes and artifact identifiers, but it is intentionally ephemeral. It is a replaceable interface proof, not the persistent SAR. SDDG graph registration/queries, SFMR model resolution, SCPE impact/recomputation, solver scheduling and external enrichment providers remain future stages.
+
+EV-02 is registered with the machine-readable `external_production_review` gate. The low-level executor and PEE both require a Claude `production_ready` attestation containing the reviewed commit SHA and require that SHA to match the exact commit selected for execution. No EV-02 execution has been performed as part of this work.

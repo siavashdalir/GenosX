@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from genosx_core import CapabilityExecutor, CapabilityRegistry
+from genosx_core import CapabilityExecutor, CapabilityRegistry, ProgressiveEnrichmentEngine
 from .system_generation import generate_system_population
 
 
@@ -144,6 +144,7 @@ def run_pipeline(settings: dict[str, Any], *, config_path: str | Path) -> dict[s
 
     registry = CapabilityRegistry.load(base / "contracts" / "registry.json")
     executor = CapabilityExecutor(registry)
+    pee = ProgressiveEnrichmentEngine(registry, executor=executor)
     bootstrap = executor.execute(
         "module0.snapshot.load_live",
         {"data_root": str(module0_dir)},
@@ -168,16 +169,28 @@ def run_pipeline(settings: dict[str, Any], *, config_path: str | Path) -> dict[s
         "module0_archive_path": (base / settings["module0_archive"])
         if settings.get("module0_archive") else None,
         "root_seed": int(settings.get("seed", 42)), "module_results": {},
+        "enrichment_receipts": {},
     }
+    configuration_sha256 = hashlib.sha256(json.dumps(settings, sort_keys=True).encode()).hexdigest()
     executors = settings.get("module_executors", {})
     for module_id in selected:
         if module_id == "1":
-            result = executor.execute(
-                "module1.systems.generate",
-                {"generation_request": runtime_settings, "module0_snapshot": snapshot},
-                context=context,
-                version="1.0.0",
-            )["generation_manifest"]
+            enrichment = pee.enrich({
+                "request_id": f"pipeline-{configuration_sha256}-module1",
+                "capability_id": "module1.systems.generate",
+                "capability_version": "1.0.0",
+                "inputs": {"generation_request": runtime_settings, "module0_snapshot": snapshot},
+                "context": {**context, "configuration_sha256": configuration_sha256},
+                "dependency_results": {
+                    "module0.snapshot.load_live": {"snapshot": snapshot},
+                },
+            })
+            result = enrichment["outputs"]["generation_manifest"]
+            context["enrichment_receipts"][module_id] = {
+                "artifacts": enrichment["artifacts"],
+                "provenance": enrichment["provenance"],
+                "artifact_registry": enrichment["artifact_registry"],
+            }
         else:
             spec = executors.get(module_id)
             if not spec:
@@ -188,7 +201,7 @@ def run_pipeline(settings: dict[str, Any], *, config_path: str | Path) -> dict[s
             result = _load_callable(spec)(context)
         json.dumps(result, allow_nan=False)
         context["module_results"][module_id] = result
-    digest = hashlib.sha256(json.dumps(settings, sort_keys=True).encode()).hexdigest()
+    digest = configuration_sha256
     summary = {
         "schema_version": "1.0", "status": pipeline_result_status(context["module_results"]),
         "root_seed": context["root_seed"], "configuration_sha256": digest,
@@ -200,6 +213,7 @@ def run_pipeline(settings: dict[str, Any], *, config_path: str | Path) -> dict[s
             "0E": snapshot.s0e.schema_version, "0F": snapshot.s0f.schema_version,
         },
         "module_results": context["module_results"],
+        "enrichment_receipts": context["enrichment_receipts"],
     }
     (output_root / "pipeline_manifest.json").write_text(
         json.dumps(summary, indent=2, allow_nan=False) + "\n", encoding="utf-8"

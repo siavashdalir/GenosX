@@ -1,0 +1,98 @@
+from pathlib import Path
+import pytest
+from genosx_core import (
+    CapabilityExecutionError,
+    CapabilityRegistry,
+    EnrichmentBlockedError,
+    EnrichmentPlanningError,
+    InMemoryArtifactRegistrar,
+    ProgressiveEnrichmentEngine,
+)
+
+ROOT = Path(__file__).resolve().parents[2]
+
+@pytest.fixture
+def engine():
+    registry = CapabilityRegistry.load(ROOT / "contracts" / "registry.json")
+    registrar = InMemoryArtifactRegistrar()
+    return ProgressiveEnrichmentEngine(registry, artifact_registrar=registrar), registrar
+
+def test_pee_plans_without_executing_and_records_ev01_output(engine):
+    pee, registrar = engine
+    request = {
+        "request_id": "pee-ev01-test",
+        "capability_id": "module1.ev01.catalogue_sizing",
+        "capability_version": "1.0.0",
+        "inputs": {"sizing_request": {"canonical_life_enabled_systems": 6}},
+        "context": {"root_seed": 17, "configuration_sha256": "a" * 64},
+    }
+    plan = pee.plan(request)
+    assert plan.execution_allowed is True
+    assert plan.output_ports == ("sizing_result",)
+    assert registrar.records == {}
+
+    result = pee.enrich(request)
+    record = result["artifacts"]["sizing_result"]
+    assert result["status"] == "completed"
+    assert record["content_sha256"]
+    assert record["persistence"] == "in_memory_only_not_sar"
+    assert record["artifact_id"] in registrar.records
+
+def test_pee_requires_registered_dependency_results(engine):
+    pee, _ = engine
+    request = {
+        "request_id": "pee-missing-dependency",
+        "capability_id": "module1.systems.generate",
+        "inputs": {
+            "generation_request": {"seed": 4, "systems": 1, "formation": {}},
+            "module0_snapshot": {},
+        },
+    }
+    with pytest.raises(EnrichmentPlanningError, match="module0.snapshot.load_live"):
+        pee.plan(request)
+
+def test_pee_plans_ev02_but_blocks_execution_without_claude_approval(engine):
+    pee, _ = engine
+    request = {
+        "request_id": "pee-ev02-review-gate",
+        "capability_id": "module1.ev02.formation_audit",
+        "inputs": {"planetary_system": {
+            "system_id": "system_0001", "seed": 1, "star": {},
+            "disk": {"solid_mass_earth": 1.0}, "planets": [],
+            "formation_events": [], "formation_model": "test",
+        }},
+    }
+    plan = pee.plan(request)
+    assert plan.execution_allowed is False
+    assert "Claude" in plan.blocked_reason
+    with pytest.raises(EnrichmentBlockedError):
+        pee.enrich(request)
+
+def test_executor_cannot_bypass_ev02_review_gate(engine):
+    pee, _ = engine
+    with pytest.raises(CapabilityExecutionError, match="Claude production-readiness approval"):
+        pee.executor.execute("module1.ev02.formation_audit", {})
+
+def test_ev02_approval_must_match_exact_reviewed_commit(engine):
+    pee, _ = engine
+    request = {
+        "request_id": "pee-ev02-wrong-commit",
+        "capability_id": "module1.ev02.formation_audit",
+        "inputs": {"planetary_system": {
+            "system_id": "system_0001", "seed": 1, "star": {},
+            "disk": {"solid_mass_earth": 1.0}, "planets": [],
+            "formation_events": [], "formation_model": "test",
+        }},
+        "approval": {
+            "reviewer": "claude",
+            "decision": "production_ready",
+            "reviewed_commit_sha": "a" * 40,
+            "review_reference": "Claude review",
+            "reviewed_at": "2026-12-27T12:00:00Z",
+        },
+        "expected_commit_sha": "b" * 40,
+    }
+    plan = pee.plan(request)
+    assert plan.execution_allowed is False
+    with pytest.raises(EnrichmentBlockedError, match="different code commit"):
+        pee.enrich(request)

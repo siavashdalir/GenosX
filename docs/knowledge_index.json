@@ -54,7 +54,14 @@
       "contracts/",
       "modules/0_registry/contracts/",
       "modules/1_worlds/contracts/",
-      "tests/contracts/"
+      "tests/contracts/",
+      "core/genosx_core/executor.py",
+      "core/genosx_core/pee.py",
+      "modules/0_registry/code/module0_registry/capability_adapters.py",
+      "modules/1_worlds/code/module1_world_engine/capability_adapters.py",
+      "tests/contracts/test_pee.py",
+      "tests/contracts/test_capability_executor.py",
+      "tests/contracts/test_pipeline_registry_integration.py"
     ],
     "prompts": [
       "docs/PROMPT_ENGINEERING_PLAYBOOK.md",
@@ -145,7 +152,10 @@
         "contracts/registry.json",
         "core/genosx_core/registry.py",
         "module manifest, schemas/contracts, source and tests",
-        "docs/SCIENTIFIC_SOURCES_AND_PRIORS.md"
+        "docs/SCIENTIFIC_SOURCES_AND_PRIORS.md",
+        "core/genosx_core/executor.py",
+        "core/genosx_core/pee.py",
+        "modules/1_worlds/code/module1_world_engine/capability_adapters.py"
       ]
     }
   ],

@@ -170,6 +170,10 @@
       "tags": [
         "EV-02",
         "ensemble-validation"
+      ],
+      "execution_gate": "external_production_review",
+      "validation": [
+        "Execution requires an explicit Claude production_ready attestation tied to the exact reviewed commit SHA."
       ]
     },
     {

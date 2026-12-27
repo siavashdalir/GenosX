@@ -172,3 +172,12 @@ The adapter receives its declared input-port object plus orchestrator context an
 Module 0 live-snapshot bootstrap and Module 1 production generation now use this dispatch path. The existing module_executors context-callable hook remains a compatibility bridge for modules not yet migrated; new capabilities must be registered and use the common adapter signature. The executor does not discover arbitrary Python functions or import unregistered code.
 
 EV-02 is registered and has an adapter, but execution remains gated on an independent Claude production-readiness review. Do not run EV-02 until that review explicitly confirms readiness.
+
+
+## PEE orchestration and artifact receipts
+
+The Module 1 registered generation capability is invoked through the initial Progressive Enrichment Engine. PEE resolves the capability version, validates the declared inputs, checks that required dependency results are supplied, invokes the registered adapter, validates its declared output and returns a provenance receipt. The root pipeline manifest records the receipt and content hash.
+
+The current registrar is in-memory and is explicitly marked `in_memory_adapter_not_production_sar`. It is a temporary adapter boundary; it does not provide persistent artifact lookup, immutable revisions, lineage queries or cross-run deduplication. Those belong to SAR.
+
+EV-02 is guarded by an explicit Claude production-readiness approval tied to the exact reviewed commit SHA. Planning can show that the capability is blocked; neither PEE nor the low-level executor can execute it without a valid matching approval.
