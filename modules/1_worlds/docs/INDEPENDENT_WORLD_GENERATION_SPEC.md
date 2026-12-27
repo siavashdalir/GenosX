@@ -15,7 +15,7 @@ The generated world data must progressively support:
 - physically coherent stellar and planetary formation provenance;
 - planetary interiors, crust, mantle, geological structure and time-dependent evolution;
 - spatially indexed topography, elevation, bathymetry, hydrology, atmosphere and climate;
-- mineral inventories, deposits, caves, subsurface environments and resource locations;
+- mineral inventories, deposits, mineable zones, caves, subsurface environments and resource locations;
 - chemical inventories, solvent phases, energy gradients and prebiotic niches;
 - time-indexed abiotic environmental states that downstream biology can consume;
 - eventual high-resolution 3D reconstruction of the planet, its layers, resources, terrain and history.
@@ -122,7 +122,7 @@ Before a large production batch is described as complete or 3D-ready, every gene
 2. topography, elevation, slope, bathymetry and hydrological networks;
 3. interior and crustal/stratigraphic layers with depth, thickness, composition, age and boundary geometry;
 4. geological structures and processes, including tectonic/volcanic features where modeled;
-5. mineral/resource deposits with location, geometry, composition, quantity/grade and formation provenance;
+5. mineral/resource deposits and mineable zones with location, 3D geometry, composition, quantity/grade, depth/accessibility and formation provenance; simulated excavation/mining geometry and its chronology must be stored separately from natural geology;
 6. caves, fractures, basins, vents and subsurface structures where modeled;
 7. atmospheric and climate fields with altitude/vertical coordinates and time coverage;
 8. historical snapshots/events with a consistent time convention, uncertainty and explicit interpolation limits;
