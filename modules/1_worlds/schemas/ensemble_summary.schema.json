@@ -22,7 +22,6 @@
     "multiplicity_distribution_system_weighted",
     "system_weighted",
     "planet_weighted",
-    "system_level_correlations_pearson",
     "stratified_system_summaries",
     "quality",
     "limitations",
@@ -30,7 +29,8 @@
     "zero_planet_fraction_sample_count",
     "zero_planet_fraction_missing_count",
     "zero_planet_fraction_excluded_count",
-    "multiplicity_probability_distribution_system_weighted"
+    "multiplicity_probability_distribution_system_weighted",
+    "system_level_correlations"
   ],
   "properties": {
     "schema_version": {
@@ -130,6 +130,10 @@
       "type": "object",
       "required": [
         "audited_system_count",
+        "audit_passed_count",
+        "audit_failed_count",
+        "audit_incomplete_count",
+        "audit_invalid_result_count",
         "audit_failure_or_incomplete_count",
         "audit_not_run_count",
         "excluded_system_count",
@@ -189,6 +193,9 @@
         "minimum": 0,
         "maximum": 1
       }
+    },
+    "system_level_correlations": {
+      "type": "object"
     }
   }
 }
