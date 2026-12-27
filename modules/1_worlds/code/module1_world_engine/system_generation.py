@@ -307,7 +307,7 @@ def generate_planetary_system(
         "merger_mass_residual_earth": embryo_total_mass - surviving_total_mass,
         "mass_accounting_complete": len(embryos) < max_embryos,
     })
-    events.insert(0, {
+    events.insert(1, {
         "event_id": f"{sid}_disk_initial_conditions",
         "event_type": "DISK_INITIAL_CONDITIONS",
         "stellar_mass_solar": mstar,
