@@ -297,7 +297,8 @@
         "schema_version",
         "final_iteration_landscape_assessment",
         "spatial_artifacts",
-        "world_profile"
+        "world_profile",
+        "earth_analogue_environment_assessment"
       ],
       "properties": {
         "artifact": {
@@ -336,6 +337,9 @@
         "world_profile": {
           "type": "string",
           "minLength": 1
+        },
+        "earth_analogue_environment_assessment": {
+          "type": "object"
         }
       }
     }
