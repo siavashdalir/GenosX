@@ -369,3 +369,52 @@ class SQLiteScientificDependencyGraph:
                 )
             receipts[port] = {"node_id": output_node_id, "artifact_id": artifact_id}
         return {"input_node_id": input_node_id, "artifacts": receipts}
+
+    def reconcile_lineage_outbox(self, artifact_registrar, *, limit: int = 100) -> dict[str, Any]:
+        """Idempotently project durable SAR lineage events into SDDG.
+
+        Delivery is at-least-once. Graph writes are immutable/idempotent, so a crash
+        after projection but before acknowledgement is safe to replay.
+        """
+        if not all(hasattr(artifact_registrar, name) for name in (
+            "list_lineage_outbox", "get", "mark_lineage_event_applied",
+            "mark_lineage_event_failed",
+        )):
+            raise TypeError("Artifact registrar does not implement the SAR lineage outbox protocol")
+
+        report: dict[str, Any] = {
+            "attempted": 0,
+            "applied_event_ids": [],
+            "retryable_event_ids": [],
+            "permanent_failure_event_ids": [],
+            "lineage_by_request_id": {},
+        }
+        for event in artifact_registrar.list_lineage_outbox(limit=limit):
+            event_id = event["event_id"]
+            payload = event["payload"]
+            provenance = payload["provenance"]
+            report["attempted"] += 1
+            try:
+                source_artifacts = [
+                    artifact_registrar.get(artifact_id)
+                    for artifact_id in provenance.get("source_artifact_ids", [])
+                ]
+                lineage = self.register_enrichment(
+                    artifacts=payload["artifacts"],
+                    provenance=provenance,
+                    source_artifacts=source_artifacts,
+                )
+                artifact_registrar.mark_lineage_event_applied(event_id)
+                report["applied_event_ids"].append(event_id)
+                report["lineage_by_request_id"][event["request_id"]] = lineage
+            except GraphConflictError as exc:
+                artifact_registrar.mark_lineage_event_failed(
+                    event_id, str(exc), retryable=False
+                )
+                report["permanent_failure_event_ids"].append(event_id)
+            except Exception as exc:
+                artifact_registrar.mark_lineage_event_failed(
+                    event_id, str(exc), retryable=True
+                )
+                report["retryable_event_ids"].append(event_id)
+        return report
