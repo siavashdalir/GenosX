@@ -387,6 +387,8 @@ class SQLiteScientificDependencyGraph:
             "applied_event_ids": [],
             "retryable_event_ids": [],
             "permanent_failure_event_ids": [],
+            "retryable_request_ids": [],
+            "permanent_failure_request_ids": [],
             "lineage_by_request_id": {},
         }
         for event in artifact_registrar.list_lineage_outbox(limit=limit):
@@ -412,9 +414,11 @@ class SQLiteScientificDependencyGraph:
                     event_id, str(exc), retryable=False
                 )
                 report["permanent_failure_event_ids"].append(event_id)
+                report["permanent_failure_request_ids"].append(event["request_id"])
             except Exception as exc:
                 artifact_registrar.mark_lineage_event_failed(
                     event_id, str(exc), retryable=True
                 )
                 report["retryable_event_ids"].append(event_id)
+                report["retryable_request_ids"].append(event["request_id"])
         return report
