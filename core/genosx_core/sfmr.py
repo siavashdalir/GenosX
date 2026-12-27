@@ -108,6 +108,7 @@ class SQLiteScientificModelRegistry:
         digest = hashlib.sha256(payload.encode("utf-8")).hexdigest()
         with closing(sqlite3.connect(self.database_path, timeout=30.0)) as db, db:
             db.execute("PRAGMA busy_timeout=30000")
+            db.execute("BEGIN IMMEDIATE")
             existing = db.execute(
                 "SELECT content_sha256 FROM sfmr_models WHERE model_id=? AND version=?",
                 (model.model_id, model.version),
