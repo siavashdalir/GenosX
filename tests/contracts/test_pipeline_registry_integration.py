@@ -42,6 +42,8 @@ def test_pipeline_bootstraps_and_dispatches_module1_through_registry(tmp_path, m
                 "artifacts": {"generation_manifest": {"artifact_id": "a" * 64}},
                 "provenance": {},
                 "artifact_registry": "test",
+                "dependency_graph": "test",
+                "lineage": {"input_node_id": "input:test", "artifacts": {}},
             }
 
     monkeypatch.setattr(pipeline, "CapabilityRegistry", FakeRegistry)
