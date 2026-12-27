@@ -522,9 +522,31 @@ def run_ensemble_experiment(
     try:
         systems = generate_system_population(count=count, root_seed=root_seed, settings=formation_settings)
     except Exception as exc:
+        failure_root = Path(output_dir).expanduser()
+        failure_root.mkdir(parents=True, exist_ok=True)
+        failure_record = {
+            "milestone": "EV-03",
+            "status": "population_generation_failed",
+            "requested_system_count": count,
+            "generated_system_count": None,
+            "failed_generation_count": count,
+            "root_seed": int(root_seed),
+            "configuration_sha256": hashlib.sha256(
+                json.dumps(formation_settings, sort_keys=True, separators=(",", ":")).encode()
+            ).hexdigest(),
+            "error_type": type(exc).__name__,
+            "error": str(exc),
+            "statistics_emitted": False,
+        }
+        (failure_root / "ev03_generation_failure.json").write_text(
+            json.dumps(failure_record, indent=2, sort_keys=True, allow_nan=False) + "\\n",
+            encoding="utf-8",
+        )
         raise RuntimeError(
             f"EV-03 population generation failed before system records were available "
-            f"(requested_system_count={count}, root_seed={root_seed}): {type(exc).__name__}: {exc}"
+            f"(requested_system_count={count}, root_seed={root_seed}); "
+            f"failure details: {failure_root / 'ev03_generation_failure.json'}: "
+            f"{type(exc).__name__}: {exc}"
         ) from exc
     if len(systems) != count:
         raise RuntimeError(
