@@ -49,6 +49,7 @@ def evolve_thermal_history(
     mantle_heat_capacity_j_kg_k: float = 1200.0,
     core_heat_capacity_j_kg_k: float = 800.0,
     mantle_mass_fraction: float = 0.67,
+    core_radius_fraction: float = 0.55,
     reference_surface_heat_flux_w_m2: float = EARTH_REFERENCE_SURFACE_HEAT_FLUX_W_M2,
     reference_mantle_temperature_K: float = EARTH_REFERENCE_MANTLE_TEMPERATURE_K,
     cooling_exponent: float = 2.0,
@@ -67,6 +68,8 @@ def evolve_thermal_history(
         raise ValueError("mass/radius/step must be positive and age non-negative")
     if not 0.0 < mantle_mass_fraction < 1.0:
         raise ValueError("mantle_mass_fraction must be between zero and one")
+    if not 0.0 < core_radius_fraction < 1.0:
+        raise ValueError("core_radius_fraction must be between zero and one")
     if radiogenic_power_w < 0 or tidal_power_w < 0 or radiogenic_half_life_myr <= 0:
         raise ValueError("heat sources must be non-negative and half-life positive")
     if reference_surface_heat_flux_w_m2 <= 0 or reference_mantle_temperature_K <= EARTH_REFERENCE_TEMPERATURE_FLOOR_K:
@@ -83,6 +86,7 @@ def evolve_thermal_history(
     mantle_capacity = mantle_mass * mantle_heat_capacity_j_kg_k
     core_capacity = core_mass * core_heat_capacity_j_kg_k
     area = 4.0 * math.pi * radius_m**2
+    core_mantle_boundary_area = 4.0 * math.pi * (radius_m * core_radius_fraction) ** 2
     mantle_t = float(initial_mantle_temperature_K)
     core_t = float(initial_core_temperature_K)
     if min(mantle_t, core_t, mantle_capacity, core_capacity) <= 0:
@@ -105,7 +109,11 @@ def evolve_thermal_history(
         decay = 0.5 ** (elapsed / radiogenic_half_life_myr)
         radiogenic = radiogenic_power_w * decay
         cooling = cooling_power(mantle_t)
-        exchange = (core_t - mantle_t) * area * core_mantle_conductance_w_m2_k
+        exchange = (
+            (core_t - mantle_t)
+            * core_mantle_boundary_area
+            * core_mantle_conductance_w_m2_k
+        )
         melt = max(0.0, min(1.0, (mantle_t - 1200.0) / 1400.0))
         dynamo = max(0.0, min(1.0, (core_t - mantle_t - 300.0) / 2500.0))
         states.append(ThermalState(
