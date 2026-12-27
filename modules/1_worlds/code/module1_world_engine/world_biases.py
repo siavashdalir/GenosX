@@ -164,3 +164,69 @@ def assess_final_iteration_landscapes(biomes: list[dict[str, Any]], world_viabil
             "Module 1 does not generate organisms; life and animal ecology remain downstream.",
         ],
     }
+
+
+def assess_earth_analogue_environment(
+    world_state: dict[str, Any],
+    limits: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Validate the generated world's water coverage and broad temperate envelope."""
+    limits = dict(limits or {})
+    defaults = {
+        "surface_water_coverage_fraction": (0.45, 0.85),
+        "global_surface_mean_temperature_K": (250.0, 315.0),
+    }
+    normalized: dict[str, tuple[float, float]] = {}
+    for key, default in defaults.items():
+        bounds = limits.get(key, default)
+        if not isinstance(bounds, (list, tuple)) or len(bounds) != 2:
+            raise ValueError(f"Earth-analogue environment limit {key} must contain [min, max]")
+        low, high = float(bounds[0]), float(bounds[1])
+        if low < 0 or high < low:
+            raise ValueError(f"Earth-analogue environment limit {key} must satisfy 0 <= min <= max")
+        normalized[key] = (low, high)
+
+    surface = [
+        biome for biome in world_state.get("biomes", [])
+        if biome.get("vertical_layer") == "SURFACE"
+    ]
+    surface_area = sum(max(0.0, float(biome.get("area_km2", 0.0))) for biome in surface)
+    if surface_area > 0:
+        mean_temperature = sum(
+            float(biome.get("temp_mean_K", 0.0)) * max(0.0, float(biome.get("area_km2", 0.0)))
+            for biome in surface
+        ) / surface_area
+    else:
+        mean_temperature = None
+    shape = world_state.get("world_shape_spec", {}) or {}
+    water_coverage = float(shape.get("hydrologic_coverage_fraction", 0.0))
+    water_biomes = [
+        biome for biome in surface
+        if biome.get("solvent_id") == "H2O"
+        and float(biome.get("solvent_depth_ratio", 0.0)) > 0.0
+    ]
+    reasons = []
+    water_low, water_high = normalized["surface_water_coverage_fraction"]
+    temp_low, temp_high = normalized["global_surface_mean_temperature_K"]
+    if not water_biomes:
+        reasons.append("no stable surface H2O biome")
+    if not water_low <= water_coverage <= water_high:
+        reasons.append("surface water coverage is outside the configured Earth-like range")
+    if mean_temperature is None or not temp_low <= mean_temperature <= temp_high:
+        reasons.append("global surface mean temperature is outside the configured temperate range")
+    return {
+        "status": "passed" if not reasons else "unmet",
+        "surface_h2o_biome_count": len(water_biomes),
+        "surface_water_coverage_fraction": round(water_coverage, 6),
+        "global_surface_mean_temperature_K": (
+            round(mean_temperature, 4) if mean_temperature is not None else None
+        ),
+        "surface_area_km2": round(surface_area, 4),
+        "limits": {key: list(value) for key, value in normalized.items()},
+        "reasons": reasons,
+        "scope": "generated_latest_world_state",
+        "limitations": [
+            "This is a broad environmental familiarity envelope, not a reconstruction of Earth's continents, oceans, atmospheric chemistry or biosphere.",
+            "Hydrologic coverage is the Module 1 solvent-mask fraction; H2O identity is separately verified from surface biome records.",
+        ],
+    }
