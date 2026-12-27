@@ -86,7 +86,7 @@ Two world-generation biases are product requirements and must be visible in conf
 - Candidate selection uses generated host-star mass/luminosity, incident stellar flux at the actual orbit, planet mass, radius and surface pressure.
 - The selector must not rewrite formation-derived stellar mass, luminosity, orbit, planet mass, radius or pressure to make a candidate pass.
 - Only after a candidate passes the configured physical limits may the deterministic Earth-analogue profile narrow uncertain spin/climate priors (axial tilt, rotation, albedo and atmospheric bulk heat-capacity/molar-mass proxies).
-- A required target that cannot be found fails closed before planetary-world generation. It must not silently choose or relabel an unsuitable planet. The population sample or seed must be deliberately adjusted.
+- If no candidate exists in the initial population, the runner may perform bounded deterministic conditional resampling of the configured target system; the default profile allows 128 attempts. Attempt count and derived formation seed are recorded. A required target still absent after those attempts fails closed before planetary-world generation. The runner must not silently choose or relabel an unsuitable planet.
 - This is an Earth-like environmental/familiarity target, not an Earth clone. Module 1 must not insert oxygen as a biosignature or create animals. A downstream biological module owns organisms and may create recognizable terrestrial and marine animal analogues (including large terrestrial predators and marine apex predators analogous in ecological role to lions and orcas), together with additional novel and more evolved organisms.
 
 **Latest-iteration beauty and danger balance**
