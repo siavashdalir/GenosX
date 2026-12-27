@@ -11,7 +11,6 @@ from __future__ import annotations
 from dataclasses import dataclass, asdict
 import argparse
 import json
-import math
 from pathlib import Path
 from typing import Any
 
@@ -98,6 +97,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--life-enabled-systems", type=int, default=6)
     parser.add_argument("--visible-per-sky-field", type=int, default=24)
+    parser.add_argument("--full-world-systems", type=int, default=6)
     parser.add_argument("--sky-fields-per-world", type=int, default=1)
     parser.add_argument("--impact-context-per-world", type=int, default=0)
     parser.add_argument("--minimum-total", type=int, default=12)
