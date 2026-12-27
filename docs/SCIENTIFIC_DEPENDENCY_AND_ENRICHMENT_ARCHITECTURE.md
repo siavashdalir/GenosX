@@ -5,7 +5,7 @@
 **Status:** Accepted architecture with an initial persistent SAR runtime implementation.  
 **Implementation status:** SQLite-backed SAR persistence and PEE integration are implemented. SDDG, SFMR runtime resolution and SCPE remain architectural specifications.
 
-This document defines the target cross-GenosX architecture for tracking scientific data relationships, registering equations and scientific models, analyzing changes, propagating recalculation, and progressively enriching existing generated artifacts. It is not evidence that the runtime services, schemas, graph persistence, or automatic propagation described here already exist.
+This document defines the target cross-GenosX architecture for tracking scientific data relationships, registering equations and scientific models, analyzing changes, propagating recalculation, and progressively enriching existing generated artifacts. Only the initial persistent SAR adapter and its PEE integration are currently implemented from this target architecture; SDDG, SFMR runtime resolution and SCPE propagation remain planned.
 
 The architecture applies to every generation and simulation module. Module 1 is the first major provider and the initial proving ground, not the sole owner of the infrastructure.
 
@@ -405,13 +405,13 @@ Do not start with a full-world rewrite or full EV-02 production run. Prove the a
 - EV-01, EV-02 and EV-03 are registered as Module 1 validation capabilities, not independent modules.
 - Registration never imports or executes implementation code. Domain-contract ports remain subject to owning-module validation.
 
-Runtime artifact lineage, SDDG persistence, full SFMR model metadata, SAR, SCPE propagation and PEE execution remain future implementation gates.
+Persistent SQLite SAR and initial PEE artifact registration are implemented. SDDG runtime lineage and queries, full SFMR model metadata and resolution, SCPE propagation and external-provider PEE execution remain future implementation gates.
 
 
 ## Initial PEE orchestration kernel and execution gate
 
 The shared runtime now includes a generic PEE kernel in `core/genosx_core/pee.py`. It provides explicit resolve, input validation, dependency-aware planning, execution through the common capability executor, output validation and artifact-receipt registration. Module 1's JSON pipeline now routes generation through PEE and records the receipt in `pipeline_manifest.json`.
 
-The current `InMemoryArtifactRegistrar` computes deterministic content hashes and artifact identifiers, but it is intentionally ephemeral. It is a replaceable interface proof, not the persistent SAR. SDDG graph registration/queries, SFMR model resolution, SCPE impact/recomputation, solver scheduling and external enrichment providers remain future stages.
+PEE now defaults to `SQLiteArtifactRegistrar`, which stores immutable JSON-compatible artifact revisions, provenance and SHA-256 content hashes in a persistent SQLite database. Identical latest content is idempotent; changed content creates a new revision while retaining prior revisions. The in-memory registrar remains available for isolated tests. SDDG graph registration/queries, SFMR model resolution, SCPE impact/recomputation, solver scheduling and external enrichment providers remain future stages.
 
 EV-02 is registered with the machine-readable `external_production_review` gate. The low-level executor and PEE both require a Claude `production_ready` attestation containing the reviewed commit SHA and require that SHA to match the exact commit selected for execution. No EV-02 execution has been performed as part of this work.
