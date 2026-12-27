@@ -5,11 +5,12 @@ This is the entry point for any agent or contributor resuming GenosX. Read this 
 ## Mandatory startup sequence
 1. Read `docs/GENOSX_HANDOUT.md`.
 2. Read `docs/PLANETARY_EVOLUTION_MASTER_PLAN.md`.
-3. Read `docs/SCIENTIFIC_SOURCES_AND_PRIORS.md` before changing scientific values or algorithms.
-4. Read `fixtures/project_state.json` for the current project snapshot.
-5. Read the relevant module manifest, README, public API/schema, source and tests.
-6. Check the target GitHub branch, open PRs and latest CI before editing.
-7. Inspect the exact current Module 0 snapshot and Module 1 source. Do not rely only on summaries or prior chat context.
+3. For generation-module or cross-module architecture work, read `docs/SCIENTIFIC_DEPENDENCY_AND_ENRICHMENT_ARCHITECTURE.md` and `docs/GENERATION_MODULE_GUIDELINES.md`; also read the owning module's generation/enrichment guide.
+4. Read `docs/SCIENTIFIC_SOURCES_AND_PRIORS.md` before changing scientific values or algorithms.
+5. Read `fixtures/project_state.json` for the current project snapshot.
+6. Read the relevant module manifest, README, public API/schema, source and tests.
+7. Check the target GitHub branch, open PRs and latest CI before editing.
+8. Inspect the exact current Module 0 snapshot and Module 1 source. Do not rely only on summaries or prior chat context.
 
 ## Where knowledge lives
 - Canonical chemistry, matter, physical/exotic primitives, ecological rules and morphology: `modules/0_registry/data/0a..0f` and `modules/0_registry/code/module0_registry/`.
@@ -20,6 +21,8 @@ This is the entry point for any agent or contributor resuming GenosX. Read this 
 - Generated simulation outputs: root `outputs/`; never store bulky generated worlds inside a module.
 - Architecture, domain explanations, operating instructions and prompt guidance: root `docs/`.
 - JSON-driven whole-project orchestration and module adapter contract: `docs/JSON_PIPELINE_AND_MODULE_CONTRACT.md`.
+- Cross-module scientific dependencies, formula/model governance, change propagation and progressive enrichment: `docs/SCIENTIFIC_DEPENDENCY_AND_ENRICHMENT_ARCHITECTURE.md`.
+- Required practices for every generation/simulation module: `docs/GENERATION_MODULE_GUIDELINES.md` and the owning module's `GENERATION_AND_ENRICHMENT_GUIDELINES.md`.
 
 ## Documentation is the live knowledge base
 **Edit the existing canonical section when knowledge changes. Do not append dated change entries, numbered update records, session histories or duplicate explanations.** If a new result changes the content of section 3.1, revise section 3.1 in place so it describes the current model. Remove obsolete statements, assumptions and examples in the same edit. Add a new section only when the subject genuinely has no appropriate home.
