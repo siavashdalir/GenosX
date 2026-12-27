@@ -46,7 +46,7 @@ def build_planetary_history(
     state_history = []
     for state in thermal:
         state_history.append({
-            "age_myr": state.age_myr,
+            "age_myr": age_myr - state.age_myr,
             "mantle_temperature_K": state.mantle_temperature_K,
             "surface_temperature_K": float(physics["equilibrium_temp_greenhouse_K"]),
             "surface_pressure_atm": pressure,
@@ -56,7 +56,7 @@ def build_planetary_history(
             "magnetic_field_strength": state.dynamo_proxy,
         })
     events = [GeologicalEvent(
-        event_id=impact.event_id, age_myr=impact.age_myr,
+        event_id=impact.event_id, age_myr=age_myr - impact.age_myr,
         event_type="IMPACT", magnitude=min(1.0, impact.surface_energy_j / 1.0e22),
         duration_myr=max(0.01, impact.crater_diameter_m / 1000.0),
         spatial_fraction=min(1.0, (impact.crater_diameter_m / (2.0 * radius)) ** 2),
