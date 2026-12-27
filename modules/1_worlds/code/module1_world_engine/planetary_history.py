@@ -1,4 +1,4 @@
-"""Coupled reduced-order planetary history assembled for Module 1 output.
+"""Integrated reduced-order thermal and impact chronology for Module 1 output.
 
 The solver records thermal evolution and atmosphere-coupled impacts across the
 planet's configured age, then derives candidate geological boundaries from
@@ -72,7 +72,7 @@ def build_planetary_history(
             "0C": snapshot.s0c.schema_version, "0D": snapshot.s0d.schema_version,
             "0E": snapshot.s0e.schema_version, "0F": snapshot.s0f.schema_version,
         },
-        "model": "reduced_order_coupled_thermal_impact_history",
+        "model": "reduced_order_thermal_and_impact_chronology",
         "planet_age_myr": age_myr,
         "time_direction": "age_myr_before_present; records sorted oldest_to_youngest",
         "thermal_states": [x.to_dict() for x in thermal],
