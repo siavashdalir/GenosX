@@ -385,7 +385,7 @@ def summarize_ensemble(
         "zero_planet_fraction": zero_count / n,
         "zero_planet_fraction_wilson_95": _wilson_interval(zero_count, n),
         "zero_planet_fraction_bootstrap_mean_95": _bootstrap_mean_interval(
-            [1.0 if r["zero_planet_system"] else 0.0 for r in rows],
+            [1.0 if r["zero_planet_system"] else 0.0 for r in stats_rows],
             seed=seed, replicates=bootstrap_replicates,
         ),
         "multiplicity_distribution_system_weighted": dict(sorted(multiplicity.items(), key=lambda x: int(x[0]))),
