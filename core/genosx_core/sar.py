@@ -159,6 +159,7 @@ class SQLiteArtifactRegistrar:
                 registered[port_name] = self._row_to_record(row)
             if provenance.get("input_sha256"):
                 event_payload = {
+                    "schema_version": "1.0",
                     "request_id": request_id,
                     "capability_id": capability_id,
                     "capability_version": capability_version,
