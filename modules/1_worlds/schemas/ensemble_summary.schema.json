@@ -197,6 +197,86 @@
     },
     "system_level_correlations": {
       "type": "object"
+    },
+    "input_system_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "input_planet_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "population_bias_policy": {
+      "type": "object",
+      "required": [
+        "primary_statistics_stratum",
+        "conditioned_records_excluded_from_unconditioned_primary_statistics",
+        "conditioned_records_are_reported_separately"
+      ],
+      "properties": {
+        "primary_statistics_stratum": {
+          "enum": [
+            "unconditioned",
+            "conditioned_only_no_unconditioned_baseline"
+          ]
+        },
+        "conditioned_records_excluded_from_unconditioned_primary_statistics": {
+          "type": "boolean"
+        },
+        "conditioned_records_are_reported_separately": {
+          "const": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "population_bias_strata": {
+      "type": "object",
+      "required": [
+        "unconditioned",
+        "conditioned"
+      ],
+      "properties": {
+        "unconditioned": {
+          "$ref": "#/$defs/populationStratum"
+        },
+        "conditioned": {
+          "$ref": "#/$defs/populationStratum"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "populationStratum": {
+      "type": "object",
+      "required": [
+        "sample_count",
+        "system_ids",
+        "planet_count"
+      ],
+      "properties": {
+        "sample_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "system_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "planet_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "biases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
     }
   }
 }
