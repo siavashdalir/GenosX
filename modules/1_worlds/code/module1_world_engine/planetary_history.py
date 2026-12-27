@@ -146,6 +146,7 @@ def build_downstream_environment_handoff(
     history: dict[str, Any],
     output_path: str | Path,
     final_iteration_landscape_assessment: dict[str, Any] | None = None,
+    earth_analogue_environment_assessment: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Derive a compact geological/environmental contract for life evolution.
 
@@ -241,6 +242,9 @@ def build_downstream_environment_handoff(
             "artifact_role": "latest abiotic world state and biome catalogue",
             "schema_version": "3.2",
             "world_profile": str(config.get("world_profile", "unbiased_population")),
+            "earth_analogue_environment_assessment": earth_analogue_environment_assessment or {
+                "status": "not_applicable",
+            },
             "spatial_artifacts": [
                 {"artifact": "world_geography_grid.npz", "role": "latest gridded planetary surface and environmental fields"},
                 {"artifact": "grid_manifest.json", "role": "grid coordinates, dimensions, units and field metadata"},
