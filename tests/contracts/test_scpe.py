@@ -122,6 +122,6 @@ def test_scpe_gravity_chain_distinguishes_direct_hydrostatic_and_unsupported_cou
                and a.action == "direct_recalculation" for a in plan.actions)
     assert any(a.model_id == "module1.atmosphere.fixed_column_isothermal_hydrostatic"
                and a.action == "derived_field_recomputation" for a in plan.actions)
-    assert any(a.action == "unsupported" and "coupled_climate_response" in a.reason
-               for a in plan.actions)
+    assert any(a.action == "unsupported" for a in plan.actions)
+    assert "module1.atmosphere.coupled_climate_response" in plan.missing_model_references
     assert any("not authorization" in warning for warning in plan.warnings)
