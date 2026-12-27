@@ -29,7 +29,8 @@
     "sample_accounting",
     "zero_planet_fraction_sample_count",
     "zero_planet_fraction_missing_count",
-    "zero_planet_fraction_excluded_count"
+    "zero_planet_fraction_excluded_count",
+    "multiplicity_probability_distribution_system_weighted"
   ],
   "properties": {
     "schema_version": {
@@ -180,6 +181,14 @@
     "zero_planet_fraction_excluded_count": {
       "type": "integer",
       "minimum": 0
+    },
+    "multiplicity_probability_distribution_system_weighted": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      }
     }
   }
 }

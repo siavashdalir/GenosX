@@ -323,6 +323,9 @@ def summarize_ensemble(
             seed=seed, replicates=bootstrap_replicates,
         ),
         "multiplicity_distribution_system_weighted": dict(sorted(multiplicity.items(), key=lambda x: int(x[0]))),
+        "multiplicity_probability_distribution_system_weighted": {
+            key: count / n for key, count in sorted(multiplicity.items(), key=lambda x: int(x[0]))
+        },
         "system_weighted": {
             "planets_per_system": _distribution(count_values, bins=histogram_bins),
             "total_planet_mass_earth": _distribution([r["total_planet_mass_earth"] for r in rows], bins=histogram_bins),

@@ -57,6 +57,9 @@ def test_ev03_counts_zero_planet_systems_and_separates_weighting():
     assert result["zero_planet_systems"] == 1
     assert result["zero_planet_fraction"] == pytest.approx(1 / 3)
     assert result["multiplicity_distribution_system_weighted"] == {"0": 1, "1": 1, "2": 1}
+    assert result["multiplicity_probability_distribution_system_weighted"] == {
+        "0": pytest.approx(1/3), "1": pytest.approx(1/3), "2": pytest.approx(1/3)
+    }
     assert result["system_weighted"]["planets_per_system"]["sample_count"] == 3
     assert result["planet_weighted"]["planet_mass_earth"]["sample_count"] == 3
     assert result["system_weighted"]["stellar_age_myr"]["sample_count"] == 3
