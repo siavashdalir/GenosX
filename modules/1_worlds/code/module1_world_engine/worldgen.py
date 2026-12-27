@@ -99,7 +99,7 @@ def generate_world(config: dict[str,Any] | WorldGenerationConfig, output_dir: st
       "geochemistry":"0-1 Module 0 abundance scale; omitted IDs are zero in supplied maps. Enrichment multipliers only act on supplied non-zero inventory.",
       "biomes":"Seeded multi-source geodesic region growth ensures connected labels; overlays are independently connected footprints.",
       "geologic_history":"Bottom-up constrained durations from live slot/archetype intersection; Eons use required structural intervals and never assert organism simulation.",
-      "planet_age_vs_star_age":"Total timeline constrained not to exceed configured/assumed host-star age."}
+      "planet_age_vs_star_age":"The legacy slot hierarchy is age-limited; planetary_evolution.json is the authoritative full-age causal history."}
     world_state,manifest=_serialize_bundle(stage,cfg,physics,grid,climate,hydro,biomes,surface_map,adjacency,grid['plates'],timescale,pockets,pocket_history,budget,provenance,seeds,assumptions,viability,nudge_history)
     # Output package is atomically promoted; previous output retained as backup until validation succeeds.
     validate_world_output(stage)
@@ -224,8 +224,8 @@ def validate_world_output(path: str | Path) -> dict[str,Any]:
     with (root/'world_geologic_timescale.csv').open(encoding='utf-8',newline='') as f:
         time_rows=list(csv.DictReader(f))
     eons=[r for r in time_rows if r['level']=='EON']; eras=[r for r in time_rows if r['level']=='ERA']; periods=[r for r in time_rows if r['level']=='PERIOD']
-    if len(eons) not in (3,4):
-        raise ValueError('Geologic Eon count must be 3 or 4')
+    if len(eons) not in (1,3,4):
+        raise ValueError('Geologic Eon count must be 1 age-limited interval or 3-4 legacy intervals')
     by_id={r['node_id']:r for r in time_rows}
     for er in eras:
         if not 80-1e-6<=float(er['duration_myr'])<=700+1e-6:
@@ -241,8 +241,10 @@ def validate_world_output(path: str | Path) -> dict[str,Any]:
         if children and abs(sum(float(x['duration_myr']) for x in children)-float(eon['duration_myr']))>1e-5:
             raise ValueError(f'Era durations do not sum to Eon {eon["node_id"]}')
     total=sum(float(r['duration_myr']) for r in eons)
-    if total>float(ws['planetary_globals']['host_star_age_myr'])+1e-6:
-        raise ValueError('Geologic timeline exceeds host-star age')
+    planet_age=float(ws['planetary_globals'].get('planet_age_myr',
+                         ws['planetary_globals']['host_star_age_myr']))
+    if total>planet_age+1e-6:
+        raise ValueError('Geologic timeline exceeds planet age')
     sterile=ws['world_viability']=='STERILE_WORLD'
     if sterile and any(r['biotic_realized'].lower()=='true' for r in time_rows):
         raise ValueError('Sterile world contains biotic_realized=true')

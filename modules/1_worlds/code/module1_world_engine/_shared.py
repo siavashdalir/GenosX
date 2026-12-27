@@ -67,6 +67,7 @@ class WorldGenerationConfig:
     albedo: float = 0.30
     atmosphere_molar_mass_kg_mol: float = 0.029
     atmosphere_cp_j_kg_k: float = 1004.0
+    planet_age_myr: float = 5000.0
 
     @property
     def world_id(self) -> str: return str(self.raw.get("world_id", "world_001"))
@@ -81,10 +82,15 @@ class WorldGenerationConfig:
         if rows < 8 or cols < 16 or rows * cols > 2_000_000: raise ValueError("grid resolution must be >=8x16 and <=2M cells")
         count = int(data.get("biome_target_count", 16))
         if not 12 <= count <= 20: raise ValueError("biome_target_count must be in [12,20]")
+        host_age = float(data.get("host_star_age_myr", 5000.0))
+        planet_age = float(data.get("planet_age_myr", host_age))
+        if host_age <= 0 or planet_age <= 0 or planet_age > host_age:
+            raise ValueError("planet age must be positive and cannot exceed host-star age")
         return cls(data, str(data.get("server_id", "server_default")), rows, cols, count,
                    bool(data.get("include_early_biosphere", False)),
-                   float(data.get("host_star_age_myr", 5000.0)), float(data.get("albedo", 0.30)),
-                   float(data.get("atmosphere_molar_mass_kg_mol", 0.029)), float(data.get("atmosphere_cp_j_kg_k", 1004.0)))
+                   host_age, float(data.get("albedo", 0.30)),
+                   float(data.get("atmosphere_molar_mass_kg_mol", 0.029)),
+                   float(data.get("atmosphere_cp_j_kg_k", 1004.0)), planet_age)
 
 
 def _cell_neighbors(i:int,j:int,nr:int,nc:int):
@@ -174,7 +180,7 @@ def _physics(cfg: WorldGenerationConfig) -> dict[str,float]:
         "base_surface_pressure_atm":pressure,"magnetosphere_strength":magneto,"radiative_eq_temp_K":teq,
         "equilibrium_temp_greenhouse_K":teq+greenhouse,"greenhouse_delta_K":greenhouse,"axial_tilt_deg":_f(p.get('axial_tilt_deg'),23.4),
         "rotation_hours":rot,"solar_cycle_hours":solar_cycle,"tidally_locked":tidally_locked,"moon_count":moon_count,"orbital_au":au/1.495978707e11,"mass_kg":mass,"radius_m":radius,
-        "luminosity_solar":lum/SOLAR_LUMINOSITY,"host_star_age_myr":age,"tidal_heating_index":tide,
+        "luminosity_solar":lum/SOLAR_LUMINOSITY,"host_star_age_myr":age,"planet_age_myr":cfg.planet_age_myr,"tidal_heating_index":tide,
         "internal_heat_index":internal,"oblateness":min(.08,0.00335*(rot/24)**-2*(1/max(.05,g/9.80665))),
         "triaxiality":min(.04,0.001*(mass/M_EARTH)**-0.35),"max_relief_m":20000*max(1e-4,g/9.80665)**-0.35}
 

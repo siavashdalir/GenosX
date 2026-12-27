@@ -54,8 +54,34 @@ def _timescale(cfg, physics, biomes, snapshot, streams, viable_world):
     order.append(("COMPLEX_BIOSPHERE","PHANEROZOIC_RADIATION"))
     durations=[_duration_for_slot(slots[sid],archetypes[aid],rng) for sid,aid in order]
     total_duration=float(sum(durations))
-    if total_duration>cfg.host_star_age_myr:
-        raise ValueError(f"Geologic history {total_duration:.1f} Myr exceeds host-star age {cfg.host_star_age_myr:.1f} Myr")
+    # The legacy slot/archetype chronology has a minimum duration. If a young
+    # planet is younger than that hierarchy, emit one explicitly age-limited
+    # abiotic interval instead of fabricating older eons or aborting the batch.
+    # The EV planetary_evolution archive is the authoritative causal history.
+    if total_duration > cfg.planet_age_myr:
+      age=float(cfg.planet_age_myr)
+      eon_id=f"{cfg.world_id}_eon_01_age_limited_abiotic"
+      mean_surface_temp=float(np.mean([(b['temp_day_peak_K']+b['temp_night_min_K'])/2
+                                       for b in biomes if b['vertical_layer']=="SURFACE"]))
+      mean_solvent=float(np.mean([b['solvent_depth_ratio'] for b in biomes
+                                  if b['vertical_layer']=="SURFACE"]))
+      node={"node_id":eon_id,"level":"EON","parent_id":"","order_index":0,
+        "slot_id":"AGE_LIMITED_ABIOTIC","archetype_id":"AGE_LIMITED_ABIOTIC",
+        "name":"Age-limited abiotic interval","start_myr_bp":age,"end_myr_bp":0.0,
+        "duration_myr":age,"biotic_allowed":False,"biotic_realized":False,
+        "life_presence":"NOT_ASSERTED","redox_marker":"NOT_CLASSIFIED",
+        "catalytic_marker":"NOT_CLASSIFIED","redox_score":redox_score,
+        "catalytic_score":catalytic_score,"boundary_class_at_end":"NONE",
+        "boundary_event_id":"","is_current":True,"global_temp_mean_K":mean_surface_temp,
+        "solvent_level_m":mean_solvent*5000.0}
+      return {"nodes":[node],"slices":[{"timeslice_id":eon_id,"level":"EON",
+        "node":node,"start":age,"end":0.0,"period_index":0}],
+        "timeline_rows":[{"world_id":cfg.world_id,**node}],"events":[],"effects":[],
+        "abiotic_to_biotic_gate":False,
+        "gate_metrics":{"stable_solvent":stable,"persistent_energy_gradient":energy,
+          "redox_score":redox_score,"catalytic_score":catalytic_score,
+          "history_mode":"AGE_LIMITED_ABIOTIC_INTERVAL",
+          "authoritative_history":"planetary_evolution.json"}}
     nodes=[]; slices=[]; eon_ids=[]; cursor=total_duration
     for ei,((sid,aid),dur) in enumerate(zip(order,durations)):
       slot,arch=slots[sid],archetypes[aid]

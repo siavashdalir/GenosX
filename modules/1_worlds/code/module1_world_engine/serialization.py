@@ -29,7 +29,8 @@ def _serialize_bundle(out: Path, cfg, physics, grid, climate, hydro, biomes, sur
       "period_count":sum(n['level']=="PERIOD" for n in timescale['nodes']),"duration_myr":sum(n['duration_myr'] for n in timescale['nodes'] if n['level']=="EON"),
       "abiotic_to_biotic_gate":timescale['abiotic_to_biotic_gate'],"gate_metrics":timescale['gate_metrics'],"current_period_id":""}
     # Fix current period expression separately, maintaining no temporal data leakage.
-    timeline_summary['current_period_id']=next((n['node_id'] for n in timescale['nodes'] if n['level']=="PERIOD" and n['is_current']),"")
+    timeline_summary['current_period_id']=next((n['node_id'] for n in timescale['nodes'] if n['level']=="PERIOD" and n['is_current']),
+  next((n['node_id'] for n in timescale['nodes'] if n['level']=="EON" and n['is_current']),""))
     world_state={"schema_version":"3.0","world_id":cfg.world_id,"seed":cfg.seed,"world_viability":("NUDGED_VIABLE" if timescale['abiotic_to_biotic_gate'] and nudges_applied else ("VIABLE_LIFE" if timescale['abiotic_to_biotic_gate'] else "STERILE_WORLD")),
       "module0_fallback_active":False,"planetary_globals":globals_out,"biomes":state_biomes,"emergent_params":{"biome_count":len(biomes),"surface_biome_count":sum(b['vertical_layer']=="SURFACE" for b in biomes),
         "nudge_iterations":len([n for n in (nudges_applied or []) if n.get('status')=='APPLIED']),"history_gate_passed":timescale['abiotic_to_biotic_gate']},"module0_provenance":provenance,"seed_provenance":seeds,
