@@ -57,7 +57,9 @@ class ArtifactRegistrar(Protocol):
         ...
 
 class InMemoryArtifactRegistrar:
-    """Temporary deterministic registrar; replace with SAR persistence adapter."""
+    """Temporary deterministic registrar for isolated tests."""
+
+    registry_name = "in_memory_adapter_not_production_sar"
     def __init__(self):
         self.records: dict[str, dict[str, Any]] = {}
 
@@ -195,5 +197,5 @@ class ProgressiveEnrichmentEngine:
             "outputs": outputs,
             "artifacts": artifacts,
             "provenance": provenance,
-            "artifact_registry": "in_memory_adapter_not_production_sar",
+            "artifact_registry": getattr(self.artifact_registrar, "registry_name", type(self.artifact_registrar).__name__),
         }
