@@ -50,3 +50,36 @@ Generated outputs belong in `outputs/<run_id>/`, with system/planet subfolders, 
 
 ## Resume / state update
 At the end of a work session update `fixtures/project_state.json` with: current branch/commit, completed tasks, tests and exact results, known blockers, next actions, active output/Box links and relevant source references. Also update docs changelog. Do not store secrets, access tokens or personal information.
+
+
+## Documentation as maintained project memory (mandatory)
+
+The repository documentation is GenosX's operational memory and prompt-engineering knowledge base. It must remain sufficient for an agent to resume work without undocumented chat history. **Every generation attempt and every meaningful code, data, schema, test, algorithm, release or workflow change requires a documentation impact review.** Documentation changes must be committed in the same branch/PR as the implementation.
+
+The RAG is layered:
+- Orientation: `GENOSX_HANDOUT.md`, this guide.
+- Architecture: master plan, module manifests/contracts and accepted ADRs.
+- Domain knowledge: scientific sources, priors and domain/algorithm guides.
+- Execution memory: `fixtures/project_state.json`, immutable per-run records under `fixtures/runs/`, changelog and work log.
+- Prompt memory: `PROMPT_ENGINEERING_PLAYBOOK.md` and reusable prompts under `docs/prompts/`.
+- Retrieval routing: machine-readable `docs/knowledge_index.json`.
+
+Use `docs/README.md` as the documentation map and `docs/DOCS_MAINTENANCE_PROTOCOL.md` as the authoritative update checklist.
+
+### Required update after every generation
+For successful, failed, partial or exploratory runs:
+1. Create `fixtures/runs/<run_id>/run_record.json` using `fixtures/runs/TEMPLATE/run_record.json`.
+2. Record command/configuration, requested and actual counts, seed and stream derivation, git commit, Module 0 snapshot/prior hashes, schema versions, fidelity tier and environment.
+3. Record output paths, checksums, validation commands/results, warnings, failures, limitations and exact Box folder/file IDs if used.
+4. Update `fixtures/project_state.json` with latest run, verified progress, blockers and next actions.
+5. Update domain/algorithm docs when assumptions, calibration, limitations or behavior changed. Update changelog for meaningful behavior/interface/workflow changes; ordinary repeat runs belong in run records, not repeated changelog entries.
+6. Update work log and knowledge index when relevant. Keep the handout and this guide synchronized with actual project structure/status.
+7. Commit documentation with the code/data/tests that caused the update.
+
+A run is not complete until its record exists and its validation status is explicit. If it fails, record the failure and last completed stage. Never invent output summaries or claim tests passed without evidence.
+
+### Prompt engineering retrieval rule
+Before writing any substantial prompt, follow `docs/PROMPT_ENGINEERING_PLAYBOOK.md`. Retrieve the current handout, project state, master plan, relevant ADRs, module contract/schema, source/tests, scientific sources and latest run/CI evidence. Prompts must specify exact paths, baseline commit, scope, interfaces, forbidden changes, acceptance tests, required docs updates, provenance and stop conditions.
+
+### Documentation quality gate
+A PR is not ready if code and docs disagree, changed interfaces lack contract/schema updates, scientific values lack sources/applicability/uncertainty, generation outputs lack a run record, prompt references are stale, or project state/index point to missing files. The author of the code/data/run owns its docs; reviewers check accuracy.
