@@ -173,6 +173,7 @@ def generate_systems(
                 planet_dir = system_dir / planet.planet_id
                 landscape_status = "not_assessed"
                 landscape_attempts = 0
+                landscape_attempt_history = []
                 selected_world_seed = None
                 world_profile = None
                 try:
@@ -224,6 +225,14 @@ def generate_systems(
                             and float(biome.get("solvent_depth_ratio", 0.0)) > 0.0
                         ]
                         environmentally_eligible = result.get("world_viability") in {"VIABLE_LIFE", "NUDGED_VIABLE"}
+                        landscape_attempt_history.append({
+                            "attempt": landscape_attempt,
+                            "world_seed": int(attempt_cfg["root_seed"]),
+                            "world_viability": result.get("world_viability"),
+                            "landscape_status": landscape_status,
+                            "surface_h2o_biome_count": len(earth_water_biomes),
+                        })
+                        attempt_cfg["provenance"]["final_iteration_landscape_selection"]["attempt_history"] = list(landscape_attempt_history)
                         earth_target_valid = (
                             world_profile != "earth_analogue"
                             or (environmentally_eligible and bool(earth_water_biomes))
@@ -293,6 +302,7 @@ def generate_systems(
                         "final_iteration_landscape_status": landscape_status,
                         "earth_analogue_surface_water_biome_count": len(earth_water_biomes),
                         "landscape_generation_attempt_count": landscape_attempts,
+                        "landscape_attempt_history": landscape_attempt_history,
                         "selected_world_seed": int(cfg["root_seed"]),
                         "world_profile": world_profile or "unbiased_population",
                         "thermal_state_count": len(history["thermal_states"]),
@@ -310,6 +320,7 @@ def generate_systems(
                         "error": str(exc),
                         "final_iteration_landscape_status": landscape_status,
                         "landscape_generation_attempt_count": landscape_attempts,
+                        "landscape_attempt_history": landscape_attempt_history,
                         "selected_world_seed": selected_world_seed,
                         "world_profile": world_profile or "unbiased_population",
                     })
