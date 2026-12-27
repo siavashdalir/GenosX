@@ -3,6 +3,7 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 from module1_world_engine.world_biases import (
+    assess_earth_analogue_environment,
     assess_final_iteration_landscapes,
     select_earth_analogue,
 )
@@ -148,3 +149,45 @@ def test_environment_handoff_carries_latest_world_state_and_validates_schema(tmp
         "biome_adjacency_periods.csv", "perturbation_events.csv",
     } <= spatial_names
     assert result["latest_world_state"]["final_iteration_landscape_assessment"]["status"] == "passed"
+
+
+
+def test_earth_analogue_environment_requires_h2o_water_coverage_and_temperate_climate():
+    world_state = {
+        "world_shape_spec": {"hydrologic_coverage_fraction": 0.70},
+        "biomes": [
+            {
+                "vertical_layer": "SURFACE", "solvent_id": "H2O",
+                "solvent_depth_ratio": 0.8, "area_km2": 700.0,
+                "temp_mean_K": 290.0,
+            },
+            {
+                "vertical_layer": "SURFACE", "solvent_id": "",
+                "solvent_depth_ratio": 0.0, "area_km2": 300.0,
+                "temp_mean_K": 280.0,
+            },
+            {
+                "vertical_layer": "SUBSURFACE", "solvent_id": "H2O",
+                "solvent_depth_ratio": 0.9, "area_km2": 100.0,
+                "temp_mean_K": 300.0,
+            },
+        ],
+    }
+    result = assess_earth_analogue_environment(world_state)
+    assert result["status"] == "passed"
+    assert result["surface_h2o_biome_count"] == 1
+    assert result["surface_water_coverage_fraction"] == 0.7
+    assert result["global_surface_mean_temperature_K"] == 287.0
+
+
+def test_earth_analogue_environment_rejects_non_temperate_or_low_water_world():
+    result = assess_earth_analogue_environment({
+        "world_shape_spec": {"hydrologic_coverage_fraction": 0.1},
+        "biomes": [{
+            "vertical_layer": "SURFACE", "solvent_id": "H2O",
+            "solvent_depth_ratio": 0.2, "area_km2": 100.0,
+            "temp_mean_K": 190.0,
+        }],
+    })
+    assert result["status"] == "unmet"
+    assert len(result["reasons"]) == 2
