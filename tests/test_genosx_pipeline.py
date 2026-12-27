@@ -55,7 +55,7 @@ def test_population_preview_is_population_only_and_writes_deterministic_records(
 
     assert result["preview_type"] == "system_population_only"
     assert result["production_generation"] is False
-    assert result["canonical_mapping_status"] == "not_assigned"
+    assert "canonical_mapping_status" not in result
     assert result["generated_system_count"] == 1
     assert result["systems"][0]["planets"][0]["planet_id"] == "system_0001_planet_01"
     assert "environment_handoff" not in result["systems"][0]
