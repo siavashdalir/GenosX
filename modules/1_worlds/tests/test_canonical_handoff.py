@@ -364,11 +364,22 @@ def test_system_runner_resamples_world_seed_until_earth_and_landscape_requiremen
                 "scope": "latest_generated_world_state_only",
                 "applies_to_previous_eons": False,
             },
+            "world_shape_spec": (
+                {"hydrologic_coverage_fraction": 0.7} if len(world_seeds) > 1 else {}
+            ),
             "biomes": (
-                [{
-                    "vertical_layer": "SURFACE", "solvent_id": "H2O",
-                    "solvent_depth_ratio": 0.5,
-                }] if len(world_seeds) > 1 else []
+                [
+                    {
+                        "vertical_layer": "SURFACE", "solvent_id": "H2O",
+                        "solvent_depth_ratio": 0.5, "area_km2": 700.0,
+                        "temp_mean_K": 290.0,
+                    },
+                    {
+                        "vertical_layer": "SURFACE", "solvent_id": "",
+                        "solvent_depth_ratio": 0.0, "area_km2": 300.0,
+                        "temp_mean_K": 280.0,
+                    },
+                ] if len(world_seeds) > 1 else []
             ),
         }))
         (output_dir / "module1_manifest.json").write_text(json.dumps({"artifacts": {}}))
@@ -411,6 +422,8 @@ def test_system_runner_resamples_world_seed_until_earth_and_landscape_requiremen
     assert planet["landscape_generation_attempt_count"] == 2
     assert planet["world_profile"] == "earth_analogue"
     assert planet["earth_analogue_surface_water_biome_count"] == 1
+    assert planet["earth_analogue_surface_water_coverage_fraction"] == 0.7
+    assert planet["earth_analogue_global_surface_mean_temperature_K"] == 287.0
     assert manifest["world_generation_biases"]["earth_analogue"]["status"] == "selected"
     assert len(planet["landscape_attempt_history"]) == 2
     assert planet["selected_world_seed"] == world_seeds[1]
