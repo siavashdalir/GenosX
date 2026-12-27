@@ -70,7 +70,9 @@
       "core/genosx_core/scpe.py",
       "modules/1_worlds/contracts/scientific_models.json",
       "tests/contracts/test_sfmr.py",
-      "tests/contracts/test_scpe.py"
+      "tests/contracts/test_scpe.py",
+      "modules/1_worlds/code/module1_world_engine/gravity.py",
+      "modules/1_worlds/tests/test_gravity.py"
     ],
     "prompts": [
       "docs/PROMPT_ENGINEERING_PLAYBOOK.md",
