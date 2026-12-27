@@ -20,7 +20,7 @@
     "Generic capability executor using a shared execute(inputs, context) adapter protocol with input/output contract validation",
     "Module 0 snapshot bootstrap and Module 1 generation routed through registered capability adapters",
     "Initial PEE orchestration kernel resolves, validates, plans, executes and records enrichment receipts for registered JSON capabilities",
-    "Pipeline manifests now include content hashes and provenance receipts from the initial in-memory artifact registrar",
+    "Pipeline manifests include persistent SAR artifact receipts, content hashes, provenance and SDDG lineage references",
     "EV-02 execution is fail-closed behind a Claude production-readiness attestation bound to the exact reviewed commit SHA",
     "Persistent SQLite-backed Scientific Artifact Registry with deterministic logical artifact IDs, immutable content revisions, idempotent registration, content-hash lookup and integrity verification",
     "PEE defaults to persistent SAR and records input fingerprints, output contract references and available provenance metadata",
@@ -37,7 +37,7 @@
     "Modules 2 and later require explicit executor adapters before they can be run by the whole-project orchestrator",
     "Earlier six-world outputs are reference data and not a fresh full regeneration from the final modularized Module 1 source",
     "EV-02 is intentionally blocked until Claude reviews the production implementation and approves the exact code commit",
-    "Initial SAR persists JSON-compatible payloads in SQLite; external object storage, distributed persistence and graph-linked lineage queries are not yet implemented",
+    "Initial SAR persists JSON-compatible payloads in SQLite; external object storage and distributed persistence are not yet implemented. PEE records related lineage in SDDG, but SAR and SDDG publication is not one atomic transaction.",
     "Initial SDDG persists typed graph lineage and supports dependency/impact traversal, but scientific interpretation of spatial/temporal scopes, conditional propagation and atomic SAR+SDDG publication remain incomplete",
     "Initial SFMR Module 1 model definitions are registered but remain validation_status=pending and executable_authority=false; no registered model is authorized for recomputation",
     "SCPE currently produces review-only dry-run plans; it does not execute recalculation, interpret spatial/temporal scopes automatically or publish world revisions"
