@@ -369,3 +369,4 @@ def test_environment_eligible_handoff_does_not_require_historical_world_ids():
     assert result["contract"]["present_day_scenic_and_dangerous_region_gate_must_be_met"] is True
     assert result["selected_world_count"] == 1
     assert result["systems"][0]["planets"][0]["life_presence"] == "NOT_ASSERTED"
+    assert result["systems"][0]["planets"][0]["world_character"].endswith("/world_character.json")
