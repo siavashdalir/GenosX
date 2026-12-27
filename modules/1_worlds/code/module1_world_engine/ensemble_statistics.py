@@ -311,6 +311,7 @@ def summarize_ensemble(
             xs = [float(r[predictor]) for r in rows]
             ys = [float(r[outcome]) for r in rows]
             correlations[predictor][outcome] = {
+                "coefficient": _pearson(xs, ys),
                 "pearson": _pearson(xs, ys),
                 "spearman": _spearman(xs, ys),
                 "sample_count": len(xs),
