@@ -75,7 +75,8 @@
     "final_iteration_landscapes": {
       "enabled": true,
       "require_beautiful_and_terrifying_for_environmentally_eligible_worlds": true,
-      "scope": "latest_generated_world_state_only"
+      "scope": "latest_generated_world_state_only",
+      "max_attempts": 8
     }
   }
 }
