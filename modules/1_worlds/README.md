@@ -1,6 +1,8 @@
-# GenosX Module 1 — Final Hybrid Release (v3.1.0)
+# GenosX Module 1 — Independent Planetary World Generation
 
-This is the selected and reconciled Module 1 release for GenosX. It preserves the validated CGPT causal generation core and generated reference outputs, reorganizes the source into domain modules following the cleaner Gemini subsystem layout, and adds the comparative decisions and regression guards arising from the Claude/Gemini/CGPT review.
+Module 1 is the general-purpose, abiotic planetary-world engine. It must generate new worlds from generated stellar/planetary systems and reproducible initial conditions without requiring the six historical Module 0/v0 reference worlds.
+
+Module 1 generates physical and environmental conditions. It does **not** assert that organisms exist or generate animal species. Abiogenesis, organisms, ecosystems and biological evolution belong to downstream biological modules (planned Module 3A). Module 1 supplies the detailed environmental and historical conditions those modules must depend on.
 
 ## Strict dependencies
 
@@ -13,36 +15,56 @@ PYTHONPATH=../0_registry/code:code MODULE0_DATA_DIR=../0_registry/data pytest -q
 
 The runtime requires `Module0Registry.require_live_snapshot()` to report `ready_immutable`, `any_fallback == False`, and no cross-reference warnings. Missing elements remain zero; world nudging never fabricates a starter chemistry inventory.
 
-## Generate six canonical worlds
+## Independent population-to-world generation
+
+From the repository root:
 
 ```bash
-module1-world-engine generate-many \
-  --configs fixtures/six_worlds \
-  --output-root outputs/module1 \
-  --module0-data-dir ../0_registry/data \
-  --module0-archive ../0_registry/module0_v3_final_hybrid.zip
+python genosx.py generate --config fixtures/generation/default.json
 ```
 
-The reference outputs attached to this release were produced at 64×128 for the six-world batch. Earth Prime also has a separate 96×192 high-resolution validation run. The generator default remains 96×192.
+This runs the procedural stellar/disk/planet population generator and generates Module 1 worlds for the resulting planets. Planet counts are emergent from stellar mass, disk mass and structure, formation timescales, migration and merger screening; they are not selected from a fixed planets-per-system range.
+
+The default profile is independent of historical-world mappings. It includes an explicit Earth-analogue target bias:
+
+- Select the best physically compatible generated planet within documented stellar-mass, incident-flux, planet-mass, radius and pressure limits.
+- Apply a reproducible Earth-analogue climate/spin prior to that selected world only.
+- Never overwrite its generated host star, mass, radius, orbit or pressure to force a match.
+- If the configured target is required and no eligible candidate exists, fail before planetary-world generation rather than silently relabeling an unsuitable planet. Increase the population sample or change the seed deliberately.
+
+This is a familiarity bias, not a claim of an exact Earth clone. In particular, Module 1 does not add atmospheric oxygen as evidence of life or generate lions, orcas, or other organisms. A downstream biological module may use the Earth-analogue profile as an ecological design target and generate recognizable terrestrial and marine animal analogues alongside novel, more evolved organisms.
+
+## Latest-state landscape balance
+
+Every generated world receives a `final_iteration_landscape_assessment` in `world_state.json`. It identifies beautiful/scenic and terrifying/hazardous surface-biome candidates using explicit physical evidence such as relief, solvent presence/depth, cloud/moisture proxy, temperature, geothermal flux, radiation and wind shear.
+
+For environmentally eligible worlds, the assessment reports whether both categories are present. A missing category is reported as `needs_generation_review`; it is not silently fabricated. This assessment applies only to the latest generated world state. It does not retroactively label earlier eons or eras as having the same landscapes.
+
+The labels are procedural presentation descriptors, not objective aesthetic measurements. A terrifying place is not automatically biologically uninhabitable.
+
+## Historical six-world data
+
+The six historical worlds are optional reference and testing material only. They can inform regression tests, scientific comparisons and model improvements. They are not production templates, required inputs, canonical targets or host-system mapping obligations. Independent population generation must work when no historical-world identifier or mapping is supplied.
+
+The historical data must not be overwritten or regenerated as part of ordinary Module 1 population generation. Any scenario-specific test must be explicitly invoked and kept separate from population-mode generation.
 
 ## Validate an output bundle
 
 ```bash
-module1-world-engine validate --world-dir outputs/module1/earth_prime
+module1-world-engine validate --world-dir outputs/module1/<system_id>/<planet_id>
 ```
 
 ## Layout
 
-- `code/module1_world_engine/`: engine, geophysics, surface grid, climate, hydrology, geochemistry, biome, geology, pocket, serialization and validation subsystems.
-- `tests/`: strict live Module 0 integration tests, determinism, six-world contract, physical sanity and bounded nudge checks.
-- `fixtures/six_worlds/`: canonical reference configurations.
-- `docs/`: schema/API, assumptions, implementation rationale, validation and cross-module evidence.
+- `code/module1_world_engine/`: formation orchestration, world configuration, geophysics, surface grid, climate, hydrology, geochemistry, biomes, geology, history, serialization, validation and world-bias assessment.
+- `tests/`: deterministic population tests, physical invariants, formation-ledger audits, world-bias tests, environmental-history contracts and regression coverage.
+- `fixtures/generation/`: independent population-generation settings.
+- `fixtures/six_worlds/`: optional historical reference scenarios; not required by population mode.
+- `docs/`: scientific assumptions, architecture, EV specifications, schemas and validation evidence.
 
-See `docs/COMPARATIVE_REVIEW.md` for candidate-by-candidate analysis and merge rationale.
+See [World-generation design biases](docs/WORLD_GENERATION_DESIGN_BIASES.md) for the Earth-analogue and latest-state landscape requirements. See [EV remediation and EV-03 specification](docs/EV_REMEDIATION_AND_EV03_SPEC.md) for the implementation and experiment gates.
 
-## Experimental system-population and EV-03 tools
-
-The EV extension is developed on `feat/module1-ev03-remediation`; it does not replace or silently revise the selected v3.1.0 reference outputs. The procedural system generator, audited formation ledger, reduced-order history, canonical handoff contracts and EV-03 statistics remain explicitly limited by the assumptions documented in [EV remediation and EV-03 specification](docs/EV_REMEDIATION_AND_EV03_SPEC.md).
+## EV-03 bounded software smoke run
 
 A bounded three-system EV-03 smoke run is available from the repository root:
 
@@ -53,23 +75,20 @@ PYTHONPATH=modules/1_worlds/code python -m module1_world_engine.ensemble_statist
   --output /tmp/genosx-ev03-smoke
 ```
 
-This command is for software validation only. It does not run the EV-02 production batch, regenerate the six historical Module 0/v0 worlds, or perform EV-04/EV-05 observational comparison.
+This is a software-validation fixture only. EV-03 describes the unselected synthetic population and must not mix in the targeted Earth-analogue selection when reporting unbiased formation statistics. Any targeted world-profile selection must be reported separately as a conditional design bias. This command does not run the EV-02 production batch or EV-04/EV-05 observational comparison.
 
-The EV-02 disk-resolution sensitivity helper is available as `module1_world_engine.resolution_analysis.analyze_resolution_sensitivity`; it reports deterministic changes across radial discretizations and does not claim physical convergence.
-
-### Preview the emergent system population (no world generation)
-
-Before preparing the six canonical system/planet mappings, inspect a deterministic
-population-only preview:
+## Population-only preview (no planetary worlds)
 
 ```bash
 python genosx.py preview-systems \
   --config fixtures/generation/default.json \
-  --output outputs/canonical_population_preview.json
+  --output outputs/population_preview.json
 ```
 
-This lists each generated host star, disk and emergent planet ID/properties.
-It does not bootstrap Module 0 or generate Module 1 worlds, histories or
-environment handoffs. The preview marks canonical mappings as unassigned.
-Review its records before explicitly filling `canonical_system_map`; do not
-infer scenario identity from a generated planet's position or label.
+The preview lists generated stars, disks and emergent planets. It does not bootstrap Module 0, generate planetary worlds, apply world-level climate profiles, create histories or write environmental handoffs. It is a diagnostic of the formation population, not a production run and not a canonical mapping exercise.
+
+## Current scientific and 3D limitations
+
+The current formation model is reduced order: mutual-Hill merger screening is not N-body integration, and gas-giant formation, hydrodynamic disk evolution, pebble accretion, atmospheric escape, satellite formation, long-term orbital stability, calibrated chemistry and stellar atmosphere spectra remain incomplete or outside the model unless explicitly implemented and validated.
+
+The current world bundle includes grid-backed surface and environmental fields, biome coordinates, geological chronology and several spatial/physical proxies. It is not yet a complete physically resolved 3D planet with fully modeled crust/mantle/core meshes, mineable deposit geometry, cave networks, high-resolution terrain meshes or organism-level spatial distributions. Those require additional versioned spatial data contracts and dedicated validation before claiming 3D reconstruction readiness.
