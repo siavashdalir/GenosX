@@ -240,6 +240,7 @@ def build_downstream_environment_handoff(
             "artifact": "world_state.json",
             "artifact_role": "latest abiotic world state and biome catalogue",
             "schema_version": "3.2",
+            "world_profile": str(config.get("world_profile", "unbiased_population")),
             "spatial_artifacts": [
                 {"artifact": "world_geography_grid.npz", "role": "latest gridded planetary surface and environmental fields"},
                 {"artifact": "grid_manifest.json", "role": "grid coordinates, dimensions, units and field metadata"},
@@ -291,6 +292,7 @@ def build_downstream_environment_handoff(
                 "initialize ecological and evolutionary simulation at evidence-supported epochs",
                 "evolve organisms through ordered epoch transitions",
                 "derive lineage and extinction pressure from environmental changes",
+                "for the earth_analogue profile, consider familiar terrestrial and marine ecological roles plus novel clades while deriving all organisms from this world's actual conditions",
                 "allow downstream modules to query the detailed archive by event ID when needed",
             ],
         },
