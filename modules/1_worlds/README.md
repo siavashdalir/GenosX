@@ -1,50 +1,62 @@
-# GenosX Module 1 — Final Hybrid Release (v3.1.0)
+# GenosX Module 1 — Independent Planetary and World Generation
 
-This is the selected and reconciled Module 1 release for GenosX. It preserves the validated CGPT causal generation core and generated reference outputs, reorganizes the source into domain modules following the cleaner Gemini subsystem layout, and adds the comparative decisions and regression guards arising from the Claude/Gemini/CGPT review.
+Module 1 is the general-purpose stellar-system-to-planetary-world generation engine. It generates systems and worlds from seeds, scientific formation parameters and the immutable live Module 0 registry. It does not require any historical world template or six-world mapping.
+
+The authoritative architecture and acceptance requirements are in [INDEPENDENT_WORLD_GENERATION_SPEC.md](docs/INDEPENDENT_WORLD_GENERATION_SPEC.md).
 
 ## Strict dependencies
 
-Module 0 is a required sibling module. It is not copied, mocked, or patched by Module 1. In the GenosX repository, install with the repository paths:
+Module 0 is a required sibling module. It is not copied, mocked or patched by Module 1. Production world generation requires `Module0Registry.require_live_snapshot()` to report `ready_immutable`, `any_fallback == False`, and no cross-reference warnings. Missing elements remain zero; world generation never fabricates starter chemistry or catalysts.
+
+Install and run the focused test suite from the repository root:
 
 ```bash
-python -m pip install -e ".[test]"
-PYTHONPATH=../0_registry/code:code MODULE0_DATA_DIR=../0_registry/data pytest -q
+python -m pip install -e '.[test]'
+PYTHONPATH=modules/0_registry/code:modules/1_worlds/code \
+MODULE0_DATA_DIR=modules/0_registry/data \
+python -m pytest -q modules/1_worlds/tests
 ```
 
-The runtime requires `Module0Registry.require_live_snapshot()` to report `ready_immutable`, `any_fallback == False`, and no cross-reference warnings. Missing elements remain zero; world nudging never fabricates a starter chemistry inventory.
+## Independent generation
 
-## Generate six canonical worlds
+The default configuration is `fixtures/generation/default.json`. It runs without `canonical_mode` or `canonical_system_map`.
 
 ```bash
-module1-world-engine generate-many \
-  --configs fixtures/six_worlds \
-  --output-root outputs/module1 \
-  --module0-data-dir ../0_registry/data \
-  --module0-archive ../0_registry/module0_v3_final_hybrid.zip
+python genosx.py --config fixtures/generation/default.json
 ```
 
-The reference outputs attached to this release were produced at 64×128 for the six-world batch. Earth Prime also has a separate 96×192 high-resolution validation run. The generator default remains 96×192.
+The generated planet count emerges from stellar mass, disk mass, metallicity, disk lifetime, radial solid distribution, embryo growth, migration and merger screening. It is not a fixed planets-per-system quota.
 
-## Validate an output bundle
+### Controlled design biases
+
+The default configuration contains two explicit biases:
+
+1. **Earth-familiar target:** the first generated system receives a conditional solar-type/temperate-orbit formation prior. A surviving planet is scored against recorded mass, radius, stellar-mass and insolation ranges. Only a candidate satisfying the envelope receives the Earth-familiar world profile. The profile sets bounded atmospheric/spin/albedo priors, prefers H2O only when the live Module 0 phase model supports it, and requests downstream environmental eligibility. It never invents chemistry or overrides the formed orbit.
+2. **Present-day scenic and dangerous regions:** every environmentally eligible world receives a spatial inventory of scenic and hazardous regions derived from current biome/topography/environment fields. The inventory is explicitly current-state-only; prior eons and epochs are not assigned these present-day labels.
+
+If either bias cannot be satisfied, the generation manifest reports it as unmet and the root status becomes `completed_with_errors`. A prior or profile name is not evidence that its target was achieved.
+
+Module 1 continues to emit `life_presence: NOT_ASSERTED`. The Earth-familiar biosphere brief is passed downstream for Module 3A to generate high biodiversity, familiar ecological roles (lion-like terrestrial predators, orca-like marine megafauna, etc.) and additional novel lineages. It is not an organism list and does not claim that those organisms already exist.
+
+## Population-only preview
+
+Inspect stellar, disk and emergent planet records without generating Module 1 worlds:
 
 ```bash
-module1-world-engine validate --world-dir outputs/module1/earth_prime
+python genosx.py preview-systems \
+  --config fixtures/generation/default.json \
+  --output outputs/system_population_preview.json
 ```
 
-## Layout
+The preview uses the same configured formation bias and reports whether an Earth-familiar candidate satisfies the target envelope. It does not bootstrap Module 0 or create world, history or environmental handoff artifacts.
 
-- `code/module1_world_engine/`: engine, geophysics, surface grid, climate, hydrology, geochemistry, biome, geology, pocket, serialization and validation subsystems.
-- `tests/`: strict live Module 0 integration tests, determinism, six-world contract, physical sanity and bounded nudge checks.
-- `fixtures/six_worlds/`: canonical reference configurations.
-- `docs/`: schema/API, assumptions, implementation rationale, validation and cross-module evidence.
+## EVs
 
-See `docs/COMPARATIVE_REVIEW.md` for candidate-by-candidate analysis and merge rationale.
+- **EV-02:** controlled production generation and complete world-output validation. It no longer reconstructs six historical worlds or requires canonical mappings. The full production batch is not run by unit tests or the population preview and requires explicit authorization.
+- **EV-03:** reproducible descriptive statistics for synthetic stellar/planetary populations. Its audit states, sample accounting, Pearson/Spearman correlations, bootstrap metadata and artifact verification remain in force. Earth-familiar conditioned records must be stratified separately from unconditioned population records.
+- **EV-04/EV-05:** observational catalog provenance and detection-bias-aware comparison; EV-03 does not claim observational calibration.
 
-## Experimental system-population and EV-03 tools
-
-The EV extension is developed on `feat/module1-ev03-remediation`; it does not replace or silently revise the selected v3.1.0 reference outputs. The procedural system generator, audited formation ledger, reduced-order history, canonical handoff contracts and EV-03 statistics remain explicitly limited by the assumptions documented in [EV remediation and EV-03 specification](docs/EV_REMEDIATION_AND_EV03_SPEC.md).
-
-A bounded three-system EV-03 smoke run is available from the repository root:
+The EV-03 bounded smoke run is for software validation only:
 
 ```bash
 PYTHONPATH=modules/1_worlds/code python -m module1_world_engine.ensemble_statistics \
@@ -53,23 +65,10 @@ PYTHONPATH=modules/1_worlds/code python -m module1_world_engine.ensemble_statist
   --output /tmp/genosx-ev03-smoke
 ```
 
-This command is for software validation only. It does not run the EV-02 production batch, regenerate the six historical Module 0/v0 worlds, or perform EV-04/EV-05 observational comparison.
+## Output and downstream ownership
 
-The EV-02 disk-resolution sensitivity helper is available as `module1_world_engine.resolution_analysis.analyze_resolution_sensitivity`; it reports deterministic changes across radial discretizations and does not claim physical convergence.
+World bundles include spatial grid arrays/manifests, biome and adjacency tables, hydrology, geological timescale, environmental history, chemistry candidates, physical pockets, provenance and checksums. `world_character.json` records current-state scenic/hazard region evidence.
 
-### Preview the emergent system population (no world generation)
+The Module 1 → Module 3A handoff carries abiotic environmental epochs, current-state world character and an optional Earth-familiar biosphere design brief. Module 3A owns abiogenesis, organisms, species, ecosystems and evolution. Environmental eligibility is not proof of life.
 
-Before preparing the six canonical system/planet mappings, inspect a deterministic
-population-only preview:
-
-```bash
-python genosx.py preview-systems \
-  --config fixtures/generation/default.json \
-  --output outputs/canonical_population_preview.json
-```
-
-This lists each generated host star, disk and emergent planet ID/properties.
-It does not bootstrap Module 0 or generate Module 1 worlds, histories or
-environment handoffs. The preview marks canonical mappings as unassigned.
-Review its records before explicitly filling `canonical_system_map`; do not
-infer scenario identity from a generated planet's position or label.
+The six prior worlds remain optional reference/test data only. They are not production targets or required inputs. Their data may inform test cases and scientific review, but ordinary generation must not load, reproduce or map them.
