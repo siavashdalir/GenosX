@@ -1,0 +1,110 @@
+"""Repository-wide JSON pipeline runner; Module 0 is the mandatory bootstrap."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import importlib
+import json
+from pathlib import Path
+from typing import Any
+
+from module0_registry import Module0Registry
+from .system_runner import generate_systems
+
+
+def module_sort_key(module_id: str):
+    digits = "".join(ch for ch in module_id if ch.isdigit())
+    suffix = module_id[len(digits):]
+    if not digits:
+        raise ValueError(f"Module ID must start with a number: {module_id!r}")
+    return int(digits), suffix
+
+
+def ordered_modules(values):
+    ids = [str(x).lower() for x in values]
+    if len(ids) != len(set(ids)):
+        raise ValueError("Module list contains duplicate IDs")
+    return sorted(ids, key=module_sort_key)
+
+
+def _load_callable(spec: str):
+    module_name, separator, attribute = spec.partition(":")
+    if not separator:
+        raise ValueError(f"Module executor must be package.module:function, got {spec!r}")
+    function = getattr(importlib.import_module(module_name), attribute)
+    if not callable(function):
+        raise TypeError(f"Configured module executor is not callable: {spec}")
+    return function
+
+
+def run_pipeline(settings: dict[str, Any], *, config_path: str | Path) -> dict[str, Any]:
+    config_file = Path(config_path).resolve()
+    base = Path(settings.get("repository_root", config_file.parent.parent)).resolve()
+    if not (base / "pyproject.toml").is_file():
+        raise FileNotFoundError(f"Cannot resolve GenosX repository root from {base}")
+    module0_dir = (base / settings.get("module0_data_dir", "modules/0_registry/data")).resolve()
+    output_root = (base / settings.get("output_dir", "outputs")).resolve()
+    output_root.mkdir(parents=True, exist_ok=True)
+    snapshot = Module0Registry.require_live_snapshot(module0_dir)
+    selected = ordered_modules(settings.get("modules", ["1"]))
+    if "0" in selected:
+        selected.remove("0")
+    runtime_settings = dict(settings)
+    if runtime_settings.get("world_template"):
+        runtime_settings["world_template"] = str((base / runtime_settings["world_template"]).resolve())
+    context: dict[str, Any] = {
+        "settings": settings, "config_path": str(config_file),
+        "repository_root": str(base), "output_root": str(output_root),
+        "module0": snapshot, "module0_data_dir": str(module0_dir),
+        "root_seed": int(settings.get("seed", 42)), "module_results": {},
+    }
+    executors = settings.get("module_executors", {})
+    for module_id in selected:
+        if module_id == "1":
+            result = generate_systems(
+                runtime_settings, output_root / "module1",
+                module0_data_dir=module0_dir, snapshot=snapshot,
+                module0_archive_path=(base / settings["module0_archive"])
+                if settings.get("module0_archive") else None,
+            )
+        else:
+            spec = executors.get(module_id)
+            if not spec:
+                raise RuntimeError(
+                    f"Module {module_id} was requested but has no registered executor. "
+                    "Add its package.module:function adapter to module_executors."
+                )
+            result = _load_callable(spec)(context)
+        json.dumps(result, allow_nan=False)
+        context["module_results"][module_id] = result
+    digest = hashlib.sha256(json.dumps(settings, sort_keys=True).encode()).hexdigest()
+    summary = {
+        "schema_version": "1.0", "status": "completed",
+        "root_seed": context["root_seed"], "configuration_sha256": digest,
+        "executed_modules": ["0", *selected],
+        "module0_schema_versions": {
+            "0A": snapshot.s0a.schema_version, "0B": snapshot.s0b.schema_version,
+            "0C": snapshot.s0c.schema_version, "0D": snapshot.s0d.schema_version,
+            "0E": snapshot.s0e.schema_version, "0F": snapshot.s0f.schema_version,
+        },
+        "module_results": context["module_results"],
+    }
+    (output_root / "pipeline_manifest.json").write_text(
+        json.dumps(summary, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+    )
+    return summary
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="genosx")
+    sub = parser.add_subparsers(dest="command", required=True)
+    generate = sub.add_parser("generate", help="Run GenosX from one JSON settings file")
+    generate.add_argument("--config", required=True)
+    args = parser.parse_args(argv)
+    try:
+        settings = json.loads(Path(args.config).read_text(encoding="utf-8"))
+        result = run_pipeline(settings, config_path=args.config)
+        print(json.dumps(result, indent=2, allow_nan=False))
+        return 0
+    except Exception as exc:
+        parser.exit(2, f"[GenosX] ERROR: {exc}\n")
