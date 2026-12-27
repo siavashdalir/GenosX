@@ -244,7 +244,7 @@ def build_downstream_environment_handoff(
         "limitations": ["World-character classification was not supplied for this handoff."],
     }
     result = {
-        "schema_version": "1.1",
+        "schema_version": "1.2",
         "handoff_type": "module1_to_module3a_environment",
         "planet_id": str(config.get("world_id", "unknown")),
         "planet_age_myr": age_myr,
@@ -269,7 +269,7 @@ def build_downstream_environment_handoff(
             "world_design_seed": int(config.get("world_design_seed", config.get("seed", 0))),
             "profile": str(config.get("world_generation_profile", "unbiased")),
             "biases": config.get("world_generation_biases", {}),
-            "sampling": config.get("provenance", {}).get("world_character_sampling", {}),
+            "sampling": (config.get("provenance") or {}).get("world_character_sampling", {}),
         },
         "present_day_world_character": world_character,
         "biosphere_design_bias": config.get("biosphere_design_bias"),
