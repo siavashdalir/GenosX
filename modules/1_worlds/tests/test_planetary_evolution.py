@@ -85,6 +85,15 @@ def test_integrated_planetary_history_exports_provenance_and_time_order(tmp_path
     assert output.is_file()
     assert result["root_subseed"] == 99
     assert result["time_direction"].startswith("age_myr_before_present")
-    ages = [row["age_myr"] for row in result["thermal_states"]]
-    assert ages == sorted(ages, reverse=True)
+    thermal_states = result["thermal_states"]
+    ages_bp = [row["age_myr"] for row in thermal_states]
+    elapsed = [row["elapsed_myr_since_formation"] for row in thermal_states]
+    assert ages_bp == sorted(ages_bp, reverse=True)
+    assert elapsed == sorted(elapsed)
+    assert all(
+        abs(row["age_myr"] + row["elapsed_myr_since_formation"] - 20.0) < 1e-9
+        for row in thermal_states
+    )
+    serialized = json.loads(output.read_text(encoding="utf-8"))
+    assert serialized["thermal_states"] == thermal_states
     assert result["module0_schema_versions"]["0B"] == "0B.3.0"
