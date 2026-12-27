@@ -34,7 +34,7 @@ def test_default_population_generates_a_deterministic_earth_familiar_candidate()
     selected_again = select_earth_familiar_planet(second, target)
 
     assert selected is not None
-    assert selected["status"] == "selected", selected
+    assert selected["status"] == "selected", json.dumps(selected, indent=2)
     assert selected["system_id"] == "system_0001"
     assert selected["metrics"]["insolation_earth"] >= target["insolation_min_earth"]
     assert selected["metrics"]["insolation_earth"] <= target["insolation_max_earth"]
