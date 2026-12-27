@@ -1,9 +1,9 @@
-"""Build unbiased population-mode world configs from generated system properties.
+"""Build generated-world configs from formed systems and explicit design profiles.
 
-This builder deliberately does not load or inherit a scenario JSON. Properties
-not solved by the reduced-order formation model are sampled from explicit,
-versioned assumptions and recorded as such. Module 0 cosmic-abundance values
-are used only as a relative inventory proxy, not as measured planet chemistry.
+The unbiased baseline does not load or inherit scenario JSON. Optional profiles
+are conditional priors recorded in provenance. Properties not solved by the
+reduced-order formation model are explicit assumptions, not measurements.
+Module 0 abundances are relative inventory proxies, not measured planet chemistry.
 """
 from __future__ import annotations
 
@@ -62,6 +62,7 @@ def earth_familiarity_score(planet: Any, system: Any, target: dict[str, Any] | N
     radius = float(planet.radius_earth)
     orbit = float(planet.orbital_au)
     stellar_mass = float(system.star["mass_solar"])
+    stellar_age = float(system.star["age_myr"])
     luminosity = float(system.star["luminosity_solar"])
     insolation = luminosity / max(orbit * orbit, 1e-12)
     ranges = {
@@ -69,10 +70,12 @@ def earth_familiarity_score(planet: Any, system: Any, target: dict[str, Any] | N
         "radius_earth": (float(target.get("radius_min_earth", 0.75)), float(target.get("radius_max_earth", 1.25))),
         "insolation_earth": (float(target.get("insolation_min_earth", 0.70)), float(target.get("insolation_max_earth", 1.30))),
         "stellar_mass_solar": (float(target.get("stellar_mass_min_solar", 0.90)), float(target.get("stellar_mass_max_solar", 1.10))),
+        "stellar_age_myr": (float(target.get("stellar_age_min_myr", 2500.0)), float(target.get("stellar_age_max_myr", 9000.0))),
     }
     values = {
         "mass_earth": mass, "radius_earth": radius,
         "insolation_earth": insolation, "stellar_mass_solar": stellar_mass,
+        "stellar_age_myr": stellar_age,
     }
     penalties = []
     for key, (low, high) in ranges.items():
