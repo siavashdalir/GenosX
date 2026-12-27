@@ -436,13 +436,13 @@ Do not start with a full-world rewrite or full EV-02 production run. Prove the a
 - EV-01, EV-02 and EV-03 are registered as Module 1 validation capabilities, not independent modules.
 - Registration never imports or executes implementation code. Domain-contract ports remain subject to owning-module validation.
 
-Persistent SQLite SAR and initial PEE artifact registration are implemented. SDDG runtime lineage and queries, full SFMR model metadata and resolution, SCPE propagation and external-provider PEE execution remain future implementation gates.
+Persistent SAR, typed SDDG lineage/query services, versioned SFMR metadata and SCPE dry-run planning are implemented. Scientific model executable authority, automatic recomputation, coupled solver scheduling and external-provider PEE execution remain future implementation gates.
 
 
 ## Initial PEE orchestration kernel and execution gate
 
 The shared runtime now includes a generic PEE kernel in `core/genosx_core/pee.py`. It provides explicit resolve, input validation, dependency-aware planning, execution through the common capability executor, output validation and artifact-receipt registration. Module 1's JSON pipeline now routes generation through PEE and records the receipt in `pipeline_manifest.json`.
 
-PEE now defaults to `SQLiteArtifactRegistrar`, which stores immutable JSON-compatible artifact revisions, provenance and SHA-256 content hashes in a persistent SQLite database. Identical latest content is idempotent; changed content creates a new revision while retaining prior revisions. The in-memory registrar remains available for isolated tests. SDDG graph registration/queries, SFMR model resolution, SCPE impact/recomputation, solver scheduling and external enrichment providers remain future stages.
+PEE now defaults to `SQLiteArtifactRegistrar` and registers its output artifact lineage in `SQLiteScientificDependencyGraph`, sharing the same SQLite database. The versioned `SQLiteScientificModelRegistry` stores module-owned scientific model definitions with exact-version resolution. `ScientificChangePropagationEngine.dry_run()` combines SDDG impact traversal with SFMR mappings and proposes actions without executing them. The in-memory registrar remains available for isolated tests; all initial SFMR models remain non-executable pending scientific validation.
 
 EV-02 is registered with the machine-readable `external_production_review` gate. The low-level executor and PEE both require a Claude `production_ready` attestation containing the reviewed commit SHA and require that SHA to match the exact commit selected for execution. No EV-02 execution has been performed as part of this work.
