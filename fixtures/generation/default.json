@@ -64,7 +64,8 @@
       "migration_sigma_scale": 0.05,
       "characteristic_radius_min_au": 10,
       "characteristic_radius_max_au": 20,
-      "surface_density_exponent": 1.2
+      "surface_density_exponent": 1.2,
+      "migration_trap_sigma_log": 0.02
     },
     "present_day_scenic_and_dangerous_regions": {
       "enabled": true,
