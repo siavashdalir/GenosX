@@ -99,7 +99,6 @@ def run_population_preview(
         "schema_version": "1.0",
         "preview_type": "system_population_only",
         "production_generation": False,
-        "canonical_mapping_status": "not_assigned",
         "root_seed": root_seed,
         "requested_system_count": requested_count,
         "generated_system_count": len(systems),
