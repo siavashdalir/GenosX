@@ -162,6 +162,26 @@ def test_world_character_inventory_is_present_day_only_and_requires_both_classes
     assert result["beautiful_regions"][0]["spatial_reference"]["grid_file"] == "world_geography_grid.npz"
 
 
+def test_environment_eligible_handoff_rejects_missing_present_day_region_classes():
+    manifest = {
+        "systems": [{
+            "system_id": "generated_system_01",
+            "status": "completed_with_errors",
+            "planets": [{
+                "planet_id": "generated_planet_01",
+                "status": "completed",
+                "world_viability": "VIABLE_LIFE",
+                "world_character_design_bias_status": "unmet",
+                "output": "generated_system_01/generated_planet_01",
+                "planetary_history_archive": "generated_system_01/generated_planet_01/planetary_evolution.json",
+                "environment_handoff": "generated_system_01/generated_planet_01/module1_environment_handoff.json",
+            }],
+        }]
+    }
+    with pytest.raises(ValueError, match="failed the required present-day scenic/dangerous region gate"):
+        build_environment_eligible_handoff(manifest)
+
+
 def test_environment_eligible_handoff_does_not_require_historical_world_ids():
     manifest = {
         "systems": [{
