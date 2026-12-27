@@ -134,7 +134,7 @@ def test_repository_root_discovery_uses_config_ancestors_and_not_fixed_depth(tmp
     monkeypatch.setattr(pipeline, "generate_systems", lambda *args, **kwargs: {"status": "completed"})
     result = pipeline.run_pipeline(settings, config_path=config_path)
     assert result["status"] == "completed"
-    assert result["module_results"]["1"]["status"] == "test-double"
+    assert result["module_results"]["1"]["status"] == "completed"
 
 
 def test_sky_catalogue_has_reproducible_positions_photometry_and_namespaced_ids():
