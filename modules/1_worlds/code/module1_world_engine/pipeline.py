@@ -10,6 +10,7 @@ from typing import Any
 
 from module0_registry import Module0Registry
 from .system_runner import generate_systems
+from .system_generation import generate_system_population
 
 
 def module_sort_key(module_id: str):
@@ -67,6 +68,68 @@ def discover_repository_root(config_path: str | Path, explicit_root: str | Path 
         f"Cannot locate GenosX repository root from config {config_file}; "
         "set repository_root explicitly or run inside a checkout."
     )
+
+
+def run_population_preview(
+    settings: dict[str, Any], *, output_path: str | Path
+) -> dict[str, Any]:
+    """Write a deterministic population-only preview without Module 0 or world generation."""
+    if settings.get("world_template"):
+        raise ValueError("population preview does not accept a world_template")
+    requested_count = settings.get("systems", 1)
+    if isinstance(requested_count, bool) or not isinstance(requested_count, int) or requested_count < 1:
+        raise ValueError("settings.systems must be a positive integer")
+    root_seed = settings.get("seed", 42)
+    if isinstance(root_seed, bool) or not isinstance(root_seed, int):
+        raise ValueError("settings.seed must be an integer")
+    formation = settings.get("formation", {})
+    if not isinstance(formation, dict):
+        raise ValueError("settings.formation must be an object")
+    systems = generate_system_population(
+        count=requested_count, root_seed=root_seed, settings=formation
+    )
+    if len(systems) != requested_count:
+        raise RuntimeError(
+            f"population preview requested {requested_count} systems but generated {len(systems)}"
+        )
+    config_hash = hashlib.sha256(
+        json.dumps(settings, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+    preview = {
+        "schema_version": "1.0",
+        "preview_type": "system_population_only",
+        "production_generation": False,
+        "canonical_mapping_status": "not_assigned",
+        "root_seed": root_seed,
+        "requested_system_count": requested_count,
+        "generated_system_count": len(systems),
+        "configuration_sha256": config_hash,
+        "formation_model": "reduced_order_disk_growth_v2",
+        "planet_count_semantics": "emergent_after_disk_growth_and_merger_screen",
+        "systems": [
+            {
+                "system_id": system.system_id,
+                "system_seed": system.seed,
+                "star": system.star,
+                "disk": system.disk,
+                "planet_count": len(system.planets),
+                "planets": [planet.to_dict() for planet in system.planets],
+            }
+            for system in systems
+        ],
+        "limitations": [
+            "Population-only preview; no Module 1 planetary worlds were generated.",
+            "No planetary histories, environmental handoffs or downstream artifacts were created.",
+            "Planet counts and properties are reduced-order synthetic outcomes, not observationally calibrated predictions.",
+            "Canonical scenario identities are not assigned automatically; mappings require explicit review.",
+        ],
+    }
+    destination = Path(output_path).expanduser().resolve()
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(
+        json.dumps(preview, indent=2, allow_nan=False) + "\\n", encoding="utf-8"
+    )
+    return preview
 
 
 def run_pipeline(settings: dict[str, Any], *, config_path: str | Path) -> dict[str, Any]:
@@ -136,9 +199,25 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     generate = sub.add_parser("generate", help="Run GenosX from one JSON settings file")
     generate.add_argument("--config", required=True)
+    preview = sub.add_parser(
+        "preview-systems",
+        help="Generate a deterministic population-only preview; no planetary worlds are created",
+    )
+    preview.add_argument("--config", required=True)
+    preview.add_argument("--output", required=True)
     args = parser.parse_args(argv)
     try:
         settings = json.loads(Path(args.config).read_text(encoding="utf-8"))
+        if args.command == "preview-systems":
+            result = run_population_preview(settings, output_path=args.output)
+            print(json.dumps({
+                "status": "preview_written",
+                "output": str(Path(args.output).expanduser().resolve()),
+                "generated_system_count": result["generated_system_count"],
+                "generated_planet_count": sum(row["planet_count"] for row in result["systems"]),
+                "production_generation": False,
+            }, indent=2))
+            return 0
         result = run_pipeline(settings, config_path=args.config)
         print(json.dumps(result, indent=2, allow_nan=False))
         return 0
