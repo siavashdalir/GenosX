@@ -27,6 +27,14 @@ def ordered_modules(values):
     return sorted(ids, key=module_sort_key)
 
 
+def pipeline_result_status(module_results: dict[str, Any]) -> str:
+    """Propagate module-level partial/failure states to the root manifest."""
+    for result in module_results.values():
+        if isinstance(result, dict) and "status" in result and result["status"] != "completed":
+            return "completed_with_errors"
+    return "completed"
+
+
 def _load_callable(spec: str):
     module_name, separator, attribute = spec.partition(":")
     if not separator:
@@ -106,7 +114,7 @@ def run_pipeline(settings: dict[str, Any], *, config_path: str | Path) -> dict[s
         context["module_results"][module_id] = result
     digest = hashlib.sha256(json.dumps(settings, sort_keys=True).encode()).hexdigest()
     summary = {
-        "schema_version": "1.0", "status": "completed",
+        "schema_version": "1.0", "status": pipeline_result_status(context["module_results"]),
         "root_seed": context["root_seed"], "configuration_sha256": digest,
         "settings_file": "generation_settings.json",
         "executed_modules": ["0", *selected],
