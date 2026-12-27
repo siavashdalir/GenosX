@@ -96,6 +96,9 @@ def generate_systems(
         raise ValueError("environmentally eligible worlds must require both landscape categories")
     if landscape_policy.get("scope", "latest_generated_world_state_only") != "latest_generated_world_state_only":
         raise ValueError("final-iteration landscape scope must be latest_generated_world_state_only")
+    landscape_max_attempts = landscape_policy.get("max_attempts", 8)
+    if isinstance(landscape_max_attempts, bool) or not isinstance(landscape_max_attempts, int) or landscape_max_attempts < 1:
+        raise ValueError("final_iteration_landscapes.max_attempts must be a positive integer")
     earth_selection = select_earth_analogue(systems, earth_policy)
     if earth_selection["status"] == "unmet":
         max_attempts = earth_policy.get("max_target_attempts", 64)
@@ -183,36 +186,58 @@ def generate_systems(
                         snapshot=snapshot,
                         world_profile=world_profile,
                     )
-                    result = generate_world(
-                        cfg, planet_dir, snapshot=snapshot,
-                        module0_data_dir=module0_data_dir,
-                        module0_archive_path=module0_archive_path,
-                    )
-                    world_state_path = planet_dir / "world_state.json"
-                    world_state = json.loads(world_state_path.read_text(encoding="utf-8"))
-                    landscape_assessment = world_state.get("final_iteration_landscape_assessment", {})
-                    landscape_status = str(landscape_assessment.get("status", "missing"))
-                    earth_water_biomes = [
-                        biome for biome in world_state.get("biomes", [])
-                        if biome.get("vertical_layer") == "SURFACE"
-                        and biome.get("solvent_id") == "H2O"
-                        and float(biome.get("solvent_depth_ratio", 0.0)) > 0.0
-                    ]
-                    if world_profile == "earth_analogue":
-                        if result.get("world_viability") not in {"VIABLE_LIFE", "NUDGED_VIABLE"}:
-                            raise RuntimeError(
-                                "selected Earth-analogue candidate did not meet Module 1's "
-                                "environmental-eligibility gate"
+                    landscape_attempts = 0
+                    landscape_assessment = {}
+                    earth_water_biomes = []
+                    for landscape_attempt in range(1, landscape_max_attempts + 1):
+                        landscape_attempts = landscape_attempt
+                        attempt_cfg = dict(cfg)
+                        if landscape_attempt > 1:
+                            attempt_cfg["root_seed"] = derive_seed(
+                                int(cfg["root_seed"]), "final_iteration_landscape", str(landscape_attempt)
                             )
-                        if not earth_water_biomes:
-                            raise RuntimeError(
-                                "selected Earth-analogue candidate has no stable surface "
-                                "H2O biome; refusing to call it Earth-like"
-                            )
-                    if result.get("world_viability") in {"VIABLE_LIFE", "NUDGED_VIABLE"} and landscape_status != "passed":
+                        attempt_provenance = dict(cfg.get("provenance", {}))
+                        attempt_provenance["final_iteration_landscape_selection"] = {
+                            "attempt": landscape_attempt,
+                            "max_attempts": landscape_max_attempts,
+                            "conditional_seed_resampling": True,
+                            "base_world_seed": int(cfg["root_seed"]),
+                            "selected_world_seed": int(attempt_cfg["root_seed"]),
+                        }
+                        attempt_cfg["provenance"] = attempt_provenance
+                        result = generate_world(
+                            attempt_cfg, planet_dir, snapshot=snapshot,
+                            module0_data_dir=module0_data_dir,
+                            module0_archive_path=module0_archive_path,
+                        )
+                        world_state_path = planet_dir / "world_state.json"
+                        world_state = json.loads(world_state_path.read_text(encoding="utf-8"))
+                        landscape_assessment = world_state.get("final_iteration_landscape_assessment", {})
+                        landscape_status = str(landscape_assessment.get("status", "missing"))
+                        earth_water_biomes = [
+                            biome for biome in world_state.get("biomes", [])
+                            if biome.get("vertical_layer") == "SURFACE"
+                            and biome.get("solvent_id") == "H2O"
+                            and float(biome.get("solvent_depth_ratio", 0.0)) > 0.0
+                        ]
+                        environmentally_eligible = result.get("world_viability") in {"VIABLE_LIFE", "NUDGED_VIABLE"}
+                        earth_target_valid = (
+                            world_profile != "earth_analogue"
+                            or (environmentally_eligible and bool(earth_water_biomes))
+                        )
+                        landscape_valid = not environmentally_eligible or landscape_status == "passed"
+                        if earth_target_valid and landscape_valid:
+                            cfg = attempt_cfg
+                            break
+                    else:
+                        if world_profile == "earth_analogue" and result.get("world_viability") not in {"VIABLE_LIFE", "NUDGED_VIABLE"}:
+                            failure_reason = "Earth-analogue candidate did not meet environmental eligibility"
+                        elif world_profile == "earth_analogue" and not earth_water_biomes:
+                            failure_reason = "Earth-analogue candidate had no stable surface H2O biome"
+                        else:
+                            failure_reason = "environmentally eligible world lacked both latest-state landscape categories"
                         raise RuntimeError(
-                            "environmentally eligible world failed the latest-iteration "
-                            "beautiful-and-terrifying landscape requirement"
+                            f"{failure_reason} after {landscape_max_attempts} deterministic world-seed attempts"
                         )
                     if result.get("world_viability") not in {"VIABLE_LIFE", "NUDGED_VIABLE"}:
                         landscape_status = "not_required_for_sterile_world"
@@ -263,6 +288,8 @@ def generate_systems(
                         "life_presence": "NOT_ASSERTED",
                         "final_iteration_landscape_status": landscape_status,
                         "earth_analogue_surface_water_biome_count": len(earth_water_biomes),
+                        "landscape_generation_attempt_count": landscape_attempts,
+                        "world_profile": world_profile or "unbiased_population",
                         "thermal_state_count": len(history["thermal_states"]),
                         "impact_record_count": len(history["impact_events"]),
                         "environment_epoch_count": len(handoff["geological_epochs"]),
@@ -277,6 +304,8 @@ def generate_systems(
                         "error_type": type(exc).__name__,
                         "error": str(exc),
                         "final_iteration_landscape_status": landscape_status,
+                        "landscape_generation_attempt_count": landscape_attempts,
+                        "world_profile": world_profile or "unbiased_population",
                     })
             system_status = (
                 "completed" if all(item["status"] == "completed" for item in planet_results)
@@ -336,6 +365,8 @@ def generate_systems(
                 "enabled": True,
                 "scope": "latest_generated_world_state_only",
                 "required_for_environmentally_eligible_worlds": True,
+                "conditional_seed_resampling": True,
+                "max_attempts": landscape_max_attempts,
                 "policy": landscape_policy,
             },
             "selection_is_population_conditional": True,
