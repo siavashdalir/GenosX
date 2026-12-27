@@ -37,7 +37,7 @@ Once a physically compatible candidate has been selected, Module 1 narrows uncer
 - albedo around an Earth-like range;
 - atmospheric bulk molar-mass and heat-capacity proxies.
 
-The selected world must also pass the Module 1 environmental-eligibility gate and contain at least one surface biome with stable H2O solvent inventory. A candidate that lacks this evidence is not accepted as the Earth analogue. These are model priors, not an Earth atmosphere reconstruction. The profile does not insert molecular oxygen, a biosphere, continents in Earth's exact arrangement, or Earth species. All profile values are deterministic for the selected planet's seed and are recorded in provenance.
+The selected world must also pass the Module 1 environmental-eligibility gate, contain at least one surface biome with stable H2O solvent inventory, have hydrologic coverage between 0.45 and 0.85, and have an area-weighted mean surface temperature between 250 K and 315 K. These broad limits make the target recognizably temperate and water-rich without prescribing Earth's exact continents. A candidate that lacks this evidence is not accepted as the Earth analogue. These are model priors, not an Earth atmosphere reconstruction. The profile does not insert molecular oxygen, a biosphere, continents in Earth's exact arrangement, or Earth species. All profile values are deterministic for the selected planet's seed and are recorded in provenance.
 
 A world may resemble Earth in broad physical/environmental terms while having different continents, oceans, climates, geological histories, chemistry and ecosystems.
 
