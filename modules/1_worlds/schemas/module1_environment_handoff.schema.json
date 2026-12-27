@@ -11,6 +11,8 @@
     "time_convention",
     "full_planetary_history",
     "planet_fundamentals",
+    "present_day_world_character",
+    "biosphere_design_bias",
     "geological_epochs",
     "transition_boundaries",
     "evolution_inputs",
@@ -227,7 +229,8 @@
         "abiogenesis_status",
         "life_presence",
         "life_evolution_is_downstream",
-        "recommended_downstream_use"
+        "recommended_downstream_use",
+        "world_design_constraints"
       ],
       "properties": {
         "environmental_time_series_available": {
@@ -247,6 +250,26 @@
           "items": {
             "type": "string"
           }
+        },
+        "world_design_constraints": {
+          "type": "object",
+          "required": [
+            "scenic_and_terrifying_regions_apply_to_present_day_only",
+            "prior_epochs_must_use_their_own_environmental_evidence",
+            "life_presence_remains_unasserted"
+          ],
+          "properties": {
+            "scenic_and_terrifying_regions_apply_to_present_day_only": {
+              "const": true
+            },
+            "prior_epochs_must_use_their_own_environmental_evidence": {
+              "const": true
+            },
+            "life_presence_remains_unasserted": {
+              "const": true
+            }
+          },
+          "additionalProperties": false
         }
       }
     },
@@ -286,6 +309,47 @@
       "items": {
         "type": "string"
       }
+    },
+    "present_day_world_character": {
+      "$ref": "./world_character.schema.json"
+    },
+    "biosphere_design_bias": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "profile": {
+          "const": "earth_familiar_high_biodiversity"
+        },
+        "ecological_breadth": {
+          "type": "string"
+        },
+        "familiar_ecological_roles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "additional_novel_evolutionary_lineages": {
+          "type": "boolean"
+        },
+        "copy_earth_species_verbatim": {
+          "const": false
+        },
+        "owner": {
+          "const": "downstream_biological_evolution_module"
+        }
+      },
+      "required": [
+        "profile",
+        "ecological_breadth",
+        "familiar_ecological_roles",
+        "additional_novel_evolutionary_lineages",
+        "copy_earth_species_verbatim",
+        "owner"
+      ],
+      "additionalProperties": false
     }
   }
 }
