@@ -245,6 +245,8 @@ def test_ev03_small_end_to_end_experiment_writes_complete_manifest(tmp_path):
     assert (tmp_path / "ensemble_manifest.json").exists()
     saved_manifest = json.loads((tmp_path / "ensemble_manifest.json").read_text())
     assert saved_manifest["bootstrap_seed"] == 9
+    assert saved_manifest["schema_version"] == "1.1"
+    assert saved_manifest["artifact_verification"]["status"] == "verified"
     assert saved_manifest["formation_settings"]["limits"]["max_systems"] == 5
     import jsonschema
     schema_dir = Path(__file__).resolve().parents[1] / "schemas"
@@ -257,6 +259,7 @@ def test_ev03_small_end_to_end_experiment_writes_complete_manifest(tmp_path):
         summary_payload,
         json.loads((schema_dir / "ensemble_summary.schema.json").read_text()),
     )
+    assert summary_payload["schema_version"] == "1.1"
     assert summary_payload["sample_size_interpretation"] == "exploratory_small_sample"
     assert summary_payload["statistical_methods"]["quantiles"] == "linear_interpolation_type_7"
     assert len(saved_manifest["system_seeds"]) == 3
