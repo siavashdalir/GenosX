@@ -19,6 +19,16 @@ def test_impact_context_does_not_count_unrelated_background_stars():
     assert result.recommended_total_systems == 60
 
 
+def test_impact_context_alone_does_not_inflate_unrelated_catalogue():
+    result = calculate_system_requirements(
+        6,
+        visible_systems_per_sky_field=1,
+        impact_context_systems_per_world=2,
+    )
+    assert result.impact_context_systems == 18
+    assert result.recommended_total_systems == 18
+
+
 def test_explicit_local_dynamical_context_can_increase_impact_context():
     result = calculate_system_requirements(
         6, visible_systems_per_sky_field=10, impact_context_systems_per_world=2
