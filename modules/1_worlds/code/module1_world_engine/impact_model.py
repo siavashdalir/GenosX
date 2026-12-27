@@ -26,6 +26,7 @@ class ImpactEvent:
     crater_diameter_m: float
     source_prior_id: str
     uncertainty_note: str
+    multiplicity: int = 1
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -99,6 +100,10 @@ def sample_impact_events(
     surface_pressure_atm: float,
     population_multiplier: float = 1.0,
     diameter_bins_m: tuple[float, ...] = (25.0, 50.0, 140.0, 400.0, 1000.0, 10000.0),
+    max_events_per_bin: int = 128,
+    early_flux_amplitude: float = 8.0,
+    early_flux_decay_myr: float = 100.0,
+    late_flux_floor: float = 0.05,
     asteroid_density_kg_m3: tuple[float, float] = (1800.0, 3500.0),
     velocity_range_m_s: tuple[float, float] = (11000.0, 30000.0),
 ) -> list[ImpactEvent]:
@@ -110,6 +115,15 @@ def sample_impact_events(
     """
     rng = random.Random(seed)
     years = max(0.0, planet_age_myr) * 1.0e6
+    if max_events_per_bin < 1 or early_flux_amplitude < 0 or early_flux_decay_myr <= 0:
+        raise ValueError("event cap/flux parameters are outside valid ranges")
+    late_flux_floor = max(0.0, min(1.0, late_flux_floor))
+    # The prior is the present-day normalization. Integrate an early decaying
+    # bombardment component plus a late-time floor over the planet's age.
+    tau = early_flux_decay_myr
+    age = max(planet_age_myr, 0.0)
+    decay_integral_myr = late_flux_floor * age + (1.0 - late_flux_floor) * tau * (1.0 - math.exp(-age / tau))
+    flux_integral_myr = age + early_flux_amplitude * decay_integral_myr
     focusing = 1.0 + (11_200.0 / max(velocity_range_m_s[0], 1.0))**2 * max(gravity_m_s2, 0.0) / 9.80665
     area_scale = (radius_m / 6_371_000.0)**2 * focusing
     events: list[ImpactEvent] = []
@@ -117,7 +131,7 @@ def sample_impact_events(
         interval = earth_interval_prior(priors, diameter)
         if interval is None:
             continue
-        expected = years / interval * area_scale * max(0.0, population_multiplier)
+        expected = (flux_integral_myr * 1.0e6 / interval * area_scale * max(0.0, population_multiplier))
         # Poisson sampling via Knuth for small lambda; normal approximation for large lambda.
         if expected < 30:
             limit = math.exp(-expected)
@@ -129,7 +143,11 @@ def sample_impact_events(
             count = max(0, count - 1)
         else:
             count = max(0, int(round(rng.gauss(expected, math.sqrt(expected)))))
-        for j in range(count):
+        multiplicity = max(1, math.ceil(count / max_events_per_bin))
+        sampled_count = min(count, max_events_per_bin)
+        # Inverse-CDF sampling from a constant floor plus an exponential early
+        # bombardment component; ages are measured forward from planet formation.
+        for j in range(sampled_count):
             rho = rng.uniform(*asteroid_density_kg_m3)
             velocity = rng.uniform(*velocity_range_m_s)
             angle = math.degrees(math.asin(math.sqrt(rng.random())))
@@ -143,14 +161,27 @@ def sample_impact_events(
             # Crater scaling is intentionally a placeholder power-law pending
             # target-specific gravity/strength scaling calibration.
             crater = 1.8 * (max(residual, 1.0) / 1.0e6)**0.28
+            u = rng.random()
+            if age <= 0:
+                event_age = 0.0
+            else:
+                target = u * decay_integral_myr
+                lo, hi = 0.0, age
+                for _ in range(48):
+                    mid = (lo + hi) / 2.0
+                    integral = late_flux_floor * mid + (1.0 - late_flux_floor) * tau * (1.0 - math.exp(-mid / tau))
+                    if integral < target: lo = mid
+                    else: hi = mid
+                event_age = (lo + hi) / 2.0
             events.append(ImpactEvent(
                 event_id=f"impact_{index:02d}_{j:06d}",
-                age_myr=rng.uniform(0.0, max(planet_age_myr, 0.0)),
+                age_myr=event_age,
                 diameter_m=diameter, density_kg_m3=rho, velocity_m_s=velocity,
                 angle_deg=angle, kinetic_energy_j=energy,
                 atmospheric_energy_fraction=fraction, surface_energy_j=residual,
                 airburst=airburst, crater_diameter_m=crater,
                 source_prior_id="NASEM_NEO_2019",
-                uncertainty_note="Earth NEO flux scaled by area/focusing and caller population multiplier; exploratory prior, not calibrated exoplanet rate.",
+                uncertainty_note="Earth NEO flux scaled by area/focusing and caller population multiplier; early decay is an explicit tunable approximation, not calibrated exoplanet rate.",
+                multiplicity=multiplicity,
             ))
     return sorted(events, key=lambda event: event.age_myr, reverse=True)
