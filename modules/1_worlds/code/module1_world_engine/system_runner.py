@@ -291,6 +291,7 @@ def generate_systems(
                         "final_iteration_landscape_status": landscape_status,
                         "earth_analogue_surface_water_biome_count": len(earth_water_biomes),
                         "landscape_generation_attempt_count": landscape_attempts,
+                        "selected_world_seed": int(cfg["root_seed"]),
                         "world_profile": world_profile or "unbiased_population",
                         "thermal_state_count": len(history["thermal_states"]),
                         "impact_record_count": len(history["impact_events"]),
@@ -307,6 +308,7 @@ def generate_systems(
                         "error": str(exc),
                         "final_iteration_landscape_status": landscape_status,
                         "landscape_generation_attempt_count": landscape_attempts,
+                        "selected_world_seed": int(cfg["root_seed"]) if "cfg" in locals() else None,
                         "world_profile": world_profile or "unbiased_population",
                     })
             system_status = (
