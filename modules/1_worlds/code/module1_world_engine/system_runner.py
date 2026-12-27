@@ -15,7 +15,7 @@ from .planetary import _physics
 from .planetary_history import build_planetary_history, build_downstream_environment_handoff
 from .seeds import derive_seed
 from .system_generation import generate_planetary_system, generate_system_population
-from .world_biases import select_earth_analogue
+from .world_biases import assess_earth_analogue_environment, select_earth_analogue
 from .worldgen import generate_world
 
 
@@ -192,7 +192,7 @@ def generate_systems(
                     )
                     landscape_attempts = 0
                     landscape_assessment = {}
-                    earth_water_biomes = []
+                    earth_environment_assessment = {"status": "not_applicable", "surface_h2o_biome_count": 0}
                     for landscape_attempt in range(1, landscape_max_attempts + 1):
                         landscape_attempts = landscape_attempt
                         attempt_cfg = dict(cfg)
@@ -218,24 +218,28 @@ def generate_systems(
                         world_state = json.loads(world_state_path.read_text(encoding="utf-8"))
                         landscape_assessment = world_state.get("final_iteration_landscape_assessment", {})
                         landscape_status = str(landscape_assessment.get("status", "missing"))
-                        earth_water_biomes = [
-                            biome for biome in world_state.get("biomes", [])
-                            if biome.get("vertical_layer") == "SURFACE"
-                            and biome.get("solvent_id") == "H2O"
-                            and float(biome.get("solvent_depth_ratio", 0.0)) > 0.0
-                        ]
+                        earth_environment_assessment = (
+                            assess_earth_analogue_environment(
+                                world_state, earth_policy.get("environment_limits", {})
+                            )
+                            if world_profile == "earth_analogue"
+                            else {"status": "not_applicable", "surface_h2o_biome_count": 0}
+                        )
                         environmentally_eligible = result.get("world_viability") in {"VIABLE_LIFE", "NUDGED_VIABLE"}
                         landscape_attempt_history.append({
                             "attempt": landscape_attempt,
                             "world_seed": int(attempt_cfg["root_seed"]),
                             "world_viability": result.get("world_viability"),
                             "landscape_status": landscape_status,
-                            "surface_h2o_biome_count": len(earth_water_biomes),
+                            "earth_analogue_environment_status": earth_environment_assessment["status"],
+                            "surface_h2o_biome_count": earth_environment_assessment.get("surface_h2o_biome_count", 0),
+                            "surface_water_coverage_fraction": earth_environment_assessment.get("surface_water_coverage_fraction"),
+                            "global_surface_mean_temperature_K": earth_environment_assessment.get("global_surface_mean_temperature_K"),
                         })
                         attempt_cfg["provenance"]["final_iteration_landscape_selection"]["attempt_history"] = list(landscape_attempt_history)
                         earth_target_valid = (
                             world_profile != "earth_analogue"
-                            or (environmentally_eligible and bool(earth_water_biomes))
+                            or (environmentally_eligible and earth_environment_assessment["status"] == "passed")
                         )
                         landscape_valid = not environmentally_eligible or landscape_status == "passed"
                         if earth_target_valid and landscape_valid:
@@ -244,8 +248,11 @@ def generate_systems(
                     else:
                         if world_profile == "earth_analogue" and result.get("world_viability") not in {"VIABLE_LIFE", "NUDGED_VIABLE"}:
                             failure_reason = "Earth-analogue candidate did not meet environmental eligibility"
-                        elif world_profile == "earth_analogue" and not earth_water_biomes:
-                            failure_reason = "Earth-analogue candidate had no stable surface H2O biome"
+                        elif world_profile == "earth_analogue":
+                            failure_reason = (
+                                "Earth-analogue environmental requirements were not met: "
+                                + "; ".join(earth_environment_assessment.get("reasons", []))
+                            )
                         else:
                             failure_reason = "environmentally eligible world lacked both latest-state landscape categories"
                         raise RuntimeError(
@@ -300,7 +307,9 @@ def generate_systems(
                         "world_viability": result["world_viability"],
                         "life_presence": "NOT_ASSERTED",
                         "final_iteration_landscape_status": landscape_status,
-                        "earth_analogue_surface_water_biome_count": len(earth_water_biomes),
+                        "earth_analogue_surface_water_biome_count": earth_environment_assessment.get("surface_h2o_biome_count", 0),
+                        "earth_analogue_surface_water_coverage_fraction": earth_environment_assessment.get("surface_water_coverage_fraction"),
+                        "earth_analogue_global_surface_mean_temperature_K": earth_environment_assessment.get("global_surface_mean_temperature_K"),
                         "landscape_generation_attempt_count": landscape_attempts,
                         "landscape_attempt_history": landscape_attempt_history,
                         "selected_world_seed": int(cfg["root_seed"]),
