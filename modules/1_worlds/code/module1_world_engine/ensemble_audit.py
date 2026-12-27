@@ -50,6 +50,10 @@ def audit_system(system: Any, *, relative_tolerance: float = 1e-9) -> dict[str, 
         "orbit_ordered": True,
         "positive_mass_radius_orbits": True,
         "embryo_mass_ledger_complete": bool(budget["mass_accounting_complete"]),
+        "resolution_cap_reported": any(
+            event.get("event_type") == "EMBRYO_RESOLUTION_CAP_REACHED"
+            for event in system.formation_events
+        ),
         "limitations": ([] if budget["mass_accounting_complete"] else [
             "Embryo resolution cap reached; unprocessed solid inventory is reported separately."
         ]),
