@@ -394,7 +394,7 @@ def test_system_runner_resamples_world_seed_until_earth_and_landscape_requiremen
             "environment_field_quality": {},
         }
 
-    def fake_handoff(*, config, physics, history, output_path, final_iteration_landscape_assessment):
+    def fake_handoff(*, config, physics, history, output_path, final_iteration_landscape_assessment, earth_analogue_environment_assessment):
         output_path.write_text("{}")
         return {"schema_version": "1.1", "geological_epochs": []}
 
