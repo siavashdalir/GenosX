@@ -297,11 +297,13 @@ class SQLiteScientificDependencyGraph:
                 node_id=node_id, node_type="artifact_revision", artifact_id=artifact_id,
                 owner_module=source.get("provenance", {}).get("owner"),
                 entity_id=source.get("provenance", {}).get("entity_id") or source.get("provenance", {}).get("world_id"),
-                schema_version=source.get("provenance", {}).get("output_contracts", {}).get(source.get("port"), {}).get("ref"),
-                metadata={key: source.get(key) for key in (
-                    "logical_key", "revision", "content_sha256", "capability_id",
-                    "capability_version", "port",
-                )},
+                metadata={
+                    **{key: source.get(key) for key in (
+                        "logical_key", "revision", "content_sha256", "capability_id",
+                        "capability_version", "port",
+                    )},
+                    "schema_ref": source.get("provenance", {}).get("output_contracts", {}).get(source.get("port"), {}).get("ref"),
+                },
             )
             source_nodes.append(node_id)
         receipts = {}
@@ -312,11 +314,13 @@ class SQLiteScientificDependencyGraph:
                 node_id=output_node_id, node_type="artifact_revision",
                 owner_module=provenance.get("owner"), artifact_id=artifact_id,
                 entity_id=provenance.get("entity_id") or provenance.get("world_id"),
-                schema_version=provenance.get("output_contracts", {}).get(port, {}).get("ref"),
-                metadata={key: receipt.get(key) for key in (
-                    "logical_key", "revision", "content_sha256", "capability_id",
-                    "capability_version", "port",
-                )},
+                metadata={
+                    **{key: receipt.get(key) for key in (
+                        "logical_key", "revision", "content_sha256", "capability_id",
+                        "capability_version", "port",
+                    )},
+                    "schema_ref": provenance.get("output_contracts", {}).get(port, {}).get("ref"),
+                },
             )
             self.add_edge(
                 source_node_id=input_node_id, target_node_id=output_node_id,
