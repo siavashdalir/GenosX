@@ -118,6 +118,13 @@ def test_environment_handoff_carries_latest_world_state_and_validates_schema(tmp
         }],
         "VIABLE_LIFE",
     )
+    earth_assessment = assess_earth_analogue_environment({
+        "world_shape_spec": {"hydrologic_coverage_fraction": 0.7},
+        "biomes": [
+            {"vertical_layer": "SURFACE", "solvent_id": "H2O", "solvent_depth_ratio": 0.5, "area_km2": 700.0, "temp_mean_K": 290.0},
+            {"vertical_layer": "SURFACE", "solvent_id": "", "solvent_depth_ratio": 0.0, "area_km2": 300.0, "temp_mean_K": 280.0},
+        ],
+    })
     result = build_downstream_environment_handoff(
         config={
             "world_id": "test_world",
@@ -134,6 +141,7 @@ def test_environment_handoff_carries_latest_world_state_and_validates_schema(tmp
         },
         output_path=tmp_path / "module1_environment_handoff.json",
         final_iteration_landscape_assessment=assessment,
+        earth_analogue_environment_assessment=earth_assessment,
     )
     schema_path = Path(__file__).resolve().parents[1] / "schemas" / "module1_environment_handoff.schema.json"
     schema = json.loads(schema_path.read_text())
@@ -141,6 +149,7 @@ def test_environment_handoff_carries_latest_world_state_and_validates_schema(tmp
     assert result["schema_version"] == "1.1"
     assert result["latest_world_state"]["artifact"] == "world_state.json"
     assert result["latest_world_state"]["world_profile"] == "earth_analogue"
+    assert result["latest_world_state"]["earth_analogue_environment_assessment"]["status"] == "passed"
     spatial_names = {item["artifact"] for item in result["latest_world_state"]["spatial_artifacts"]}
     assert {
         "world_geography_grid.npz", "grid_manifest.json", "biomes_summary.csv",
