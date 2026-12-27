@@ -30,7 +30,8 @@
     "zero_planet_fraction_missing_count",
     "zero_planet_fraction_excluded_count",
     "multiplicity_probability_distribution_system_weighted",
-    "system_level_correlations"
+    "system_level_correlations",
+    "system_level_correlations_pearson"
   ],
   "properties": {
     "schema_version": {
