@@ -4,7 +4,8 @@ Start with [Project RAG Guide](PROJECT_RAG_GUIDE.md). It defines how to retrieve
 
 ## Core documents
 - [Master handout](GENOSX_HANDOUT.md) — project purpose, module boundaries and generation workflow.
-- [Planetary evolution master plan](PLANETARY_EVOLUTION_MASTER_PLAN.md) — target architecture and acceptance gates.
+- [Planetary evolution master plan](PLANETARY_EVOLUTION_MASTER_PLAN.md) — scientific target architecture, implemented scope and remaining acceptance gates.
+- [JSON pipeline and module contract](JSON_PIPELINE_AND_MODULE_CONTRACT.md) — one JSON entry point from Module 0 through registered later modules.
 - [Documentation maintenance](DOCS_MAINTENANCE_PROTOCOL.md) — how to revise canonical documentation in place.
 - [Prompt engineering playbook](PROMPT_ENGINEERING_PLAYBOOK.md) — how prompts are assembled from current project knowledge.
 - [Scientific sources and priors](SCIENTIFIC_SOURCES_AND_PRIORS.md) — evidence, empirical priors and applicability caveats.
