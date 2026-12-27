@@ -16,7 +16,7 @@ CATALOG = "modules/1_worlds/contracts/scientific_models.json"
 def test_sfmr_loads_module_owned_models_with_exact_versions(tmp_path):
     registry = SQLiteScientificModelRegistry(tmp_path / "genosx.sqlite3")
     loaded = registry.load_catalog(CATALOG)
-    assert len(loaded) == 2
+    assert len(loaded) == 4
     model = registry.resolve("module1.thermal.two_reservoir_heat_budget", "1.0.0")
     assert model.executable_authority is False
     assert model.validation_status == "pending"
@@ -47,3 +47,16 @@ def test_sfmr_requires_exact_version_and_rejects_unvalidated_execution_authority
     }
     with pytest.raises(ScientificModelError, match="Executable authority requires"):
         registry.register_model(invalid)
+
+
+def test_sfmr_registers_bounded_gravity_and_hydrostatic_formulas_without_execution_authority(tmp_path):
+    registry = SQLiteScientificModelRegistry(tmp_path / "genosx.sqlite3")
+    registry.load_catalog(CATALOG)
+    gravity = registry.resolve("module1.gravity.newtonian_spherical_surface_gravity", "1.0.0")
+    atmosphere = registry.resolve("module1.atmosphere.fixed_column_isothermal_hydrostatic", "1.0.0")
+    assert gravity.equation == "g = G M / R^2"
+    assert "fixed atmospheric column mass" in atmosphere.description
+    assert gravity.validation_status == atmosphere.validation_status == "pending"
+    assert gravity.executable_authority is atmosphere.executable_authority is False
+    assert gravity.implementation_blob_sha
+    assert atmosphere.implementation_blob_sha
