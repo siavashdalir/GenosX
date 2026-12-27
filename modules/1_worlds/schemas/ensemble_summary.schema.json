@@ -31,7 +31,11 @@
     "zero_planet_fraction_excluded_count",
     "multiplicity_probability_distribution_system_weighted",
     "system_level_correlations",
-    "system_level_correlations_pearson"
+    "system_level_correlations_pearson",
+    "input_system_count",
+    "input_planet_count",
+    "population_bias_policy",
+    "population_bias_strata"
   ],
   "properties": {
     "schema_version": {
