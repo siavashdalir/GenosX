@@ -332,6 +332,48 @@ def generate_planetary_system(
             "model_sigma": sigma,
         })
 
+    if earth_target_enabled:
+        # Reduced-order temperate-orbit migration trap. This is a declared
+        # conditional formation pathway, not a post-hoc world-template assignment.
+        target_orbit = math.sqrt(max(luminosity, 1e-8))
+        target_mass_min = float(earth_target.get("mass_min_earth", 0.5))
+        target_mass_max = float(earth_target.get("mass_max_earth", 1.8))
+        target_embryos = [
+            index for index, (orbit, mass) in enumerate(migrated)
+            if target_mass_min <= mass <= target_mass_max
+        ]
+        if target_embryos:
+            target_index = min(
+                target_embryos,
+                key=lambda index: abs(math.log(max(migrated[index][0], 1e-12) / target_orbit)),
+            )
+            initial_orbit, target_mass = migrated[target_index]
+            trap_sigma = max(0.0, float(earth_target.get("migration_trap_sigma_log", 0.02)))
+            trapped_orbit = _clip(
+                target_orbit * math.exp(rng.gauss(0.0, trap_sigma)), inner, outer
+            )
+            migrated[target_index] = (trapped_orbit, target_mass)
+            events.append({
+                "event_id": f"{sid}_earth_familiar_migration_trap",
+                "event_type": "EARTH_FAMILIAR_TEMPERATE_ORBIT_MIGRATION_TRAP",
+                "status": "APPLIED",
+                "embryo_index": target_index,
+                "initial_orbit_au": initial_orbit,
+                "final_orbit_au": trapped_orbit,
+                "target_insolation_orbit_au": target_orbit,
+                "embryo_mass_earth": target_mass,
+                "model_sigma_log": trap_sigma,
+                "note": "Reduced-order migration-trap prior; not a coupled gas-disk torque or N-body solution.",
+            })
+        else:
+            events.append({
+                "event_id": f"{sid}_earth_familiar_migration_trap",
+                "event_type": "EARTH_FAMILIAR_TEMPERATE_ORBIT_MIGRATION_TRAP",
+                "status": "NOT_APPLIED_NO_MASS_MATCH",
+                "target_insolation_orbit_au": target_orbit,
+                "target_embryo_mass_range_earth": [target_mass_min, target_mass_max],
+            })
+
     # Conservative adjacent mutual-Hill screening. This merges close neighbours;
     # it does not claim to solve scattering, ejection or long-term N-body stability.
     pairs = sorted(migrated, key=lambda item: item[0])
