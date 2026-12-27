@@ -257,3 +257,21 @@ def test_system_runner_rejects_empty_mapping_and_non_integer_counts_before_gener
                 tmp_path, module0_data_dir=tmp_path, snapshot=_snapshot(),
             )
     assert called == []
+
+
+
+def test_system_runner_rejects_canonical_mapping_to_absent_generated_planet_before_world_generation(tmp_path, monkeypatch):
+    class _MappedSystem(_FakeSystem):
+        planets = ()
+
+    monkeypatch.setattr(system_runner, "generate_system_population", lambda **kwargs: [_MappedSystem()])
+    called = []
+    monkeypatch.setattr(system_runner, "generate_world", lambda *a, **k: called.append(True))
+    with pytest.raises(ValueError, match="references planet .* missing or duplicated"):
+        system_runner.generate_systems(
+            {"seed": 5, "systems": 1, "formation": {},
+             "canonical_system_map": _canonical_map()},
+            tmp_path, module0_data_dir=tmp_path, snapshot=_snapshot(),
+        )
+    assert called == []
+    assert not (tmp_path / "generation_manifest.json").exists()
