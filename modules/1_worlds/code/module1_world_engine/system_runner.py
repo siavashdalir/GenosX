@@ -192,11 +192,23 @@ def generate_systems(
                     world_state = json.loads(world_state_path.read_text(encoding="utf-8"))
                     landscape_assessment = world_state.get("final_iteration_landscape_assessment", {})
                     landscape_status = str(landscape_assessment.get("status", "missing"))
-                    if world_profile == "earth_analogue" and result.get("world_viability") not in {"VIABLE_LIFE", "NUDGED_VIABLE"}:
-                        raise RuntimeError(
-                            "selected Earth-analogue candidate did not meet Module 1's "
-                            "environmental-eligibility gate"
-                        )
+                    earth_water_biomes = [
+                        biome for biome in world_state.get("biomes", [])
+                        if biome.get("vertical_layer") == "SURFACE"
+                        and biome.get("solvent_id") == "H2O"
+                        and float(biome.get("solvent_depth_ratio", 0.0)) > 0.0
+                    ]
+                    if world_profile == "earth_analogue":
+                        if result.get("world_viability") not in {"VIABLE_LIFE", "NUDGED_VIABLE"}:
+                            raise RuntimeError(
+                                "selected Earth-analogue candidate did not meet Module 1's "
+                                "environmental-eligibility gate"
+                            )
+                        if not earth_water_biomes:
+                            raise RuntimeError(
+                                "selected Earth-analogue candidate has no stable surface "
+                                "H2O biome; refusing to call it Earth-like"
+                            )
                     if result.get("world_viability") in {"VIABLE_LIFE", "NUDGED_VIABLE"} and landscape_status != "passed":
                         raise RuntimeError(
                             "environmentally eligible world failed the latest-iteration "
@@ -250,6 +262,7 @@ def generate_systems(
                         "world_viability": result["world_viability"],
                         "life_presence": "NOT_ASSERTED",
                         "final_iteration_landscape_status": landscape_status,
+                        "earth_analogue_surface_water_biome_count": len(earth_water_biomes),
                         "thermal_state_count": len(history["thermal_states"]),
                         "impact_record_count": len(history["impact_events"]),
                         "environment_epoch_count": len(handoff["geological_epochs"]),
