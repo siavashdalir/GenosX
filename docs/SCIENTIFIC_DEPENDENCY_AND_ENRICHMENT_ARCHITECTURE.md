@@ -202,6 +202,18 @@ For a hydrostatic atmosphere:
 
 If atmospheric column mass is held fixed, a change in gravity changes the pressure profile and surface pressure consistently with that assumption. If the atmosphere is allowed to escape, outgas, condense or equilibrate, its column mass may also change; the coupled atmospheric model must then be rerun. The propagation engine must not apply a universal pressure multiplier without checking the declared physical scenario.
 
+#### Bounded gravity-change proof
+
+The initial bounded proof is implemented in `modules/1_worlds/code/module1_world_engine/gravity.py` and is deliberately narrower than a complete planetary-atmosphere model:
+
+- Spherical, non-rotating surface gravity is calculated as `g = G M / R²`.
+- Independent first-order uncertainty is propagated as `σg/g = sqrt((σM/M)² + (2σR/R)²)`; covariance is not represented.
+- A fixed-column, isothermal, ideal-gas hydrostatic profile uses `H = Rgas T/(μg)`, `P(0) = Σg` and `P(z) = P(0) exp(-z/H)`.
+- The test fixture connects mass/radius → gravity → scale height and pressure profile → an explicitly unsupported coupled-atmosphere consumer. SCPE distinguishes direct formula recalculation, derived-field recomputation and the unsupported coupled step, while retaining unrelated artifacts for possible reuse.
+- Tests cover Earth-reference gravity, inverse-square radius scaling, uncertainty sensitivity, monotonic hydrostatic pressure, the fixed-column pressure response and deterministic uncertainty results.
+
+This proof does not model atmospheric escape, condensation, outgassing, composition changes, radiative-convective structure, rotation, oblateness or topography. Fixed atmospheric column mass is an explicit scenario assumption, not a universal atmospheric response. The two new formula definitions remain `validation_status=pending` and `executable_authority=false`; the proof demonstrates bounded numerical behavior and planning, not production scientific certification.
+
 ### 4.4 Scientific source and formula governance
 
 Scientific sources, empirical priors and model implementations must remain traceable. The SFMR must distinguish established laws, empirical fits, calibrated approximations, game-scale proxies, hypotheses and unresolved models. The confidence/status of a source must not be upgraded merely because a formula is executable.
@@ -307,7 +319,9 @@ Unchanged artifacts may be reused only when their complete dependency fingerprin
 
 The shared runtime provides `core/genosx_core/scpe.py` with `ScientificChangePropagationEngine.dry_run()`. It accepts an explicit change type, target graph node, reason, optional proposed value/units and scope. It queries SDDG downstream lineage, resolves exact SFMR models or capability-to-model mappings, proposes model-declared propagation actions, identifies unsupported dependencies and lists unaffected artifact revisions that may be reusable.
 
-The result is an immutable review plan. It always has `execution_enabled=false`; it does not modify graph nodes, artifacts or world revisions. Models still awaiting scientific validation produce review-required actions, never executable recomputation. Hypothetical changes are labeled as hypothetical branches. This is impact planning only, not automatic propagation.
+The result is an immutable review plan. It always has `execution_enabled=false`; it does not modify graph nodes, artifacts or world revisions. Models still awaiting scientific validation produce review-required actions, never executable recomputation. Hypothetical changes are labeled as hypothetical branches.
+
+The initial scope evaluator interprets explicit equality conditions, entity/region scopes and bounded Myr intervals. A proven condition mismatch, disjoint region set or disjoint time interval excludes that edge from the affected traversal. A global or full-history scope is included. Missing context and unrecognized scope shapes are conservatively included and reported as warnings; they are never silently treated as non-applicable. This is a bounded metadata evaluator, not a geospatial overlay engine or a scientific condition solver.
 
 
 ## 7. Progressive Enrichment Engine (PEE)
