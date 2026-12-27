@@ -110,3 +110,27 @@ def test_geothermal_vent_density_is_consumed_by_planetary_physics():
     low = WorldGenerationConfig.from_dict({"cycle_triggers": {"geothermal_vent_density": 0.0}})
     high = WorldGenerationConfig.from_dict({"cycle_triggers": {"geothermal_vent_density": 4.0}})
     assert _physics(high)["geothermal_vent_density"] > _physics(low)["geothermal_vent_density"]
+
+
+def test_core_mantle_exchange_uses_declared_boundary_area_and_allows_reverse_flow():
+    common = {
+        "mass_kg": 5.9722e24,
+        "radius_m": 6.371e6,
+        "age_myr": 0.0,
+        "initial_mantle_temperature_K": 1500.0,
+        "initial_core_temperature_K": 4000.0,
+        "core_mantle_conductance_w_m2_k": 1e-6,
+    }
+    large_core = evolve_thermal_history(**common, core_radius_fraction=0.8)[0]
+    small_core = evolve_thermal_history(**common, core_radius_fraction=0.4)[0]
+    assert large_core.core_mantle_exchange_power_w == pytest.approx(
+        4.0 * small_core.core_mantle_exchange_power_w
+    )
+    reverse = evolve_thermal_history(
+        **{**common, "initial_mantle_temperature_K": 4000.0,
+           "initial_core_temperature_K": 1500.0},
+        core_radius_fraction=0.8,
+    )[0]
+    assert reverse.core_mantle_exchange_power_w < 0
+    with pytest.raises(ValueError, match="core_radius_fraction"):
+        evolve_thermal_history(**common, core_radius_fraction=1.0)
