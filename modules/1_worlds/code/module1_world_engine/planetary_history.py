@@ -254,7 +254,8 @@ def build_downstream_environment_handoff(
         "geological_epochs": epochs,
         "transition_boundaries": [{
             "age_myr": float(x["age_myr"]),
-            "rank": int(x["rank"]),
+            "rank": str(x["rank"]),
+            "rank_order": {"PERIOD": 1, "ERA": 2, "EON": 3}.get(str(x["rank"]), 0),
             "transition_score": float(x["transition_score"]),
             "contributing_event_ids": list(x.get("contributing_event_ids", [])),
             "state_changes": list(x.get("state_changes", [])),
