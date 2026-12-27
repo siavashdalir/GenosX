@@ -20,7 +20,11 @@
     "requested_system_count",
     "generated_system_count",
     "failed_generation_count",
-    "artifact_verification"
+    "artifact_verification",
+    "input_system_count",
+    "input_planet_count",
+    "population_bias_policy",
+    "population_bias_strata"
   ],
   "properties": {
     "schema_version": {
@@ -142,6 +146,20 @@
           "uniqueItems": true
         }
       }
+    },
+    "input_system_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "input_planet_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "population_bias_policy": {
+      "type": "object"
+    },
+    "population_bias_strata": {
+      "type": "object"
     }
   }
 }
