@@ -132,7 +132,7 @@ def test_downstream_environment_handoff_is_compact_and_keeps_history_by_referenc
         ],
         "impact_events": [
             {"event_id": "impact_1", "age_myr": 12.0,
-             "surface_energy_j": 1.0e18}
+             "surface_energy_j": 1.0e18, "multiplicity": 3}
         ],
         "geological_boundaries": [{
             "age_myr": 10.0, "rank": 1, "transition_score": 0.7,
@@ -159,6 +159,8 @@ def test_downstream_environment_handoff_is_compact_and_keeps_history_by_referenc
     assert result["geological_epochs"][0]["older_bound_age_myr"] == 20.0
     assert result["geological_epochs"][1]["younger_bound_age_myr"] == 0.0
     assert result["geological_epochs"][0]["impact_event_count"] == 1
+    assert result["geological_epochs"][0]["impact_multiplicity_total"] == 3
+    assert result["geological_epochs"][0]["impact_energy_total_j"] == 3.0e18
     assert result["geological_epochs"][0]["impact_event_ids"] == ["impact_1"]
     assert "thermal_states" not in result
     assert "impact_events" not in result
