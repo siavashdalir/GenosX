@@ -66,8 +66,8 @@ class SQLiteArtifactRegistrar:
             db.execute("CREATE INDEX IF NOT EXISTS idx_artifacts_logical_key ON artifacts(logical_key, revision)")
 
     @staticmethod
-    def _row_to_record(row: sqlite3.Row) -> dict[str, Any]:
-        return {
+    def _row_to_record(row: sqlite3.Row, *, include_payload: bool = False) -> dict[str, Any]:
+        record = {
             "artifact_id": row["artifact_id"],
             "logical_key": row["logical_key"],
             "revision": row["revision"],
@@ -75,11 +75,13 @@ class SQLiteArtifactRegistrar:
             "capability_id": row["capability_id"],
             "capability_version": row["capability_version"],
             "content_sha256": row["content_sha256"],
-            "payload": json.loads(row["payload_json"]),
             "provenance": json.loads(row["provenance_json"]),
             "created_at": row["created_at"],
             "persistence": "sqlite_persistent_sar",
         }
+        if include_payload:
+            record["payload"] = json.loads(row["payload_json"])
+        return record
 
     def register(self, *, request_id: str, capability_id: str, capability_version: str,
                  outputs: dict[str, Any], provenance: dict[str, Any]) -> dict[str, dict[str, Any]]:
@@ -129,7 +131,7 @@ class SQLiteArtifactRegistrar:
             row = db.execute("SELECT * FROM artifacts WHERE artifact_id=?", (artifact_id,)).fetchone()
         if row is None:
             raise ArtifactNotFoundError(artifact_id)
-        return self._row_to_record(row)
+        return self._row_to_record(row, include_payload=True)
 
     def get_by_content_hash(self, content_sha256: str) -> list[dict[str, Any]]:
         with self._connect() as db:
