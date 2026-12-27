@@ -25,6 +25,82 @@ class ScientificModelNotFoundError(ScientificModelError, KeyError):
     """The exact requested scientific model version is unavailable."""
 
 
+class SolverModelReference(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    model_id: str = Field(pattern=r"^[a-z][a-z0-9_.-]+$")
+    version: str = Field(pattern=r"^\\d+\\.\\d+\\.\\d+$")
+
+
+class SolverStateVariable(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    name: str = Field(min_length=1)
+    unit: str = Field(min_length=1)
+    dimension: str = Field(min_length=1)
+    description: str = ""
+
+
+class SolverCondition(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    name: str = Field(min_length=1)
+    unit: str = Field(min_length=1)
+    source_node_id: str = Field(min_length=1)
+
+
+class SolverInvariant(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    name: str = Field(min_length=1)
+    expression: str = Field(min_length=1)
+    unit: str = Field(min_length=1)
+    absolute_tolerance: float = Field(gt=0)
+    relative_tolerance: float = Field(gt=0)
+
+
+class SolverTolerances(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    absolute: float = Field(gt=0)
+    relative: float = Field(gt=0)
+    max_iterations: int | None = Field(default=None, gt=0)
+    max_time_steps: int | None = Field(default=None, gt=0)
+
+    @model_validator(mode="after")
+    def require_bounded_solver_work(self):
+        if self.max_iterations is None and self.max_time_steps is None:
+            raise ValueError("Solver tolerances require max_iterations or max_time_steps")
+        return self
+
+
+class CoupledSolverContract(BaseModel):
+    """Machine-readable planning contract; it does not authorize solver execution."""
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    governing_model_refs: tuple[SolverModelReference, ...] = Field(min_length=1)
+    state_variables: tuple[SolverStateVariable, ...] = Field(min_length=1)
+    initial_conditions: tuple[SolverCondition, ...] = Field(min_length=1)
+    boundary_conditions: tuple[SolverCondition, ...] = ()
+    numerical_method: str = Field(min_length=1)
+    tolerances: SolverTolerances
+    convergence_criteria: tuple[str, ...] = Field(min_length=1)
+    conservation_checks: tuple[SolverInvariant, ...] = Field(min_length=1)
+    uncertainty_method: str = Field(min_length=1)
+    output_schema_ref: str = Field(min_length=1)
+    validity_domain: dict[str, Any] = Field(default_factory=dict)
+    deterministic: bool = True
+    missing_input_policy: Literal["block"] = "block"
+    failure_policy: Literal["fail_closed"] = "fail_closed"
+
+    @model_validator(mode="after")
+    def require_unique_contract_members(self):
+        model_refs = [(item.model_id, item.version) for item in self.governing_model_refs]
+        state_names = [item.name for item in self.state_variables]
+        condition_names = [item.name for item in (*self.initial_conditions, *self.boundary_conditions)]
+        if len(model_refs) != len(set(model_refs)):
+            raise ValueError("Coupled solver governing model references must be unique")
+        if len(state_names) != len(set(state_names)):
+            raise ValueError("Coupled solver state variable names must be unique")
+        if len(condition_names) != len(set(condition_names)):
+            raise ValueError("Coupled solver condition names must be unique")
+        return self
+
+
 class ScientificModelDefinition(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
     model_id: str = Field(pattern=r"^[a-z][a-z0-9_.-]+$")
@@ -72,6 +148,10 @@ class ScientificModelDefinition(BaseModel):
             raise ValueError("Formula definitions require an equation")
         if self.kind != "formula" and not self.governing_description:
             raise ValueError("Scientific models require a governing description")
+        if self.kind == "solver" and self.solver_contract is None:
+            raise ValueError("Solver definitions require a complete coupled solver contract")
+        if self.kind != "solver" and self.solver_contract is not None:
+            raise ValueError("Only solver definitions may declare a coupled solver contract")
         return self
 
 
