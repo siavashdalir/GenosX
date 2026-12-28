@@ -49,7 +49,8 @@
     "Calibration-only CAI-referenced Al-26 source calculator requires explicit aluminium reservoir mass, initial 26Al/27Al ratio and elapsed time; it remains disconnected from production thermal evolution",
     "End-to-end regression verifies the legacy composite planetary internal_heat_index may respond to moon-derived tides while the planetary thermal-history builder keeps radiogenic fallback and explicit tidal power independent",
     "SAR permits explicit operator requeue of permanent lineage failures only, records reason and previous error atomically in an append-only audit table, and rejects requeue of non-permanent or applied events",
-    "SQLite triggers enforce append-only SAR permanent-failure requeue audit records by rejecting update and delete operations"
+    "SQLite triggers enforce append-only SAR permanent-failure requeue audit records by rejecting update and delete operations",
+    "SAR provides a read-only full-store audit of artifact revisions with input fingerprints, identifies missing request-scoped outbox events and artifact IDs, and reports event status counts without mutation"
   ],
   "known_limitations": [
     "Module 1 system formation is statistical and does not yet use direct N-body or hydrodynamic disk integration",
@@ -59,7 +60,6 @@
     "Modules 2 and later require explicit executor adapters before they can be run by the whole-project orchestrator",
     "Earlier six-world outputs are reference data and not a fresh full regeneration from the final modularized Module 1 source",
     "EV-02 is intentionally blocked until Claude reviews the production implementation and approves the exact code commit",
-    "SAR persists JSON-compatible payloads in SQLite and writes a durable lineage outbox in the same transaction as artifact revisions; SDDG graph projection and outbox acknowledgement remain separate transactions, with no background retry worker or complete legacy-artifact audit.",
     "SDDG persists typed graph lineage and supports dependency/impact traversal, feedback detection and scope metadata. SCPE also validates declared exact-version coupled-solver contracts in affected feedback groups, but only plans review-only work; no coupled solver executes and no production solver is registered.",
     "All four initial SFMR Module 1 model definitions (formation, thermal, gravity and fixed-column hydrostatic) remain validation_status=pending and executable_authority=false; bounded numerical tests do not constitute full scientific calibration or production authorization",
     "SCPE produces review-only dry-run plans and evaluates a bounded set of declared conditions and spatial/temporal scopes. Coupled-solver contracts are validated for planning only; SCPE does not execute recalculation, run coupled atmosphere/climate solvers or publish world revisions.",
@@ -77,7 +77,8 @@
     "Earth-reference isotope benchmark uses central BSE isotope powers only and does not propagate abundance uncertainty/covariance, model short-lived radionuclides such as Al-26, separate crust/mantle reservoirs or represent arbitrary planetary compositions",
     "CAI-referenced Al-26 helper does not infer planetary aluminium abundance, reservoir partition, accretion history or whole-planet power and does not propagate isotope-ratio or aluminium-mass uncertainty",
     "planetary._physics still exposes a legacy composite internal_heat_index containing core and tidal terms for non-thermal consumers; those consumers must not interpret it as a radiogenic inventory without separate physical semantics",
-    "Permanent SAR outbox failures require an operator to correct the cause and explicitly requeue the event; there is no automatic remediation, background retry worker or automatic backoff policy"
+    "Permanent SAR outbox failures require an operator to correct the cause and explicitly requeue the event; there is no automatic remediation, background retry worker or automatic backoff policy",
+    "SAR's read-only lineage audit covers artifact revisions with provenance.input_sha256 only; it does not infer missing provenance for older artifacts without fingerprints, automatically reconstruct missing outbox events or detect arbitrary SDDG graph corruption"
   ],
   "next_priorities": [
     "Ingest the original CDS/VizieR J/ApJ/828/46 table1.dat, table2.dat and table3.dat; verify file hashes, 93/89/89 row counts, joins, signed fluxes and published detection totals before fitting any formation prior",
