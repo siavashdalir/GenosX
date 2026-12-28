@@ -410,3 +410,40 @@ def test_trusted_approval_key_requires_root_owned_non_writable_file(tmp_path, mo
     with pytest.raises(CapabilityExecutionError, match="outside the GenosX repository"):
         executor_module.load_trusted_approval_public_key(repo_root=repository)
     monkeypatch.setattr(executor_module.os, "fstat", real_fstat)
+
+
+def test_repository_identity_comes_from_executing_checkout_not_caller_or_git_env(tmp_path, monkeypatch):
+    import subprocess
+    from pathlib import Path
+    from genosx_core import executor as executor_module
+
+    repository = Path(__file__).resolve().parents[2]
+    actual_head = subprocess.run(
+        ["/usr/bin/git", "rev-parse", "HEAD"],
+        cwd=repository, text=True, capture_output=True, check=True,
+    ).stdout.strip()
+
+    alternate = tmp_path / "alternate-repository"
+    alternate.mkdir()
+    subprocess.run(["/usr/bin/git", "init", str(alternate)], text=True,
+                   capture_output=True, check=True)
+    subprocess.run(["/usr/bin/git", "-C", str(alternate), "config", "user.name", "Test"],
+                   text=True, capture_output=True, check=True)
+    subprocess.run(["/usr/bin/git", "-C", str(alternate), "config", "user.email", "test@example.invalid"],
+                   text=True, capture_output=True, check=True)
+    subprocess.run(["/usr/bin/git", "-C", str(alternate), "commit", "--allow-empty", "-m", "unreviewed"],
+                   text=True, capture_output=True, check=True)
+    alternate_head = subprocess.run(
+        ["/usr/bin/git", "-C", str(alternate), "rev-parse", "HEAD"],
+        text=True, capture_output=True, check=True,
+    ).stdout.strip()
+    assert alternate_head != actual_head
+
+    monkeypatch.setenv("GIT_DIR", str(alternate / ".git"))
+    monkeypatch.setenv("GIT_WORK_TREE", str(alternate))
+    observed_head, changes = executor_module.get_repository_state()
+    assert observed_head == actual_head
+    assert changes == ""
+
+    with pytest.raises(CapabilityExecutionError, match="does not match the checkout"):
+        executor_module.get_repository_state(alternate)
