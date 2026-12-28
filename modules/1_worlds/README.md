@@ -107,6 +107,8 @@ A contract-registered synthetic operator is available as `module1.ev05.lupus_con
 
 Its result contract is `schemas/lupus_continuum_observation.schema.json`. The model is explicitly a first-order synthetic observation kernel. It does not yet model optical-depth structure, beam convolution/spatial filtering, free-free contributions, detailed line observables, or the actual survey target-selection process. It does not consume the real Lupus catalog or perform calibration.
 
+The second EV-05 observation capability is `module1.ev05.kepler_dr25_transit_observation@1.0.0`. It applies geometric transit probability to a synthetic true planet and a caller-supplied target-specific Q1-Q17 DR25 conditional recovery probability. A supplied DR25 candidate-reliability probability is carried separately as a candidate weight and does not affect the detection draw. The official DR25 completeness/reliability products are not downloaded or interpolated by this capability yet.
+
 ## Current scientific and 3D limitations
 
 The current formation model is reduced order: mutual-Hill merger screening is not N-body integration, and gas-giant formation, hydrodynamic disk evolution, pebble accretion, atmospheric escape, satellite formation, long-term orbital stability, calibrated chemistry and stellar atmosphere spectra remain incomplete or outside the model unless explicitly implemented and validated.
