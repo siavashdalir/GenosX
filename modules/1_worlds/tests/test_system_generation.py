@@ -402,14 +402,25 @@ def test_formation_population_is_independent_of_ledger_grid_across_50_systems():
         config["disk"]["radial_resolution_log"] = resolution
         systems = generate_system_population(count=50, root_seed=240128, settings=config)
         observed = [
-            (len(system.planets), sum(planet.mass_earth for planet in system.planets))
+            (
+                tuple(
+                    (
+                        planet.planet_id, planet.mass_earth, planet.radius_earth,
+                        planet.orbital_au, planet.atm_pressure_atm,
+                        planet.core_heat_index, planet.formation_mass_fraction,
+                        planet.formation_stage, planet.formation_cluster_id,
+                    )
+                    for planet in system.planets
+                ),
+                sum(planet.mass_earth for planet in system.planets),
+            )
             for system in systems
         ]
         if reference is None:
             reference = observed
         else:
-            assert [count for count, _ in observed] == [count for count, _ in reference]
-            for (_, mass), (_, reference_mass) in zip(observed, reference):
+            for (planet_rows, mass), (reference_planets, reference_mass) in zip(observed, reference):
+                assert planet_rows == reference_planets
                 assert mass == pytest.approx(reference_mass, rel=0.01, abs=1e-10)
 
 
