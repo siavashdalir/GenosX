@@ -443,3 +443,26 @@ def test_ev03_rejects_invalid_bootstrap_replicates_before_generation(monkeypatch
             output_dir=tmp_path, bootstrap_replicates=0,
         )
     assert called is False
+
+
+def test_ev03_diagnostic_generation_is_strictly_bounded(tmp_path):
+    from module1_world_engine.ensemble_statistics import run_ensemble_experiment
+
+    output = tmp_path / "oversized"
+    with pytest.raises(ValueError, match="limited to 50 systems"):
+        run_ensemble_experiment(
+            count=51, root_seed=9,
+            formation_settings={"limits": {"max_systems": 100}},
+            output_dir=output,
+        )
+    assert not output.exists()
+
+
+def test_sky_catalogue_is_strictly_bounded():
+    from module1_world_engine.sky_catalogue import build_sky_catalogue
+
+    with pytest.raises(ValueError, match="bounded diagnostic preview"):
+        build_sky_catalogue(
+            count=51, root_seed=7,
+            formation_settings={"limits": {"max_systems": 100}},
+        )
