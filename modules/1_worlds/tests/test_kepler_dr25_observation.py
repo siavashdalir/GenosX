@@ -115,3 +115,17 @@ def test_dr25_operator_result_validates_versioned_schema():
     jsonschema.validate(
         result, json.loads(schema_path.read_text(encoding="utf-8"))
     )
+
+
+def test_dr25_operator_requires_completeness_hash_and_candidate_reliability_source():
+    with pytest.raises(ValueError, match="lowercase SHA-256 digest"):
+        simulate_kepler_dr25_observations(
+            [_planet(completeness_input_manifest_sha256="not-a-digest")],
+            seed=2,
+        )
+
+    with pytest.raises(ValueError, match="candidate_reliability_source must identify"):
+        simulate_kepler_dr25_observations(
+            [_planet(candidate_reliability_probability=0.9, candidate_reliability_source=None)],
+            seed=2,
+        )
