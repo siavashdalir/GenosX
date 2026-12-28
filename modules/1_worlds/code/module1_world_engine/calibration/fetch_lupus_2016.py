@@ -10,7 +10,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import os
 from datetime import datetime, timezone
 from pathlib import Path
 import shutil
@@ -39,7 +38,7 @@ class LupusDatasetIntegrityError(RuntimeError):
 
 
 def _repository_root() -> Path:
-    return Path(__file__).resolve().parents[4]
+    return Path(__file__).resolve().parents[5]
 
 
 def _resolve_destination(destination: str | Path | None) -> Path:
