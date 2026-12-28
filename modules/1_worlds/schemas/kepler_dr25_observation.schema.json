@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GenosX EV-05 Kepler DR25 synthetic transit observation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "operator_id", "operator_version", "data_release",
+    "root_seed", "planet_count", "detected_candidate_count",
+    "undetected_planet_count", "reliability_semantics", "targets_and_planets",
+    "assumptions", "unmodeled_selection_effects", "not_calibration",
+    "observation_sha256"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "operator_id": { "const": "kepler_q1_q17_dr25_transit" },
+    "operator_version": { "const": "1.0.0" },
+    "data_release": { "const": "Q1-Q17 DR25" },
+    "root_seed": { "type": "integer" },
+    "planet_count": { "type": "integer", "minimum": 0 },
+    "detected_candidate_count": { "type": "integer", "minimum": 0 },
+    "undetected_planet_count": { "type": "integer", "minimum": 0 },
+    "reliability_semantics": { "type": "string" },
+    "targets_and_planets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "target_id", "planet_id", "stellar_radius_solar",
+          "planet_radius_earth", "semimajor_axis_au",
+          "dr25_conditional_recovery_probability",
+          "geometric_transit_probability", "detection_probability",
+          "detected", "candidate_reliability",
+          "reliability_weighted_candidate_count"
+        ],
+        "properties": {
+          "target_id": { "type": "string", "minLength": 1 },
+          "planet_id": { "type": "string", "minLength": 1 },
+          "stellar_radius_solar": { "type": "number", "exclusiveMinimum": 0 },
+          "planet_radius_earth": { "type": "number", "exclusiveMinimum": 0 },
+          "semimajor_axis_au": { "type": "number", "exclusiveMinimum": 0 },
+          "dr25_conditional_recovery_probability": { "type": "number", "minimum": 0, "maximum": 1 },
+          "geometric_transit_probability": { "type": "number", "minimum": 0, "maximum": 1 },
+          "detection_probability": { "type": "number", "minimum": 0, "maximum": 1 },
+          "detected": { "type": "boolean" },
+          "candidate_reliability": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+          "reliability_weighted_candidate_count": { "type": ["number", "null"], "minimum": 0, "maximum": 1 }
+        }
+      }
+    },
+    "assumptions": { "type": "array", "items": { "type": "string" } },
+    "unmodeled_selection_effects": { "type": "array", "items": { "type": "string" } },
+    "not_calibration": { "type": "string", "minLength": 1 },
+    "observation_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+  }
+}
