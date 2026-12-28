@@ -75,12 +75,14 @@
       ],
       "implementation": "module1_world_engine.capability_adapters:generate_systems",
       "validation": [
-        "Formation audits gate world generation."
+        "Production generation requires a cryptographically verified Claude production_ready attestation for the actual clean checkout HEAD.",
+        "Bounded formation-only preview is available separately through genosx preview-systems and does not create planetary worlds."
       ],
       "tags": [
         "module1",
         "generation"
-      ]
+      ],
+      "execution_gate": "external_production_review"
     },
     {
       "capability_id": "module1.system.generate_single",
