@@ -164,6 +164,68 @@ def get_repository_state(repo_root: str | Path | None = None) -> tuple[str, str]
         raise CapabilityExecutionError(f"Cannot inspect the running GenosX checkout: {exc}") from exc
 
 
+def _resolve_production_import_roots(
+    entries: list[str] | tuple[str, ...],
+    *,
+    owner_uid: int = 0,
+) -> list[Path]:
+    """Validate deployment-controlled sys.path roots.
+
+    CPython normally includes a versioned stdlib zip path even when that archive
+    is absent. An absent *.zip entry is inert and may be ignored; any existing
+    import root must be an immutable root-owned directory or zip archive.
+    """
+    roots: list[Path] = []
+    for entry in entries:
+        if not entry:
+            raise CapabilityExecutionError(
+                "Production sys.path must not contain an empty/current-directory entry."
+            )
+        candidate = Path(entry).expanduser()
+        if not candidate.is_absolute():
+            raise CapabilityExecutionError(
+                f"Production sys.path entry must be absolute: {entry!r}"
+            )
+        try:
+            resolved = candidate.resolve(strict=True)
+        except FileNotFoundError:
+            if candidate.suffix.lower() == ".zip" and candidate.parent.is_dir():
+                continue
+            raise CapabilityExecutionError(
+                f"Production import path does not exist: {entry!r}"
+            )
+        except OSError as exc:
+            raise CapabilityExecutionError(
+                f"Cannot verify production import path {entry!r}: {exc}"
+            ) from exc
+
+        if resolved.is_dir():
+            _assert_immutable_directory_chain(
+                resolved, boundary="/", owner_uid=owner_uid,
+                label=f"Production import path {entry!r}",
+            )
+        elif resolved.is_file() and resolved.suffix.lower() == ".zip":
+            metadata = resolved.stat()
+            if (
+                metadata.st_uid != owner_uid
+                or metadata.st_mode & 0o022
+                or os.access(resolved, os.W_OK)
+            ):
+                raise CapabilityExecutionError(
+                    f"Production zip import archive must be owned by uid {owner_uid} and immutable: {resolved}"
+                )
+            _assert_immutable_directory_chain(
+                resolved, boundary="/", owner_uid=owner_uid,
+                label=f"Production zip import archive {entry!r}",
+            )
+        else:
+            raise CapabilityExecutionError(
+                f"Production import path must be a directory or a zip archive: {resolved}"
+            )
+        roots.append(resolved)
+    return roots
+
+
 def verify_runtime_code_integrity(
     repo_root: str | Path | None = None,
     *,
@@ -260,67 +322,97 @@ def verify_runtime_code_integrity(
     if require_immutable_runtime:
         # Under -I -S the application must add only deployment-controlled paths.
         # Reject relative/CWD entries and user-writable roots before importing
-        # adapters or third-party modules.
-        for entry in sys.path:
-            if not entry:
-                raise CapabilityExecutionError(
-                    "Production sys.path must not contain an empty/current-directory entry."
-                )
-            import_root = Path(entry).expanduser()
-            if not import_root.is_absolute():
-                raise CapabilityExecutionError(
-                    f"Production sys.path entry must be absolute: {entry!r}"
-                )
-            try:
-                resolved_root = import_root.resolve(strict=True)
-            except OSError as exc:
-                raise CapabilityExecutionError(
-                    f"Cannot verify production import path {entry!r}: {exc}"
-                ) from exc
-            _assert_immutable_directory_chain(
-                resolved_root, boundary="/",
-                label=f"Production import path {entry!r}"
-            )
-            protected_import_roots.append(resolved_root)
+        # adapters or third-party modules. A missing stdlib zip entry is inert;
+        # existing archives are verified just like other import roots.
+        protected_import_roots = _resolve_production_import_roots(
+            sys.path, owner_uid=0
+        )
 
         verified_external_modules = 0
         for name, module in tuple(sys.modules.items()):
             module_file = getattr(module, "__file__", None)
             if module_file:
-                resolved_file = Path(module_file).expanduser().resolve()
-                try:
-                    file_metadata = resolved_file.stat()
-                except OSError as exc:
-                    raise CapabilityExecutionError(
-                        f"Cannot verify imported module {name} at {resolved_file}: {exc}"
-                    ) from exc
-                if not stat.S_ISREG(file_metadata.st_mode):
-                    raise CapabilityExecutionError(
-                        f"Imported module {name} is not a regular file: {resolved_file}"
+                spec = getattr(module, "__spec__", None)
+                loader = getattr(spec, "loader", None)
+                archive_value = getattr(loader, "archive", None)
+                if archive_value:
+                    archive_path = Path(archive_value).expanduser().resolve(strict=True)
+                    if archive_path not in protected_import_roots or not str(module_file).startswith(str(archive_path) + os.sep):
+                        raise CapabilityExecutionError(
+                            f"Imported module {name} has an unprotected zip-archive origin: {module_file}"
+                        )
+                    archive_metadata = archive_path.stat()
+                    if (
+                        not stat.S_ISREG(archive_metadata.st_mode)
+                        or archive_metadata.st_uid != 0
+                        or archive_metadata.st_mode & 0o022
+                        or os.access(archive_path, os.W_OK)
+                    ):
+                        raise CapabilityExecutionError(
+                            f"Imported module {name} came from a mutable zip archive: {archive_path}"
+                        )
+                    _assert_immutable_directory_chain(
+                        archive_path, boundary="/",
+                        label=f"Imported module {name} zip archive"
                     )
-                if not any(
-                    root == resolved_file.parent or root in resolved_file.parents
-                    for root in protected_import_roots
-                ):
-                    raise CapabilityExecutionError(
-                        f"Imported module {name} is outside protected production import paths: {resolved_file}"
+                else:
+                    resolved_file = Path(module_file).expanduser().resolve()
+                    try:
+                        file_metadata = resolved_file.stat()
+                    except OSError as exc:
+                        raise CapabilityExecutionError(
+                            f"Cannot verify imported module {name} at {resolved_file}: {exc}"
+                        ) from exc
+                    if not stat.S_ISREG(file_metadata.st_mode):
+                        raise CapabilityExecutionError(
+                            f"Imported module {name} is not a regular file: {resolved_file}"
+                        )
+                    if not any(
+                        root == resolved_file.parent or root in resolved_file.parents
+                        for root in protected_import_roots
+                    ):
+                        raise CapabilityExecutionError(
+                            f"Imported module {name} is outside protected production import paths: {resolved_file}"
+                        )
+                    if (
+                        file_metadata.st_uid != 0
+                        or file_metadata.st_mode & 0o022
+                        or os.access(resolved_file, os.W_OK)
+                    ):
+                        raise CapabilityExecutionError(
+                            f"Imported module {name} is not root-owned and immutable: {resolved_file}"
+                        )
+                    protected_root = next(
+                        root for root in protected_import_roots
+                        if root == resolved_file.parent or root in resolved_file.parents
                     )
-                if (
-                    file_metadata.st_uid != 0
-                    or file_metadata.st_mode & 0o022
-                    or os.access(resolved_file, os.W_OK)
-                ):
-                    raise CapabilityExecutionError(
-                        f"Imported module {name} is not root-owned and immutable: {resolved_file}"
+                    _assert_immutable_directory_chain(
+                        resolved_file, boundary=protected_root,
+                        label=f"Imported module {name}"
                     )
-                protected_root = next(
-                    root for root in protected_import_roots
-                    if root == resolved_file.parent or root in resolved_file.parents
-                )
-                _assert_immutable_directory_chain(
-                    resolved_file, boundary=protected_root,
-                    label=f"Imported module {name}"
-                )
+
+                    # -B prevents writes but does not prevent Python reading an
+                    # existing cache. Verify any bytecode file selected for this
+                    # import, including its parent directory chain.
+                    cached_value = getattr(module, "__cached__", None)
+                    if cached_value:
+                        cached_path = Path(cached_value).expanduser()
+                        if cached_path.exists():
+                            resolved_cache = cached_path.resolve(strict=True)
+                            cache_metadata = resolved_cache.stat()
+                            if (
+                                not stat.S_ISREG(cache_metadata.st_mode)
+                                or cache_metadata.st_uid != 0
+                                or cache_metadata.st_mode & 0o022
+                                or os.access(resolved_cache, os.W_OK)
+                            ):
+                                raise CapabilityExecutionError(
+                                    f"Imported module {name} has mutable bytecode cache: {resolved_cache}"
+                                )
+                            _assert_immutable_directory_chain(
+                                resolved_cache, boundary=protected_root,
+                                label=f"Imported module {name} bytecode cache"
+                            )
                 verified_external_modules += 1
             else:
                 spec = getattr(module, "__spec__", None)

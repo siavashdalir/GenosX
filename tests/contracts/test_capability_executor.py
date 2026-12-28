@@ -558,3 +558,39 @@ def test_immutable_directory_chain_rejects_writable_parent_replacement(tmp_path)
             owner_uid=os.geteuid(),
             label="test imported module",
         )
+
+
+def test_production_import_paths_ignore_only_missing_stdlib_zip_entries(tmp_path):
+    import os
+    from genosx_core.executor import (
+        _resolve_production_import_roots,
+        CapabilityExecutionError,
+    )
+
+    root = tmp_path / "stdlib"
+    root.mkdir()
+    root.chmod(0o555)
+    absent_zip = root / "python313.zip"
+    resolved = _resolve_production_import_roots(
+        [str(absent_zip), str(root)],
+        owner_uid=os.geteuid(),
+    )
+    assert resolved == [root.resolve()]
+
+    archive = root / "third_party.zip"
+    archive.write_bytes(b"not a real import archive; path validation only")
+    archive.chmod(0o444)
+    resolved = _resolve_production_import_roots(
+        [str(archive), str(root)],
+        owner_uid=os.geteuid(),
+    )
+    assert resolved == [archive.resolve(), root.resolve()]
+
+    archive.chmod(0o666)
+    with pytest.raises(CapabilityExecutionError, match="zip import archive must be owned"):
+        _resolve_production_import_roots(
+            [str(archive)],
+            owner_uid=os.geteuid(),
+        )
+
+
