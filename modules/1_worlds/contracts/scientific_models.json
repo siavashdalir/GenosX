@@ -778,6 +778,11 @@
           "unit": "AU"
         },
         {
+          "name": "orbital_period_days",
+          "type": "number",
+          "unit": "days"
+        },
+        {
           "name": "dr25_conditional_recovery_probability",
           "type": "number",
           "unit": "probability"
@@ -838,7 +843,7 @@
         "https://iopscience.iop.org/article/10.3847/1538-4365/aab4f9"
       ],
       "implementation_ref": "module1_world_engine.calibration.kepler_dr25:simulate_kepler_dr25_observations",
-      "implementation_blob_sha": "868dc2cfe8673eb9ff388065967ff4979def4408",
+      "implementation_blob_sha": "3289c27bfc07fabaccdee6bd816d6c846d0240ae",
       "validation_tests": [
         "modules/1_worlds/tests/test_kepler_dr25_observation.py::test_circular_geometric_transit_probability_uses_radius_and_orbit_geometry",
         "modules/1_worlds/tests/test_kepler_dr25_observation.py::test_dr25_operator_uses_recovery_probability_and_keeps_reliability_separate",
