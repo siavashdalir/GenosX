@@ -620,11 +620,29 @@ class SQLiteArtifactRegistrar:
                 (status, str(error)[:2000], datetime.now(timezone.utc).isoformat(), event_id),
             )
 
+    def _verify_payload_hash(self, row: sqlite3.Row) -> None:
+        actual = hashlib.sha256(row["payload_json"].encode("utf-8")).hexdigest()
+        if actual != row["content_sha256"]:
+            raise ArtifactIntegrityError(
+                f"Artifact {row['artifact_id']} content hash mismatch: expected "
+                f"{row['content_sha256']}, got {actual}"
+            )
+
+    def _verify_if_signed_or_required(self, row: sqlite3.Row) -> None:
+        self._verify_payload_hash(row)
+        if row["integrity_signature"]:
+            self._verify_row_signature(row)
+        elif self.require_signatures:
+            raise ArtifactIntegrityError(
+                f"Artifact {row['artifact_id']} has no external Ed25519 signature anchor."
+            )
+
     def get(self, artifact_id: str) -> dict[str, Any]:
         with closing(self._connect()) as db, db:
             row = db.execute("SELECT * FROM artifacts WHERE artifact_id=?", (artifact_id,)).fetchone()
         if row is None:
             raise ArtifactNotFoundError(artifact_id)
+        self._verify_if_signed_or_required(row)
         return self._row_to_record(row, include_payload=True)
 
     def get_by_content_hash(self, content_sha256: str) -> list[dict[str, Any]]:
@@ -633,6 +651,8 @@ class SQLiteArtifactRegistrar:
                 "SELECT * FROM artifacts WHERE content_sha256=? ORDER BY logical_key, revision",
                 (content_sha256,),
             ).fetchall()
+        for row in rows:
+            self._verify_if_signed_or_required(row)
         return [self._row_to_record(row) for row in rows]
 
     def list_revisions(self, logical_key: str) -> list[dict[str, Any]]:
@@ -641,6 +661,8 @@ class SQLiteArtifactRegistrar:
                 "SELECT * FROM artifacts WHERE logical_key=? ORDER BY revision",
                 (logical_key,),
             ).fetchall()
+        for row in rows:
+            self._verify_if_signed_or_required(row)
         return [self._row_to_record(row) for row in rows]
 
     def _verify_row_signature(self, row: sqlite3.Row) -> bool:
@@ -696,10 +718,5 @@ class SQLiteArtifactRegistrar:
             ).fetchone()
         if row is None:
             raise ArtifactNotFoundError(artifact_id)
-        actual = hashlib.sha256(row["payload_json"].encode("utf-8")).hexdigest()
-        if actual != row["content_sha256"]:
-            raise ArtifactIntegrityError(
-                f"Artifact {artifact_id} content hash mismatch: expected "
-                f"{row['content_sha256']}, got {actual}"
-            )
+        self._verify_payload_hash(row)
         return self._verify_row_signature(row)
