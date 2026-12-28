@@ -98,6 +98,15 @@ def observe_lupus_continuum(*, inputs: dict[str, Any], context: dict[str, Any]) 
     )
     return {"observation_result": result}
 
+def build_kepler_dr25_contour(*, inputs: dict[str, Any], context: dict[str, Any]) -> dict[str, Any]:
+    """Reproduce a target-specific contour with the pinned official NASA code."""
+    from .calibration.kepler_dr25 import build_kepler_dr25_completeness_product
+
+    request = dict(inputs["contour_request"])
+    product = build_kepler_dr25_completeness_product(**request)
+    return {"completeness_product": product}
+
+
 def observe_kepler_dr25(*, inputs: dict[str, Any], context: dict[str, Any]) -> dict[str, Any]:
     """EV-05 Kepler DR25 recovery operator with separate candidate reliability."""
     from .calibration.kepler_dr25 import simulate_kepler_dr25_observations

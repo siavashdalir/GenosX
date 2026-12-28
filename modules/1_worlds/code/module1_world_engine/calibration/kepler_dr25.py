@@ -9,9 +9,12 @@ weight; it is never multiplied into the physical detection probability.
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import json
 import math
 import random
+import sys
+import threading
 from typing import Any, Iterable, Mapping
 from datetime import datetime
 from pathlib import Path
@@ -28,6 +31,7 @@ KEPLERPORTS_REPOSITORY = "https://github.com/nasa/KeplerPORTs"
 KEPLERPORTS_COMMIT = "6770bc14516592f4e502a20d5c67e61d361c050f"
 KEPLERPORTS_SCRIPT_PATH = "KeplerPORTs.py"
 KEPLERPORTS_SCRIPT_BLOB_SHA = "8d8352fdb94471c58a6b36c6cc1061475bfbb633"
+_KEPLERPORTS_EXECUTION_LOCK = threading.RLock()
 _REQUIRED_ASSET_ROLES = {
     "window_function_fits",
     "one_sigma_depth_fits",
@@ -238,6 +242,10 @@ def _verify_kepler_dr25_product(
         version_value = contour_generation.get(version_field)
         if not isinstance(version_value, str) or not version_value.strip():
             raise ValueError(f"contour_generation.{version_field} must be a non-empty version string")
+    if contour_generation.get("software_source_blob_sha") != KEPLERPORTS_SCRIPT_BLOB_SHA:
+        raise ValueError(
+            "Kepler DR25 contour-generation provenance does not identify the pinned NASA source blob"
+        )
     generated_at = contour_generation.get("generated_at_utc")
     if not isinstance(generated_at, str) or not generated_at.endswith("Z"):
         raise ValueError("contour_generation.generated_at_utc must be a UTC timestamp ending in Z")
@@ -306,6 +314,292 @@ def verify_kepler_dr25_completeness_product(
 ) -> dict[str, Any]:
     """Public verifier for a per-target DR25 product manifest and its source assets."""
     return _verify_kepler_dr25_product(product)
+
+
+def _load_pinned_keplerports_module(data_root: Path):
+    """Load the exact NASA source file after checking its Git blob identity."""
+    source_path = (data_root / KEPLERPORTS_SCRIPT_PATH).resolve(strict=True)
+    if not source_path.is_file() or not source_path.is_relative_to(data_root):
+        raise ValueError("Pinned KeplerPORTs.py must be a regular file inside data_root")
+    source_bytes = source_path.read_bytes()
+    git_blob_sha = hashlib.sha1(
+        b"blob " + str(len(source_bytes)).encode("ascii") + b"\\0" + source_bytes
+    ).hexdigest()
+    if git_blob_sha != KEPLERPORTS_SCRIPT_BLOB_SHA:
+        raise ValueError(
+            "KeplerPORTs.py Git blob SHA does not match the pinned NASA source revision"
+        )
+    module_name = f"_genosx_keplerports_{KEPLERPORTS_COMMIT}"
+    cached = sys.modules.get(module_name)
+    if cached is not None:
+        return cached
+    spec = importlib.util.spec_from_file_location(module_name, source_path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError("Unable to construct an import spec for the pinned KeplerPORTs.py")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[module_name] = module
+    try:
+        spec.loader.exec_module(module)
+    except Exception:
+        sys.modules.pop(module_name, None)
+        raise
+    return module
+
+
+def _keplerports_common_period_domain(
+    module: Any, data_root: Path, target_id: str
+) -> tuple[float, float]:
+    """Return the common period interval supported by every required FITS HDU."""
+    prefix = f"kplr{int(target_id):09d}"
+    paths = (
+        data_root / f"{prefix}_dr25_window.fits",
+        data_root / f"{prefix}_dr25_onesigdepth.fits",
+    )
+    lower_bounds: list[float] = []
+    upper_bounds: list[float] = []
+    for path in paths:
+        with module.fits.open(path, mode="readonly", memmap=False) as hdus:
+            if len(hdus) < 15:
+                raise ValueError(
+                    f"Kepler DR25 FITS asset must contain the primary HDU and 14 duration HDUs: {path.name}"
+                )
+            column = "PERIOD"
+            for index in range(1, 15):
+                try:
+                    values = module.np.asarray(hdus[index].data[column], dtype=float).reshape(-1)
+                except Exception as exc:
+                    raise ValueError(
+                        f"Kepler DR25 FITS asset {path.name} HDU {index} lacks a usable PERIOD column"
+                    ) from exc
+                if (
+                    values.size < 2
+                    or not module.np.all(module.np.isfinite(values))
+                    or module.np.any(module.np.diff(values) <= 0.0)
+                ):
+                    raise ValueError(
+                        f"Kepler DR25 FITS asset {path.name} HDU {index} has an invalid PERIOD grid"
+                    )
+                lower_bounds.append(float(values[0]))
+                upper_bounds.append(float(values[-1]))
+    lower, upper = max(lower_bounds), min(upper_bounds)
+    if not math.isfinite(lower) or not math.isfinite(upper) or lower <= 0 or upper <= lower:
+        raise ValueError("The two target-specific DR25 FITS assets have no common period domain")
+    return lower, upper
+
+
+def _keplerports_runtime_versions() -> dict[str, str]:
+    from importlib.metadata import version
+
+    return {
+        "numpy_version": version("numpy"),
+        "scipy_version": version("scipy"),
+        "astropy_version": version("astropy"),
+        "h5py_version": version("h5py"),
+    }
+
+
+def build_kepler_dr25_completeness_product(
+    *,
+    target_id: str,
+    target_parameters: Mapping[str, Any],
+    data_root: str | Path,
+    period_days: list[float],
+    planet_radius_earth: list[float],
+    numpy_random_seed: int,
+    product_id: str | None = None,
+) -> dict[str, Any]:
+    """Reproduce a target-specific Q1-Q17 DR25 contour with pinned NASA KeplerPORTs.
+
+    The data directory must contain the pinned KeplerPORTs.py source, the two
+    target FITS files and the three shared detection-efficiency assets. Source
+    and asset bytes are verified before the official NASA contour function runs.
+    """
+    if not isinstance(target_id, str) or not re.fullmatch(r"[0-9]{1,9}", target_id):
+        raise ValueError("target_id must be a numeric KIC identifier string")
+    if isinstance(numpy_random_seed, bool) or not isinstance(numpy_random_seed, int):
+        raise ValueError("numpy_random_seed must be an integer")
+    if not 0 <= numpy_random_seed <= 0xFFFFFFFF:
+        raise ValueError("numpy_random_seed must be between 0 and 2^32-1")
+    if not isinstance(target_parameters, Mapping):
+        raise ValueError("target_parameters must be an object")
+
+    root = Path(data_root).expanduser().resolve(strict=True)
+    repository = Path(__file__).resolve().parents[5]
+    if not root.is_dir() or root == repository or root.is_relative_to(repository):
+        raise ValueError("Kepler DR25 source assets must be stored in an external data directory")
+
+    periods = _strictly_increasing_axis(period_days, "period_days")
+    radii = _strictly_increasing_axis(planet_radius_earth, "planet_radius_earth")
+    if len(periods) > 500 or len(radii) > 500 or len(periods) * len(radii) > 100_000:
+        raise ValueError(
+            "Kepler DR25 contour grid is bounded to 500 coordinates per axis and 100,000 cells"
+        )
+
+    target = {
+        "stellar_radius_solar": _positive(
+            target_parameters.get("stellar_radius_solar"), "target_parameters.stellar_radius_solar"
+        ),
+        "logg_cgs": _finite_number(
+            target_parameters.get("logg_cgs"), "target_parameters.logg_cgs"
+        ),
+        "effective_temperature_K": _positive(
+            target_parameters.get("effective_temperature_K"),
+            "target_parameters.effective_temperature_K",
+        ),
+        "cdpp_slope_long": _finite_number(
+            target_parameters.get("cdpp_slope_long"), "target_parameters.cdpp_slope_long"
+        ),
+        "cdpp_slope_short": _finite_number(
+            target_parameters.get("cdpp_slope_short"), "target_parameters.cdpp_slope_short"
+        ),
+        "duty_cycle": _probability(
+            target_parameters.get("duty_cycle"), "target_parameters.duty_cycle"
+        ),
+        "data_span_days": _positive(
+            target_parameters.get("data_span_days"), "target_parameters.data_span_days"
+        ),
+        "eccentricity": 0.0,
+        "limb_darkening_coefficients": [
+            _finite_number(value, f"target_parameters.limb_darkening_coefficients[{index}]")
+            for index, value in enumerate(
+                target_parameters.get("limb_darkening_coefficients", [])
+            )
+        ],
+    }
+    if not 1 <= len(target["limb_darkening_coefficients"]) <= 4:
+        raise ValueError("limb_darkening_coefficients must contain 1..4 finite coefficients")
+    if target["stellar_radius_solar"] <= 0 or not -1.0 <= target["logg_cgs"] <= 7.0:
+        raise ValueError("Kepler target stellar radius/logg are outside supported bounds")
+    radius_limit_earth = (
+        target["stellar_radius_solar"] * 696_000_000.0 / 6_378_137.0
+    )
+    if radii[-1] >= radius_limit_earth:
+        raise ValueError("planet-radius contour must remain below the target stellar radius")
+
+    target_prefix = f"kplr{int(target_id):09d}"
+    asset_specs = [
+        ("window_function_fits", f"{target_prefix}_dr25_window.fits"),
+        ("one_sigma_depth_fits", f"{target_prefix}_dr25_onesigdepth.fits"),
+        ("detection_efficiency_hdf5", _SHARED_ASSET_NAMES["detection_efficiency_hdf5"]),
+        ("detection_efficiency_base_ascii", _SHARED_ASSET_NAMES["detection_efficiency_base_ascii"]),
+        ("detection_efficiency_cdpp_slopes_ascii", _SHARED_ASSET_NAMES["detection_efficiency_cdpp_slopes_ascii"]),
+    ]
+    source_assets: list[dict[str, Any]] = []
+    for role, filename in asset_specs:
+        path = (root / filename).resolve(strict=True)
+        if not path.is_file() or not path.is_relative_to(root):
+            raise ValueError(f"Required Kepler DR25 source asset is missing or unsafe: {filename}")
+        payload = path.read_bytes()
+        if not payload:
+            raise ValueError(f"Required Kepler DR25 source asset is empty: {filename}")
+        source_assets.append({
+            "role": role,
+            "path": filename,
+            "size_bytes": len(payload),
+            "sha256": hashlib.sha256(payload).hexdigest(),
+        })
+
+    module = _load_pinned_keplerports_module(root)
+    lower_period, upper_period = _keplerports_common_period_domain(module, root, target_id)
+    if periods[0] < lower_period or periods[-1] > upper_period:
+        raise ValueError(
+            "Requested period grid lies outside the common target FITS domain "
+            f"[{lower_period}, {upper_period}]; the NASA routine's internal period clamping is not accepted"
+        )
+
+    data = module.kepler_single_comp_data()
+    data.id = int(target_id)
+    data.period_want = module.np.asarray(periods, dtype=float)
+    data.rp_want = module.np.asarray(radii, dtype=float)
+    data.rstar = target["stellar_radius_solar"]
+    data.logg = target["logg_cgs"]
+    data.teff = target["effective_temperature_K"]
+    data.ecc = 0.0
+    data.dataspan = target["data_span_days"]
+    data.dutycycle = target["duty_cycle"]
+    data.limbcoeffs = module.np.asarray(target["limb_darkening_coefficients"], dtype=float)
+    data.cdppSlopeLong = target["cdpp_slope_long"]
+    data.cdppSlopeShort = target["cdpp_slope_short"]
+    data.planet_detection_metric_path = str(root)
+
+    # The pinned source calls kepler_detection_efficiency_model_data() without
+    # forwarding filePath, although its constructor accepts one. Bind that
+    # constructor to this verified root under a lock instead of changing CWD
+    # or modifying the upstream source file.
+    with _KEPLERPORTS_EXECUTION_LOCK:
+        original_init = module.kepler_detection_efficiency_model_data.__init__
+
+        def _init_from_verified_root(self, filePath=""):
+            return original_init(self, filePath=str(root))
+
+        random_state = module.np.random.get_state()
+        module.kepler_detection_efficiency_model_data.__init__ = _init_from_verified_root
+        try:
+            module.np.random.seed(numpy_random_seed)
+            recovery_grid, _total_detection_grid, _efficiency_model = (
+                module.kepler_single_comp_dr25(data)
+            )
+        finally:
+            module.kepler_detection_efficiency_model_data.__init__ = original_init
+            module.np.random.set_state(random_state)
+
+    numeric_grid = module.np.asarray(recovery_grid, dtype=float)
+    if numeric_grid.shape != (len(radii), len(periods)):
+        raise ValueError(
+            "Pinned NASA KeplerPORTs returned a contour with an unexpected shape: "
+            f"{numeric_grid.shape}"
+        )
+    if (
+        not module.np.all(module.np.isfinite(numeric_grid))
+        or module.np.any(numeric_grid < 0.0)
+        or module.np.any(numeric_grid > 1.0)
+    ):
+        raise ValueError("Pinned NASA KeplerPORTs returned non-finite or out-of-range completeness values")
+
+    contour = {
+        "probability_semantics": (
+            "pipeline_detection_efficiency_times_window_function; "
+            "excludes_geometric_transit_probability"
+        ),
+        "period_days": periods,
+        "planet_radius_earth": radii,
+        "pipeline_recovery_probability_grid": numeric_grid.tolist(),
+    }
+    contour["contour_sha256"] = compute_kepler_dr25_contour_sha256(contour)
+    versions = _keplerports_runtime_versions()
+    product: dict[str, Any] = {
+        "schema_version": "1.0",
+        "product_id": product_id or (
+            f"kic-{target_id}-dr25-{contour['contour_sha256'][:16]}"
+        ),
+        "data_release": "Q1-Q17 DR25",
+        "pipeline_version": "SOC 9.3",
+        "completeness_model_id": KEPLER_DR25_COMPLETENESS_MODEL_ID,
+        "target_id": target_id,
+        "software_source": {
+            "repository": KEPLERPORTS_REPOSITORY,
+            "commit_sha": KEPLERPORTS_COMMIT,
+            "source_path": KEPLERPORTS_SCRIPT_PATH,
+            "source_blob_sha": KEPLERPORTS_SCRIPT_BLOB_SHA,
+        },
+        "data_root": str(root),
+        "source_assets": source_assets,
+        "target_parameters": target,
+        "contour_generation": {
+            "function_name": "kepler_single_comp_dr25",
+            "numpy_random_seed": numpy_random_seed,
+            **versions,
+            "software_source_blob_sha": KEPLERPORTS_SCRIPT_BLOB_SHA,
+            "period_domain_days": [lower_period, upper_period],
+            "generated_at_utc": datetime.now().astimezone().astimezone(
+                __import__("datetime").timezone.utc
+            ).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        },
+        "contour": contour,
+    }
+    product["product_manifest_sha256"] = compute_kepler_dr25_product_manifest_sha256(product)
+    _verify_kepler_dr25_product(product)
+    return product
 
 
 def _bracket_log_axis(axis: list[float], value: float, field: str) -> tuple[int, int, float]:
@@ -612,6 +906,7 @@ __all__ = [
     "compute_kepler_dr25_contour_sha256",
     "compute_kepler_dr25_product_manifest_sha256",
     "verify_kepler_dr25_completeness_product",
+    "build_kepler_dr25_completeness_product",
     "interpolate_kepler_dr25_completeness",
     "circular_geometric_transit_probability",
     "simulate_kepler_dr25_observations",

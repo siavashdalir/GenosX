@@ -83,6 +83,7 @@ def _product(tmp_path: Path) -> dict:
             "scipy_version": "1.13.1",
             "astropy_version": "6.1.0",
             "h5py_version": "3.11.0",
+            "software_source_blob_sha": "8d8352fdb94471c58a6b36c6cc1061475bfbb633",
             "generated_at_utc": "2026-12-28T13:00:00Z",
         },
         "contour": contour,
@@ -245,3 +246,145 @@ def test_dr25_operator_rejects_period_semimajor_axis_inconsistency_and_eccentric
             completeness_products=[product],
             seed=1,
         )
+
+
+def test_kepler_dr25_contour_builder_executes_pinned_function_and_builds_verified_product(tmp_path, monkeypatch):
+    import types
+    import numpy as np
+    from module1_world_engine.calibration import kepler_dr25
+
+    data_root = tmp_path / "verified-kepler-assets"
+    data_root.mkdir()
+    target_id = "3429335"
+    filenames = [
+        f"kplr{int(target_id):09d}_dr25_window.fits",
+        f"kplr{int(target_id):09d}_dr25_onesigdepth.fits",
+        "detectEffData_alpha12_02272017.h5",
+        "detectEffData_alpha_base_02272017.txt",
+        "detectEffData_alpha12_SlopeLongShort_02272017.txt",
+    ]
+    for filename in filenames:
+        (data_root / filename).write_bytes(("fixture:" + filename).encode())
+
+    class FakeData:
+        pass
+
+    captured = {}
+
+    def fake_contour(data):
+        captured["data"] = data
+        return (
+            np.array([[0.15, 0.35], [0.55, 0.75]], dtype=float),
+            np.zeros((2, 2), dtype=float),
+            object(),
+        )
+
+    fake_module = types.SimpleNamespace(
+        np=np,
+        kepler_single_comp_data=FakeData,
+        kepler_detection_efficiency_model_data=type(
+            "FakeDetectionEfficiency", (), {"__init__": lambda self, filePath="": None}
+        ),
+        kepler_single_comp_dr25=fake_contour,
+    )
+    monkeypatch.setattr(
+        kepler_dr25, "_load_pinned_keplerports_module", lambda root: fake_module
+    )
+    monkeypatch.setattr(
+        kepler_dr25, "_keplerports_common_period_domain",
+        lambda module, root, target: (0.5, 100.0),
+    )
+    monkeypatch.setattr(
+        kepler_dr25, "_keplerports_runtime_versions",
+        lambda: {
+            "numpy_version": np.__version__,
+            "scipy_version": "fixture-scipy",
+            "astropy_version": "fixture-astropy",
+            "h5py_version": "fixture-h5py",
+        },
+    )
+    product = kepler_dr25.build_kepler_dr25_completeness_product(
+        target_id=target_id,
+        target_parameters={
+            "stellar_radius_solar": 0.798,
+            "logg_cgs": 4.578,
+            "effective_temperature_K": 5554.0,
+            "cdpp_slope_long": -0.4564,
+            "cdpp_slope_short": -0.7051,
+            "duty_cycle": 0.874,
+            "data_span_days": 1458.93,
+            "limb_darkening_coefficients": [0.4869, 0.05340, 0.5129, -0.3007],
+        },
+        data_root=data_root,
+        period_days=[1.0, 10.0],
+        planet_radius_earth=[1.0, 2.0],
+        numpy_random_seed=20261228,
+    )
+    assert product["contour"]["pipeline_recovery_probability_grid"] == [
+        [0.15, 0.35], [0.55, 0.75]
+    ]
+    assert product["contour_generation"]["software_source_blob_sha"] == (
+        kepler_dr25.KEPLERPORTS_SCRIPT_BLOB_SHA
+    )
+    assert product["source_assets"] and len(product["source_assets"]) == 5
+    assert kepler_dr25.verify_kepler_dr25_completeness_product(product)["target_id"] == target_id
+    data = captured["data"]
+    assert data.id == int(target_id)
+    assert data.planet_detection_metric_path == str(data_root.resolve())
+    assert data.ecc == 0.0
+    assert data.period_want.tolist() == [1.0, 10.0]
+    assert data.rp_want.tolist() == [1.0, 2.0]
+
+
+def test_kepler_dr25_contour_builder_rejects_period_clamping_and_unpinned_source(tmp_path, monkeypatch):
+    import types
+    import numpy as np
+    from module1_world_engine.calibration import kepler_dr25
+
+    data_root = tmp_path / "verified-kepler-assets"
+    data_root.mkdir()
+    target_id = "3429335"
+    for filename in (
+        f"kplr{int(target_id):09d}_dr25_window.fits",
+        f"kplr{int(target_id):09d}_dr25_onesigdepth.fits",
+        "detectEffData_alpha12_02272017.h5",
+        "detectEffData_alpha_base_02272017.txt",
+        "detectEffData_alpha12_SlopeLongShort_02272017.txt",
+    ):
+        (data_root / filename).write_bytes(b"fixture")
+
+    fake_module = types.SimpleNamespace(
+        np=np,
+        kepler_single_comp_data=lambda: object(),
+        kepler_detection_efficiency_model_data=type("Fake", (), {"__init__": lambda self, filePath="": None}),
+        kepler_single_comp_dr25=lambda data: (np.ones((2, 2)), np.ones((2, 2)), None),
+    )
+    monkeypatch.setattr(kepler_dr25, "_load_pinned_keplerports_module", lambda root: fake_module)
+    monkeypatch.setattr(
+        kepler_dr25, "_keplerports_common_period_domain",
+        lambda module, root, target: (2.0, 20.0),
+    )
+    with pytest.raises(ValueError, match="internal period clamping is not accepted"):
+        kepler_dr25.build_kepler_dr25_completeness_product(
+            target_id=target_id,
+            target_parameters={
+                "stellar_radius_solar": 1.0, "logg_cgs": 4.437,
+                "effective_temperature_K": 5778.0, "cdpp_slope_long": -0.3,
+                "cdpp_slope_short": -0.2, "duty_cycle": 0.92,
+                "data_span_days": 1470.0, "limb_darkening_coefficients": [0.4, 0.2],
+            },
+            data_root=data_root,
+            period_days=[1.0, 10.0],
+            planet_radius_earth=[1.0, 2.0],
+            numpy_random_seed=1,
+        )
+
+
+def test_keplerports_source_loader_rejects_modified_nasa_source(tmp_path):
+    from module1_world_engine.calibration.kepler_dr25 import _load_pinned_keplerports_module
+
+    source = tmp_path / "KeplerPORTs.py"
+    source.write_text("def kepler_single_comp_dr25(data): return None\\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="Git blob SHA does not match"):
+        _load_pinned_keplerports_module(tmp_path)
+

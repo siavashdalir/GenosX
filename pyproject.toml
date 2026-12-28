@@ -16,6 +16,13 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
+kepler-dr25 = [
+  "numpy>=1.26",
+  "scipy>=1.11",
+  "matplotlib>=3.8",
+  "astropy>=5.3",
+  "h5py>=3.9",
+]
 gemini = [
   "google-genai>=1.0",
   "google-api-python-client>=2.120",

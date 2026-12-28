@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GenosX EV-05 Kepler DR25 contour build request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "target_id",
+    "target_parameters",
+    "data_root",
+    "period_days",
+    "planet_radius_earth",
+    "numpy_random_seed"
+  ],
+  "properties": {
+    "target_id": {
+      "type": "string",
+      "pattern": "^[0-9]{1,9}$"
+    },
+    "target_parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stellar_radius_solar",
+        "logg_cgs",
+        "effective_temperature_K",
+        "cdpp_slope_long",
+        "cdpp_slope_short",
+        "duty_cycle",
+        "data_span_days",
+        "limb_darkening_coefficients"
+      ],
+      "properties": {
+        "stellar_radius_solar": { "type": "number", "exclusiveMinimum": 0 },
+        "logg_cgs": { "type": "number" },
+        "effective_temperature_K": { "type": "number", "exclusiveMinimum": 0 },
+        "cdpp_slope_long": { "type": "number" },
+        "cdpp_slope_short": { "type": "number" },
+        "duty_cycle": { "type": "number", "minimum": 0, "maximum": 1 },
+        "data_span_days": { "type": "number", "exclusiveMinimum": 0 },
+        "limb_darkening_coefficients": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": { "type": "number" }
+        }
+      }
+    },
+    "data_root": { "type": "string", "minLength": 1 },
+    "period_days": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 500,
+      "items": { "type": "number", "exclusiveMinimum": 0 }
+    },
+    "planet_radius_earth": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 500,
+      "items": { "type": "number", "exclusiveMinimum": 0 }
+    },
+    "numpy_random_seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+    },
+    "product_id": { "type": "string", "minLength": 1 }
+  }
+}

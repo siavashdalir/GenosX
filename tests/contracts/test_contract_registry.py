@@ -6,7 +6,7 @@ ROOT=Path(__file__).resolve().parents[2]
 def test_module_owned_contracts_and_capabilities_load():
     r=CapabilityRegistry.load(ROOT/"contracts"/"registry.json")
     assert set(r.modules)=={"0_registry","1_worlds"}
-    assert len(r.list_capabilities())==11
+    assert len(r.list_capabilities())==12
 
 def test_versioned_resolution_does_not_import_implementation():
     r=CapabilityRegistry.load(ROOT/"contracts"/"registry.json")

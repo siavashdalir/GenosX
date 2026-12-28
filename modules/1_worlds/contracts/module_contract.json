@@ -262,6 +262,46 @@
       ]
     },
     {
+      "capability_id": "module1.ev05.kepler_dr25_contour.generate",
+      "version": "1.0.0",
+      "kind": "analyzer",
+      "owner": "1_worlds",
+      "status": "active",
+      "description": "Generate a target-specific Q1-Q17 DR25 pipeline-completeness contour by executing the exact pinned NASA KeplerPORTs source against hash-manifested target FITS and shared detection-efficiency assets.",
+      "inputs": [
+        {
+          "name": "contour_request",
+          "description": "KIC target, target stellar/noise parameters, external verified asset bundle, contour axes and deterministic Monte Carlo seed.",
+          "contract": {
+            "ref": "../../../contracts/schemas/ev05_kepler_dr25_contour_build_request.schema.json"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "completeness_product",
+          "description": "Per-target DR25 recovery contour, exact source asset hashes, pinned upstream code fingerprint and deterministic generation metadata.",
+          "contract": {
+            "ref": "../schemas/kepler_dr25_completeness_product.schema.json"
+          }
+        }
+      ],
+      "implementation": "module1_world_engine.capability_adapters:build_kepler_dr25_contour",
+      "validation": [
+        "The builder verifies the Git blob SHA of KeplerPORTs.py against the pinned NASA commit before executing the upstream function.",
+        "All five DR25 source assets are byte-counted and SHA-256 hashed; both target FITS assets must provide a common, sorted, finite period domain.",
+        "Requested period coordinates outside the common target FITS domain are rejected before invoking the upstream routine's internal clamping behavior.",
+        "NumPy random state is seeded for the published MES-smearing step and restored after execution; the product records the seed and numerical dependency versions.",
+        "The capability does not download the 397,418-target PDM archive and does not claim that missing target FITS or shared assets were acquired."
+      ],
+      "tags": [
+        "EV-05",
+        "Kepler-DR25",
+        "pinned-upstream-code",
+        "completeness-contour"
+      ]
+    },
+    {
       "capability_id": "module1.ev05.kepler_dr25_transit_observation",
       "version": "2.0.0",
       "kind": "analyzer",
