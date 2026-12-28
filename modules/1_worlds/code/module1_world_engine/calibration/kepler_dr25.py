@@ -1,8 +1,8 @@
 """Kepler Q1-Q17 DR25 transit observation operator foundation.
 
-The target-specific DR25 recovery probability is supplied by a separate
+The target-specific DR25 pipeline-completeness value is supplied by a separate
 completeness-product importer/interpolator. This module applies geometric
-transit probability and the supplied conditional recovery probability. The
+transit probability and the supplied conditional pipeline-completeness value. The
 candidate-reliability value is carried separately as an occurrence-likelihood
 weight; it is never multiplied into the physical detection probability.
 """
@@ -69,12 +69,12 @@ def simulate_kepler_dr25_observations(
     """Simulate detections of known synthetic planets through DR25 recovery inputs.
 
     Each planet must supply target/planet IDs, host-star radius, planet radius,
-    semimajor axis and a DR25 conditional-on-transit recovery probability. The
+    semimajor axis and a DR25 conditional-on-transit pipeline-completeness value. The
     probability should be looked up or interpolated from the target-specific
     numerical completeness product using period and radius, and must not
     include the geometric transit probability (which is applied here).
 
-    Optional candidate_reliability is copied only to a detected candidate as a
+    Optional candidate_reliability_probability is copied only to a detected candidate as a
     separate probability weight. Changing it cannot change whether a transit
     is detected. This function does not simulate false-positive candidates.
     """
@@ -105,15 +105,39 @@ def simulate_kepler_dr25_observations(
         orbital_period = _positive(
             planet.get("orbital_period_days"), f"{planet_id}.orbital_period_days"
         )
+        completeness_model_id = planet.get("completeness_model_id")
+        if not isinstance(completeness_model_id, str) or not completeness_model_id.strip():
+            raise ValueError(f"{planet_id}.completeness_model_id must be a non-empty string")
+        completeness_manifest_sha256 = planet.get("completeness_input_manifest_sha256")
+        if (
+            not isinstance(completeness_manifest_sha256, str)
+            or len(completeness_manifest_sha256) != 64
+            or any(char not in "0123456789abcdef" for char in completeness_manifest_sha256)
+        ):
+            raise ValueError(
+                f"{planet_id}.completeness_input_manifest_sha256 must be a lowercase SHA-256 digest"
+            )
         recovery = _probability(
-            planet.get("dr25_conditional_recovery_probability"),
-            f"{planet_id}.dr25_conditional_recovery_probability",
+            planet.get("dr25_pipeline_completeness_probability"),
+            f"{planet_id}.dr25_pipeline_completeness_probability",
         )
-        reliability_value = planet.get("candidate_reliability")
-        reliability = (
-            None if reliability_value is None
-            else _probability(reliability_value, f"{planet_id}.candidate_reliability")
-        )
+        reliability_value = planet.get("candidate_reliability_probability")
+        reliability_source = planet.get("candidate_reliability_source")
+        if reliability_value is None:
+            if reliability_source not in (None, ""):
+                raise ValueError(
+                    f"{planet_id}.candidate_reliability_source requires a reliability probability"
+                )
+            reliability_source = None
+            reliability = None
+        else:
+            reliability = _probability(
+                reliability_value, f"{planet_id}.candidate_reliability_probability"
+            )
+            if not isinstance(reliability_source, str) or not reliability_source.strip():
+                raise ValueError(
+                    f"{planet_id}.candidate_reliability_source must identify the source of its probability"
+                )
         geometric = circular_geometric_transit_probability(
             stellar_radius_solar=stellar_radius,
             planet_radius_earth=planet_radius,
@@ -128,11 +152,14 @@ def simulate_kepler_dr25_observations(
             "planet_radius_earth": planet_radius,
             "semimajor_axis_au": semimajor_axis,
             "orbital_period_days": orbital_period,
-            "dr25_conditional_recovery_probability": recovery,
+            "dr25_pipeline_completeness_probability": recovery,
+            "completeness_model_id": completeness_model_id,
+            "completeness_input_manifest_sha256": completeness_manifest_sha256,
             "geometric_transit_probability": geometric,
             "detection_probability": detection_probability,
             "detected": detected,
-            "candidate_reliability": reliability if detected else None,
+            "candidate_reliability_probability": reliability if detected else None,
+            "candidate_reliability_source": reliability_source if detected else None,
             "reliability_weighted_candidate_count": (
                 reliability if detected and reliability is not None else None
             ),
@@ -148,17 +175,22 @@ def simulate_kepler_dr25_observations(
         "planet_count": len(rows),
         "detected_candidate_count": detected_count,
         "undetected_planet_count": len(rows) - detected_count,
+        "completeness_semantics": (
+            "dr25_pipeline_completeness_probability is the per-target DR25 pipeline completeness contour "
+            "from the official window-function, one-sigma-depth and pipeline-detection-efficiency model; "
+            "it excludes geometric transit probability"
+        ),
         "reliability_semantics": (
-            "candidate_reliability is attached as a separate candidate weight; "
-            "it is not included in the detection probability"
+            "candidate_reliability_probability is an external, source-declared candidate weight; "
+            "it is not computed by this operator and is not included in the detection probability"
         ),
         "targets_and_planets": rows,
         "assumptions": [
             "Orbital orientations are isotropic.",
             "Circular-orbit geometric transit probability is approximated by (R_star + R_planet)/a.",
-            "DR25 conditional recovery probability is supplied externally for the specific target, planet radius and orbital period.",
-            "The input recovery probability is conditional on a transiting signal; geometric transit probability is applied separately.",
-            "Candidate reliability is a separate weighting input and does not change the physical detection draw.",
+            "DR25 conditional pipeline-completeness value is supplied externally for the specific target, planet radius and orbital period.",
+            "The input pipeline-completeness value is conditional on a transiting signal; geometric transit probability is applied separately.",
+            "Any candidate reliability probability is an external source-declared weight and does not change the physical detection draw.",
             "Eccentricity, grazing-transit classification, multi-planet transit interactions and transit timing variations are not modeled.",
             "False-positive candidate generation and vetting confusion are not simulated.",
         ],
