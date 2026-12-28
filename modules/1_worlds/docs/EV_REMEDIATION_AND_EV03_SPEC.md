@@ -4,17 +4,19 @@
 **Review basis:** independent review of `db814edaec61620cd90c7c822ce5d6dfd35e671a` returned **NOT APPROVED** on 2026-12-28, identifying B1–B6 plus C2/H1/H3 follow-ups
 **Original implementation base:** `feat/module1-ensemble-validation` at `124e50ea5ec95893ab82ebfdc9638d131ffce2eb`
 **Working branch:** `feat/module1-ev03-remediation`
-**Current candidate (at this update):** `91656c4743bccfb2bce3bc10e672bf534119b292`
-**Validation:** Runs #1261 (`52325097361`) and #1262 (`52325102792`) for the previous documentation-updated HEAD were cancelled when newer commits arrived. At this update, push run #1263 (`52325348714`) and pull-request run #1264 (`52325357752`) target branch HEAD `fe9f0b25193d626e056b502a3e748180592e5032`; both jobs are queued. No completed pass/fail result is available for the integrated candidate.
+**Current candidate:** the live HEAD of `feat/module1-ev03-remediation`; resolve the exact SHA from GitHub immediately before review. Do not use an older candidate SHA after any source or test change.
+**Validation:** the standard Module 1 CI suite and the dedicated EV-04/05 live-data workflow have been triggered for recent branch candidates, but no completed successful run has yet been verified for the current live HEAD. Always inspect the latest Actions runs and exact head SHA before review; earlier cancelled/queued runs are not evidence of a pass.
 
 ## 1. Scope and non-goals
 
 This work converts the independent review into reproducible defects, acceptance criteria, implementation changes and tests, then implements EV-03 as a reproducible population-statistics layer.
 
 Allowed:
-- inspect and change Module 1 and EV extension source, tests, schemas, fixtures used only by tests, and canonical documentation;
+- inspect and change Module 1 and EV extension source, tests, schemas, fixtures, validation runners and canonical documentation;
 - run unit, integration, regression and CI tests;
-- run deterministic, bounded test fixtures and smoke tests that do not produce the full EV-02 production dataset.
+- run any bounded generation needed for testing, debugging, reproduction or validation across Module 1 and EV-01–EV-07, including synthetic ensembles, seed sweeps, observation-operator realizations, mesh/time-step sensitivity batches and regenerated diagnostic artifacts;
+- acquire public source data selectively where required by EV-04/05, preserving immutable files and provenance outside the Git checkout;
+- prefer deterministic seeds, explicit size/time/resource ceilings, versioned settings, output manifests and hashes. Inspect generated outputs rather than treating command completion as proof of correctness.
 
 Not allowed in this work:
 - run the full EV-02 production generation batch;
