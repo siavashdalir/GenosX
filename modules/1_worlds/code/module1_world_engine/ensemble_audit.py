@@ -273,6 +273,9 @@ def audit_system(system: Any, *, relative_tolerance: float = 1e-9) -> dict[str, 
         ("outer_edge_au", outer),
         ("surface_density_exponent", exponent),
         ("radial_resolution_log", resolution),
+        ("formation_resolution_log", formation_resolution),
+        ("inventory_quadrature_log_step", inventory_step),
+        ("formation_bin_count", float(expected_formation_bins)),
         ("minimum_embryo_mass_earth", minimum_embryo),
         ("max_embryos", float(maximum_embryos)),
         ("disk_lifetime_myr", disk_lifetime),
@@ -280,6 +283,8 @@ def audit_system(system: Any, *, relative_tolerance: float = 1e-9) -> dict[str, 
         _close(_number(disk_event[field], f"DISK_INITIAL_CONDITIONS.{field}"),
                actual, tolerance, f"DISK_INITIAL_CONDITIONS.{field}")
 
+    if _integer(disk_event["formation_bin_count"], "DISK_INITIAL_CONDITIONS.formation_bin_count", minimum=1) != expected_formation_bins:
+        raise ValueError("disk initial-conditions event formation bin count is inconsistent")
     expected_budget_annuli = _integer(budget["annulus_count"], "budget.annulus_count", minimum=1)
     ledger_count = _integer(budget["ledger_annulus_count"], "budget.ledger_annulus_count", minimum=0)
     if expected_budget_annuli != expected_annuli or ledger_count != expected_annuli:
@@ -296,7 +301,9 @@ def audit_system(system: Any, *, relative_tolerance: float = 1e-9) -> dict[str, 
     unaccreted_total = 0.0
     unresolved_total = 0.0
     ledger_input = 0.0
-    grown_indices: set[int] = set()
+    grown_indices: set[int] = {
+        int(row["formation_bin_index"]) for row in expected_embryos
+    }
     unprocessed_indices: list[int] = []
     for index in range(expected_annuli):
         row = rows_by_index[index]
@@ -308,8 +315,8 @@ def audit_system(system: Any, *, relative_tolerance: float = 1e-9) -> dict[str, 
             f"annulus[{index}].unresolved", minimum=0.0,
         )
         midpoint = _number(row["annulus_midpoint_au"], f"annulus[{index}].midpoint", minimum=1e-12)
-        _close(source, expected_annulus_masses[index], tolerance, f"annulus[{index}] source mass")
-        _close(midpoint, math.sqrt(edges[index] * edges[index + 1]),
+        _close(source, float(expected_rows[index]["source"]), tolerance, f"annulus[{index}] source mass")
+        _close(midpoint, float(expected_rows[index]["midpoint"]),
                tolerance, f"annulus[{index}] midpoint")
         _close(source, embryo + leftover + unresolved, tolerance, f"annulus[{index}] mass ledger")
         status = _identifier(row["accounting_status"], f"annulus[{index}].accounting_status")
@@ -322,7 +329,10 @@ def audit_system(system: Any, *, relative_tolerance: float = 1e-9) -> dict[str, 
         if status == "EMBRYO_GROWN":
             if embryo <= 0 or unresolved > max(1e-10, source * tolerance):
                 raise ValueError(f"annulus {index} has invalid EMBRYO_GROWN accounting")
-            grown_indices.add(index)
+        elif status == "MIXED_WITH_RESOLUTION_CAP":
+            if embryo <= 0 or unresolved <= 0:
+                raise ValueError(f"annulus {index} has invalid mixed cap accounting")
+            unprocessed_indices.append(index)
         elif status == "BELOW_EMBRYO_THRESHOLD":
             if embryo != 0.0 or unresolved != 0.0:
                 raise ValueError(f"annulus {index} has invalid BELOW_EMBRYO_THRESHOLD accounting")
@@ -360,48 +370,50 @@ def audit_system(system: Any, *, relative_tolerance: float = 1e-9) -> dict[str, 
     if cap_flag:
         cap = cap_events[0]
         first_unprocessed = _integer(
-            cap["first_unprocessed_annulus_index"], "cap.first_unprocessed_annulus_index"
+            cap["first_unprocessed_formation_bin_index"],
+            "cap.first_unprocessed_formation_bin_index",
         )
         maximum = _integer(cap["max_embryos"], "cap.max_embryos", minimum=1)
         if maximum != maximum_embryos or first_unprocessed != expected_cap_first_unprocessed:
             raise ValueError("resolution-cap event disagrees with the independently recomputed cap boundary")
-        if not unprocessed_indices or first_unprocessed != min(unprocessed_indices):
-            raise ValueError("resolution-cap event does not identify the first unresolved annulus")
-        if any(index < first_unprocessed for index in unprocessed_indices):
-            raise ValueError("unprocessed annuli appear before the recorded resolution cap")
-        if sum(index < first_unprocessed for index in grown_indices) != maximum:
-            raise ValueError("resolution-cap embryo count does not match processed embryo rows")
-        if any(index >= first_unprocessed for index in grown_indices):
-            raise ValueError("embryos were recorded after the resolution cap")
+        if not unprocessed_indices:
+            raise ValueError("resolution-cap event has no unresolved ledger inventory")
+        if len(grown_indices) != maximum or any(index >= first_unprocessed for index in grown_indices):
+            raise ValueError("resolution-cap embryo count does not match formation-bin growth records")
     elif unprocessed_indices:
         raise ValueError("unprocessed annulus rows exist without a resolution-cap event")
 
     embryo_events = events_by_type.get("LOCAL_ANNULUS_EMBRYO_GROWTH", [])
-    if len(embryo_events) != len(grown_indices):
-        raise ValueError("embryo growth events do not correspond one-to-one with grown annuli")
+    if len(embryo_events) != len(expected_embryos):
+        raise ValueError("embryo growth events do not correspond one-to-one with grown formation bins")
     embryos: dict[str, dict[str, float]] = {}
-    embryo_by_annulus: dict[int, str] = {}
+    embryo_by_formation_bin: dict[int, str] = {}
+    expected_embryos_by_bin = {
+        int(item["formation_bin_index"]): item for item in expected_embryos
+    }
     for event in embryo_events:
         embryo_id = _identifier(event.get("embryo_id"), "embryo_id")
         if embryo_id in embryos:
             raise ValueError(f"duplicate embryo ID {embryo_id!r}")
-        index = _integer(event["annulus_index"], "embryo.annulus_index")
-        if index not in grown_indices or index in embryo_by_annulus:
-            raise ValueError("embryo event has a missing or duplicate annulus assignment")
-        row = rows_by_index[index]
-        for field, actual in (
-            ("annulus_solid_mass_earth", row["annulus_solid_mass_earth"]),
-            ("embryo_mass_earth", row["embryo_mass_earth"]),
-            ("unaccreted_local_solids_earth", row["unaccreted_local_solids_earth"]),
-            ("initial_orbit_au", row["annulus_midpoint_au"]),
+        index = _integer(event["formation_bin_index"], "embryo.formation_bin_index")
+        if index not in expected_embryos_by_bin or index in embryo_by_formation_bin:
+            raise ValueError("embryo event has a missing or duplicate formation-bin assignment")
+        expected = expected_embryos_by_bin[index]
+        if embryo_id != f"{system.system_id}_embryo_{len(embryos) + 1:03d}":
+            raise ValueError("embryo ID does not match deterministic formation-bin order")
+        for field, key in (
+            ("formation_bin_source_mass_earth", "source_mass"),
+            ("embryo_mass_earth", "embryo_mass"),
+            ("unaccreted_local_solids_earth", "unaccreted"),
+            ("initial_orbit_au", "initial_orbit"),
         ):
             _close(_number(event[field], f"embryo.{field}", minimum=0.0),
-                   float(actual), tolerance, f"embryo {embryo_id} {field}")
+                   float(expected[key]), tolerance, f"embryo {embryo_id} {field}")
         embryos[embryo_id] = {
-            "mass": float(row["embryo_mass_earth"]),
-            "initial_orbit": float(row["annulus_midpoint_au"]),
+            "mass": float(expected["embryo_mass"]),
+            "initial_orbit": float(expected["initial_orbit"]),
         }
-        embryo_by_annulus[index] = embryo_id
+        embryo_by_formation_bin[index] = embryo_id
 
     migrations = events_by_type.get("REDUCED_ORDER_DISK_MIGRATION", [])
     if len(migrations) != len(embryos):
