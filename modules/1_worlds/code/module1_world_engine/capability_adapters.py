@@ -17,7 +17,9 @@ def generate_systems(*, inputs: dict[str, Any], context: dict[str, Any]) -> dict
     return {"generation_manifest": manifest}
 
 def generate_single_system(*, inputs: dict[str, Any], context: dict[str, Any]) -> dict[str, Any]:
+    from genosx_core.executor import verify_production_readiness_approval
     from .system_generation import generate_planetary_system
+    verify_production_readiness_approval((context or {}).get("production_approval"))
     request = inputs["request"]
     system = generate_planetary_system(
         root_seed=request["root_seed"],
