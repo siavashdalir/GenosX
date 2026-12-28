@@ -298,6 +298,44 @@
         "observation-operator",
         "synthetic-survey"
       ]
+    },
+    {
+      "capability_id": "module1.ev06.calibration_protocol.validate",
+      "version": "1.0.0",
+      "kind": "validator",
+      "owner": "1_worlds",
+      "status": "active",
+      "description": "Validate a frozen multi-survey calibration protocol, split provenance, likelihood bindings and blind-holdout leakage constraints without fitting parameters.",
+      "inputs": [
+        {
+          "name": "protocol_request",
+          "description": "Versioned preregistered EV-06 calibration protocol.",
+          "contract": {
+            "ref": "../../../contracts/schemas/ev06_calibration_protocol_request.schema.json"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "validation_result",
+          "description": "Protocol validation result; explicitly not a calibration result.",
+          "contract": {
+            "ref": "../schemas/ev06_calibration_protocol_validation.schema.json"
+          }
+        }
+      ],
+      "implementation": "module1_world_engine.capability_adapters:validate_calibration_protocol",
+      "validation": [
+        "Validation covers only pre-registration structure and manifest/group separation; it does not load, fit or unblind observational data.",
+        "Every fit dataset must have exactly one version-matched likelihood; validation and blind-holdout datasets are prohibited from the fitting likelihood.",
+        "A source manifest hash cannot be shared between fit, validation and blind-holdout roles.",
+        "The blind-holdout custodian must be independent of the calibration owner; identity/custody must be established outside this validator."
+      ],
+      "tags": [
+        "EV-06",
+        "calibration-protocol",
+        "blind-validation"
+      ]
     }
   ]
 }
