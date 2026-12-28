@@ -140,6 +140,48 @@ def run_population_preview(
     return preview
 
 
+def _genosx_state_root() -> Path:
+    """Return the per-user state directory, never inside the source checkout."""
+    configured = os.environ.get("XDG_STATE_HOME")
+    state_base = Path(configured).expanduser() if configured else Path.home() / ".local" / "state"
+    if not state_base.is_absolute():
+        raise ValueError("XDG_STATE_HOME must be an absolute path")
+    return (state_base / "genosx").resolve()
+
+
+def resolve_external_output_root(repository_root: str | Path, configured_output: str | Path | None) -> Path:
+    """Resolve configured output outside the repository to preserve immutable source state.
+
+    Relative output paths are rooted under $XDG_STATE_HOME/genosx (or
+    ~/.local/state/genosx when XDG_STATE_HOME is unset), not under the checkout.
+    Absolute paths inside the checkout are rejected before any directory is made.
+    """
+    repository = Path(repository_root).expanduser().resolve()
+    configured = Path(configured_output or "outputs").expanduser()
+    destination = configured if configured.is_absolute() else _genosx_state_root() / configured
+    destination = destination.resolve()
+    if destination == repository or repository in destination.parents:
+        raise ValueError(
+            f"Generation output must be outside the GenosX source checkout: {destination}"
+        )
+    return destination
+
+
+def resolve_external_sar_path(repository_root: str | Path) -> Path:
+    """Resolve the persistent SAR database outside the immutable source checkout."""
+    repository = Path(repository_root).expanduser().resolve()
+    configured = os.environ.get("GENOSX_SAR_PATH")
+    candidate = Path(configured).expanduser() if configured else _genosx_state_root() / "sar.sqlite3"
+    if not candidate.is_absolute():
+        candidate = _genosx_state_root() / candidate
+    candidate = candidate.resolve()
+    if candidate == repository or repository in candidate.parents:
+        raise ValueError(
+            f"SAR database must be outside the GenosX source checkout: {candidate}"
+        )
+    return candidate
+
+
 def run_pipeline(settings: dict[str, Any], *, config_path: str | Path) -> dict[str, Any]:
     config_file = Path(config_path).resolve()
     base = discover_repository_root(config_file, settings.get("repository_root"))
@@ -154,7 +196,7 @@ def run_pipeline(settings: dict[str, Any], *, config_path: str | Path) -> dict[s
             repo_root=base,
         )
     module0_dir = (base / settings.get("module0_data_dir", "modules/0_registry/data")).resolve()
-    output_root = (base / settings.get("output_dir", "outputs")).resolve()
+    output_root = resolve_external_output_root(base, settings.get("output_dir", "outputs"))
     output_root.mkdir(parents=True, exist_ok=True)
     settings_copy = output_root / "generation_settings.json"
     settings_copy.write_text(
@@ -164,7 +206,8 @@ def run_pipeline(settings: dict[str, Any], *, config_path: str | Path) -> dict[s
 
     registry = CapabilityRegistry.load(base / "contracts" / "registry.json")
     executor = CapabilityExecutor(registry)
-    sar_path = os.environ.get("GENOSX_SAR_PATH", str(base / ".genosx" / "sar.sqlite3"))
+    sar_path = resolve_external_sar_path(base)
+    sar_path.parent.mkdir(parents=True, exist_ok=True)
     artifact_registrar = SQLiteArtifactRegistrar(sar_path)
     pee = ProgressiveEnrichmentEngine(
         registry, executor=executor, artifact_registrar=artifact_registrar
