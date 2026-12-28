@@ -272,6 +272,19 @@ def _verify_kepler_dr25_product(
     period_max = _positive(period_domain[1], "contour_generation.period_domain_days[1]")
     if period_max <= period_min or periods[0] < period_min or periods[-1] > period_max:
         raise ValueError("contour period grid lies outside the recorded target FITS period domain")
+    duration_domain = contour_generation.get("transit_duration_hours_range")
+    if not isinstance(duration_domain, list) or len(duration_domain) != 2:
+        raise ValueError("contour_generation.transit_duration_hours_range must contain [minimum, maximum]")
+    duration_min = _positive(
+        duration_domain[0], "contour_generation.transit_duration_hours_range[0]"
+    )
+    duration_max = _positive(
+        duration_domain[1], "contour_generation.transit_duration_hours_range[1]"
+    )
+    if duration_max < duration_min or duration_min < 1.5 or duration_max > 14.99:
+        raise ValueError(
+            "contour transit-duration range lies outside the NASA searched duration domain"
+        )
     grid = contour.get("pipeline_recovery_probability_grid")
     if not isinstance(grid, list) or len(grid) != len(radii):
         raise ValueError("Kepler DR25 contour grid must have one row per planet-radius coordinate")
@@ -394,6 +407,36 @@ def _keplerports_common_period_domain(
     return lower, upper
 
 
+def _keplerports_transit_duration_range(
+    module: Any,
+    *,
+    stellar_radius_solar: float,
+    logg_cgs: float,
+    period_days: list[float],
+) -> tuple[float, float]:
+    """Calculate NASA's zero-impact transit duration over the requested period grid."""
+    values = module.np.asarray(
+        module.transit_duration_zero(
+            stellar_radius_solar,
+            logg_cgs,
+            module.np.asarray(period_days, dtype=float),
+            0.0,
+        ),
+        dtype=float,
+    ).reshape(-1)
+    if values.shape != (len(period_days),) or not module.np.all(module.np.isfinite(values)):
+        raise ValueError("Pinned KeplerPORTs returned an invalid transit-duration vector")
+    low, high = float(values.min()), float(values.max())
+    # The pinned upstream routine clamps durations to [1.5, 14.99] hours
+    # before selecting adjacent duration FITS. Do not silently accept that.
+    if low < 1.5 or high > 14.99:
+        raise ValueError(
+            "Requested contour grid lies outside the NASA searched transit-duration domain "
+            "[1.5, 14.99] hours; internal duration clamping is not accepted"
+        )
+    return low, high
+
+
 def _keplerports_runtime_versions() -> dict[str, str]:
     from importlib.metadata import version
 
@@ -513,6 +556,12 @@ def build_kepler_dr25_completeness_product(
             "Requested period grid lies outside the common target FITS domain "
             f"[{lower_period}, {upper_period}]; the NASA routine's internal period clamping is not accepted"
         )
+    duration_min, duration_max = _keplerports_transit_duration_range(
+        module,
+        stellar_radius_solar=target["stellar_radius_solar"],
+        logg_cgs=target["logg_cgs"],
+        period_days=periods,
+    )
 
     data = module.kepler_single_comp_data()
     data.id = int(target_id)
@@ -598,6 +647,7 @@ def build_kepler_dr25_completeness_product(
             **versions,
             "software_source_blob_sha": KEPLERPORTS_SCRIPT_BLOB_SHA,
             "period_domain_days": [lower_period, upper_period],
+            "transit_duration_hours_range": [duration_min, duration_max],
             "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         },
         "contour": contour,

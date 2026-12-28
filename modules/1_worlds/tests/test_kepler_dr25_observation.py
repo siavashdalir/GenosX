@@ -84,6 +84,8 @@ def _product(tmp_path: Path) -> dict:
             "astropy_version": "6.1.0",
             "h5py_version": "3.11.0",
             "software_source_blob_sha": "8d8352fdb94471c58a6b36c6cc1061475bfbb633",
+            "period_domain_days": [1.0, 10.0],
+            "transit_duration_hours_range": [2.0, 6.0],
             "generated_at_utc": "2026-12-28T13:00:00Z",
         },
         "contour": contour,
@@ -295,6 +297,10 @@ def test_kepler_dr25_contour_builder_executes_pinned_function_and_builds_verifie
         lambda module, root, target: (0.5, 100.0),
     )
     monkeypatch.setattr(
+        kepler_dr25, "_keplerports_transit_duration_range",
+        lambda module, *, stellar_radius_solar, logg_cgs, period_days: (2.0, 4.0),
+    )
+    monkeypatch.setattr(
         kepler_dr25, "_keplerports_runtime_versions",
         lambda: {
             "numpy_version": np.__version__,
@@ -392,3 +398,45 @@ def test_keplerports_source_loader_rejects_modified_nasa_source(tmp_path):
     with pytest.raises(ValueError, match="Git blob SHA does not match"):
         _load_pinned_keplerports_module(tmp_path)
 
+
+
+def test_kepler_dr25_builder_rejects_nasa_duration_clamping(tmp_path, monkeypatch):
+    import types
+    import numpy as np
+    from module1_world_engine.calibration import kepler_dr25
+
+    data_root = tmp_path / "verified-kepler-assets"
+    data_root.mkdir()
+    target_id = "3429335"
+    for filename in (
+        f"kplr{int(target_id):09d}_dr25_window.fits",
+        f"kplr{int(target_id):09d}_dr25_onesigdepth.fits",
+        "detectEffData_alpha12_02272017.h5",
+        "detectEffData_alpha_base_02272017.txt",
+        "detectEffData_alpha12_SlopeLongShort_02272017.txt",
+    ):
+        (data_root / filename).write_bytes(b"fixture")
+
+    fake_module = types.SimpleNamespace(
+        np=np,
+        transit_duration_zero=lambda rstar, logg, periods, ecc: np.array([1.2, 4.0]),
+    )
+    monkeypatch.setattr(kepler_dr25, "_load_pinned_keplerports_module", lambda root: fake_module)
+    monkeypatch.setattr(
+        kepler_dr25, "_keplerports_common_period_domain",
+        lambda module, root, target: (0.5, 100.0),
+    )
+    with pytest.raises(ValueError, match="internal duration clamping is not accepted"):
+        kepler_dr25.build_kepler_dr25_completeness_product(
+            target_id=target_id,
+            target_parameters={
+                "stellar_radius_solar": 1.0, "logg_cgs": 4.437,
+                "effective_temperature_K": 5778.0, "cdpp_slope_long": -0.3,
+                "cdpp_slope_short": -0.2, "duty_cycle": 0.92,
+                "data_span_days": 1470.0, "limb_darkening_coefficients": [0.4, 0.2],
+            },
+            data_root=data_root,
+            period_days=[1.0, 10.0],
+            planet_radius_earth=[1.0, 2.0],
+            numpy_random_seed=1,
+        )

@@ -79,7 +79,7 @@
       "required": [
         "function_name", "numpy_random_seed", "numpy_version", "scipy_version",
         "astropy_version", "h5py_version", "software_source_blob_sha",
-        "period_domain_days", "generated_at_utc"
+        "period_domain_days", "transit_duration_hours_range", "generated_at_utc"
       ],
       "properties": {
         "function_name": { "const": "kepler_single_comp_dr25" },
@@ -92,6 +92,10 @@
         "period_domain_days": {
           "type": "array", "minItems": 2, "maxItems": 2,
           "items": { "type": "number", "exclusiveMinimum": 0 }
+        },
+        "transit_duration_hours_range": {
+          "type": "array", "minItems": 2, "maxItems": 2,
+          "items": { "type": "number", "minimum": 1.5, "maximum": 14.99 }
         },
         "generated_at_utc": {
           "type": "string", "format": "date-time", "pattern": "Z$"
