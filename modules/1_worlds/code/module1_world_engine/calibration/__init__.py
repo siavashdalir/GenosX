@@ -1,6 +1,6 @@
 """Offline observational-calibration data importers."""
 from .lupus_2016 import Lupus2016Catalog, Lupus2016Target, load_lupus_2016
-from .fetch_lupus_2016 import (\n    LupusDatasetIntegrityError,\n    download_lupus_2016_catalog,\n    verify_lupus_2016_dataset,\n)\nfrom .radiogenic_reference import (
+from .radiogenic_reference import (
     EARTH_REFERENCE_AGE_MYR,
     EarthReferenceRadiogenicPower,
     Al26ReferenceRadiogenicPower,
