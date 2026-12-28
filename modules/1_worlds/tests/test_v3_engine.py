@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 from module1_world_engine.v3_engine import WorldGenerationConfig, _physics, validate_world_output
-from module1_world_engine.worldgen import _generate_world_impl as generate_world
+from module1_world_engine.worldgen import generate_world
 
 EXPECTED_PERTURBATIONS = {"THERMAL_SHIFT", "PRESSURE_PULSE", "TIDAL_DISRUPTION", "SOLVENT_VOLATILITY",
                           "RADIATION_SPIKE", "REALM_FLUX_SURGE", "TECTONIC_UPLIFT_OR_RIFT", "IMPACT_BOTTLENECK"}
@@ -105,7 +105,7 @@ def test_corridor_history_has_opening_and_closing_in_viable_worlds(six_world_out
         closed = any(base_state[k] in ("OPEN", "RESTRICTED") and "CLOSED" in states for k, states in seen.items())
         assert opened and closed
 
-def test_determinism_and_pocket_budget_independence(tmp_path, configs, m0_snapshot, m0_data):
+def test_determinism_and_pocket_budget_independence(tmp_path, configs, m0_snapshot, m0_data, allow_test_world_generation):
     raw = dict(configs["boron_nitrogen"]); raw["pocket_budget"] = 36
     a = generate_world(raw, tmp_path / "a", snapshot=m0_snapshot, module0_data_dir=m0_data, grid_override=(24, 48))
     b = generate_world(raw, tmp_path / "b", snapshot=m0_snapshot, module0_data_dir=m0_data, grid_override=(24, 48))
@@ -119,7 +119,7 @@ def test_determinism_and_pocket_budget_independence(tmp_path, configs, m0_snapsh
     assert len(read_csv(Path(a["output_dir"]) / "unique_pockets.csv")) == 36
     assert len(read_csv(Path(c["output_dir"]) / "unique_pockets.csv")) == 40
 
-def test_require_life_is_bounded_and_does_not_invent_chemistry(tmp_path, configs, m0_snapshot, m0_data):
+def test_require_life_is_bounded_and_does_not_invent_chemistry(tmp_path, configs, m0_snapshot, m0_data, allow_test_world_generation):
     raw = dict(configs["nyx_sterile"]); raw["require_life"] = True
     original_abundances = dict(raw["planet"]["element_abundances"])
     result = generate_world(raw, tmp_path / "nyx_require_life", snapshot=m0_snapshot,
@@ -152,7 +152,7 @@ def test_solvent_mask_never_marks_zero_depth_cells(six_world_outputs):
             assert np.all(~mask[depth <= 1.0])
 
 
-def test_young_planet_gets_age_limited_abiotic_timeline(tmp_path, configs, m0_snapshot, m0_data):
+def test_young_planet_gets_age_limited_abiotic_timeline(tmp_path, configs, m0_snapshot, m0_data, allow_test_world_generation):
     raw = dict(configs["earth_prime"])
     raw["host_star_age_myr"] = 1000.0
     raw["planet_age_myr"] = 1000.0
@@ -266,5 +266,19 @@ def test_public_multi_world_generation_api_requires_signed_review(tmp_path):
             [{"world_id": "blocked", "seed": 1}],
             output,
             module0_data_dir=tmp_path,
+        )
+    assert not output.exists()
+
+
+def test_internal_world_generation_kernel_cannot_bypass_production_approval(tmp_path):
+    from genosx_core.executor import CapabilityExecutionError
+    from module1_world_engine.worldgen import _generate_world_impl
+
+    output = tmp_path / "unapproved-internal-kernel"
+    with pytest.raises(CapabilityExecutionError, match="production-readiness approval"):
+        _generate_world_impl(
+            {"world_id": "blocked-internal", "seed": 1,
+             "planet": {"mass_earth": 1.0, "radius_earth": 1.0}},
+            output,
         )
     assert not output.exists()
