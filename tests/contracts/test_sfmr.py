@@ -23,12 +23,18 @@ def test_sfmr_loads_module_owned_models_with_exact_versions(tmp_path):
         ("module1.thermal.two_reservoir_heat_budget", "1.0.0"),
         ("module1.thermal.two_reservoir_heat_budget", "1.1.0"),
         ("module1.calibration.earth_reference_long_lived_radiogenic_power", "1.0.0"),
+        ("module1.calibration.al26_reference_radiogenic_power", "1.0.0"),
     }
     reference = registry.resolve(
         "module1.calibration.earth_reference_long_lived_radiogenic_power", "1.0.0"
     )
     assert reference.executable_authority is False
     assert reference.validation_status == "pending"
+    al26_reference = registry.resolve(
+        "module1.calibration.al26_reference_radiogenic_power", "1.0.0"
+    )
+    assert al26_reference.executable_authority is False
+    assert al26_reference.validation_status == "pending"
     model = registry.resolve("module1.thermal.two_reservoir_heat_budget", "1.0.0")
     assert model.executable_authority is False
     assert model.validation_status == "pending"
