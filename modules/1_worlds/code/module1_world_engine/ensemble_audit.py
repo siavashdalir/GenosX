@@ -62,12 +62,78 @@ def _annulus_weights(edges: list[float], exponent: float,
     return [weight / total for weight in weights]
 
 
-def audit_system(system: Any, *, relative_tolerance: float = 1e-9) -> dict[str, Any]:
-    """Recompute the disk inventory, replay embryo mergers and validate every survivor.
+def _verify_deterministic_replay(
+    system: Any,
+    trusted_generation_context: dict[str, Any],
+) -> dict[str, Any]:
+    """Regenerate from caller-held inputs, not fields copied from the system record."""
+    if not isinstance(trusted_generation_context, dict):
+        raise ValueError("trusted_generation_context must be an object")
+    root_seed = trusted_generation_context.get("root_seed")
+    system_index = trusted_generation_context.get("system_index")
+    formation_settings = trusted_generation_context.get("formation_settings")
+    if isinstance(root_seed, bool) or not isinstance(root_seed, int):
+        raise ValueError("trusted generation root_seed must be an integer")
+    if isinstance(system_index, bool) or not isinstance(system_index, int) or system_index < 0:
+        raise ValueError("trusted generation system_index must be a non-negative integer")
+    if not isinstance(formation_settings, dict):
+        raise ValueError("trusted generation formation_settings must be an object")
+    try:
+        settings_payload = json.dumps(
+            formation_settings, sort_keys=True, separators=(",", ":"),
+            allow_nan=False,
+        )
+        actual_payload = json.dumps(
+            system.to_dict(), sort_keys=True, separators=(",", ":"),
+            allow_nan=False,
+        )
+    except (AttributeError, TypeError, ValueError) as exc:
+        raise ValueError(f"system or trusted settings cannot be canonically serialized: {exc}") from exc
+    settings_sha256 = hashlib.sha256(settings_payload.encode("utf-8")).hexdigest()
 
-    The audit intentionally refuses implicit type coercion. The disk parameters define
-    the expected radial grid and solid inventory; the formation-event graph defines
-    how each embryo is consumed into exactly one final planet.
+    # The replay generator is the source of the expected star, disk, formation
+    # ledger, merger ancestry and final planet records. Do not derive its seed
+    # or parameters from the record under audit.
+    from .system_generation import generate_planetary_system
+
+    expected = generate_planetary_system(
+        root_seed=root_seed,
+        system_index=system_index,
+        settings=formation_settings,
+    )
+    expected_payload = json.dumps(
+        expected.to_dict(), sort_keys=True, separators=(",", ":"),
+        allow_nan=False,
+    )
+    if actual_payload != expected_payload:
+        raise ValueError(
+            "system record differs from deterministic regeneration using the caller-supplied "
+            f"root seed, system index and formation settings (settings_sha256={settings_sha256})"
+        )
+    return {
+        "status": "verified",
+        "root_seed": root_seed,
+        "system_index": system_index,
+        "formation_settings_sha256": settings_sha256,
+        "regenerated_system_id": expected.system_id,
+        "canonical_system_sha256": hashlib.sha256(
+            expected_payload.encode("utf-8")
+        ).hexdigest(),
+        "production_eligible": True,
+    }
+
+
+def audit_system(
+    system: Any,
+    *,
+    relative_tolerance: float = 1e-9,
+    trusted_generation_context: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Recompute internal ledgers and optionally verify a trusted deterministic replay.
+
+    Internal conservation checks alone are not production provenance. A production
+    caller must pass root_seed, system_index and formation_settings from outside the
+    system record; the audit regenerates the full system and compares canonical bytes.
     """
     tolerance = _number(relative_tolerance, "relative_tolerance", minimum=0.0, maximum=0.01)
     system_id = _identifier(system.system_id, "system_id")
@@ -647,10 +713,21 @@ def audit_system(system: Any, *, relative_tolerance: float = 1e-9) -> dict[str, 
     model = _identifier(system.model, "system.model")
     if model != "reduced_order_disk_growth_v2":
         raise ValueError(f"unsupported formation model {model!r}")
+    replay = (
+        _verify_deterministic_replay(system, trusted_generation_context)
+        if trusted_generation_context is not None
+        else {
+            "status": "not_verified",
+            "reason": "caller-supplied trusted generation inputs were not provided",
+            "production_eligible": False,
+        }
+    )
     return {
         "system_id": system_id,
         "status": "passed" if expected_complete else "incomplete",
         "passed": expected_complete,
+        "deterministic_replay": replay,
+        "production_eligible": bool(expected_complete and replay["production_eligible"]),
         "disk_solid_mass_earth": derived_solid_mass,
         "annulus_input_mass_earth": ledger_input,
         "surviving_planet_mass_earth": planet_mass,
