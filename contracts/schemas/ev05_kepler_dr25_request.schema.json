@@ -18,6 +18,7 @@
           "stellar_radius_solar",
           "planet_radius_earth",
           "semimajor_axis_au",
+          "orbital_period_days",
           "dr25_conditional_recovery_probability"
         ],
         "properties": {
@@ -26,6 +27,7 @@
           "stellar_radius_solar": { "type": "number", "exclusiveMinimum": 0 },
           "planet_radius_earth": { "type": "number", "exclusiveMinimum": 0 },
           "semimajor_axis_au": { "type": "number", "exclusiveMinimum": 0 },
+          "orbital_period_days": { "type": "number", "exclusiveMinimum": 0 },
           "dr25_conditional_recovery_probability": { "type": "number", "minimum": 0, "maximum": 1 },
           "candidate_reliability": { "type": ["number", "null"], "minimum": 0, "maximum": 1 }
         }
