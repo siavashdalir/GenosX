@@ -13,7 +13,10 @@ import random
 from pathlib import Path
 from typing import Any
 
-from .system_generation import generate_system_population
+from .system_generation import (
+    MAX_BOUNDED_POPULATION_PREVIEW_SYSTEMS,
+    generate_system_population,
+)
 
 
 def _period_days(semimajor_axis_au: float, stellar_mass_solar: float) -> float:
@@ -62,6 +65,10 @@ def _sky_observables(system: Any, settings: dict[str, Any]) -> dict[str, Any]:
 def build_sky_catalogue(
     *, count: int, root_seed: int, formation_settings: dict[str, Any]
 ) -> dict[str, Any]:
+    if isinstance(count, bool) or not isinstance(count, int) or not 1 <= count <= MAX_BOUNDED_POPULATION_PREVIEW_SYSTEMS:
+        raise ValueError(
+            f"sky catalogue is a bounded diagnostic preview of 1..{MAX_BOUNDED_POPULATION_PREVIEW_SYSTEMS} systems"
+        )
     settings = dict(formation_settings)
     sky_settings = dict(settings.pop("sky_catalogue", {}))
     systems = generate_system_population(
@@ -118,6 +125,8 @@ def build_sky_catalogue(
         "root_seed": root_seed,
         "system_count": count,
         "full_world_generation_count": 0,
+        "execution_profile": "bounded_diagnostic_preview",
+        "production_generation": False,
         "spatial_model": {
             "radial_prior": "uniform_in_volume",
             "angular_prior": "isotropic",
