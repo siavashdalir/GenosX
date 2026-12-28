@@ -448,6 +448,7 @@ def generate_planetary_system(
         "formation_bin_count": formation_count,
         "minimum_embryo_mass_earth": minimum_embryo,
         "max_embryos": max_embryos,
+        "migration_log_sigma": migration_sigma,
         "embryo_count": len(embryos),
         "surviving_planet_count": len(planets),
     })
@@ -479,6 +480,7 @@ def generate_planetary_system(
             "formation_bin_count": formation_count,
             "minimum_embryo_mass_earth": minimum_embryo,
             "max_embryos": max_embryos,
+            "migration_log_sigma": migration_sigma,
             "annulus_count": annulus_count,
             "embryo_count": len(embryos),
             "surviving_planet_count": len(planets),
