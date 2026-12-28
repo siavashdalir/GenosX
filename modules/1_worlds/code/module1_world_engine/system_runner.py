@@ -218,6 +218,8 @@ def generate_systems(
                             attempt_cfg, planet_dir, snapshot=snapshot,
                             module0_data_dir=module0_data_dir,
                             module0_archive_path=module0_archive_path,
+                            production_approval=production_approval,
+                            expected_commit_sha=settings.get("expected_commit_sha"),
                         )
                         world_state_path = planet_dir / "world_state.json"
                         world_state = json.loads(world_state_path.read_text(encoding="utf-8"))
