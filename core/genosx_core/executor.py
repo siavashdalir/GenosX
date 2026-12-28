@@ -110,6 +110,25 @@ def load_trusted_approval_public_key(*, repo_root: str | Path | None = None) -> 
         raise CapabilityExecutionError(
             "Trusted EV-02 approval key must be stored outside the GenosX repository."
         )
+    for directory in resolved_path.parents:
+        try:
+            directory_metadata = directory.stat()
+        except OSError as exc:
+            raise CapabilityExecutionError(
+                f"Cannot verify trusted EV-02 approval key directory {directory}: {exc}"
+            ) from exc
+        if not stat.S_ISDIR(directory_metadata.st_mode):
+            raise CapabilityExecutionError(
+                f"Trusted EV-02 approval key parent {directory} is not a directory."
+            )
+        if directory_metadata.st_uid != 0:
+            raise CapabilityExecutionError(
+                f"Trusted EV-02 approval key parent {directory} must be owned by root."
+            )
+        if directory_metadata.st_mode & 0o022:
+            raise CapabilityExecutionError(
+                f"Trusted EV-02 approval key parent {directory} must not be group/world writable."
+            )
     flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
     try:
         descriptor = os.open(path, flags)
