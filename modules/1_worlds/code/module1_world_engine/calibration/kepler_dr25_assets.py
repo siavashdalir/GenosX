@@ -54,6 +54,19 @@ class KeplerDR25AcquisitionError(RuntimeError):
     """Raised when a complete, source-verifiable DR25 target bundle cannot be acquired."""
 
 
+class _HTTPSOnlySameHostRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Reject transport downgrades and cross-host redirects for NASA assets."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        original = urlsplit(req.full_url)
+        redirected = urlsplit(newurl)
+        if redirected.scheme != "https" or redirected.hostname != original.hostname:
+            raise KeplerDR25AcquisitionError(
+                f"Kepler DR25 source redirect changed HTTPS scheme or host: {newurl}"
+            )
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def _git_blob_sha(payload: bytes) -> str:
     return hashlib.sha1(
         b"blob " + str(len(payload)).encode("ascii") + b"\0" + payload
@@ -67,22 +80,23 @@ def _download_to_file(
     timeout_seconds: float,
     max_bytes: int,
 ) -> dict[str, Any]:
+    requested = urlsplit(url)
+    if requested.scheme != "https" or requested.hostname is None:
+        raise KeplerDR25AcquisitionError(
+            f"Kepler DR25 source URL must use HTTPS: {url}"
+        )
     request = urllib.request.Request(
         url,
         headers={"User-Agent": "GenosX-KeplerDR25/1.0"},
     )
     digest = hashlib.sha256()
     byte_count = 0
-    with urllib.request.urlopen(request, timeout=timeout_seconds) as response:
+    opener = urllib.request.build_opener(_HTTPSOnlySameHostRedirectHandler())
+    with opener.open(request, timeout=timeout_seconds) as response:
         status = getattr(response, "status", 200)
         if status != 200:
             raise KeplerDR25AcquisitionError(
                 f"HTTP {status} while retrieving {url}"
-            )
-        requested = urlsplit(url)
-        if requested.scheme != "https" or requested.hostname is None:
-            raise KeplerDR25AcquisitionError(
-                f"Kepler DR25 source URL must use HTTPS: {url}"
             )
         final_url = response.geturl()
         final = urlsplit(final_url)
