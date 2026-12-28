@@ -51,12 +51,21 @@ def verify_generation_artifact_inventory(
     if not isinstance(systems, list) or not systems:
         raise ValueError("generation manifest must contain a non-empty systems list")
 
+    integrity = manifest.get("artifact_integrity")
+    if not isinstance(integrity, dict) or integrity.get("scheme") != "ed25519_signed_sar_generation_manifest":
+        raise ValueError("generation manifest does not declare the signed SAR artifact-integrity scheme")
+
     verified_paths: set[str] = set()
     verified_count = 0
+    expected_system_roots: set[str] = set()
     for system in systems:
         if not isinstance(system, dict):
             raise ValueError("generation manifest system entries must be objects")
         system_path = system.get("output")
+        system_relative = PurePosixPath(system_path) if isinstance(system_path, str) else None
+        if system_relative is None or not system_relative.parts:
+            raise ValueError("system output path must be a non-empty relative string")
+        expected_system_roots.add(system_relative.parts[0])
         system_directory = _safe_artifact_path_to_directory(root, system_path)
         records = system.get("artifact_files")
         if not isinstance(records, list) or not records:
@@ -103,7 +112,20 @@ def verify_generation_artifact_inventory(
 
     if len(verified_paths) != verified_count:
         raise ValueError("duplicate artifact paths appear across system inventories")
-    expected_count = manifest.get("artifact_integrity", {}).get("system_output_file_count")
+    actual_root_entries: set[str] = set()
+    for candidate in root.iterdir():
+        if candidate.is_symlink():
+            raise ValueError(f"generation output root contains a symbolic link: {candidate}")
+        if not candidate.is_dir():
+            raise ValueError(f"generation output root contains an unlisted file: {candidate.name}")
+        actual_root_entries.add(candidate.name)
+    if actual_root_entries != expected_system_roots:
+        raise ValueError(
+            f"generation output root directories differ from the manifest; "
+            f"missing={sorted(expected_system_roots - actual_root_entries)}, "
+            f"unlisted={sorted(actual_root_entries - expected_system_roots)}"
+        )
+    expected_count = integrity.get("system_output_file_count")
     if expected_count != verified_count:
         raise ValueError(
             f"manifest system_output_file_count {expected_count!r} != verified {verified_count}"
