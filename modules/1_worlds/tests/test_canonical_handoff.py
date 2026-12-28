@@ -10,6 +10,16 @@ from pathlib import Path
 from module1_world_engine import life_enabled_handoff, system_runner
 
 
+@pytest.fixture(autouse=True)
+def allow_test_runner_without_production_approval(monkeypatch):
+    """These tests exercise runner behavior, not the production trust boundary."""
+    monkeypatch.setattr(
+        system_runner,
+        "verify_production_readiness_approval",
+        lambda approval: {"signature_verified": True, "working_tree_clean": True},
+    )
+
+
 def _canonical_map():
     return {
         "boron_nitrogen": {"system_id": "system_0001", "planet_id": "planet_alpha"},
