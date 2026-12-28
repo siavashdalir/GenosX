@@ -142,3 +142,56 @@ def test_runtime_integrity_detects_root_level_ignored_python_shadowing(tmp_path)
         verify_runtime_code_integrity(
             repository, require_immutable_runtime=False, validate_loaded_packages=False
         )
+
+
+def test_executor_runs_ev05_continuum_observation_with_contract_validation(executor):
+    result = executor.execute(
+        "module1.ev05.lupus_continuum_observation",
+        {
+            "observation_request": {
+                "seed": 0,
+                "calibration_standard_normal": 0.5,
+                "targets": [
+                    {
+                        "target_id": "synthetic-disk",
+                        "observed_by_alma": True,
+                        "dust_mass_earth": 10.0,
+                        "distance_pc": 150.0,
+                        "rms_mjy_per_beam": 0.05,
+                    },
+                    {
+                        "target_id": "parent-only",
+                        "observed_by_alma": False,
+                    },
+                ],
+            }
+        },
+        version="1.0.0",
+    )
+    observation = result["observation_result"]
+    assert observation["operator_id"] == "lupus_2016_890um_continuum"
+    assert observation["sample_accounting"]["parent_target_count"] == 2
+    assert observation["sample_accounting"]["observed_target_count"] == 1
+    assert observation["sample_accounting"]["not_observed_target_count"] == 1
+    assert observation["targets"][1]["detection_status"] == "not_observed"
+    assert observation["not_calibration"]
+
+
+def test_ev05_capability_rejects_observed_target_without_rms_or_distance(executor):
+    with pytest.raises(PayloadValidationError):
+        executor.execute(
+            "module1.ev05.lupus_continuum_observation",
+            {
+                "observation_request": {
+                    "seed": 2,
+                    "targets": [
+                        {
+                            "target_id": "incomplete",
+                            "observed_by_alma": True,
+                            "dust_mass_earth": 1.0,
+                        }
+                    ],
+                }
+            },
+            version="1.0.0",
+        )
