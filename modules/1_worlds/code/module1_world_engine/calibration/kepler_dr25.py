@@ -130,7 +130,7 @@ def simulate_kepler_dr25_observations(
             "detected": detected,
             "candidate_reliability": reliability if detected else None,
             "reliability_weighted_candidate_count": (
-                reliability if detected and reliability is not None else (1.0 if detected else 0.0)
+                reliability if detected and reliability is not None else None
             ),
         })
 
