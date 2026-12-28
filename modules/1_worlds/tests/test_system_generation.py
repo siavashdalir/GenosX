@@ -825,3 +825,71 @@ def test_ev02_rejects_planet_beyond_disk_after_reconciling_migration_and_pressur
     migration["orbital_factor"] = outside_orbit / migration["initial_orbit_au"]
     with pytest.raises(ValueError, match="ends outside disk radial bounds"):
         audit_system(replace(system, planets=tuple(planets), formation_events=tuple(events)))
+
+
+def test_ev02_randomized_single_field_mutation_rejects_every_event_ledger_and_planet_field():
+    import copy
+    import random
+    from dataclasses import replace
+    import pytest
+    from module1_world_engine.ensemble_audit import audit_system
+
+    complete = generate_planetary_system(
+        root_seed=912, system_index=0, settings=settings()
+    )
+    capped_settings = settings()
+    capped_settings["disk"]["max_embryos"] = 1
+    capped = generate_planetary_system(
+        root_seed=781, system_index=0, settings=capped_settings
+    )
+    audit_system(complete)
+    audit_system(capped)
+
+    def tamper(value):
+        if isinstance(value, bool):
+            return not value
+        if isinstance(value, int):
+            return value + 1
+        if isinstance(value, float):
+            return value + 0.125
+        if isinstance(value, str):
+            return value + "__tampered"
+        if isinstance(value, list):
+            changed = copy.deepcopy(value)
+            if not changed:
+                return [None]
+            changed[0] = tamper(changed[0])
+            return changed
+        return None
+
+    probes = []
+    for source_name, system in (("complete", complete), ("capped", capped)):
+        for event_index, event in enumerate(system.formation_events):
+            for field_name, value in event.items():
+                def mutate_event(
+                    system=system, event_index=event_index,
+                    field_name=field_name, value=value,
+                ):
+                    events = copy.deepcopy(system.formation_events)
+                    events[event_index][field_name] = tamper(value)
+                    return replace(system, formation_events=tuple(events))
+                probes.append((f"{source_name}.event[{event_index}].{field_name}", mutate_event))
+
+        for planet_index, planet in enumerate(system.planets):
+            for field_name, value in planet.to_dict().items():
+                def mutate_planet(
+                    system=system, planet_index=planet_index,
+                    field_name=field_name, value=value,
+                ):
+                    planets = list(system.planets)
+                    planets[planet_index] = replace(
+                        planets[planet_index], **{field_name: tamper(value)}
+                    )
+                    return replace(system, planets=tuple(planets))
+                probes.append((f"{source_name}.planet[{planet_index}].{field_name}", mutate_planet))
+
+    random.Random(20261228).shuffle(probes)
+    for field_path, mutate in probes:
+        with pytest.raises(ValueError):
+            audit_system(mutate())
+    assert len(probes) >= 100
