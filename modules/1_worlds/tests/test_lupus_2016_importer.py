@@ -71,6 +71,14 @@ def test_lupus_importer_preserves_signed_flux_limits_and_source_provenance(tmp_p
     assert dict(catalog.source_table_row_counts) == {
         "table1.dat": 1, "table2.dat": 1, "table3.dat": 1
     }
+    assert dict(catalog.detection_counts) == {
+        "continuum_3sigma": 0, "f13co": 1, "c18o": 0
+    }
+    assert dict(catalog.expected_detection_counts) == {
+        "continuum_3sigma": 62, "f13co": 36, "c18o": 11
+    }
+    assert catalog.detection_counts_match_reference is False
+    assert len(catalog.detection_count_warnings) == 3
 
 
 def test_lupus_importer_reports_reference_row_count_mismatch_without_hiding_it(tmp_path):
