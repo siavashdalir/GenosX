@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from types import SimpleNamespace
+import math
 import numpy as np
 import pytest
 
@@ -23,7 +24,14 @@ def test_earth_reference_thermal_history_cools_and_matches_heat_flow_envelope():
     assert 1400.0 <= result[-1].mantle_temperature_K <= 1900.0
     assert 0.04 <= result[-1].surface_heat_flux_w_m2 <= 0.12
     assert all(np.isfinite(state.energy_budget_residual_w) for state in result)
-    assert max(abs(state.energy_budget_residual_w) for state in result) < 1.0e7
+    max_audit_residual = max(abs(state.energy_budget_residual_w) for state in result)
+    characteristic_power = max(
+        max(state.radiogenic_power_w, state.secular_cooling_power_w)
+        for state in result
+    )
+    assert 0.0 < max_audit_residual / characteristic_power < 2.0e-4
+    assert result[-1].radiogenic_power_w / 1.0e12 == pytest.approx(21.2132, abs=0.01)
+    assert result[-1].secular_cooling_power_w / 1.0e12 == pytest.approx(38.912, abs=0.02)
 
 
 def test_thermal_integration_converges_under_step_halving():
@@ -36,6 +44,97 @@ def test_thermal_integration_converges_under_step_halving():
     fine = evolve_thermal_history(**common, step_myr=5.0)[-1]
     assert abs(coarse.mantle_temperature_K - fine.mantle_temperature_K) < 5.0
     assert abs(coarse.core_temperature_K - fine.core_temperature_K) < 5.0
+
+
+def _rk4_thermal_reference(*, step_myr: float = 2.0):
+    """Independent fourth-order integration of the declared two-reservoir ODE."""
+    mass_kg = 5.9722e24
+    radius_m = 6.371e6
+    age_myr = 4500.0
+    radiogenic_power_w = 6.0e13
+    radiogenic_half_life_myr = 3000.0
+    mantle_capacity = mass_kg * 0.67 * 1200.0
+    core_capacity = mass_kg * 0.33 * 800.0
+    surface_area = 4.0 * math.pi * radius_m**2
+    boundary_area = 4.0 * math.pi * (radius_m * 0.55) ** 2
+    seconds_per_myr = 1.0e6 * 365.25 * 86400.0
+
+    def derivative(time_myr, mantle_temperature, core_temperature):
+        radiogenic = radiogenic_power_w * 0.5 ** (
+            time_myr / radiogenic_half_life_myr
+        )
+        excess = max(0.0, mantle_temperature - 250.0)
+        cooling = 0.08 * (excess / (1600.0 - 250.0)) ** 2 * surface_area
+        exchange = (core_temperature - mantle_temperature) * boundary_area * 1.0e-6
+        return (
+            (radiogenic + exchange - cooling) * seconds_per_myr / mantle_capacity,
+            (-exchange) * seconds_per_myr / core_capacity,
+        )
+
+    steps = round(age_myr / step_myr)
+    dt = age_myr / steps
+    mantle_temperature, core_temperature = 2200.0, 4800.0
+    time_myr = 0.0
+    for _ in range(steps):
+        k1 = derivative(time_myr, mantle_temperature, core_temperature)
+        k2 = derivative(
+            time_myr + dt / 2,
+            mantle_temperature + dt * k1[0] / 2,
+            core_temperature + dt * k1[1] / 2,
+        )
+        k3 = derivative(
+            time_myr + dt / 2,
+            mantle_temperature + dt * k2[0] / 2,
+            core_temperature + dt * k2[1] / 2,
+        )
+        k4 = derivative(
+            time_myr + dt,
+            mantle_temperature + dt * k3[0],
+            core_temperature + dt * k3[1],
+        )
+        mantle_temperature += dt * (k1[0] + 2*k2[0] + 2*k3[0] + k4[0]) / 6
+        core_temperature += dt * (k1[1] + 2*k2[1] + 2*k3[1] + k4[1]) / 6
+        time_myr += dt
+    return mantle_temperature, core_temperature
+
+
+def test_explicit_thermal_integrator_converges_to_independent_rk4_reference():
+    common = dict(
+        mass_kg=5.9722e24, radius_m=6.371e6, age_myr=4500.0,
+        radiogenic_power_w=6.0e13, radiogenic_half_life_myr=3000.0,
+        reference_surface_heat_flux_w_m2=0.08,
+        core_mantle_conductance_w_m2_k=1.0e-6,
+    )
+    reference_mantle, reference_core = _rk4_thermal_reference(step_myr=2.0)
+    coarse = evolve_thermal_history(**common, step_myr=10.0)[-1]
+    fine = evolve_thermal_history(**common, step_myr=5.0)[-1]
+    coarse_error = math.hypot(
+        coarse.mantle_temperature_K - reference_mantle,
+        coarse.core_temperature_K - reference_core,
+    )
+    fine_error = math.hypot(
+        fine.mantle_temperature_K - reference_mantle,
+        fine.core_temperature_K - reference_core,
+    )
+    assert coarse_error > 0.0
+    assert 1.8 < coarse_error / fine_error < 2.2
+    assert fine_error < 0.07
+
+
+def test_thermal_energy_audit_is_independent_and_converges_under_step_halving():
+    common = dict(
+        mass_kg=5.9722e24, radius_m=6.371e6, age_myr=4500.0,
+        radiogenic_power_w=6.0e13, radiogenic_half_life_myr=3000.0,
+        reference_surface_heat_flux_w_m2=0.08,
+        core_mantle_conductance_w_m2_k=1.0e-6,
+    )
+    coarse = evolve_thermal_history(**common, step_myr=10.0)
+    fine = evolve_thermal_history(**common, step_myr=5.0)
+    coarse_residual = max(abs(state.energy_budget_residual_w) for state in coarse)
+    fine_residual = max(abs(state.energy_budget_residual_w) for state in fine)
+    assert coarse_residual > 0.0
+    assert fine_residual < coarse_residual * 0.6
+    assert fine_residual > 0.0
 
 
 def test_stellar_uv_flux_dilutes_with_inverse_square_orbit():
