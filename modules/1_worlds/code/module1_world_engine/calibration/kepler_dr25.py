@@ -15,11 +15,290 @@ import random
 from typing import Any, Iterable, Mapping
 
 
+from pathlib import Path
+import re
+
+
 SOLAR_RADIUS_M = 6.957e8
 EARTH_RADIUS_M = 6.371e6
 AU_M = 1.495978707e11
 KEPLER_DR25_OPERATOR_ID = "kepler_q1_q17_dr25_transit"
-KEPLER_DR25_OPERATOR_VERSION = "1.0.0"
+KEPLER_DR25_OPERATOR_VERSION = "2.0.0"
+KEPLER_DR25_COMPLETENESS_MODEL_ID = "NASA-KeplerPORTs-KSCI-19111-001"
+KEPLERPORTS_REPOSITORY = "https://github.com/nasa/KeplerPORTs"
+KEPLERPORTS_COMMIT = "6770bc14516592f4e502a20d5c67e61d361c050f"
+KEPLERPORTS_SCRIPT_PATH = "KeplerPORTs.py"
+KEPLERPORTS_SCRIPT_BLOB_SHA = "8d8352fdb94471c58a6b36c6cc1061475bfbb633"
+_REQUIRED_ASSET_ROLES = {
+    "window_function_fits",
+    "one_sigma_depth_fits",
+    "detection_efficiency_hdf5",
+    "detection_efficiency_base_ascii",
+    "detection_efficiency_cdpp_slopes_ascii",
+}
+_SHARED_ASSET_NAMES = {
+    "detection_efficiency_hdf5": "detectEffData_alpha12_02272017.h5",
+    "detection_efficiency_base_ascii": "detectEffData_alpha_base_02272017.txt",
+    "detection_efficiency_cdpp_slopes_ascii": "detectEffData_alpha12_SlopeLongShort_02272017.txt",
+}
+
+
+def _canonical_sha256(value: Mapping[str, Any]) -> str:
+    payload = json.dumps(
+        value, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+        allow_nan=False,
+    ).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
+
+
+def _finite_number(value: Any, field: str) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError(f"{field} must be numeric")
+    result = float(value)
+    if not math.isfinite(result):
+        raise ValueError(f"{field} must be finite")
+    return result
+
+
+def _strictly_increasing_axis(values: Any, field: str) -> list[float]:
+    if not isinstance(values, list) or len(values) < 2:
+        raise ValueError(f"{field} must contain at least two grid coordinates")
+    axis = [_positive(value, f"{field}[{index}]") for index, value in enumerate(values)]
+    if any(right <= left for left, right in zip(axis, axis[1:])):
+        raise ValueError(f"{field} must be strictly increasing")
+    return axis
+
+
+def compute_kepler_dr25_contour_sha256(contour: Mapping[str, Any]) -> str:
+    """Hash the exact coordinate axes and probability grid of a DR25 contour."""
+    payload = {
+        "period_days": contour["period_days"],
+        "planet_radius_earth": contour["planet_radius_earth"],
+        "pipeline_recovery_probability_grid": contour[
+            "pipeline_recovery_probability_grid"
+        ],
+    }
+    return _canonical_sha256(payload)
+
+
+def compute_kepler_dr25_product_manifest_sha256(
+    product: Mapping[str, Any],
+) -> str:
+    """Hash a per-target product manifest, excluding its self-hash field."""
+    payload = {key: value for key, value in product.items()
+               if key != "product_manifest_sha256"}
+    return _canonical_sha256(payload)
+
+
+def _verify_kepler_dr25_product(
+    product: Mapping[str, Any],
+) -> dict[str, Any]:
+    """Verify provenance, target assets and the precomputed target contour."""
+    if not isinstance(product, Mapping):
+        raise ValueError("Kepler DR25 completeness product must be an object")
+    if product.get("schema_version") != "1.0":
+        raise ValueError("Kepler DR25 completeness product schema_version must be 1.0")
+    if product.get("data_release") != "Q1-Q17 DR25":
+        raise ValueError("Kepler DR25 product must identify Q1-Q17 DR25")
+    if product.get("pipeline_version") != "SOC 9.3":
+        raise ValueError("Kepler DR25 product must identify pipeline version SOC 9.3")
+    if product.get("completeness_model_id") != KEPLER_DR25_COMPLETENESS_MODEL_ID:
+        raise ValueError("Kepler DR25 product must use the pinned NASA KeplerPORTs model")
+    target_id = product.get("target_id")
+    if (
+        not isinstance(target_id, str)
+        or not re.fullmatch(r"[0-9]{1,9}", target_id)
+    ):
+        raise ValueError("Kepler DR25 target_id must be a numeric KIC identifier string")
+
+    source = product.get("software_source")
+    expected_source = {
+        "repository": KEPLERPORTS_REPOSITORY,
+        "commit_sha": KEPLERPORTS_COMMIT,
+        "source_path": KEPLERPORTS_SCRIPT_PATH,
+        "source_blob_sha": KEPLERPORTS_SCRIPT_BLOB_SHA,
+    }
+    if source != expected_source:
+        raise ValueError("KeplerPORTs software provenance does not match the pinned NASA source revision")
+
+    data_root_value = product.get("data_root")
+    if not isinstance(data_root_value, str) or not data_root_value:
+        raise ValueError("Kepler DR25 data_root must be an absolute external directory")
+    data_root = Path(data_root_value).expanduser()
+    if not data_root.is_absolute():
+        raise ValueError("Kepler DR25 data_root must be absolute")
+    data_root = data_root.resolve(strict=True)
+    repository = Path(__file__).resolve().parents[5]
+    if data_root == repository or data_root.is_relative_to(repository):
+        raise ValueError("Kepler DR25 source assets must be outside the GenosX checkout")
+    if not data_root.is_dir():
+        raise ValueError("Kepler DR25 data_root must be a directory")
+
+    assets = product.get("source_assets")
+    if not isinstance(assets, list):
+        raise ValueError("Kepler DR25 product must declare source_assets")
+    assets_by_role: dict[str, Mapping[str, Any]] = {}
+    for asset in assets:
+        if not isinstance(asset, Mapping):
+            raise ValueError("Kepler DR25 source asset entries must be objects")
+        role = asset.get("role")
+        if not isinstance(role, str) or role in assets_by_role:
+            raise ValueError("Kepler DR25 source asset roles must be present and unique")
+        assets_by_role[role] = asset
+    if set(assets_by_role) != _REQUIRED_ASSET_ROLES:
+        raise ValueError(
+            "Kepler DR25 product must include exactly the two target FITS assets "
+            "and three shared detection-efficiency assets"
+        )
+
+    target_prefix = f"kplr{int(target_id):09d}"
+    for role, asset in assets_by_role.items():
+        relative = asset.get("path")
+        if not isinstance(relative, str) or not relative:
+            raise ValueError(f"Kepler DR25 asset {role} requires a relative path")
+        relative_path = Path(relative)
+        if relative_path.is_absolute() or any(part in {"", ".", ".."} for part in relative_path.parts):
+            raise ValueError(f"Kepler DR25 asset path is unsafe: {relative!r}")
+        actual_path = (data_root / relative_path).resolve(strict=True)
+        if not actual_path.is_relative_to(data_root):
+            raise ValueError(f"Kepler DR25 asset escapes data_root: {relative!r}")
+        if not actual_path.is_file():
+            raise ValueError(f"Kepler DR25 asset is not a file: {relative!r}")
+        expected_size = asset.get("size_bytes")
+        expected_sha = asset.get("sha256")
+        if isinstance(expected_size, bool) or not isinstance(expected_size, int) or expected_size < 1:
+            raise ValueError(f"Kepler DR25 asset {role} size_bytes must be a positive integer")
+        if not isinstance(expected_sha, str) or not re.fullmatch(r"[0-9a-f]{64}", expected_sha):
+            raise ValueError(f"Kepler DR25 asset {role} sha256 must be a lowercase SHA-256 digest")
+        payload = actual_path.read_bytes()
+        if len(payload) != expected_size:
+            raise ValueError(f"Kepler DR25 asset byte-size mismatch: {relative!r}")
+        if hashlib.sha256(payload).hexdigest() != expected_sha:
+            raise ValueError(f"Kepler DR25 asset SHA-256 mismatch: {relative!r}")
+        if role == "window_function_fits":
+            if actual_path.name != target_prefix + "_dr25_window.fits":
+                raise ValueError("Kepler DR25 window FITS filename does not match target_id")
+        elif role == "one_sigma_depth_fits":
+            if actual_path.name != target_prefix + "_dr25_onesigdepth.fits":
+                raise ValueError("Kepler DR25 one-sigma-depth FITS filename does not match target_id")
+        elif actual_path.name != _SHARED_ASSET_NAMES[role]:
+            raise ValueError(f"Kepler DR25 shared model asset filename is incorrect for {role}")
+
+    target = product.get("target_parameters")
+    if not isinstance(target, Mapping):
+        raise ValueError("Kepler DR25 product target_parameters must be an object")
+    target_parameters = {
+        "stellar_radius_solar": _positive(
+            target.get("stellar_radius_solar"), "target_parameters.stellar_radius_solar"
+        ),
+        "logg_cgs": _finite_number(target.get("logg_cgs"), "target_parameters.logg_cgs"),
+        "effective_temperature_K": _positive(
+            target.get("effective_temperature_K"), "target_parameters.effective_temperature_K"
+        ),
+        "cdpp_slope_long": _finite_number(
+            target.get("cdpp_slope_long"), "target_parameters.cdpp_slope_long"
+        ),
+        "cdpp_slope_short": _finite_number(
+            target.get("cdpp_slope_short"), "target_parameters.cdpp_slope_short"
+        ),
+        "duty_cycle": _probability(target.get("duty_cycle"), "target_parameters.duty_cycle"),
+        "data_span_days": _positive(
+            target.get("data_span_days"), "target_parameters.data_span_days"
+        ),
+    }
+
+    contour = product.get("contour")
+    if not isinstance(contour, Mapping):
+        raise ValueError("Kepler DR25 product contour must be an object")
+    if contour.get("probability_semantics") != (
+        "pipeline_detection_efficiency_times_window_function; excludes_geometric_transit_probability"
+    ):
+        raise ValueError("Kepler DR25 contour probability semantics are not the required conditional recovery")
+    periods = _strictly_increasing_axis(contour.get("period_days"), "contour.period_days")
+    radii = _strictly_increasing_axis(contour.get("planet_radius_earth"), "contour.planet_radius_earth")
+    grid = contour.get("pipeline_recovery_probability_grid")
+    if not isinstance(grid, list) or len(grid) != len(radii):
+        raise ValueError("Kepler DR25 contour grid must have one row per planet-radius coordinate")
+    numeric_grid: list[list[float]] = []
+    for row_index, row in enumerate(grid):
+        if not isinstance(row, list) or len(row) != len(periods):
+            raise ValueError("Kepler DR25 contour grid must have one column per period coordinate")
+        numeric_grid.append([
+            _probability(value, f"contour.grid[{row_index}][{column_index}]")
+            for column_index, value in enumerate(row)
+        ])
+    expected_contour_sha = compute_kepler_dr25_contour_sha256({
+        "period_days": contour["period_days"],
+        "planet_radius_earth": contour["planet_radius_earth"],
+        "pipeline_recovery_probability_grid": contour["pipeline_recovery_probability_grid"],
+    })
+    if contour.get("contour_sha256") != expected_contour_sha:
+        raise ValueError("Kepler DR25 contour grid SHA-256 mismatch")
+
+    expected_product_sha = compute_kepler_dr25_product_manifest_sha256(product)
+    if product.get("product_manifest_sha256") != expected_product_sha:
+        raise ValueError("Kepler DR25 product manifest SHA-256 mismatch")
+    return {
+        "product_id": str(product.get("product_id", "")),
+        "target_id": target_id,
+        "product_manifest_sha256": expected_product_sha,
+        "contour_sha256": expected_contour_sha,
+        "completeness_model_id": KEPLER_DR25_COMPLETENESS_MODEL_ID,
+        "period_days": periods,
+        "planet_radius_earth": radii,
+        "pipeline_recovery_probability_grid": numeric_grid,
+        "target_parameters": target_parameters,
+        "source_assets": [
+            {
+                "role": role,
+                "path": assets_by_role[role]["path"],
+                "sha256": assets_by_role[role]["sha256"],
+            }
+            for role in sorted(assets_by_role)
+        ],
+    }
+
+
+def _bracket_log_axis(axis: list[float], value: float, field: str) -> tuple[int, int, float]:
+    number = _positive(value, field)
+    if number < axis[0] or number > axis[-1]:
+        raise ValueError(
+            f"{field}={number} lies outside the supplied DR25 contour domain "
+            f"[{axis[0]}, {axis[-1]}]; extrapolation is forbidden"
+        )
+    if math.isclose(number, axis[0], rel_tol=0.0, abs_tol=1e-12):
+        return 0, 0, 0.0
+    if math.isclose(number, axis[-1], rel_tol=0.0, abs_tol=1e-12):
+        last = len(axis) - 1
+        return last, last, 0.0
+    log_value = math.log(number)
+    for index, (left, right) in enumerate(zip(axis, axis[1:])):
+        if left <= number <= right:
+            fraction = (log_value - math.log(left)) / (math.log(right) - math.log(left))
+            return index, index + 1, fraction
+    raise ValueError(f"{field} could not be bracketed in the supplied contour")
+
+
+def interpolate_kepler_dr25_completeness(
+    product: Mapping[str, Any],
+    *,
+    orbital_period_days: float,
+    planet_radius_earth: float,
+) -> float:
+    """Return bilinear log-period/log-radius interpolation of a verified contour."""
+    validated = _verify_kepler_dr25_product(product)
+    p0, p1, fp = _bracket_log_axis(
+        validated["period_days"], orbital_period_days, "orbital_period_days"
+    )
+    r0, r1, fr = _bracket_log_axis(
+        validated["planet_radius_earth"], planet_radius_earth, "planet_radius_earth"
+    )
+    grid = validated["pipeline_recovery_probability_grid"]
+    lower = grid[r0][p0] * (1.0 - fp) + grid[r0][p1] * fp
+    upper = grid[r1][p0] * (1.0 - fp) + grid[r1][p1] * fp
+    return lower * (1.0 - fr) + upper * fr
+
+
 
 
 def _probability(value: Any, field: str) -> float:
@@ -63,26 +342,33 @@ def circular_geometric_transit_probability(
 def simulate_kepler_dr25_observations(
     planets: Iterable[Mapping[str, Any]],
     *,
+    completeness_products: Iterable[Mapping[str, Any]],
     seed: int,
     data_release: str = "Q1-Q17 DR25",
 ) -> dict[str, Any]:
-    """Simulate known synthetic planets through an externally prepared DR25 contour.
+    """Simulate synthetic planets through verified NASA KeplerPORTs DR25 contours.
 
-    Each row must supply the target-specific per-target pipeline-completeness
-    contour at the given orbital period and planet radius. That contour is the
-    product of the official window-function, one-sigma-depth and pipeline
-    detection-efficiency model; it excludes geometric transit probability.
-    The SHA-256 digest binds the probability to a separate source manifest.
-
-    An optional candidate_reliability_probability is accepted only with a
-    declared source and is carried as a separate candidate weight. It is not
-    computed by this operator and cannot change whether a transit is detected.
-    False-positive candidate generation is not simulated.
+    The per-target product manifest binds the official DR25 window and one-sigma
+    depth FITS files, shared detection-efficiency data tables, the pinned
+    KeplerPORTs source revision, target-specific contour grid and stellar/data
+    parameters. Completeness is interpolated in log period/log radius and must
+    remain inside the supplied contour domain. Geometric transit probability
+    is applied separately; candidate reliability never affects detection.
     """
     if isinstance(seed, bool) or not isinstance(seed, int):
         raise ValueError("seed must be an integer")
     if data_release != "Q1-Q17 DR25":
         raise ValueError("only the explicitly versioned Q1-Q17 DR25 product is supported")
+
+    products_by_id: dict[str, Mapping[str, Any]] = {}
+    product_provenance: dict[str, dict[str, Any]] = {}
+    for product in completeness_products:
+        validated = _verify_kepler_dr25_product(product)
+        product_id = validated["product_id"]
+        if not product_id or product_id in products_by_id:
+            raise ValueError("completeness product IDs must be non-empty and unique")
+        products_by_id[product_id] = product
+        product_provenance[product_id] = validated
 
     rng = random.Random(seed)
     rows: list[dict[str, Any]] = []
@@ -106,21 +392,26 @@ def simulate_kepler_dr25_observations(
         orbital_period = _positive(
             planet.get("orbital_period_days"), f"{planet_id}.orbital_period_days"
         )
-        completeness_model_id = planet.get("completeness_model_id")
-        if not isinstance(completeness_model_id, str) or not completeness_model_id.strip():
-            raise ValueError(f"{planet_id}.completeness_model_id must be a non-empty string")
-        completeness_manifest_sha256 = planet.get("completeness_input_manifest_sha256")
-        if (
-            not isinstance(completeness_manifest_sha256, str)
-            or len(completeness_manifest_sha256) != 64
-            or any(char not in "0123456789abcdef" for char in completeness_manifest_sha256)
-        ):
+        product_id = planet.get("completeness_product_id")
+        if not isinstance(product_id, str) or product_id not in products_by_id:
+            raise ValueError(f"{planet_id}.completeness_product_id does not resolve to a supplied product")
+        product = products_by_id[product_id]
+        validated = product_provenance[product_id]
+        if target_id != validated["target_id"]:
             raise ValueError(
-                f"{planet_id}.completeness_input_manifest_sha256 must be a lowercase SHA-256 digest"
+                f"{planet_id} target_id {target_id!r} does not match completeness product "
+                f"target_id {validated['target_id']!r}"
             )
-        pipeline_completeness = _probability(
-            planet.get("dr25_pipeline_completeness_probability"),
-            f"{planet_id}.dr25_pipeline_completeness_probability",
+        product_stellar_radius = validated["target_parameters"]["stellar_radius_solar"]
+        if not math.isclose(stellar_radius, product_stellar_radius, rel_tol=1e-6, abs_tol=1e-8):
+            raise ValueError(
+                f"{planet_id}.stellar_radius_solar does not match the target parameters "
+                "used to generate the DR25 completeness contour"
+            )
+        pipeline_completeness = interpolate_kepler_dr25_completeness(
+            product,
+            orbital_period_days=orbital_period,
+            planet_radius_earth=planet_radius,
         )
         reliability_value = planet.get("candidate_reliability_probability")
         reliability_source = planet.get("candidate_reliability_source")
@@ -154,8 +445,10 @@ def simulate_kepler_dr25_observations(
             "semimajor_axis_au": semimajor_axis,
             "orbital_period_days": orbital_period,
             "dr25_pipeline_completeness_probability": pipeline_completeness,
-            "completeness_model_id": completeness_model_id,
-            "completeness_input_manifest_sha256": completeness_manifest_sha256,
+            "completeness_model_id": validated["completeness_model_id"],
+            "completeness_product_id": product_id,
+            "completeness_input_manifest_sha256": validated["product_manifest_sha256"],
+            "completeness_contour_sha256": validated["contour_sha256"],
             "geometric_transit_probability": geometric,
             "detection_probability": detection_probability,
             "detected": detected,
@@ -168,7 +461,7 @@ def simulate_kepler_dr25_observations(
 
     detected_count = sum(row["detected"] for row in rows)
     payload = {
-        "schema_version": "1.0",
+        "schema_version": "2.0",
         "operator_id": KEPLER_DR25_OPERATOR_ID,
         "operator_version": KEPLER_DR25_OPERATOR_VERSION,
         "data_release": data_release,
@@ -177,38 +470,64 @@ def simulate_kepler_dr25_observations(
         "detected_candidate_count": detected_count,
         "undetected_planet_count": len(rows) - detected_count,
         "completeness_semantics": (
-            "dr25_pipeline_completeness_probability is the per-target DR25 pipeline completeness contour "
-            "from the official window-function, one-sigma-depth and pipeline-detection-efficiency model; "
-            "it excludes geometric transit probability"
+            "Per-target DR25 conditional recovery probability is interpolated from a hash-verified "
+            "NASA KeplerPORTs contour generated from the target window-function FITS, target "
+            "one-sigma-depth FITS and shared pipeline-detection-efficiency model. The contour "
+            "includes window-function probability and pipeline recovery efficiency but excludes "
+            "geometric transit probability."
         ),
         "reliability_semantics": (
             "candidate_reliability_probability is an external, source-declared candidate weight; "
             "it is not computed by this operator and is not included in the detection probability"
         ),
+        "completeness_products": [
+            {
+                "product_id": value["product_id"],
+                "target_id": value["target_id"],
+                "product_manifest_sha256": value["product_manifest_sha256"],
+                "contour_sha256": value["contour_sha256"],
+                "completeness_model_id": value["completeness_model_id"],
+            }
+            for value in sorted(product_provenance.values(), key=lambda item: item["product_id"])
+        ],
         "targets_and_planets": rows,
         "assumptions": [
             "Orbital orientations are isotropic.",
             "Circular-orbit geometric transit probability is approximated by (R_star + R_planet)/a.",
-            "A per-target DR25 pipeline-completeness contour is supplied externally for the specific target, planet radius and orbital period; the contour combines window function, one-sigma depth and pipeline detection efficiency.",
-            "The supplied per-target completeness contour represents pipeline recovery conditional on a transiting signal; geometric transit probability is applied separately.",
+            "The target-specific DR25 conditional recovery contour is generated externally with the pinned NASA KeplerPORTs code and the verified source assets listed in each product manifest.",
+            "The contour is interpolated linearly in log orbital period and log planet radius; extrapolation outside its grid is forbidden.",
             "Any candidate reliability probability is an external source-declared weight and does not change the physical detection draw.",
             "Eccentricity, grazing-transit classification, multi-planet transit interactions and transit timing variations are not modeled.",
             "False-positive candidate generation and vetting confusion are not simulated.",
         ],
         "unmodeled_selection_effects": [
             "Stellar/target sample selection and target eligibility upstream of the DR25 products.",
-            "Detailed injection-recovery surface interpolation, MES model and uncertainties in the externally supplied completeness.",
+            "Uncertainty propagation in the published DR25 window, one-sigma-depth and injection-recovery products.",
             "Astrophysical false-positive generation and population-level reliability calibration.",
             "Multi-planet signal interactions, transit timing variations and eccentric orbital geometry.",
         ],
         "not_calibration": (
-            "This is a DR25-compatible observation-kernel interface, not a download or reproduction of the NASA "
-            "completeness/reliability products and not an empirical occurrence-rate result."
+            "This is a provenance-verified adapter to externally computed NASA KeplerPORTs DR25 "
+            "per-target contours. GenosX does not reimplement the injection-recovery model, "
+            "download official products or claim an empirical occurrence-rate result."
         ),
     }
     canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), allow_nan=False)
     payload["observation_sha256"] = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
     return payload
+
+
+__all__ = [
+    "KEPLER_DR25_OPERATOR_ID",
+    "KEPLER_DR25_OPERATOR_VERSION",
+    "KEPLER_DR25_COMPLETENESS_MODEL_ID",
+    "compute_kepler_dr25_contour_sha256",
+    "compute_kepler_dr25_product_manifest_sha256",
+    "verify_kepler_dr25_completeness_product",
+    "interpolate_kepler_dr25_completeness",
+    "circular_geometric_transit_probability",
+    "simulate_kepler_dr25_observations",
+]
 
 
 __all__ = [
