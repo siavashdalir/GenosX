@@ -51,3 +51,51 @@ def test_earth_reference_long_lived_power_back_extrapolates_isotopes_independent
 def test_earth_reference_long_lived_power_rejects_invalid_age(age):
     with pytest.raises(ValueError, match="age_myr_before_present"):
         earth_reference_long_lived_radiogenic_power(age)
+
+
+
+def test_al26_reference_power_uses_explicit_aluminium_mass_ratio_and_cai_age():
+    from module1_world_engine.calibration.radiogenic_reference import (
+        AL26_HALF_LIFE_MYR,
+        al26_reference_radiogenic_power,
+    )
+
+    initial = al26_reference_radiogenic_power(
+        aluminium_mass_kg=2.0,
+        initial_26al_27al_ratio=5.25e-5,
+        elapsed_myr_after_cai=0.0,
+    )
+    halfway = al26_reference_radiogenic_power(
+        aluminium_mass_kg=2.0,
+        initial_26al_27al_ratio=5.25e-5,
+        elapsed_myr_after_cai=AL26_HALF_LIFE_MYR,
+    )
+    doubled = al26_reference_radiogenic_power(
+        aluminium_mass_kg=4.0,
+        initial_26al_27al_ratio=1.05e-4,
+        elapsed_myr_after_cai=0.0,
+    )
+
+    assert initial.specific_power_w_per_kg_al == pytest.approx(1.777e-5)
+    assert initial.power_w == pytest.approx(3.554e-5)
+    assert halfway.power_w == pytest.approx(initial.power_w / 2.0)
+    assert doubled.power_w == pytest.approx(initial.power_w * 4.0)
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"aluminium_mass_kg": -1.0, "initial_26al_27al_ratio": 5.25e-5, "elapsed_myr_after_cai": 0.0},
+        {"aluminium_mass_kg": 1.0, "initial_26al_27al_ratio": 0.0, "elapsed_myr_after_cai": 0.0},
+        {"aluminium_mass_kg": 1.0, "initial_26al_27al_ratio": 1.1, "elapsed_myr_after_cai": 0.0},
+        {"aluminium_mass_kg": 1.0, "initial_26al_27al_ratio": 5.25e-5, "elapsed_myr_after_cai": -0.1},
+        {"aluminium_mass_kg": 1.0, "initial_26al_27al_ratio": 5.25e-5, "elapsed_myr_after_cai": float("nan")},
+    ],
+)
+def test_al26_reference_power_rejects_invalid_inputs(kwargs):
+    from module1_world_engine.calibration.radiogenic_reference import (
+        al26_reference_radiogenic_power,
+    )
+
+    with pytest.raises(ValueError):
+        al26_reference_radiogenic_power(**kwargs)
