@@ -25,6 +25,8 @@ python genosx.py generate --config fixtures/generation/default.json
 
 This runs the procedural stellar/disk/planet population generator and generates Module 1 worlds for the resulting planets. Planet counts are emergent from stellar mass, disk mass and structure, formation timescales, migration and merger screening; they are not selected from a fixed planets-per-system range.
 
+**Production gate:** the command is intentionally fail-closed unless the settings JSON contains a valid Ed25519 `production_approval` attestation for the exact running revision and an `expected_commit_sha` matching that revision. Approval files/public keys are provisioned outside the checkout. A normal unapproved developer checkout cannot run full-world generation. The approval must come from a fresh independent review of the exact candidate; owner authorization for the production batch is a separate step. Outputs and SAR records are stored outside the source checkout by default.
+
 The default profile is independent of historical-world mappings. It includes an explicit Earth-analogue target bias:
 
 - Select the best physically compatible generated planet within documented stellar-mass, incident-flux, planet-mass, radius and pressure limits.
@@ -35,6 +37,12 @@ The default profile is independent of historical-world mappings. It includes an 
 The selected Earth-analogue world must also pass Module 1 environmental eligibility, contain stable surface H2O, have a hydrologic coverage fraction of 0.45–0.85, and have an area-weighted mean surface temperature of 250–315 K. Otherwise the target planet is marked failed rather than called Earth-like. The generation manifest distinguishes candidate selection from successful realization: `status` records physical candidate selection, while `realization_status` passes only after the generated world satisfies the environmental, water, temperature and landscape gates.
 
 This is a familiarity bias, not a claim of an exact Earth clone. In particular, Module 1 does not add atmospheric oxygen as evidence of life or generate lions, orcas, or other organisms. A downstream biological module may use the Earth-analogue profile as an ecological design target and generate recognizable terrestrial and marine animal analogues alongside novel, more evolved organisms.
+
+## World-history semantics
+
+The version-3 `world_geologic_timescale.csv` and `biome_period_timeseries.csv` are currently a **single present-day abiotic envelope**, not a fabricated geological chronology. The compatibility timeline has one EON, one ERA and one PERIOD covering the configured planetary age; all nodes carry `life_presence: NOT_ASSERTED` and no causal boundary event is invented. The `perturbation_events.csv` and `perturbation_biome_effects.csv` files are empty for this envelope.
+
+The age-before-present thermal/impact sequence and evidence-derived geological boundary candidates are stored separately in `planetary_evolution.json`. That archive is the current causal history product, but it remains a reduced-order sidecar: climate, pressure, hydrology, volatile cycling, tectonics and geochemistry are not yet coupled as time-dependent states across the full planetary age. Do not treat the compatibility envelope as a historical climate simulation or the archive as a complete abiogenesis/evolution environment.
 
 ## Latest-state landscape balance
 
@@ -53,7 +61,7 @@ The historical data must not be overwritten or regenerated as part of ordinary M
 ## Validate an output bundle
 
 ```bash
-module1-world-engine validate --world-dir outputs/module1/<system_id>/<planet_id>
+module1-world-engine validate --world-dir <resolved-output-root>/<system_id>/<planet_id>
 ```
 
 ## Layout
@@ -88,7 +96,7 @@ python genosx.py preview-systems \
   --output outputs/population_preview.json
 ```
 
-The preview lists generated stars, disks and emergent planets. It does not bootstrap Module 0, generate planetary worlds, apply world-level climate profiles, create histories or write environmental handoffs. It is a diagnostic of the formation population, not a production run and not a canonical mapping exercise.
+The preview lists generated stars, disks and emergent planets. It does not bootstrap Module 0, generate planetary worlds, apply world-level climate profiles, create histories or write environmental handoffs. It is a diagnostic of the formation population, not a production run and not a canonical mapping exercise. Relative output paths are rooted under `$XDG_STATE_HOME/genosx` (or `~/.local/state/genosx` when unset); the CLI prints the resolved external path. Absolute output paths inside the source checkout are rejected.
 
 ## EV-04 observational data acquisition
 
