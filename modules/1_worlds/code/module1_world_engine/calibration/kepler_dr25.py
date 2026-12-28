@@ -13,8 +13,7 @@ import json
 import math
 import random
 from typing import Any, Iterable, Mapping
-
-
+from datetime import datetime
 from pathlib import Path
 import re
 
@@ -240,6 +239,12 @@ def _verify_kepler_dr25_product(
     generated_at = contour_generation.get("generated_at_utc")
     if not isinstance(generated_at, str) or not generated_at.endswith("Z"):
         raise ValueError("contour_generation.generated_at_utc must be a UTC timestamp ending in Z")
+    try:
+        parsed_generated_at = datetime.fromisoformat(generated_at[:-1] + "+00:00")
+    except ValueError as exc:
+        raise ValueError("contour_generation.generated_at_utc must be a valid ISO-8601 timestamp") from exc
+    if parsed_generated_at.utcoffset() is None or parsed_generated_at.utcoffset().total_seconds() != 0:
+        raise ValueError("contour_generation.generated_at_utc must be UTC")
 
     contour = product.get("contour")
     if not isinstance(contour, Mapping):
@@ -321,6 +326,24 @@ def _bracket_log_axis(axis: list[float], value: float, field: str) -> tuple[int,
     raise ValueError(f"{field} could not be bracketed in the supplied contour")
 
 
+def _interpolate_verified_kepler_dr25_product(
+    validated: Mapping[str, Any],
+    *,
+    orbital_period_days: float,
+    planet_radius_earth: float,
+) -> float:
+    p0, p1, fp = _bracket_log_axis(
+        list(validated["period_days"]), orbital_period_days, "orbital_period_days"
+    )
+    r0, r1, fr = _bracket_log_axis(
+        list(validated["planet_radius_earth"]), planet_radius_earth, "planet_radius_earth"
+    )
+    grid = validated["pipeline_recovery_probability_grid"]
+    lower = grid[r0][p0] * (1.0 - fp) + grid[r0][p1] * fp
+    upper = grid[r1][p0] * (1.0 - fp) + grid[r1][p1] * fp
+    return lower * (1.0 - fr) + upper * fr
+
+
 def interpolate_kepler_dr25_completeness(
     product: Mapping[str, Any],
     *,
@@ -329,16 +352,11 @@ def interpolate_kepler_dr25_completeness(
 ) -> float:
     """Return bilinear log-period/log-radius interpolation of a verified contour."""
     validated = _verify_kepler_dr25_product(product)
-    p0, p1, fp = _bracket_log_axis(
-        validated["period_days"], orbital_period_days, "orbital_period_days"
+    return _interpolate_verified_kepler_dr25_product(
+        validated,
+        orbital_period_days=orbital_period_days,
+        planet_radius_earth=planet_radius_earth,
     )
-    r0, r1, fr = _bracket_log_axis(
-        validated["planet_radius_earth"], planet_radius_earth, "planet_radius_earth"
-    )
-    grid = validated["pipeline_recovery_probability_grid"]
-    lower = grid[r0][p0] * (1.0 - fp) + grid[r0][p1] * fp
-    upper = grid[r1][p0] * (1.0 - fp) + grid[r1][p1] * fp
-    return lower * (1.0 - fr) + upper * fr
 
 
 
@@ -471,8 +489,8 @@ def simulate_kepler_dr25_observations(
                 f"{planet_id}.orbital_period_days is inconsistent with semimajor_axis_au "
                 "and the DR25 target stellar mass derived from radius/logg (1% tolerance)"
             )
-        pipeline_completeness = interpolate_kepler_dr25_completeness(
-            product,
+        pipeline_completeness = _interpolate_verified_kepler_dr25_product(
+            validated,
             orbital_period_days=orbital_period,
             planet_radius_earth=planet_radius,
         )
@@ -592,10 +610,3 @@ __all__ = [
     "simulate_kepler_dr25_observations",
 ]
 
-
-__all__ = [
-    "KEPLER_DR25_OPERATOR_ID",
-    "KEPLER_DR25_OPERATOR_VERSION",
-    "circular_geometric_transit_probability",
-    "simulate_kepler_dr25_observations",
-]
