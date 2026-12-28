@@ -112,6 +112,11 @@
       "tags": [
         "module1",
         "formation"
+      ],
+      "execution_gate": "external_production_review",
+      "validation": [
+        "This registered single-system production formation capability requires a signed production-readiness attestation for the actual clean repository HEAD.",
+        "Use the separately bounded population-only preview profile for test-scale formation experiments."
       ]
     },
     {
