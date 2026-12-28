@@ -282,3 +282,15 @@ def test_internal_world_generation_kernel_cannot_bypass_production_approval(tmp_
             output,
         )
     assert not output.exists()
+
+
+def test_public_world_generation_rejects_output_inside_checkout(tmp_path, allow_test_world_generation):
+    repository = Path(__file__).resolve().parents[3]
+    output = repository / "outputs" / "must-not-be-created"
+    with pytest.raises(ValueError, match="outside the GenosX source checkout"):
+        generate_world(
+            {"world_id": "blocked-path", "seed": 1},
+            output,
+            production_approval={"test_fixture": True},
+        )
+    assert not output.exists()
