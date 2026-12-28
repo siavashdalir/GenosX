@@ -15,6 +15,7 @@ def _planet(**overrides):
         "stellar_radius_solar": 1.0,
         "planet_radius_earth": 1.0,
         "semimajor_axis_au": 0.02,
+        "orbital_period_days": 1.03,
         "dr25_conditional_recovery_probability": 1.0,
         "candidate_reliability": 0.95,
         **overrides,
