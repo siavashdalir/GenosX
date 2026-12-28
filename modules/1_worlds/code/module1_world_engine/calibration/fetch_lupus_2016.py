@@ -15,7 +15,8 @@ from pathlib import Path
 import shutil
 import tempfile
 from typing import Any
-from urllib.request import Request, urlopen
+from urllib.request import Request, HTTPRedirectHandler, build_opener
+from urllib.parse import urlsplit
 
 from .lupus_2016 import (
     _REFERENCE_DETECTION_COUNTS,
@@ -45,6 +46,19 @@ class LupusDatasetIntegrityError(RuntimeError):
     """The downloaded Lupus dataset does not match its published source contract."""
 
 
+class _HTTPSOnlySameHostRedirectHandler(HTTPRedirectHandler):
+    """Reject transport downgrades and cross-host redirects for source archives."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        original = urlsplit(req.full_url)
+        redirected = urlsplit(newurl)
+        if redirected.scheme != "https" or redirected.hostname != original.hostname:
+            raise LupusDatasetIntegrityError(
+                f"CDS source redirect changed HTTPS scheme or archive host: {newurl}"
+            )
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def _repository_root() -> Path:
     return Path(__file__).resolve().parents[5]
 
@@ -63,10 +77,19 @@ def _resolve_destination(destination: str | Path | None) -> Path:
 
 
 def _download_file(url: str, destination: Path, *, timeout: float) -> None:
+    parsed_url = urlsplit(url)
+    if parsed_url.scheme != "https" or parsed_url.hostname is None:
+        raise LupusDatasetIntegrityError(f"CDS source URL must use HTTPS: {url}")
     request = Request(url, headers={"User-Agent": USER_AGENT})
     try:
-        with urlopen(request, timeout=timeout) as response:
+        opener = build_opener(_HTTPSOnlySameHostRedirectHandler())
+        with opener.open(request, timeout=timeout) as response:
             status = getattr(response, "status", 200)
+            final_url = urlsplit(response.geturl())
+            if final_url.scheme != "https" or final_url.hostname != parsed_url.hostname:
+                raise LupusDatasetIntegrityError(
+                    f"CDS source download changed HTTPS scheme or archive host: {response.geturl()}"
+                )
             if status != 200:
                 raise LupusDatasetIntegrityError(
                     f"CDS returned HTTP status {status} for {url}"
