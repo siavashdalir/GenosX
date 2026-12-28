@@ -188,7 +188,15 @@ def generate_systems(
     earth_target = earth_selection.get("selected") or {}
     earth_target_pair = (earth_target.get("system_id"), earth_target.get("planet_id"))
 
-    out.mkdir(parents=True, exist_ok=True)
+    if out.exists():
+        if not out.is_dir():
+            raise ValueError(f"Generation output root is not a directory: {out}")
+        if any(out.iterdir()):
+            raise FileExistsError(
+                f"Generation output root must be new or empty; refusing to mix or overwrite prior artifacts: {out}"
+            )
+    else:
+        out.mkdir(parents=True, exist_ok=False)
     results: list[dict[str, Any]] = []
 
     for system in systems:
