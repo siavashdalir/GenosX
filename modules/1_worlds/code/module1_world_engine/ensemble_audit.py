@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 from typing import Any
+import hashlib
+import json
 import math
 
 SOLAR_TO_EARTH_MASS = 332946.0
