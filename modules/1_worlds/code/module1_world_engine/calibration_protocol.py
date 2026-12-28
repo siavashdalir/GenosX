@@ -96,10 +96,23 @@ def validate_calibration_protocol(
         )
 
     group_owner: dict[str, str] = {}
+    manifest_owner: dict[str, str] = {}
+    groups_by_role = {
+        "fit": set(), "validation": set(), "blind_holdout": set()
+    }
     role_counts = {"fit": 0, "validation": 0, "blind_holdout": 0}
     for dataset in datasets:
         role = dataset["role"]
         role_counts[role] += 1
+        manifest_hash = dataset["source_manifest_sha256"]
+        previous_manifest_role = manifest_owner.get(manifest_hash)
+        if previous_manifest_role is not None and previous_manifest_role != role:
+            raise CalibrationProtocolError(
+                "source manifest is shared across calibration splits: "
+                f"manifest {manifest_hash} appears in both "
+                f"{previous_manifest_role} and {role}; split manifests must be immutable and role-specific"
+            )
+        manifest_owner[manifest_hash] = role
         for group_hash in dataset["independent_group_sha256"]:
             previous_role = group_owner.get(group_hash)
             if previous_role is not None and previous_role != role:
@@ -108,6 +121,7 @@ def validate_calibration_protocol(
                     f"group {group_hash} appears in both {previous_role} and {role}"
                 )
             group_owner[group_hash] = role
+            groups_by_role[role].add(group_hash)
 
     holdout_rows = [row for row in datasets if row["role"] == "blind_holdout"]
     if not holdout_rows:
@@ -141,17 +155,98 @@ def validate_calibration_protocol(
             raise CalibrationProtocolError(
                 f"likelihood references undeclared dataset {dataset_id!r}"
             )
+        dataset = by_id[dataset_id]
+        likelihood = next(row for row in payload["likelihoods"] if row["dataset_id"] == dataset_id)
+        for field in (
+            "observation_operator_id", "observation_operator_version",
+            "selection_operator_id", "selection_operator_version",
+        ):
+            if likelihood[field] != dataset[field]:
+                raise CalibrationProtocolError(
+                    f"likelihood {likelihood['likelihood_id']!r} {field} does not match "
+                    f"dataset {dataset_id!r}"
+                )
+        if likelihood.get("covariance_sha256") != dataset.get("measurement_covariance_sha256"):
+            raise CalibrationProtocolError(
+                f"likelihood covariance hash does not match dataset {dataset_id!r} measurement covariance"
+            )
+        if likelihood["family"] == "custom_versioned" and not likelihood.get("implementation_reference"):
+            raise CalibrationProtocolError(
+                f"custom likelihood {likelihood['likelihood_id']!r} requires a versioned implementation_reference"
+            )
     if fit_ids - set(likelihood_dataset_ids):
         raise CalibrationProtocolError(
             "every fit dataset must be represented by a predeclared likelihood"
         )
 
+    prior_parameter_names = {
+        "uniform": {"lower", "upper"},
+        "normal": {"mean", "sigma"},
+        "lognormal": {"mu", "sigma"},
+        "beta": {"alpha", "beta"},
+        "gamma": {"shape", "scale"},
+        "truncated_normal": {"mean", "sigma", "lower", "upper"},
+    }
+
+    def _validate_prior(row: Mapping[str, Any], *, label: str, distribution_key: str) -> None:
+        distribution = row["distribution"]
+        parameters = row["parameters"]
+        expected = prior_parameter_names[distribution]
+        if set(parameters) != expected:
+            raise CalibrationProtocolError(
+                f"{label} prior parameters for {distribution} must be exactly {sorted(expected)}"
+            )
+        if any(not isinstance(value, (int, float)) or isinstance(value, bool) for value in parameters.values()):
+            raise CalibrationProtocolError(f"{label} prior parameters must be numeric")
+        if distribution == "uniform":
+            if not parameters["lower"] < parameters["upper"]:
+                raise CalibrationProtocolError(f"{label} uniform prior requires lower < upper")
+        elif distribution in {"normal", "lognormal"}:
+            sigma_key = "sigma"
+            if parameters[sigma_key] <= 0:
+                raise CalibrationProtocolError(f"{label} {distribution} prior sigma must be positive")
+        elif distribution == "beta":
+            if parameters["alpha"] <= 0 or parameters["beta"] <= 0:
+                raise CalibrationProtocolError(f"{label} beta prior alpha and beta must be positive")
+        elif distribution == "gamma":
+            if parameters["shape"] <= 0 or parameters["scale"] <= 0:
+                raise CalibrationProtocolError(f"{label} gamma prior shape and scale must be positive")
+        elif distribution == "truncated_normal":
+            if parameters["sigma"] <= 0 or not parameters["lower"] < parameters["upper"]:
+                raise CalibrationProtocolError(
+                    f"{label} truncated_normal prior requires sigma > 0 and lower < upper"
+                )
+
     parameter_ids = [row["parameter_id"] for row in payload["parameter_priors"]]
     if len(parameter_ids) != len(set(parameter_ids)):
         raise CalibrationProtocolError("parameter prior IDs must be unique")
+    parameter_paths = [row["model_parameter_path"] for row in payload["parameter_priors"]]
+    if len(parameter_paths) != len(set(parameter_paths)):
+        raise CalibrationProtocolError("model_parameter_path values must be unique")
+    for row in payload["parameter_priors"]:
+        _validate_prior(row, label=row["parameter_id"], distribution_key="distribution")
+
     nuisance_ids = [row["nuisance_id"] for row in payload["nuisance_priors"]]
     if len(nuisance_ids) != len(set(nuisance_ids)):
         raise CalibrationProtocolError("nuisance prior IDs must be unique")
+    for row in payload["nuisance_priors"]:
+        _validate_prior(row, label=row["nuisance_id"], distribution_key="distribution")
+
+    predictive_roles = set()
+    predictive_ids = []
+    for check in payload["posterior_predictive_checks"]:
+        predictive_ids.append(check["metric_id"])
+        predictive_roles.add(check["dataset_role"])
+        if check["acceptance_lower"] > check["acceptance_upper"]:
+            raise CalibrationProtocolError(
+                f"posterior predictive check {check['metric_id']!r} has lower bound above upper bound"
+            )
+    if len(predictive_ids) != len(set(predictive_ids)):
+        raise CalibrationProtocolError("posterior predictive metric IDs must be unique")
+    if predictive_roles != expected_roles:
+        raise CalibrationProtocolError(
+            "posterior_predictive_checks must be predeclared for fit, validation and blind_holdout roles"
+        )
 
     return {
         "schema_version": "1.0",
@@ -162,18 +257,9 @@ def validate_calibration_protocol(
         "fit_dataset_count": role_counts["fit"],
         "validation_dataset_count": role_counts["validation"],
         "blind_holdout_dataset_count": role_counts["blind_holdout"],
-        "fit_independent_group_count": sum(
-            len(row["independent_group_sha256"])
-            for row in datasets if row["role"] == "fit"
-        ),
-        "validation_independent_group_count": sum(
-            len(row["independent_group_sha256"])
-            for row in datasets if row["role"] == "validation"
-        ),
-        "blind_holdout_independent_group_count": sum(
-            len(row["independent_group_sha256"])
-            for row in datasets if row["role"] == "blind_holdout"
-        ),
+        "fit_independent_group_count": len(groups_by_role["fit"]),
+        "validation_independent_group_count": len(groups_by_role["validation"]),
+        "blind_holdout_independent_group_count": len(groups_by_role["blind_holdout"]),
         "independent_group_leakage": False,
         "blind_holdout_manifest_frozen_before_calibration": True,
         "blind_holdout_not_used_in_fit_likelihood": True,
