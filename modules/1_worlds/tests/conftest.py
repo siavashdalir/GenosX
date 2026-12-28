@@ -42,7 +42,7 @@ def configs():
 
 @pytest.fixture(scope="session")
 def six_world_outputs(tmp_path_factory, configs, m0_snapshot, m0_data):
-    from module1_world_engine.v3_engine import generate_world
+    from module1_world_engine.worldgen import _generate_world_impl as generate_world
     root = tmp_path_factory.mktemp("module1-v3-six-worlds")
     out = {}
     for world_id, config in configs.items():
