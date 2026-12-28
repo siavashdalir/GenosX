@@ -146,7 +146,7 @@ def test_ev02_signed_approval_is_verified_and_persisted_in_provenance(engine, mo
         encoding=serialization.Encoding.Raw,
         format=serialization.PublicFormat.Raw,
     )
-    monkeypatch.setenv("GENOSX_EV02_APPROVAL_PUBLIC_KEY", base64.b64encode(public_key).decode())
+    monkeypatch.setattr(executor_module, "load_trusted_approval_public_key", lambda: public_key)
     monkeypatch.setattr(executor_module, "get_repository_state", lambda repo_root=None: (current_sha, ""))
 
     approval = {
