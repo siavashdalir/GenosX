@@ -50,8 +50,13 @@ def _timescale(cfg, physics, biomes, snapshot, streams, viable_world):
     gate=stable and energy and redox_score>=float(ts.abiotic_to_biotic_gate['minimum_redox_transition_score']) and catalytic_score>=float(ts.abiotic_to_biotic_gate['minimum_catalytic_network_score'])
     slots={x.id:x for x in ts.eon_slots}; archetypes={x.id:x for x in ts.canonical_eon_archetypes}
     order=[("ACCRETION_ABIOTIC","HADEAN_ACCRETION"),("PREBIOTIC_SYNTHESIS","ARCHEAN_CHEMOGENESIS")]
-    if cfg.include_early_biosphere and gate: order.append(("EARLY_BIOSPHERE","PROTEROZOIC_DIVERSIFICATION"))
-    order.append(("COMPLEX_BIOSPHERE","PHANEROZOIC_RADIATION"))
+    # The legacy biological-era labels are conditional environmental potential,
+    # never evidence that biology occurred. Sterile/non-viable worlds stay on an
+    # abiotic chronology and cannot receive a complex-biosphere eon.
+    if viable_world and gate:
+      if cfg.include_early_biosphere:
+        order.append(("EARLY_BIOSPHERE","PROTEROZOIC_DIVERSIFICATION"))
+      order.append(("COMPLEX_BIOSPHERE","PHANEROZOIC_RADIATION"))
     durations=[_duration_for_slot(slots[sid],archetypes[aid],rng) for sid,aid in order]
     total_duration=float(sum(durations))
     # The legacy slot/archetype chronology has a minimum duration. If a young
