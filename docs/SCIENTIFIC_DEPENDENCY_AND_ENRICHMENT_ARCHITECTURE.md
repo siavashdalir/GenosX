@@ -590,7 +590,7 @@ A solver registered with SFMR for SCPE planning must declare, at minimum:
 - output schema, provenance requirements and reproducibility tolerances;
 - validity domain, calibration evidence and independent verification references.
 
-SCPE must identify strongly connected dependency groups and produce an immutable solver plan only when one exact registered solver contract covers the group and all required model versions resolve. It must list unresolved state variables, missing initial/boundary conditions, unsupported edges and unsatisfied invariants. A cycle without a compatible solver remains `unsupported`; it must never be linearized by arbitrary graph order or treated as solved. Solver planning remains review-only and `execution_enabled=false`.
+SCPE must identify strongly connected dependency groups and produce an immutable solver plan only when one exact registered solver contract covers the group and all required model versions resolve. It must list unresolved state variables, missing initial/boundary conditions, unsupported edges and unsatisfied invariants. A cycle without a compatible solver remains `unsupported`; it must never be linearized by arbitrary graph order or treated as solved. Solver planning remains review-only and `execution_enabled=false`. Contract matching also checks state-variable unit and dimension, source-node type and unit for every initial/boundary condition, and that all feedback-group and condition-source nodes belong to the same explicit entity. Missing values are reported separately from invalid or mismatched values; a node-ID match alone is insufficient to mark a coupled group planned.
 
 ### 13.4 Gravity missing-input and uncertainty contract
 
