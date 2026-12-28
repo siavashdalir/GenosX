@@ -55,7 +55,7 @@ The top-level runner bootstraps Module 0 and executes Module 1. Modules 2 and la
 - **EV-04:** Lupus/CDS acquisition and provenance-verification capability exists. A bounded live runner now acquires and verifies the official 2016 tables; its first GitHub Actions run is queued, so real-data verification is still pending.
 - **EV-05:** Lupus continuum and Kepler DR25 operators exist. A selective acquirer retrieves one KIC's DR25 assets without executing the 670 GB bulk script; the builder follows pinned KeplerPORTs and its R_star/a geometry. The live runner exercises Lupus with real sample membership/distances/RMS and synthetic latent masses, then builds a 101×101 Kepler contour and tests 30 synthetic planets. The run is queued, not yet verified.
 - **EV-06:** preregistration/protocol validation exists only. No empirical likelihood fitting, posterior sampling, parameter calibration or posterior predictive analysis has been completed.
-- **EV-07:** bounded physical formation-mesh sensitivity analysis exists and currently reports scientific_convergence_certified=false. Independent N-body/hydrodynamic benchmarks, blind holdout and scientific release review remain open.
+- **EV-07:** bounded physical formation-mesh sensitivity analysis exists and reports scientific_convergence_certified=false; a separate regression check confirms reporting/accounting ledger-grid independence for fixed formation output. Independent N-body/hydrodynamic benchmarks, blind holdout and scientific release review remain open.
 
 The authoritative detailed scope, exit criteria and current evidence for each EV are in modules/1_worlds/docs/EV_REMEDIATION_AND_EV03_SPEC.md. A passing software test suite does not itself complete a scientific EV or authorize production.
 
