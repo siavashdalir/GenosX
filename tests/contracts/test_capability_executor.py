@@ -195,3 +195,57 @@ def test_ev05_capability_rejects_observed_target_without_rms_or_distance(executo
             },
             version="1.0.0",
         )
+
+
+def test_executor_runs_kepler_dr25_operator_and_validates_result(executor):
+    result = executor.execute(
+        "module1.ev05.kepler_dr25_transit_observation",
+        {
+            "observation_request": {
+                "seed": 1,
+                "data_release": "Q1-Q17 DR25",
+                "planets": [
+                    {
+                        "target_id": "synthetic-kepler-target",
+                        "planet_id": "synthetic-short-period-planet",
+                        "stellar_radius_solar": 1.0,
+                        "planet_radius_earth": 1.0,
+                        "semimajor_axis_au": 0.02,
+                        "dr25_conditional_recovery_probability": 1.0,
+                        "candidate_reliability": 0.9,
+                    }
+                ],
+            }
+        },
+        version="1.0.0",
+    )
+    observation = result["observation_result"]
+    row = observation["targets_and_planets"][0]
+    assert row["detected"] is True
+    assert row["candidate_reliability"] == pytest.approx(0.9)
+    assert row["detection_probability"] == pytest.approx(
+        row["geometric_transit_probability"]
+    )
+
+
+def test_kepler_dr25_capability_rejects_invalid_recovery_probability(executor):
+    with pytest.raises(PayloadValidationError):
+        executor.execute(
+            "module1.ev05.kepler_dr25_transit_observation",
+            {
+                "observation_request": {
+                    "seed": 1,
+                    "planets": [
+                        {
+                            "target_id": "t",
+                            "planet_id": "p",
+                            "stellar_radius_solar": 1.0,
+                            "planet_radius_earth": 1.0,
+                            "semimajor_axis_au": 1.0,
+                            "dr25_conditional_recovery_probability": 1.1,
+                        }
+                    ],
+                }
+            },
+            version="1.0.0",
+        )
