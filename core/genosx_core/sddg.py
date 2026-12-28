@@ -370,7 +370,9 @@ class SQLiteScientificDependencyGraph:
             receipts[port] = {"node_id": output_node_id, "artifact_id": artifact_id}
         return {"input_node_id": input_node_id, "artifacts": receipts}
 
-    def reconcile_lineage_outbox(self, artifact_registrar, *, limit: int = 100) -> dict[str, Any]:
+    def reconcile_lineage_outbox(
+        self, artifact_registrar, *, limit: int = 100, request_id: str | None = None
+    ) -> dict[str, Any]:
         """Idempotently project durable SAR lineage events into SDDG.
 
         Delivery is at-least-once. Graph writes are immutable/idempotent, so a crash
@@ -391,7 +393,13 @@ class SQLiteScientificDependencyGraph:
             "permanent_failure_request_ids": [],
             "lineage_by_request_id": {},
         }
-        for event in artifact_registrar.list_lineage_outbox(limit=limit):
+        if request_id is None:
+            events = artifact_registrar.list_lineage_outbox(limit=limit)
+        else:
+            events = artifact_registrar.list_lineage_outbox(
+                limit=limit, request_id=request_id
+            )
+        for event in events:
             event_id = event["event_id"]
             payload = event["payload"]
             provenance = payload["provenance"]
