@@ -194,8 +194,6 @@ def _verify_kepler_dr25_product(
             target.get("stellar_radius_solar"), "target_parameters.stellar_radius_solar"
         ),
         "logg_cgs": _finite_number(target.get("logg_cgs"), "target_parameters.logg_cgs"),
-    if not -1.0 <= target_parameters["logg_cgs"] <= 7.0:
-        raise ValueError("target_parameters.logg_cgs is outside the supported stellar range [-1, 7]")
         "effective_temperature_K": _positive(
             target.get("effective_temperature_K"), "target_parameters.effective_temperature_K"
         ),
@@ -217,6 +215,8 @@ def _verify_kepler_dr25_product(
             for index, value in enumerate(target.get("limb_darkening_coefficients", []))
         ],
     }
+    if not -1.0 <= target_parameters["logg_cgs"] <= 7.0:
+        raise ValueError("target_parameters.logg_cgs is outside the supported stellar range [-1, 7]")
     if target_parameters["eccentricity"] != 0.0:
         raise ValueError(
             "this GenosX Kepler DR25 operator currently supports only circular-orbit contours (eccentricity=0)"
