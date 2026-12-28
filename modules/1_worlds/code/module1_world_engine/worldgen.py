@@ -31,6 +31,9 @@ def _generate_world_impl(
     verify_production_readiness_approval(
         production_approval, expected_commit_sha
     )
+    output_dir = resolve_external_artifact_path(
+        output_dir, Path(__file__).resolve().parents[4]
+    )
     if isinstance(config,WorldGenerationConfig): cfg=config
     else:
       raw=dict(config)
@@ -440,7 +443,9 @@ def generate_many(
     )
     snapshot = Module0Registry.require_live_snapshot(module0_data_dir)
     results = []
-    root = Path(output_root)
+    root = resolve_external_artifact_path(
+        output_root, Path(__file__).resolve().parents[4]
+    )
     root.mkdir(parents=True, exist_ok=True)
     # The approval is verified before output creation; the internal kernel is
     # called only after this boundary so no world can bypass the public gate.
