@@ -19,7 +19,9 @@
           "planet_radius_earth",
           "semimajor_axis_au",
           "orbital_period_days",
-          "dr25_conditional_recovery_probability"
+          "dr25_pipeline_completeness_probability",
+          "completeness_model_id",
+          "completeness_input_manifest_sha256"
         ],
         "properties": {
           "target_id": { "type": "string", "minLength": 1 },
@@ -28,8 +30,11 @@
           "planet_radius_earth": { "type": "number", "exclusiveMinimum": 0 },
           "semimajor_axis_au": { "type": "number", "exclusiveMinimum": 0 },
           "orbital_period_days": { "type": "number", "exclusiveMinimum": 0 },
-          "dr25_conditional_recovery_probability": { "type": "number", "minimum": 0, "maximum": 1 },
-          "candidate_reliability": { "type": ["number", "null"], "minimum": 0, "maximum": 1 }
+          "dr25_pipeline_completeness_probability": { "type": "number", "minimum": 0, "maximum": 1 },
+          "completeness_model_id": { "type": "string", "minLength": 1 },
+          "completeness_input_manifest_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "candidate_reliability_probability": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+          "candidate_reliability_source": { "type": ["string", "null"], "minLength": 1 }
         }
       }
     }
