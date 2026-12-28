@@ -31,7 +31,10 @@ def _serialize_bundle(out: Path, cfg, physics, grid, climate, hydro, biomes, sur
       "abiotic_to_biotic_gate":timescale['abiotic_to_biotic_gate'],"gate_metrics":timescale['gate_metrics'],
       "gate_semantics":"environmental_potential_only_not_evidence_of_life",
       "legacy_structural_timeline":True,
-      "legacy_structural_timeline_role":"compatibility_only_not_authoritative",
+      "legacy_structural_timeline_role":"single_present_day_abiotic_envelope_not_a_causal_chronology",
+      "causal_history_artifact":"planetary_evolution.json",
+      "causal_history_time_convention":"Myr before present, oldest to youngest",
+      "causal_history_source":"thermal states, impact records and evidence-derived geological boundaries",
       "current_period_id":""}
     # Fix current period expression separately, maintaining no temporal data leakage.
     timeline_summary['current_period_id']=next((n['node_id'] for n in timescale['nodes'] if n['level']=="PERIOD" and n['is_current']),
