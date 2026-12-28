@@ -53,7 +53,7 @@ def generate_systems(
     falsely marking the complete batch successful. Output references are
     relative to the generation root so the result can be moved as one package.
     """
-    verify_production_readiness_approval(production_approval)
+    production_review = verify_production_readiness_approval(production_approval)
     if settings.get("world_template"):
         raise ValueError(
             "Population generation does not accept world_template. "
@@ -402,6 +402,7 @@ def generate_systems(
         "failed_system_count": failed_systems,
         "failed_planet_count": failed_planets,
         "configuration_sha256": config_hash,
+        "production_review": production_review,
         "module0_schema_versions": {
             "0A": snapshot.s0a.schema_version, "0B": snapshot.s0b.schema_version,
             "0C": snapshot.s0c.schema_version, "0D": snapshot.s0d.schema_version,
