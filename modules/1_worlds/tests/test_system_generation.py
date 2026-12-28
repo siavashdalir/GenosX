@@ -983,3 +983,56 @@ def test_population_generation_rejects_invalid_boolean_count():
     import pytest
     with pytest.raises(ValueError, match="positive integer"):
         generate_system_population(count=True, root_seed=7, settings=settings())
+
+
+def test_physical_formation_mesh_sensitivity_is_deterministic_and_not_certified():
+    from module1_world_engine.resolution_analysis import analyze_formation_mesh_sensitivity
+
+    config = settings()
+    config["limits"]["max_systems"] = 8
+    arguments = {
+        "root_seed": 22112026,
+        "count": 8,
+        "settings": config,
+        "formation_resolution_log_values": (0.28, 0.14, 0.07),
+    }
+    first = analyze_formation_mesh_sensitivity(**arguments)
+    second = analyze_formation_mesh_sensitivity(**arguments)
+
+    assert first == second
+    assert first["analysis_type"] == "formation_mesh_sensitivity"
+    assert first["execution_profile"] == "bounded_diagnostic_preview"
+    assert first["production_generation"] is False
+    assert first["scientific_convergence_certified"] is False
+    assert first["certification_scope"] == "formation_mesh_sensitivity_diagnostic_only"
+    assert first["requested_system_count"] == 8
+    assert first["formation_resolution_order"] == "coarse_to_fine"
+    assert [row["formation_resolution_log"] for row in first["runs"]] == [0.28, 0.14, 0.07]
+    assert all(row["system_count"] == 8 for row in first["runs"])
+    assert all(row["ledger_resolution_log"] == 0.14 for row in first["runs"])
+    assert all(row["zero_planet_system_count"] <= 8 for row in first["runs"])
+    assert all(
+        row["audit_passed_system_count"]
+        + row["audit_incomplete_system_count"]
+        + row["audit_failed_system_count"] == 8
+        for row in first["runs"]
+    )
+    assert first["runs"][-1]["is_finest_reference_mesh"] is True
+    assert first["runs"][0]["is_finest_reference_mesh"] is False
+
+
+def test_physical_formation_mesh_sensitivity_rejects_unbounded_or_invalid_requests():
+    import pytest
+    from module1_world_engine.resolution_analysis import analyze_formation_mesh_sensitivity
+
+    config = settings()
+    config["limits"]["max_systems"] = 100
+    with pytest.raises(ValueError, match="between 2 and 50"):
+        analyze_formation_mesh_sensitivity(
+            root_seed=1, count=51, settings=config,
+        )
+    with pytest.raises(ValueError, match="unique finite positive formation resolutions"):
+        analyze_formation_mesh_sensitivity(
+            root_seed=1, count=4, settings=config,
+            formation_resolution_log_values=(0.14, 0.14),
+        )
