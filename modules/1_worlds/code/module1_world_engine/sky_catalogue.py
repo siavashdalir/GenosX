@@ -16,18 +16,35 @@ from typing import Any
 from .system_generation import generate_planetary_system
 
 
+def _positive_finite(value: Any, field: str, *, allow_zero: bool = False) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError(f"{field} must be numeric")
+    number = float(value)
+    if not math.isfinite(number) or number < 0 or (number == 0 and not allow_zero):
+        qualifier = "non-negative" if allow_zero else "positive"
+        raise ValueError(f"{field} must be finite and {qualifier}")
+    return number
+
+
 def _period_days(semimajor_axis_au: float, stellar_mass_solar: float) -> float:
     # Kepler's third law in solar/Earth units; planet mass is negligible here.
-    return math.sqrt(semimajor_axis_au ** 3 / stellar_mass_solar) * 365.256
+    orbit = _positive_finite(semimajor_axis_au, "semimajor_axis_au")
+    stellar_mass = _positive_finite(stellar_mass_solar, "stellar_mass_solar")
+    return math.sqrt(orbit ** 3 / stellar_mass) * 365.256
 
 
 def _sky_observables(system: Any, settings: dict[str, Any]) -> dict[str, Any]:
     """Assign deterministic isotropic positions and approximate V-band observables."""
-    minimum = float(settings.get("distance_pc_min", 10.0))
-    maximum = float(settings.get("distance_pc_max", 5000.0))
-    extinction_per_kpc = float(settings.get("visual_extinction_mag_per_kpc", 0.7))
-    if minimum <= 0 or maximum <= minimum or extinction_per_kpc < 0:
-        raise ValueError("sky catalogue distance/extinction settings are invalid")
+    if not isinstance(settings, dict):
+        raise ValueError("sky catalogue settings must be an object")
+    minimum = _positive_finite(settings.get("distance_pc_min", 10.0), "distance_pc_min")
+    maximum = _positive_finite(settings.get("distance_pc_max", 5000.0), "distance_pc_max")
+    extinction_per_kpc = _positive_finite(
+        settings.get("visual_extinction_mag_per_kpc", 0.7),
+        "visual_extinction_mag_per_kpc", allow_zero=True,
+    )
+    if maximum <= minimum:
+        raise ValueError("sky catalogue distance_pc_max must exceed distance_pc_min")
     rng = random.Random(int(system.seed) ^ 0x5A17C0DE)
     # Uniform-in-volume radial prior and isotropic direction.
     distance = (minimum**3 + rng.random() * (maximum**3 - minimum**3)) ** (1.0 / 3.0)
@@ -38,10 +55,8 @@ def _sky_observables(system: Any, settings: dict[str, Any]) -> dict[str, Any]:
     y = distance * sin_theta * math.sin(azimuth)
     z = distance * cos_theta
 
-    mass = float(system.star["mass_solar"])
-    luminosity = float(system.star["luminosity_solar"])
-    if mass <= 0 or luminosity <= 0:
-        raise ValueError("sky photometry requires positive stellar mass and luminosity")
+    mass = _positive_finite(system.star["mass_solar"], "star.mass_solar")
+    luminosity = _positive_finite(system.star["luminosity_solar"], "star.luminosity_solar")
     effective_temperature = 5772.0 * mass**0.5
     absolute_v = 4.83 - 2.5 * math.log10(luminosity)
     extinction_v = extinction_per_kpc * distance / 1000.0
@@ -64,9 +79,17 @@ def build_sky_catalogue(
 ) -> dict[str, Any]:
     if isinstance(count, bool) or not isinstance(count, int) or count < 1:
         raise ValueError("sky catalogue count must be a positive integer")
+    if isinstance(root_seed, bool) or not isinstance(root_seed, int):
+        raise ValueError("sky catalogue root_seed must be an integer")
+    if not isinstance(formation_settings, dict):
+        raise ValueError("formation_settings must be an object")
     settings = dict(formation_settings)
-    sky_settings = dict(settings.pop("sky_catalogue", {}))
+    sky_settings = settings.pop("sky_catalogue", {})
+    if not isinstance(sky_settings, dict):
+        raise ValueError("formation_settings.sky_catalogue must be an object")
     limits = settings.get("limits", {})
+    if not isinstance(limits, dict):
+        raise ValueError("formation_settings.limits must be an object")
     maximum = limits.get("max_systems", 10000)
     if isinstance(maximum, bool) or not isinstance(maximum, int) or maximum < 1:
         raise ValueError("sky catalogue limits.max_systems must be a positive integer")
@@ -166,8 +189,13 @@ def main() -> None:
     result = build_sky_catalogue(
         count=args.count, root_seed=args.seed, formation_settings=settings
     )
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    from .pipeline import resolve_external_output_path
+    repository_root = Path(__file__).resolve().parents[4]
+    destination = resolve_external_output_path(repository_root, args.output)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(
+        json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+    )
 
 
 if __name__ == "__main__":
