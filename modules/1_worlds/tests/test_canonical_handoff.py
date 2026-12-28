@@ -6,13 +6,22 @@ from types import SimpleNamespace
 import pytest
 import jsonschema
 from pathlib import Path
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
+from genosx_core.sar import SQLiteArtifactRegistrar
 from module1_world_engine import life_enabled_handoff, system_runner
 
 
+class _TestDeploymentSAR(SQLiteArtifactRegistrar):
+    @property
+    def deployment_trust_anchor_verified(self):
+        # Explicit test-only trust root; production uses /etc/genosx keys.
+        return True
+
+
 @pytest.fixture(autouse=True)
-def allow_test_runner_without_production_approval(monkeypatch):
-    """These tests exercise runner behavior, not the production trust boundary."""
+def allow_test_runner_without_production_approval(monkeypatch, tmp_path):
+    """These tests exercise runner behavior behind a controlled test trust root."""
     monkeypatch.setattr(
         system_runner,
         "verify_production_readiness_approval",
@@ -27,6 +36,18 @@ def allow_test_runner_without_production_approval(monkeypatch):
             "working_tree_clean": True, "signature_verified": True,
         },
     )
+    registrar = _TestDeploymentSAR(
+        tmp_path / "test-runner-sar.sqlite3",
+        signing_private_key=Ed25519PrivateKey.from_private_bytes(bytes(range(32))),
+        require_signatures=True,
+    )
+    original_generate_systems = system_runner.generate_systems
+
+    def run_with_test_sar(*args, **kwargs):
+        kwargs.setdefault("artifact_registrar", registrar)
+        return original_generate_systems(*args, **kwargs)
+
+    monkeypatch.setattr(system_runner, "generate_systems", run_with_test_sar)
 
 
 def _canonical_map():
