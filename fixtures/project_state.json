@@ -36,7 +36,8 @@
     "Module 1 gravity/hydrostatic proof reports named missing inputs, supports declared mass-radius and temperature-molar-mass covariance pairs, and propagates pressure uncertainty at requested altitudes",
     "SAR writes versioned durable lineage-outbox events atomically with artifact revisions; SDDG reconciles them at least once with idempotent graph writes and PEE blocks completion when the current request cannot reconcile",
     "Module 1 two-reservoir thermal evolution applies core-mantle conductance over an explicit configured core-mantle boundary area",
-    "Module 1 planetary history separates radiogenic and tidal heat inputs, supports explicit thermal configuration overrides, and records effective thermal input provenance"
+    "Module 1 planetary history separates radiogenic and tidal heat inputs, supports explicit thermal configuration overrides, and records effective thermal input provenance",
+    "Lupus 2016 offline importer records per-table SHA-256 provenance and observed/reference row-count reconciliation, and rejects non-finite numeric catalog values"
   ],
   "known_limitations": [
     "Module 1 system formation is statistical and does not yet use direct N-body or hydrodynamic disk integration",
@@ -53,10 +54,11 @@
     "Gravity uncertainty currently supports only the declared mass-radius and temperature-mean-molar-mass covariance pairs; cross-pair covariance, altitude-dependent gravity, rotation/oblateness and evolving atmospheric columns are not modeled.",
     "The thermal model's core_radius_fraction defaults to a provisional Earth-like 0.55 and must be calibrated from planetary-specific interior/composition constraints; it is not inferred from bulk mass and radius.",
     "Formation planet radii and atmospheric surface pressures remain provisional proxies rather than composition-resolved interior and volatile-evolution calculations; they are not calibration evidence.",
-    "Thermal source separation removes tidal double-counting through the radiogenic multiplier, but default radiogenic heating remains a mass-scaled aggregate prior with a single half-life and tidal heating remains a constant moon-derived proxy; neither is calibrated or isotope/orbit resolved."
+    "Thermal source separation removes tidal double-counting through the radiogenic multiplier, but default radiogenic heating remains a mass-scaled aggregate prior with a single half-life and tidal heating remains a constant moon-derived proxy; neither is calibrated or isotope/orbit resolved.",
+    "Lupus 2016 importer has only synthetic-fixture verification; the original CDS tables have not yet been ingested, and importer row-count/checksum metadata does not constitute empirical formation-model calibration"
   ],
   "next_priorities": [
-    "Scientifically calibrate formation and thermal models against independent disk surveys, completeness-corrected exoplanet populations, Earth thermal constraints and independent planetary-interior benchmarks; retain pending status until evidence passes the acceptance criteria",
+    "Ingest the original CDS/VizieR J/ApJ/828/46 table1.dat, table2.dat and table3.dat; verify file hashes, 93/89/89 row counts, joins, signed fluxes and published detection totals before fitting any formation prior",
     "Add domain-specific coupled-solver definitions only after governing models, state variables, initial/boundary conditions, convergence criteria and conservation checks are scientifically justified",
     "Complete SAR/SDDG reconciliation with a legacy-artifact audit, operational retry policy and shared-SQLite atomic projection/acknowledgement or an equally strong recovery proof",
     "Extend gravity propagation to explicitly scoped altitude-dependent gravity and broader covariance/ensemble uncertainty only when the required physical inputs and validity domains are declared",
