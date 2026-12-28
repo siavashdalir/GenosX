@@ -49,6 +49,19 @@ def test_pipeline_bootstraps_and_dispatches_module1_through_registry(tmp_path, m
     monkeypatch.setattr(pipeline, "CapabilityRegistry", FakeRegistry)
     monkeypatch.setattr(pipeline, "CapabilityExecutor", FakeExecutor)
     monkeypatch.setattr(pipeline, "ProgressiveEnrichmentEngine", FakePEE)
+    monkeypatch.setattr(
+        pipeline, "verify_production_readiness_approval",
+        lambda approval, expected_commit_sha=None, repo_root=None: {
+            "reviewer": "claude", "decision": "production_ready",
+            "reviewed_commit_sha": "a" * 40,
+            "review_reference": "test-only pipeline fixture",
+            "reviewed_at": "2026-12-28T00:00:00Z",
+            "signature_algorithm": "ed25519", "signature": "A" * 88,
+            "public_key_sha256": "b" * 64,
+            "running_commit_sha": "a" * 40,
+            "working_tree_clean": True, "signature_verified": True,
+        },
+    )
     settings = {
         "repository_root": str(tmp_path),
         "module0_data_dir": "data",
