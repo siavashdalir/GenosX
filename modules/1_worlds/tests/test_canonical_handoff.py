@@ -194,9 +194,9 @@ def test_system_runner_records_planet_failure_without_false_completed_status(tmp
 
 def test_system_runner_records_planet_config_failure(tmp_path, monkeypatch):
     monkeypatch.setattr(system_runner, "generate_system_population", lambda **kwargs: [_OnePlanetSystem()])
-    monkeypatch.setattr(system_runner, "audit_system", lambda system: {
+    monkeypatch.setattr(system_runner, "audit_system", lambda system, **kwargs: {
         "system_id": system.system_id, "embryo_mass_ledger_complete": True,
-        "resolution_cap_reported": False,
+        "production_eligible": True, "resolution_cap_reported": False,
     })
     monkeypatch.setattr(system_runner, "build_planet_config", lambda **kwargs: (_ for _ in ()).throw(ValueError("bad config")))
     result = system_runner.generate_systems(
@@ -341,9 +341,9 @@ def test_canonical_handoff_rejects_eligible_world_without_final_landscape_balanc
 def test_required_earth_analogue_fails_before_world_generation_when_population_has_no_candidate(tmp_path, monkeypatch):
     monkeypatch.setattr(system_runner, "generate_system_population", lambda **kwargs: [_FakeSystem()])
     monkeypatch.setattr(system_runner, "generate_planetary_system", lambda **kwargs: _FakeSystem())
-    monkeypatch.setattr(system_runner, "audit_system", lambda system: {
+    monkeypatch.setattr(system_runner, "audit_system", lambda system, **kwargs: {
         "system_id": system.system_id, "embryo_mass_ledger_complete": True,
-        "resolution_cap_reported": False,
+        "production_eligible": True, "resolution_cap_reported": False,
     })
     called = []
     monkeypatch.setattr(system_runner, "generate_world", lambda *a, **k: called.append(True))
@@ -385,9 +385,9 @@ def test_system_runner_resamples_world_seed_until_earth_and_landscape_requiremen
             }
 
     monkeypatch.setattr(system_runner, "generate_system_population", lambda **kwargs: [_EarthSystem()])
-    monkeypatch.setattr(system_runner, "audit_system", lambda system: {
+    monkeypatch.setattr(system_runner, "audit_system", lambda system, **kwargs: {
         "system_id": system.system_id, "embryo_mass_ledger_complete": True,
-        "resolution_cap_reported": False,
+        "production_eligible": True, "resolution_cap_reported": False,
     })
     monkeypatch.setattr(
         system_runner, "build_planet_config",
