@@ -9,6 +9,7 @@ import os
 import re
 import subprocess
 import stat
+import sys
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Literal
@@ -114,6 +115,184 @@ def get_repository_state(repo_root: str | Path | None = None) -> tuple[str, str]
         return head.stdout.strip(), status.stdout
     except OSError as exc:
         raise CapabilityExecutionError(f"Cannot inspect the running GenosX checkout: {exc}") from exc
+
+
+def verify_runtime_code_integrity(
+    repo_root: str | Path | None = None,
+    *,
+    require_immutable_runtime: bool = True,
+) -> dict[str, Any]:
+    """Bind loaded GenosX Python code to the exact committed source tree.
+
+    Git status alone is insufficient: skip-worktree entries, ignored modules,
+    alternate import paths and bytecode caches can hide executable changes.
+    Production additionally requires a read-only checkout and an isolated
+    interpreter launched with -I -S -B and an empty external pycache prefix.
+    """
+    repository = (
+        Path(repo_root).expanduser().resolve()
+        if repo_root is not None else Path(__file__).resolve().parents[2]
+    )
+    if not (repository / ".git").exists():
+        raise CapabilityExecutionError("Runtime integrity check requires a Git checkout.")
+
+    if require_immutable_runtime:
+        flags = sys.flags
+        if not (flags.isolated and flags.no_site and flags.dont_write_bytecode):
+            raise CapabilityExecutionError(
+                "Production Python must run isolated with -I -S -B; site loading and bytecode writes must be disabled."
+            )
+        if sys.modules.get("sitecustomize") is not None or sys.modules.get("usercustomize") is not None:
+            raise CapabilityExecutionError(
+                "Production Python must not load sitecustomize or usercustomize."
+            )
+        if hasattr(os, "geteuid") and os.geteuid() == 0:
+            raise CapabilityExecutionError(
+                "Production generation must run as an unprivileged user, not root."
+            )
+        cache_prefix = getattr(sys, "pycache_prefix", None)
+        if not cache_prefix:
+            raise CapabilityExecutionError(
+                "Production Python requires an explicit external, empty -X pycache_prefix."
+            )
+        cache_root = Path(cache_prefix).expanduser().resolve()
+        if cache_root == repository or repository in cache_root.parents:
+            raise CapabilityExecutionError(
+                "Python bytecode cache must be outside the GenosX checkout."
+            )
+        try:
+            cache_metadata = cache_root.stat()
+            if not stat.S_ISDIR(cache_metadata.st_mode):
+                raise CapabilityExecutionError("External Python bytecode cache path is not a directory.")
+            if cache_metadata.st_uid != 0 or cache_metadata.st_mode & 0o222:
+                raise CapabilityExecutionError(
+                    "External Python bytecode cache must be root-owned and read-only."
+                )
+            if any(cache_root.iterdir()):
+                raise CapabilityExecutionError(
+                    "External Python bytecode cache must be empty so no unverified bytecode can execute."
+                )
+        except OSError as exc:
+            raise CapabilityExecutionError(
+                f"Cannot verify external Python bytecode cache: {exc}"
+            ) from exc
+        if os.access(repository, os.W_OK):
+            raise CapabilityExecutionError(
+                "Production GenosX checkout must be read-only for the executing user."
+            )
+
+    git_executable = Path("/usr/bin/git")
+    git_env = {
+        key: value for key, value in os.environ.items()
+        if not key.startswith("GIT_")
+    }
+    git_env["GIT_CONFIG_NOSYSTEM"] = "1"
+    git_env["GIT_CONFIG_GLOBAL"] = os.devnull
+    try:
+        listing = subprocess.run(
+            [str(git_executable), "ls-tree", "-rz", "--full-tree", "HEAD"],
+            cwd=repository, env=git_env, capture_output=True, check=False,
+        )
+    except OSError as exc:
+        raise CapabilityExecutionError(f"Cannot enumerate committed source files: {exc}") from exc
+    if listing.returncode != 0:
+        raise CapabilityExecutionError("Cannot enumerate Python source files in the reviewed commit.")
+
+    tracked_python: set[str] = set()
+    digest_rows: list[str] = []
+    for entry in listing.stdout.split(b"\\0"):
+        if not entry:
+            continue
+        try:
+            metadata, raw_path = entry.split(b"\\t", 1)
+            mode, object_type, expected_blob = metadata.decode("ascii").split()
+            relative = os.fsdecode(raw_path)
+        except (ValueError, UnicodeDecodeError) as exc:
+            raise CapabilityExecutionError("Malformed Git tree entry during runtime integrity check.") from exc
+        if object_type != "blob" or not relative.endswith(".py"):
+            continue
+        tracked_python.add(relative)
+        if mode == "120000":
+            raise CapabilityExecutionError(
+                f"Committed Python source must not be a symbolic link: {relative}"
+            )
+        source_path = repository / relative
+        try:
+            resolved = source_path.resolve(strict=True)
+            if repository not in resolved.parents:
+                raise CapabilityExecutionError(
+                    f"Committed Python source escapes the checkout: {relative}"
+                )
+            descriptor = os.open(resolved, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
+            with os.fdopen(descriptor, "rb") as stream:
+                metadata_stat = os.fstat(stream.fileno())
+                if not stat.S_ISREG(metadata_stat.st_mode):
+                    raise CapabilityExecutionError(
+                        f"Committed Python source is not a regular file: {relative}"
+                    )
+                source_bytes = stream.read()
+        except CapabilityExecutionError:
+            raise
+        except OSError as exc:
+            raise CapabilityExecutionError(
+                f"Cannot read committed Python source {relative}: {exc}"
+            ) from exc
+        actual_blob = hashlib.sha1(
+            b"blob " + str(len(source_bytes)).encode("ascii") + b"\\0" + source_bytes
+        ).hexdigest()
+        if actual_blob != expected_blob:
+            raise CapabilityExecutionError(
+                f"Executable Python source differs from reviewed HEAD despite Git status: {relative}"
+            )
+        digest_rows.append(f"{relative} {actual_blob}")
+
+    # An ignored or .git/info/exclude-hidden Python file under a project code
+    # root must not be available as an alternate import target.
+    for relative_root in ("core", "modules/0_registry/code", "modules/1_worlds/code"):
+        source_root = repository / relative_root
+        if not source_root.exists():
+            continue
+        for candidate in source_root.rglob("*.py"):
+            relative = candidate.relative_to(repository).as_posix()
+            if relative not in tracked_python:
+                raise CapabilityExecutionError(
+                    f"Untracked Python source is present in an executable code root: {relative}"
+                )
+
+    project_packages = ("genosx_core", "module0_registry", "module1_world_engine")
+    for name, module in tuple(sys.modules.items()):
+        if not any(name == package or name.startswith(package + ".") for package in project_packages):
+            continue
+        module_file = getattr(module, "__file__", None)
+        if not module_file:
+            continue
+        resolved_module = Path(module_file).expanduser().resolve()
+        if repository not in resolved_module.parents or resolved_module.suffix != ".py":
+            raise CapabilityExecutionError(
+                f"GenosX package {name} was imported from outside the reviewed checkout: {resolved_module}"
+            )
+        cached_file = getattr(module, "__cached__", None)
+        if cached_file:
+            resolved_cache = Path(cached_file).expanduser().resolve()
+            if repository == resolved_cache or repository in resolved_cache.parents:
+                raise CapabilityExecutionError(
+                    f"GenosX package {name} loaded or selected bytecode inside the checkout."
+                )
+
+    digest_rows.sort()
+    source_manifest_sha256 = hashlib.sha256(
+        "\\n".join(digest_rows).encode("utf-8")
+    ).hexdigest()
+    return {
+        "tracked_python_source_count": len(digest_rows),
+        "source_manifest_sha256": source_manifest_sha256,
+        "loaded_project_packages_bound_to_checkout": True,
+        "immutable_runtime_required": require_immutable_runtime,
+        "isolated_python_verified": bool(
+            require_immutable_runtime
+            and sys.flags.isolated and sys.flags.no_site and sys.flags.dont_write_bytecode
+        ),
+    }
 
 
 def load_trusted_approval_public_key(*, repo_root: str | Path | None = None) -> bytes:
@@ -241,6 +420,7 @@ def verify_production_readiness_approval(
             "Review approval commit does not match the actual running GenosX HEAD."
         )
 
+    runtime_integrity = verify_runtime_code_integrity(repo_root)
     public_key_bytes = load_trusted_approval_public_key(repo_root=repo_root)
     try:
         public_key = Ed25519PublicKey.from_public_bytes(public_key_bytes)
@@ -273,6 +453,7 @@ def verify_production_readiness_approval(
         "public_key_sha256": hashlib.sha256(public_key_bytes).hexdigest(),
         "running_commit_sha": running_sha,
         "working_tree_clean": True,
+        "runtime_code_integrity": runtime_integrity,
         "signature_verified": True,
     }
 
