@@ -259,6 +259,13 @@ def _verify_kepler_dr25_product(
     }
 
 
+def verify_kepler_dr25_completeness_product(
+    product: Mapping[str, Any],
+) -> dict[str, Any]:
+    """Public verifier for a per-target DR25 product manifest and its source assets."""
+    return _verify_kepler_dr25_product(product)
+
+
 def _bracket_log_axis(axis: list[float], value: float, field: str) -> tuple[int, int, float]:
     number = _positive(value, field)
     if number < axis[0] or number > axis[-1]:
