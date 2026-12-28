@@ -15,6 +15,8 @@ from typing import Any
 
 from .system_generation import generate_planetary_system
 
+MAX_LIGHTWEIGHT_SKY_CATALOGUE_SYSTEMS = 138
+
 
 def _positive_finite(value: Any, field: str, *, allow_zero: bool = False) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
@@ -96,6 +98,12 @@ def build_sky_catalogue(
     if count > maximum:
         raise ValueError(
             f"sky catalogue count {count} exceeds configured maximum {maximum}"
+        )
+    if count > MAX_LIGHTWEIGHT_SKY_CATALOGUE_SYSTEMS:
+        raise ValueError(
+            "EV-01 lightweight sky catalogue is bounded to "
+            f"{MAX_LIGHTWEIGHT_SKY_CATALOGUE_SYSTEMS} entries; increase the reviewed "
+            "catalogue contract deliberately rather than using this as a population-production route."
         )
     # This is an EV-01 lightweight catalogue path: it builds stellar/disk and
     # compact orbital summaries only, never invoking full planetary-world
