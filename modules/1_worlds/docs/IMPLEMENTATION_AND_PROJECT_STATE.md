@@ -1,10 +1,10 @@
 # GenosX Module 1 — Implementation and Project State
 
-**Report date:** 2026-12-27  
+**Report date:** 2026-12-28  
 **Repository:** `siavashdalir/GenosX`  
 **Working branch:** `feat/module1-ev03-remediation`  
-**Base branch:** `feat/module1-ensemble-validation`  
-**Scope:** Module 1 independent world generation, the two product-owner world-generation biases, EV-03 reliability and downstream environment contracts.
+**Remediation base:** `db814edaec61620cd90c7c822ce5d6dfd35e671a`  
+**Scope:** EV-01 through EV-07, Module 1 world generation, production gating, observational ingestion and scientific-validation sequencing.
 
 > This report records repository implementation and software-validation evidence. It does not claim that a production population has been generated, that the requested Earth-like planet has already been realized, or that a biological ecosystem exists.
 
@@ -108,7 +108,7 @@ The EV-03 implementation includes:
 - versioned 1.1 ensemble summary and manifest schemas;
 - deterministic bounded smoke-fixture configuration and tests.
 
-EV-03 remains a synthetic model diagnostic. It is not observational calibration. EV-04 and EV-05 remain responsible for observational data provenance and detection-bias-aware comparison.
+EV-03 remains a synthetic model diagnostic, not observational calibration. EV-04 owns immutable observational-data acquisition; EV-05 owns survey observation operators and selection-aware comparisons. EV-06 owns parameter inference/calibration; EV-07 owns blind predictive validation and release certification.
 
 ## 3. Documentation and contracts updated
 
@@ -123,7 +123,7 @@ The following canonical documents and contracts describe the design:
 
 - `modules/1_worlds/README.md` — Module 1 operating model, generation commands, design biases, boundaries and limitations.
 - `modules/1_worlds/docs/WORLD_GENERATION_DESIGN_BIASES.md` — product-owner review, accepted interpretation, Earth-like target, latest-state landscape requirements and downstream biological expectations.
-- `modules/1_worlds/docs/EV_REMEDIATION_AND_EV03_SPEC.md` — remediation findings, EV-03 rules, EV-02 gates, validation strategy and current implementation boundaries.
+- `modules/1_worlds/docs/EV_REMEDIATION_AND_EV03_SPEC.md` — EV-01 through EV-07 scope, exit contracts, EV-02 production gates and current implementation boundaries.
 - `modules/1_worlds/module.mf` — Module 1 purpose, inputs, outputs, subsystem and validation declarations.
 - `integrations/contracts/module_boundaries.mf` — Module 1 artifact and Module 3A handoff boundary.
 - `modules/1_worlds/schemas/module1_environment_handoff.schema.json` — schema 1.1 contract for the compact abiotic environmental-history handoff.
@@ -133,84 +133,80 @@ This report is the consolidated status reference for the implementation describe
 
 ## 4. Software validation evidence
 
-The latest code validation inspected for this report was GitHub Actions workflow run **#466**, run ID `52143912023`, on commit:
+**Current candidate branch:** `feat/module1-ev03-remediation`
 
-`19e9f3f3f7061200fc0a00235f046b80e28f9b96`
+**Current exact branch HEAD at this report update:** `ff65f73501bcb784b6329a30265c85167a689d91`
 
-Result:
-- Module 0 and Module 1 test job: successful.
-- Documentation/knowledge-base validation: successful.
-- Module 1 compilation: successful.
-- Test suite: **209 passed in 39.20 seconds**.
+The current code has not completed a CI run in the available GitHub Actions results. Validation workflows #851 (run ID 52300973444), #859 (52301223204), #865 (52301808960) and #884 (52302495577) were returned as **queued**, not successful. The current report therefore makes no claim that the latest remediation commits pass the full test suite. The live branch and workflow state must be rechecked before treating this result as current.
 
-Workflow: https://github.com/siavashdalir/GenosX/actions/runs/52143912023
+Earlier workflow runs #466 and #470 tested older commits and are historical evidence only. Their pass counts do not validate the present remediation branch.
 
-The test suite covers deterministic candidate selection, physical-limit rejection, Earth-analogue water/temperature acceptance, latest-state landscape classification, exclusion of prior eons from the latest-state assessment, downstream handoff schema validation, spatial artifact references, and runner seed-resampling behavior.
-
-**Interpretation:** passing tests demonstrate software behavior against the implemented contracts and fixtures. They do not demonstrate that the default production seed actually generates a successful Earth analogue or that every generated life-eligible world naturally satisfies the landscape requirement.
-
-The report and the documentation updates preceding its creation were included in GitHub Actions workflow run #470 (run ID `52144606786`) on commit `472eba1f038b5ead83f6a1a5467db114449c6e22`. That run passed documentation/knowledge-base validation, compilation and the configured test suite: **209 passed in 18.77 seconds**. The final report wording update is documentation-only; its own commit is newer than the run above and must not be described as separately CI-tested unless a later workflow confirms it.
+The configured workflow is `.github/workflows/module1-ci.yml`; it runs documentation validation, compilation and the Module 0/Module 1 test suites. The current queued workflows must complete successfully before the software exit gate can be considered met.
 
 ## 5. Current project state
 
-| Area | State | What this means |
-|---|---|---|
-| Independent star/disk/planet population generation | Implemented; reduced-order | The generator can create new populations without the six historical world mappings. |
-| Earth-analogue candidate selection | Implemented and tested | Physical candidate selection and bounded formation resampling are in the runner. |
-| Earth-like generated-world acceptance | Implemented and tested | H2O, water coverage, temperature and environmental eligibility are checked after world generation. Production realization remains unverified. |
-| Latest-state scenic/hazardous assessment | Implemented and tested | Both categories are required for environmentally eligible worlds; earlier eons are excluded. Production outcomes remain unverified. |
-| Environmental history and Module 3A handoff | Implemented contract and artifact references | Handoff is abiotic; it does not create or assert life. |
-| Rich biosphere with lion/orca-like roles and novel evolved organisms | **Not implemented** | This is a downstream Module 3A design and acceptance requirement. |
-| Full spatial 3D planet reconstruction | Partial foundation only | Current grids, biome, geology and hydrology artifacts are not a complete high-resolution 3D planet, subsurface, mine/cave or organism reconstruction. |
-| EV-03 software/statistics implementation | Implemented and CI-tested | Synthetic ensemble statistics and reliability contracts exist. A smoke/production ensemble result has not been established by the CI test result. |
-| EV-02 full production batch | **Not run; not authorized** | No full production batch is implied by code changes or passing tests. |
-| EV-04/EV-05 observational validation | Not completed | No claim of observational calibration or empirical occurrence agreement is made. |
-| Six historical Module 0/v0 worlds | Preserved as optional reference data | They are not production targets and have not been regenerated by this work. |
-| SDDG / SFMR / SAR / SCPE / solver framework / PEE | **Specified; not implemented** | New architecture and module guidelines exist in documentation. No shared runtime graph, registry, impact analyzer or enrichment engine is claimed. |
+| EV | Scope | Current state | What remains |
+|---|---|---|---|
+| EV-01 | Sizing and lightweight sky catalogue | Calculator and spatial/photometric catalogue code exist; sizing inputs were tightened and the 138-entry catalogue path is no longer blocked by the 50-system diagnostic ceiling. | CI validation, a deterministic 138-entry run and a renderer/FOV/limiting-magnitude density check. No full planetary worlds should be generated for the lightweight entries. |
+| EV-02 | Formation audit, ancestry, production security | Audit, ledger, merger and production-gate remediation is in progress. Additional merger re-screening, full-world public API gates, external output paths and runtime source-integrity checks are committed. | Current CI, fresh independent review of the exact final SHA, deployment trust-root/runtime provisioning and separate owner authorization. Full production remains blocked. |
+| EV-03 | Synthetic population statistics | Statistical summaries, schemas, artifact hashing, audit outcomes and bounded diagnostic entry points exist. | Current CI and reproducible smoke-output verification. No observational calibration claim. |
+| EV-04 | Observational data acquisition | Lupus 2016 fixed-width importer and synthetic-fixture tests exist. An opt-in CDS downloader and hash/row/detection verifier were added. | Acquire the real CDS tables, verify 93/89/89 rows and 62/36/11 detections, and preserve immutable source hashes/manifest outside the checkout. |
+| EV-05 | Observation operators and survey selection | Source requirements and references are documented. | Implement disk-survey flux/line observation operators, sensitivity/noise/limits/censoring and separate Kepler DR25 transit selection/reliability. |
+| EV-06 | Scientific calibration and uncertainty | Not implemented. | Multi-survey likelihoods, nuisance parameters, hierarchical calibration, identifiability, uncertainty propagation and predeclared holdouts. |
+| EV-07 | Blind predictive validation and release | Not implemented. | Physical formation-mesh convergence, N-body/hydrodynamic benchmarks, blind holdout validation, independent review and exact-revision release certification. |
+
+Other implementation boundaries remain:
+- Module 1 is abiotic and does not generate organisms, ecosystems or evolutionary histories.
+- The current planetary-history sidecar still contains constant surface-temperature/pressure proxies and placeholder solvent/redox time series. It is not yet a scientifically complete life-evolution input.
+- Full 3D reconstruction, caves/mines, composition-resolved geology and integrated time-dependent climate/hydrology/tectonics remain incomplete.
+- The six historical Module 0/v0 worlds remain optional reference data, not population-generation targets.
 
 ## 6. What has not been run or demonstrated
 
-As of this report:
-
 - The full EV-02 production generation batch has **not** been run.
-- The population-only preview command has **not** been run as a real generation experiment in this work.
-- No generated output has yet demonstrated that the default seed produces a successfully realized Earth-analogue world.
-- No generated output has yet demonstrated that all environmentally eligible worlds satisfy both landscape categories under the default profile.
-- The six historical worlds have not been regenerated or overwritten.
+- No signed production-ready attestation has been provisioned or verified for the current candidate SHA.
+- No fresh independent review has approved the current candidate SHA.
+- The current Actions workflows #851, #859, #865 and #884 were queued when inspected; no pass/fail result for the latest candidate was available.
+- The proposed 138-entry lightweight catalogue has not yet been run as an actual catalogue experiment in this session.
+- The real Lupus CDS tables have not been acquired; downloader tests use mocked source retrieval and synthetic importer fixtures.
+- No survey observation operator, EV-05 selection-aware comparison or EV-06 calibration has been implemented.
+- No blind holdout validation, formation-physics convergence proof, N-body or hydrodynamic validation has been completed for EV-07.
+- No default-seed world has been demonstrated to realize the Earth-like target or the latest-state landscape requirement in a production output.
 - No lions, orcas, other animals, novel organisms, ecosystems or evolutionary histories have been generated by Module 1.
 - No complete high-resolution 3D planetary reconstruction has been produced.
 
-## 7. Remaining work and recommended sequence
+## 7. Remaining work and sequence
 
-0. **Implement the shared scientific dependency/enrichment foundation.** Follow the new architecture specification and generation-module guidelines. Start with machine-readable artifact/capability/model/dependency contracts, then generation-time lineage for a bounded Module 1 path, read-only gravity impact analysis, and only later controlled propagation and PEE. The documentation is not runtime implementation.
-
-1. **Run a bounded population-only preview.** Inspect the generated stellar systems, disks, emergent planet counts and the reproducible formation properties. This preview does not create planetary worlds or prove the Earth-like bias.
-2. **Run a controlled, small Module 1 generation experiment.** Use the default world-generation biases and strict live Module 0 snapshot. Inspect whether the Earth target is selected and realized, and whether every environmentally eligible world passes the latest-state landscape gate.
-3. **Review actual output bundles.** Validate world-state schemas, handoff schemas, artifact hashes, spatial references, per-attempt seeds, failure states and provenance. Do not infer success from a manifest's candidate-selection field alone.
-4. **Tune scientifically, not cosmetically.** If the bounded experiment fails, identify whether the limiting factor is formation population, physical candidate limits, climate/hydrology, terrain generation or the landscape classifier. Do not fabricate properties to force a pass.
-5. **Design and implement the biological engine (Module 3A).** Use the Earth-analogue profile as the familiar-biosphere target; implement ecological-role coverage for terrestrial and marine fauna, including lion-like and orca-like analogues, and support novel and more evolved organisms. Derive every organism from actual environmental/chemical constraints and validate habitat compatibility and evolutionary chronology.
-6. **Extend 3D spatial contracts and reconstruction.** Add validated geometry and coordinates for terrain, crust/interior, mineral deposits, caves, hydrology, atmosphere and biological distribution before claiming full 3D readiness.
-7. **Authorize EV-02 production separately.** Do not run the full production batch until the bounded generation outputs have been reviewed and the owner explicitly authorizes it.
-8. **Complete EV-04/EV-05 before observational claims.** Preserve the distinction between synthetic model diagnostics and detection-bias-aware empirical comparisons.
+1. Complete the current software validation run on the exact remediation head. Fix all failures and rerun CI; do not treat queued as passing.
+2. Complete EV-02 adversarial review for the exact final SHA. A fresh independent review must be performed after all commits are finished.
+3. Provision the deployment public key and isolated immutable runtime outside the source checkout, with independent private-key custody. Validate the real deployment procedure without generating production worlds.
+4. Complete EV-01 with a deterministic 138-entry lightweight catalogue run and a real renderer-density acceptance test.
+5. Acquire the real CDS Lupus tables using the new downloader, verify the catalog manifest/hashes and inspect every published limit/missing-value case.
+6. Implement EV-05 disk-survey observation operators and selection modelling, with synthetic-recovery tests and separate Kepler DR25 handling.
+7. Implement EV-06 multi-survey parameter calibration with explicit likelihoods, nuisance parameters, uncertainty and independent holdouts.
+8. Implement EV-07 blind predictive validation, formation-mesh convergence and independent dynamical/physical benchmarks.
+9. Only after the EV-02 production gate and separate owner authorization, run the full-world production batch. Empirical-calibration or release claims still require EV-04 through EV-07 as appropriate.
+10. Continue downstream biological Module 3A and higher-fidelity 3D reconstruction only after their environment/history contracts have been made scientifically adequate.
 
 ## 8. Repository state recorded for this report
 
-At the time the source state was inspected:
-
+At the time of the latest repository comparison:
+- Repository: `siavashdalir/GenosX`
 - Branch: `feat/module1-ev03-remediation`
-- Branch head: `19e9f3f3f7061200fc0a00235f046b80e28f9b96`
-- Comparison against `feat/module1-ensemble-validation`: 182 commits ahead, 0 behind.
-- Successful validation run #466 tested the code at that commit.
-- No merge to `main` or pull request was created as part of this work.
+- Branch HEAD: `ff65f73501bcb784b6329a30265c85167a689d91`
+- Comparison against `main`: 737 commits ahead and 9 behind; branches diverged.
+- Temporary validation PR #3 targets `ci/ev02-validation-base` at `db814edaec61620cd90c7c822ce5d6dfd35e671a`; it is a draft validation PR and must not be merged.
+- The temporary PR base does not imply that the remediation branch is ready to merge into `main`.
 
-The report and subsequent documentation updates create newer commits on the same working branch. Always inspect the live branch tip, source, tests, documentation and workflow status before continuing; do not assume the recorded commit remains the current tip.
+Always inspect the live branch tip, source, tests, canonical documentation and workflow status before continuing; do not assume this recorded SHA remains current.
 
 ## 9. Operational guardrails
 
-- Treat the live repository as authoritative.
-- Inspect the current branch, commit, source, tests and canonical documentation before making further changes.
+- Treat the live repository as authoritative. Inspect branch, commit, source, tests and canonical documentation before any changes.
+- Keep canonical documentation updated in place; do not create session logs or changelogs.
 - Do not regenerate or overwrite the six historical reference worlds during ordinary population generation.
-- Do not run full EV-02 production without explicit authorization.
-- Do not claim biological generation, complete 3D reconstruction, observational calibration or successful production-world realization without corresponding artifacts and validation.
-- Keep EV-03's unselected population statistics separate from conditional Earth-analogue selection.
-- Preserve all seed, configuration, version, attempt and artifact-hash provenance.
+- Do not run full EV-02 production without exact-SHA independent approval, verified deployment trust material/runtime and separate owner authorization.
+- Do not claim that an importer means data were acquired, that a queued workflow passed, or that a test fixture is a production/observational result.
+- Do not claim biological generation, complete 3D reconstruction, observational calibration, blind predictive validation or successful production-world realization without corresponding artifacts and validation.
+- Keep EV-03 unselected-population statistics separate from conditional Earth-analogue selection.
+- Preserve all seed, configuration, model version, attempt, raw source, uncertainty, decision and artifact-hash provenance.
