@@ -5,8 +5,8 @@ import json
 import os
 from dataclasses import asdict, is_dataclass
 from typing import Any, Protocol
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
-from .executor import CapabilityExecutionError, CapabilityExecutor, ProductionReadinessApproval
+from pydantic import BaseModel, ConfigDict, Field
+from .executor import CapabilityExecutionError, CapabilityExecutor
 from .registry import CapabilityRegistry, PayloadValidationError
 from .sar import SQLiteArtifactRegistrar
 from .sddg import SQLiteScientificDependencyGraph
@@ -134,15 +134,12 @@ class ProgressiveEnrichmentEngine:
             )
         allowed, reason = True, None
         if cap.execution_gate == "external_production_review":
-            if req.approval is None or req.expected_commit_sha is None:
-                allowed, reason = False, "Claude production-readiness approval and exact reviewed commit are required."
-            else:
-                try:
-                    approval = ProductionReadinessApproval.model_validate(req.approval)
-                    if approval.reviewed_commit_sha != req.expected_commit_sha:
-                        allowed, reason = False, "Review approval is for a different code commit."
-                except ValidationError:
-                    allowed, reason = False, "Production-readiness approval is invalid."
+            try:
+                self.executor.validate_production_approval(
+                    req.approval, req.expected_commit_sha
+                )
+            except CapabilityExecutionError as exc:
+                allowed, reason = False, str(exc)
         return EnrichmentPlan(
             request_id=req.request_id,
             capability_id=cap.capability_id,
@@ -192,6 +189,10 @@ class ProgressiveEnrichmentEngine:
             "dependency_results": sorted(req.dependency_results),
             "deterministic": plan.deterministic,
         }
+        if plan.execution_gate == "external_production_review":
+            provenance["production_review"] = self.executor.validate_production_approval(
+                req.approval, req.expected_commit_sha
+            )
         artifacts = self.artifact_registrar.register(
             request_id=req.request_id,
             capability_id=plan.capability_id,
