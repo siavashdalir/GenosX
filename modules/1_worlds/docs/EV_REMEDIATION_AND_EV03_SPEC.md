@@ -4,8 +4,8 @@
 **Review basis:** independent review of `db814edaec61620cd90c7c822ce5d6dfd35e671a` returned **NOT APPROVED** on 2026-12-28, identifying B1–B6 plus C2/H1/H3 follow-ups
 **Original implementation base:** `feat/module1-ensemble-validation` at `124e50ea5ec95893ab82ebfdc9638d131ffce2eb`
 **Working branch:** `feat/module1-ev03-remediation`
-**Current candidate (at this update):** `f51a6a4c3743f45ae166c4de52b83f200098abca`
-**Validation:** GitHub Actions is pending for this exact candidate; no pass/fail result is available
+**Current candidate (at this update):** `5de9205bc723a91a051f8dc8ca71991cb8331b29`
+**Validation:** GitHub Actions push run #1256 (`52324831763`) is queued and pull-request run #1257 (`52324840770`) is pending with its job queued for this exact candidate; no pass/fail result is available
 
 ## 1. Scope and non-goals
 
@@ -328,7 +328,7 @@ The EV workstream is an evidence sequence, not seven interchangeable test labels
 
 **Current state:** the remediation branch repeats adjacent mutual-Hill screening after every mass-weighted merger until the surviving prefix satisfies the spacing rule; the regression exercises the three reported seed/count batches (738 systems total). Output and SAR paths are externalized; runtime-configured Python module executors are rejected; public full-world APIs, runner, root pipeline, CLI and registered direct adapters require signed approval; preview/statistics/sky routes are bounded and explicitly non-production. The production verifier checks tracked Python source bytes against Git blobs, detects hidden/untracked Python import sources and requires an isolated, read-only runtime with protected import roots and interpreter identity. The audit separately regenerates each system from caller-held root seed, system index and formation settings; an internally consistent record without replay is explicitly `unverified`, not `passed`. The v3 world timeline is now one non-causal present-day abiotic envelope with no fabricated perturbation dates or forced biosphere eons; `planetary_evolution.json` remains the separate age-before-present thermal/impact archive.
 
-**Important unresolved evidence:** B6 physical formation-mesh non-convergence is still open and blocks EV-02 production. At this documentation update, the branch HEAD is `b77e7026b3b92aab6119b97beee14777bfef90c6`; GitHub Actions run #1244 (`52321998830`) for that exact SHA is queued. Run #1242 (`52320273130`) on the immediately preceding code head `d1381919545deb3368c03614cb67534e7bd84c4f` is in progress; no completed CI result has been observed. A fresh independent reviewer has not approved the current SHA, and the external trusted public key/immutable deployment runtime have not been provisioned. Do not run full production generation.
+**Important unresolved evidence:** B6 physical formation-mesh non-convergence remains open and blocks EV-02 production. At this documentation update, the branch HEAD is `5de9205bc723a91a051f8dc8ca71991cb8331b29`; push run #1256 (`52324831763`) is queued and pull-request run #1257 (`52324840770`) is pending with its job queued. Earlier workflow runs on preceding SHAs were cancelled when new commits arrived; no completed CI result has been observed for the current candidate. A fresh independent reviewer has not approved this exact SHA, and the external trusted public key/immutable deployment runtime have not been provisioned. Do not run full production generation.
 
 ### EV-03 — reproducible synthetic population diagnostics
 
