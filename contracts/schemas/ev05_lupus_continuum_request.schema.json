@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GenosX EV-05 Lupus-like continuum observation request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["seed", "targets"],
+  "properties": {
+    "seed": { "type": "integer" },
+    "calibration_standard_normal": { "type": "number", "default": 0.0 },
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "wavelength_um": { "type": "number", "exclusiveMinimum": 0, "default": 890.0 },
+        "dust_temperature_K": { "type": "number", "exclusiveMinimum": 0, "default": 20.0 },
+        "opacity_cm2_per_g": { "type": "number", "exclusiveMinimum": 0, "default": 3.37 },
+        "absolute_calibration_fraction": { "type": "number", "minimum": 0, "exclusiveMaximum": 1, "default": 0.1 },
+        "detection_sigma": { "type": "number", "exclusiveMinimum": 0, "default": 3.0 }
+      }
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["target_id", "observed_by_alma"],
+            "properties": {
+              "target_id": { "type": "string", "minLength": 1 },
+              "observed_by_alma": { "const": false }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "target_id",
+              "observed_by_alma",
+              "dust_mass_earth",
+              "distance_pc",
+              "rms_mjy_per_beam"
+            ],
+            "properties": {
+              "target_id": { "type": "string", "minLength": 1 },
+              "observed_by_alma": { "const": true },
+              "dust_mass_earth": { "type": "number", "minimum": 0 },
+              "distance_pc": { "type": "number", "exclusiveMinimum": 0 },
+              "rms_mjy_per_beam": { "type": "number", "exclusiveMinimum": 0 }
+            }
+          }
+        ]
+      }
+    }
+  }
+}
