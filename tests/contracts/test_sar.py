@@ -216,3 +216,73 @@ def test_sar_terminal_outbox_status_cannot_be_overwritten_by_late_delivery(tmp_p
     status = registrar.lineage_event_statuses("terminal-request")[0]
     assert status["status"] == "permanent_failure"
     assert status["last_error"] == "permanent issue"
+
+
+
+def test_sar_permanent_failure_requires_operator_requeue_and_retains_audit(tmp_path):
+    from genosx_core.sddg import SQLiteScientificDependencyGraph
+
+    database = tmp_path / "manual-requeue.sqlite3"
+    registrar = SQLiteArtifactRegistrar(database)
+    graph = SQLiteScientificDependencyGraph(database)
+    registrar.register(
+        request_id="manual-recovery",
+        capability_id="module1.test.calculate",
+        capability_version="1.0.0",
+        outputs={"result": {"value": 17}},
+        provenance={
+            "entity_id": "world-recovery",
+            "input_sha256": "b" * 64,
+            "source_artifact_ids": [],
+            "owner": "module1",
+            "capability_id": "module1.test.calculate",
+            "capability_version": "1.0.0",
+        },
+    )
+    event = registrar.list_lineage_outbox()[0]
+    registrar.mark_lineage_event_failed(
+        event["event_id"], "unsupported schema version", retryable=False
+    )
+
+    with pytest.raises(ValueError, match="only permanent_failure"):
+        registrar.requeue_lineage_event(event["event_id"], "not yet permanent")
+    with pytest.raises(ValueError, match="non-empty requeue reason"):
+        registrar.requeue_lineage_event(event["event_id"], "   ")
+
+    requeued = registrar.requeue_lineage_event(
+        event["event_id"], "Corrected the event schema contract after review."
+    )
+    assert requeued["status"] == "retryable"
+    history = registrar.lineage_event_requeue_history(event["event_id"])
+    assert len(history) == 1
+    assert history[0]["reason"] == "Corrected the event schema contract after review."
+    assert history[0]["previous_error"] == "unsupported schema version"
+
+    report = graph.reconcile_lineage_outbox(registrar, request_id="manual-recovery")
+    assert report["attempted"] == 1
+    assert report["applied_event_ids"] == [event["event_id"]]
+    status = registrar.lineage_event_statuses("manual-recovery")[0]
+    assert status["status"] == "applied"
+
+    with pytest.raises(ValueError, match="only permanent_failure"):
+        registrar.requeue_lineage_event(event["event_id"], "Do not retry an applied event.")
+
+
+def test_sar_requeue_audit_survives_registrar_reopen(tmp_path):
+    database = tmp_path / "requeue-audit-persistence.sqlite3"
+    registrar = SQLiteArtifactRegistrar(database)
+    registrar.register(
+        request_id="audit-persistence",
+        capability_id="module1.test.calculate",
+        capability_version="1.0.0",
+        outputs={"result": {"value": 4}},
+        provenance={"input_sha256": "c" * 64},
+    )
+    event = registrar.list_lineage_outbox()[0]
+    registrar.mark_lineage_event_failed(event["event_id"], "permanent schema issue", retryable=False)
+    registrar.requeue_lineage_event(event["event_id"], "Reviewed and corrected the source schema.")
+
+    reopened = SQLiteArtifactRegistrar(database)
+    history = reopened.lineage_event_requeue_history(event["event_id"])
+    assert history[0]["reason"] == "Reviewed and corrected the source schema."
+    assert history[0]["previous_error"] == "permanent schema issue"
