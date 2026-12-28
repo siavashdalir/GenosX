@@ -73,89 +73,6 @@ def get_repository_state(repo_root: str | Path | None = None) -> tuple[str, str]
                 "Requested repository root does not match the checkout containing the executing GenosX code."
             )
     repository = runtime_repository
-    protected_import_roots: list[Path] = []
-    if require_immutable_runtime:
-        # Under -I -S the application must add only deployment-controlled paths.
-        # Reject relative/CWD entries and user-writable roots before importing
-        # adapters or third-party modules.
-        for entry in sys.path:
-            if not entry:
-                raise CapabilityExecutionError(
-                    "Production sys.path must not contain an empty/current-directory entry."
-                )
-            import_root = Path(entry).expanduser()
-            if not import_root.is_absolute():
-                raise CapabilityExecutionError(
-                    f"Production sys.path entry must be absolute: {entry!r}"
-                )
-            try:
-                resolved_root = import_root.resolve(strict=True)
-                root_metadata = resolved_root.stat()
-            except OSError as exc:
-                raise CapabilityExecutionError(
-                    f"Cannot verify production import path {entry!r}: {exc}"
-                ) from exc
-            if (
-                not stat.S_ISDIR(root_metadata.st_mode)
-                or root_metadata.st_uid != 0
-                or root_metadata.st_mode & 0o022
-                or os.access(resolved_root, os.W_OK)
-            ):
-                raise CapabilityExecutionError(
-                    f"Production import path must be a root-owned, non-writable directory: {resolved_root}"
-                )
-            protected_import_roots.append(resolved_root)
-
-        verified_external_modules = 0
-        for name, module in tuple(sys.modules.items()):
-            module_file = getattr(module, "__file__", None)
-            if module_file:
-                resolved_file = Path(module_file).expanduser().resolve()
-                try:
-                    file_metadata = resolved_file.stat()
-                except OSError as exc:
-                    raise CapabilityExecutionError(
-                        f"Cannot verify imported module {name} at {resolved_file}: {exc}"
-                    ) from exc
-                if not stat.S_ISREG(file_metadata.st_mode):
-                    raise CapabilityExecutionError(
-                        f"Imported module {name} is not a regular file: {resolved_file}"
-                    )
-                if not any(
-                    root == resolved_file.parent or root in resolved_file.parents
-                    for root in protected_import_roots
-                ):
-                    raise CapabilityExecutionError(
-                        f"Imported module {name} is outside protected production import paths: {resolved_file}"
-                    )
-                if (
-                    file_metadata.st_uid != 0
-                    or file_metadata.st_mode & 0o022
-                    or os.access(resolved_file, os.W_OK)
-                ):
-                    raise CapabilityExecutionError(
-                        f"Imported module {name} is not root-owned and immutable: {resolved_file}"
-                    )
-                verified_external_modules += 1
-            else:
-                spec = getattr(module, "__spec__", None)
-                origin = getattr(spec, "origin", None)
-                locations = getattr(spec, "submodule_search_locations", None)
-                if origin not in (None, "built-in", "frozen"):
-                    raise CapabilityExecutionError(
-                        f"Imported module {name} has an unverifiable origin: {origin!r}"
-                    )
-                if locations:
-                    for location in locations:
-                        resolved_location = Path(location).expanduser().resolve()
-                        if not any(
-                            root == resolved_location or root in resolved_location.parents
-                            for root in protected_import_roots
-                        ):
-                            raise CapabilityExecutionError(
-                                f"Namespace package {name} has an unprotected search path: {resolved_location}"
-                            )
-
     git_executable = Path("/usr/bin/git")
     if not git_executable.is_file() or not os.access(git_executable, os.X_OK):
         raise CapabilityExecutionError("Trusted Git executable /usr/bin/git is unavailable.")
@@ -294,7 +211,121 @@ def verify_runtime_code_integrity(
                         f"Production Git metadata file must be root-owned and read-only: {file_path}"
                     )
 
+    protected_import_roots: list[Path] = []
+    if require_immutable_runtime:
+        # Under -I -S the application must add only deployment-controlled paths.
+        # Reject relative/CWD entries and user-writable roots before importing
+        # adapters or third-party modules.
+        for entry in sys.path:
+            if not entry:
+                raise CapabilityExecutionError(
+                    "Production sys.path must not contain an empty/current-directory entry."
+                )
+            import_root = Path(entry).expanduser()
+            if not import_root.is_absolute():
+                raise CapabilityExecutionError(
+                    f"Production sys.path entry must be absolute: {entry!r}"
+                )
+            try:
+                resolved_root = import_root.resolve(strict=True)
+                root_metadata = resolved_root.stat()
+            except OSError as exc:
+                raise CapabilityExecutionError(
+                    f"Cannot verify production import path {entry!r}: {exc}"
+                ) from exc
+            if (
+                not stat.S_ISDIR(root_metadata.st_mode)
+                or root_metadata.st_uid != 0
+                or root_metadata.st_mode & 0o022
+                or os.access(resolved_root, os.W_OK)
+            ):
+                raise CapabilityExecutionError(
+                    f"Production import path must be a root-owned, non-writable directory: {resolved_root}"
+                )
+            protected_import_roots.append(resolved_root)
+
+        verified_external_modules = 0
+        for name, module in tuple(sys.modules.items()):
+            module_file = getattr(module, "__file__", None)
+            if module_file:
+                resolved_file = Path(module_file).expanduser().resolve()
+                try:
+                    file_metadata = resolved_file.stat()
+                except OSError as exc:
+                    raise CapabilityExecutionError(
+                        f"Cannot verify imported module {name} at {resolved_file}: {exc}"
+                    ) from exc
+                if not stat.S_ISREG(file_metadata.st_mode):
+                    raise CapabilityExecutionError(
+                        f"Imported module {name} is not a regular file: {resolved_file}"
+                    )
+                if not any(
+                    root == resolved_file.parent or root in resolved_file.parents
+                    for root in protected_import_roots
+                ):
+                    raise CapabilityExecutionError(
+                        f"Imported module {name} is outside protected production import paths: {resolved_file}"
+                    )
+                if (
+                    file_metadata.st_uid != 0
+                    or file_metadata.st_mode & 0o022
+                    or os.access(resolved_file, os.W_OK)
+                ):
+                    raise CapabilityExecutionError(
+                        f"Imported module {name} is not root-owned and immutable: {resolved_file}"
+                    )
+                verified_external_modules += 1
+            else:
+                spec = getattr(module, "__spec__", None)
+                origin = getattr(spec, "origin", None)
+                locations = getattr(spec, "submodule_search_locations", None)
+                if origin not in (None, "built-in", "frozen"):
+                    raise CapabilityExecutionError(
+                        f"Imported module {name} has an unverifiable origin: {origin!r}"
+                    )
+                if locations:
+                    for location in locations:
+                        resolved_location = Path(location).expanduser().resolve()
+                        if not any(
+                            root == resolved_location or root in resolved_location.parents
+                            for root in protected_import_roots
+                        ):
+                            raise CapabilityExecutionError(
+                                f"Namespace package {name} has an unprotected search path: {resolved_location}"
+                            )
+
+    executable_path = Path(sys.executable).expanduser().resolve(strict=True)
+    try:
+        executable_metadata = executable_path.stat()
+        if (
+            not stat.S_ISREG(executable_metadata.st_mode)
+            or executable_metadata.st_uid != 0
+            or executable_metadata.st_mode & 0o022
+            or os.access(executable_path, os.W_OK)
+        ):
+            raise CapabilityExecutionError(
+                f"Production Python executable must be root-owned and immutable: {executable_path}"
+            )
+        executable_digest = hashlib.sha256(executable_path.read_bytes()).hexdigest()
+    except OSError as exc:
+        raise CapabilityExecutionError(
+            f"Cannot verify production Python executable {executable_path}: {exc}"
+        ) from exc
+
     git_executable = Path("/usr/bin/git")
+    if not git_executable.is_file() or not os.access(git_executable, os.X_OK):
+        raise CapabilityExecutionError("Trusted Git executable /usr/bin/git is unavailable.")
+    if require_immutable_runtime:
+        git_resolved = git_executable.resolve(strict=True)
+        git_metadata = git_resolved.stat()
+        if (
+            git_metadata.st_uid != 0
+            or git_metadata.st_mode & 0o022
+            or os.access(git_resolved, os.W_OK)
+        ):
+            raise CapabilityExecutionError(
+                "Production Git executable must be root-owned and immutable."
+            )
     git_env = {
         key: value for key, value in os.environ.items()
         if not key.startswith("GIT_")
@@ -432,6 +463,9 @@ def verify_runtime_code_integrity(
         "protected_import_paths": [str(path) for path in protected_import_roots],
         "protected_loaded_module_count": (
             verified_external_modules if require_immutable_runtime else 0
+        ),
+        "python_executable_sha256": (
+            executable_digest if require_immutable_runtime else None
         ),
         "isolated_python_verified": bool(
             require_immutable_runtime
