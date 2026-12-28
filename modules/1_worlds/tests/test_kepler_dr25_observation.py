@@ -525,9 +525,9 @@ def test_kepler_pdm_parser_rejects_insecure_http_asset_urls():
 
     script = (
         "wget http://exoplanetarchive.ipac.caltech.edu/data/DR25/"
-        "kplr003429335_dr25_window.fits\\n"
+        "kplr003429335_dr25_window.fits\n"
         "wget http://exoplanetarchive.ipac.caltech.edu/data/DR25/"
-        "kplr003429335_dr25_onesigdepth.fits\\n"
+        "kplr003429335_dr25_onesigdepth.fits\n"
     )
     with pytest.raises(KeplerDR25AcquisitionError, match="exactly one URL"):
         _select_target_pdm_urls(script, "3429335")
