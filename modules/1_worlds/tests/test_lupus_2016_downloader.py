@@ -149,7 +149,7 @@ def test_lupus_downloader_rejects_catalog_without_verified_mirror_source_urls(tm
         json.dumps(manifest, indent=2), encoding="utf-8"
     )
 
-    with pytest.raises(fetch_lupus_2016.LupusDatasetIntegrityError, match="unapproved retrieval URL"):
+    with pytest.raises(fetch_lupus_2016.LupusDatasetIntegrityError, match="same approved archive"):
         fetch_lupus_2016.verify_lupus_2016_dataset(destination)
 
 
@@ -176,3 +176,59 @@ def test_lupus_downloader_reports_all_mirror_failures_without_publishing_partial
     assert all(base in str(calls[index]) for index, base in enumerate(mirrors))
     assert not destination.exists()
     assert list(tmp_path.glob(".lupus_2016-*")) == []
+
+
+
+def test_lupus_verifier_rejects_manifest_mixing_official_mirrors(tmp_path, monkeypatch):
+    monkeypatch.setattr(fetch_lupus_2016, "_download_file", _mock_download)
+    monkeypatch.setattr(fetch_lupus_2016, "load_lupus_2016", lambda root: _catalog(root))
+    destination = tmp_path / "lupus-mixed-mirrors"
+    manifest = fetch_lupus_2016.download_lupus_2016_catalog(destination)
+    alternate = next(
+        base for base in fetch_lupus_2016.MIRROR_BASE_URLS
+        if base != manifest["retrieval_base_url"]
+    )
+    manifest["source_urls"]["table1.dat"] = f"{alternate}/table1.dat"
+    (destination / "source_manifest.json").write_text(
+        json.dumps(manifest, indent=2), encoding="utf-8"
+    )
+
+    with pytest.raises(
+        fetch_lupus_2016.LupusDatasetIntegrityError,
+        match="same approved archive",
+    ):
+        fetch_lupus_2016.verify_lupus_2016_dataset(destination)
+
+
+def test_lupus_verifier_rejects_tampered_derived_manifest_summaries(tmp_path, monkeypatch):
+    monkeypatch.setattr(fetch_lupus_2016, "_download_file", _mock_download)
+    monkeypatch.setattr(fetch_lupus_2016, "load_lupus_2016", lambda root: _catalog(root))
+    destination = tmp_path / "lupus-summary-tampering"
+    manifest = fetch_lupus_2016.download_lupus_2016_catalog(destination)
+    manifest["detection_counts"]["f13co"] = 999
+    (destination / "source_manifest.json").write_text(
+        json.dumps(manifest, indent=2), encoding="utf-8"
+    )
+
+    with pytest.raises(
+        fetch_lupus_2016.LupusDatasetIntegrityError,
+        match="summary does not match",
+    ):
+        fetch_lupus_2016.verify_lupus_2016_dataset(destination)
+
+
+def test_lupus_verifier_rejects_duplicate_source_file_manifest_rows(tmp_path, monkeypatch):
+    monkeypatch.setattr(fetch_lupus_2016, "_download_file", _mock_download)
+    monkeypatch.setattr(fetch_lupus_2016, "load_lupus_2016", lambda root: _catalog(root))
+    destination = tmp_path / "lupus-duplicate-manifest-row"
+    manifest = fetch_lupus_2016.download_lupus_2016_catalog(destination)
+    manifest["source_files"].append(dict(manifest["source_files"][0]))
+    (destination / "source_manifest.json").write_text(
+        json.dumps(manifest, indent=2), encoding="utf-8"
+    )
+
+    with pytest.raises(
+        fetch_lupus_2016.LupusDatasetIntegrityError,
+        match="exactly one metadata record",
+    ):
+        fetch_lupus_2016.verify_lupus_2016_dataset(destination)
