@@ -265,11 +265,11 @@
       "kind": "analyzer",
       "owner": "1_worlds",
       "status": "active",
-      "description": "Forward-model synthetic transiting planets through circular-orbit geometric transit probability and an externally supplied target-specific Kepler Q1-Q17 DR25 conditional recovery probability; preserve candidate reliability as a separate weight.",
+      "description": "Forward-model synthetic transiting planets using circular-orbit geometric transit probability and a provenance-tracked, externally computed per-target DR25 pipeline-completeness contour; preserve any separately sourced candidate-reliability weight.",
       "inputs": [
         {
           "name": "observation_request",
-          "description": "Synthetic planets with host-star radii and target-specific DR25 recovery/reliability values.",
+          "description": "Synthetic planets with host-star radii, planet radius and orbital period, per-target DR25 pipeline-completeness contour plus a source-manifest digest, and optional separately sourced candidate reliability.",
           "contract": {
             "ref": "../../../contracts/schemas/ev05_kepler_dr25_request.schema.json"
           }
@@ -278,7 +278,7 @@
       "outputs": [
         {
           "name": "observation_result",
-          "description": "Versioned deterministic transit detections, geometric probabilities, DR25 recovery factors and separate reliability weights.",
+          "description": "Versioned deterministic transit detections, geometric and pipeline-completeness probabilities, source provenance, and optional separate candidate-reliability weights.",
           "contract": {
             "ref": "../schemas/kepler_dr25_observation.schema.json"
           }
@@ -286,9 +286,11 @@
       ],
       "implementation": "module1_world_engine.capability_adapters:observe_kepler_dr25",
       "validation": [
-        "The supplied conditional recovery probability must be derived from the target-specific Q1-Q17 DR25 completeness product for the relevant planet radius and period.",
-        "Candidate reliability is separate from detection probability and must not be multiplied into it.",
-        "This operator does not download or interpolate the official DR25 products, simulate false positives, or claim an empirical occurrence-rate result."
+        "The supplied per-target pipeline-completeness contour must be calculated from the official Q1-Q17 DR25 window-function FITS, one-sigma-depth FITS and pipeline detection-efficiency model for the relevant target, radius and period.",
+        "The contour excludes geometric transit probability; the operator applies circular-orbit geometric transit probability separately.",
+        "A SHA-256 digest of the source/product manifest and a versioned completeness model identifier are mandatory.",
+        "Any candidate-reliability probability is independent, source-declared and never multiplied into pipeline completeness or geometric transit probability.",
+        "This operator does not download or interpolate official DR25 products, simulate false positives, or claim an empirical occurrence-rate result."
       ],
       "tags": [
         "EV-05",
