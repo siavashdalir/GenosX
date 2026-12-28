@@ -181,7 +181,10 @@
           "core_heat_index",
           "formation_mass_fraction",
           "formation_stage",
-          "formation_cluster_id"
+          "formation_cluster_id",
+          "radius_mass_exponent",
+          "atmosphere_pressure_factor",
+          "core_heat_random_component"
         ],
         "properties": {
           "planet_id": {
@@ -204,7 +207,7 @@
           "atm_pressure_atm": {
             "type": "number",
             "minimum": 0,
-            "maximum": 1000000
+            "maximum": 1000
           },
           "core_heat_index": {
             "type": "number",
@@ -222,6 +225,21 @@
           "formation_cluster_id": {
             "type": "string",
             "minLength": 1
+          },
+          "radius_mass_exponent": {
+            "type": "number",
+            "enum": [
+              0.27,
+              0.3
+            ]
+          },
+          "atmosphere_pressure_factor": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "core_heat_random_component": {
+            "type": "number",
+            "exclusiveMinimum": 0
           }
         },
         "additionalProperties": false
