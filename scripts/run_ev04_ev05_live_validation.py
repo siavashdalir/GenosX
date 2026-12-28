@@ -1,0 +1,192 @@
+#!/usr/bin/env python3
+"""Run bounded live-data validation for EV-04 and EV-05.
+
+This opt-in integration runner downloads the official Lupus 2016 catalog and
+one Kepler DR25 target's source assets, then executes the importer and a small
+NASA KeplerPORTs contour/observation experiment. It never runs full production
+world generation or a population-scale survey simulation.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from module1_world_engine.calibration.fetch_lupus_2016 import (
+    download_lupus_2016_catalog,
+    verify_lupus_2016_dataset,
+)
+from module1_world_engine.calibration.lupus_2016 import load_lupus_2016
+from module1_world_engine.calibration.kepler_dr25_assets import (
+    download_kepler_dr25_source_assets,
+)
+from module1_world_engine.calibration.kepler_dr25 import (
+    build_kepler_dr25_completeness_product,
+    simulate_kepler_dr25_observations,
+    verify_kepler_dr25_completeness_product,
+)
+
+
+TARGET_ID = "3429335"
+NASA_EXAMPLE_TARGET_PARAMETERS = {
+    "stellar_radius_solar": 0.798,
+    "logg_cgs": 4.578,
+    "effective_temperature_K": 5554.0,
+    "cdpp_slope_long": -0.4564,
+    "cdpp_slope_short": -0.7051,
+    "duty_cycle": 0.874,
+    "data_span_days": 1458.93,
+    "limb_darkening_coefficients": [0.4869, 0.05340, 0.5129, -0.3007],
+    "eccentricity": 0.0,
+}
+
+
+def _write_json(path: Path, payload: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n",
+        encoding="utf-8",
+    )
+
+
+def _external_output_root(path: Path) -> Path:
+    repository = Path(__file__).resolve().parents[1]
+    output = path.expanduser().resolve()
+    if output == repository or output.is_relative_to(repository):
+        raise ValueError("EV live-validation outputs must be outside the Git checkout")
+    if output.exists() and any(output.iterdir()):
+        raise FileExistsError(f"Refusing to overwrite a non-empty output directory: {output}")
+    output.mkdir(parents=True, exist_ok=True)
+    return output
+
+
+def run(output_dir: Path) -> dict[str, Any]:
+    output = _external_output_root(output_dir)
+
+    # EV-04: acquire the exact published ReadMe + three raw CDS tables and
+    # verify the parsed 93/89/89 row totals and 62/36/11 detection totals.
+    lupus_root = output / "ev04" / "lupus_2016_source"
+    lupus_manifest = download_lupus_2016_catalog(lupus_root)
+    lupus_verification = verify_lupus_2016_dataset(lupus_root)
+    lupus_catalog = load_lupus_2016(lupus_root)
+    if not lupus_catalog.row_counts_match_reference:
+        raise RuntimeError("Live Lupus catalog row counts do not match the published ReadMe")
+    if not lupus_catalog.detection_counts_match_reference:
+        raise RuntimeError("Live Lupus catalog detection totals do not match the published values")
+    ev04 = {
+        "status": "live_source_acquired_and_verified",
+        "catalog_id": lupus_verification["catalog_id"],
+        "paper_doi": lupus_verification["paper_doi"],
+        "parent_sample_count": lupus_verification["parent_sample_count"],
+        "observed_target_count": lupus_verification["observed_target_count"],
+        "source_table_row_counts": lupus_verification["source_table_row_counts"],
+        "detection_counts": lupus_verification["detection_counts"],
+        "source_file_count": len(lupus_manifest["source_files"]),
+        "source_manifest_path": str(lupus_root / "source_manifest.json"),
+    }
+    _write_json(output / "ev04" / "verification.json", ev04)
+
+    # EV-05: acquire one KIC only, run the pinned NASA contour function on a
+    # bounded 101x101 grid, then pass a 30-planet synthetic set through it.
+    kepler_root = output / "ev05" / f"kic_{TARGET_ID}_source"
+    acquisition = download_kepler_dr25_source_assets(
+        target_id=TARGET_ID,
+        destination_directory=kepler_root,
+        timeout_seconds=60.0,
+    )
+    periods = np.linspace(20.0, 730.0, 101).tolist()
+    radii = np.geomspace(0.5, 15.0, 101).tolist()
+    product = build_kepler_dr25_completeness_product(
+        target_id=TARGET_ID,
+        target_parameters=NASA_EXAMPLE_TARGET_PARAMETERS,
+        data_root=kepler_root,
+        period_days=periods,
+        planet_radius_earth=radii,
+        numpy_random_seed=20261228,
+        product_id=f"kic-{TARGET_ID}-dr25-live-reference",
+    )
+    product_verification = verify_kepler_dr25_completeness_product(product)
+    product_path = output / "ev05" / "kepler_dr25_completeness_product.json"
+    _write_json(product_path, product)
+
+    stellar_radius = NASA_EXAMPLE_TARGET_PARAMETERS["stellar_radius_solar"]
+    stellar_mass = (
+        10.0 ** NASA_EXAMPLE_TARGET_PARAMETERS["logg_cgs"]
+        * stellar_radius ** 2
+        / 10.0 ** 4.437
+    )
+    synthetic_planets = []
+    for period in (20.0, 40.0, 80.0, 160.0, 320.0, 640.0):
+        semimajor_axis = (
+            stellar_mass ** (1.0 / 3.0)
+            * (period / 365.25) ** (2.0 / 3.0)
+        )
+        for radius in (0.5, 1.0, 2.0, 5.0, 10.0):
+            synthetic_planets.append({
+                "target_id": TARGET_ID,
+                "planet_id": f"kic-{TARGET_ID}-synthetic-p{int(period)}-r{radius:g}",
+                "stellar_radius_solar": stellar_radius,
+                "planet_radius_earth": radius,
+                "semimajor_axis_au": semimajor_axis,
+                "orbital_period_days": period,
+                "eccentricity": 0.0,
+                "completeness_product_id": product["product_id"],
+            })
+    observation = simulate_kepler_dr25_observations(
+        synthetic_planets,
+        completeness_products=[product],
+        seed=20261228,
+    )
+    observation_path = output / "ev05" / "synthetic_recovery_observation.json"
+    _write_json(observation_path, observation)
+
+    ev05 = {
+        "status": "live_source_acquired_contour_generated_and_operator_executed",
+        "target_id": TARGET_ID,
+        "acquired_asset_count": acquisition["asset_count"],
+        "acquired_asset_bytes": acquisition["total_asset_bytes"],
+        "pinned_nasa_commit": product["software_source"]["commit_sha"],
+        "pinned_nasa_source_blob_sha": product["software_source"]["source_blob_sha"],
+        "product_manifest_sha256": product_verification["product_manifest_sha256"],
+        "contour_sha256": product_verification["contour_sha256"],
+        "contour_grid_shape": [len(radii), len(periods)],
+        "synthetic_planet_count": observation["planet_count"],
+        "synthetic_detected_candidate_count": observation["detected_candidate_count"],
+        "product_path": str(product_path),
+        "observation_path": str(observation_path),
+    }
+    _write_json(output / "ev05" / "verification.json", ev05)
+
+    summary = {
+        "schema_version": "1.0",
+        "suite": "bounded_live_survey_reference_validation",
+        "production_generation": False,
+        "full_population_generation": False,
+        "output_root": str(output),
+        "ev04": ev04,
+        "ev05": ev05,
+        "limitations": [
+            "EV-04 validation covers the Lupus 2016 catalog only; it does not fit formation priors.",
+            "EV-05 validation covers one Kepler target and a bounded synthetic planet set; it is not a multi-target occurrence-rate analysis.",
+            "EV-06 calibration and EV-07 scientific convergence/release certification are not performed by this runner.",
+            "This runner does not generate full planetary worlds or a production population.",
+        ],
+    }
+    _write_json(output / "ev_live_validation_summary.json", summary)
+    return summary
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output-dir", type=Path, required=True)
+    args = parser.parse_args()
+    result = run(args.output_dir)
+    print(json.dumps(result, indent=2, sort_keys=True, allow_nan=False))
+
+
+if __name__ == "__main__":
+    main()
