@@ -212,8 +212,11 @@ def test_executor_runs_kepler_dr25_operator_and_validates_result(executor):
                         "planet_radius_earth": 1.0,
                         "semimajor_axis_au": 0.02,
                         "orbital_period_days": 1.03,
-                        "dr25_conditional_recovery_probability": 1.0,
-                        "candidate_reliability": 0.9,
+                        "dr25_pipeline_completeness_probability": 1.0,
+                        "completeness_model_id": "NASA-KeplerPORTs-KSCI-19111-002",
+                        "completeness_input_manifest_sha256": "b" * 64,
+                        "candidate_reliability_probability": 0.9,
+                        "candidate_reliability_source": "synthetic capability fixture",
                     }
                 ],
             }
@@ -223,7 +226,7 @@ def test_executor_runs_kepler_dr25_operator_and_validates_result(executor):
     observation = result["observation_result"]
     row = observation["targets_and_planets"][0]
     assert row["detected"] is True
-    assert row["candidate_reliability"] == pytest.approx(0.9)
+    assert row["candidate_reliability_probability"] == pytest.approx(0.9)
     assert row["detection_probability"] == pytest.approx(
         row["geometric_transit_probability"]
     )
@@ -244,7 +247,9 @@ def test_kepler_dr25_capability_rejects_invalid_recovery_probability(executor):
                             "planet_radius_earth": 1.0,
                             "semimajor_axis_au": 1.0,
                             "orbital_period_days": 365.25,
-                            "dr25_conditional_recovery_probability": 1.1,
+                            "dr25_pipeline_completeness_probability": 1.1,
+                            "completeness_model_id": "NASA-KeplerPORTs-KSCI-19111-002",
+                            "completeness_input_manifest_sha256": "c" * 64,
                         }
                     ],
                 }
