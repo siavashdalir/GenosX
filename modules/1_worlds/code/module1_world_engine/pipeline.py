@@ -13,6 +13,7 @@ from genosx_core import (
     CapabilityExecutor, CapabilityRegistry, ProgressiveEnrichmentEngine,
     SQLiteArtifactRegistrar,
 )
+from genosx_core.executor import verify_production_readiness_approval
 from .system_generation import generate_system_population
 
 MAX_BOUNDED_PREVIEW_SYSTEMS = 50
@@ -142,6 +143,16 @@ def run_population_preview(
 def run_pipeline(settings: dict[str, Any], *, config_path: str | Path) -> dict[str, Any]:
     config_file = Path(config_path).resolve()
     base = discover_repository_root(config_file, settings.get("repository_root"))
+    selected = ordered_modules(settings.get("modules", ["1"]))
+    if "0" in selected:
+        selected.remove("0")
+    if "1" in selected:
+        # Fail before creating output directories, settings snapshots or SAR records.
+        verify_production_readiness_approval(
+            settings.get("production_approval"),
+            settings.get("expected_commit_sha"),
+            repo_root=base,
+        )
     module0_dir = (base / settings.get("module0_data_dir", "modules/0_registry/data")).resolve()
     output_root = (base / settings.get("output_dir", "outputs")).resolve()
     output_root.mkdir(parents=True, exist_ok=True)
@@ -165,9 +176,6 @@ def run_pipeline(settings: dict[str, Any], *, config_path: str | Path) -> dict[s
     )
     snapshot = bootstrap["snapshot"]
 
-    selected = ordered_modules(settings.get("modules", ["1"]))
-    if "0" in selected:
-        selected.remove("0")
     runtime_settings = dict(settings)
     if runtime_settings.get("world_template"):
         runtime_settings["world_template"] = str((base / runtime_settings["world_template"]).resolve())
