@@ -144,6 +144,16 @@ def test_repository_root_discovery_uses_config_ancestors_and_not_fixed_depth(tmp
                 return {"generation_manifest": {"status": "completed"}}
             raise AssertionError(f"unexpected capability: {capability_id}")
 
+    from genosx_core.pee import InMemoryArtifactRegistrar
+
+    class TestArtifactRegistrar(InMemoryArtifactRegistrar):
+        def ensure_signing_ready(self):
+            return "test-only ephemeral registrar; not production SAR"
+
+    monkeypatch.setattr(
+        pipeline, "SQLiteArtifactRegistrar",
+        lambda *args, **kwargs: TestArtifactRegistrar(),
+    )
     monkeypatch.setattr(pipeline, "CapabilityExecutor", FakeExecutor)
     monkeypatch.setattr(
         pipeline, "verify_production_readiness_approval",
