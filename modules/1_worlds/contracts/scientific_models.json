@@ -468,7 +468,8 @@
         "The history adapter keeps radiogenic power and tidal dissipation independent; tidal power is not used to scale radiogenic power.",
         "Unless explicitly overridden, radiogenic power uses a provisional mass-scaled aggregate prior of 6e13 W per Earth mass and a single 3000 Myr half-life; this is not isotope-resolved heating.",
         "Unless explicitly overridden, tidal power is a constant moon-derived proxy and is not an orbital/dissipation evolution calculation.",
-        "Thermal inputs and their source classifications are recorded in the planetary history artifact."
+        "Thermal inputs and their source classifications are recorded in the planetary history artifact.",
+        "The reported energy_budget_residual_w is an interval-average numerical quadrature residual: radiogenic input is integrated exactly for its exponential decay and surface cooling is estimated with endpoint trapezoidal quadrature; it is not a physical validation metric."
       ],
       "validity_domain": {
         "mass_kg": "positive",
@@ -492,14 +493,16 @@
         "modules/1_worlds/code/module1_world_engine/planetary.py"
       ],
       "implementation_ref": "module1_world_engine.thermal_evolution:evolve_thermal_history",
-      "implementation_blob_sha": "b4616baa1f5126720cf054d1db28c435db64f416",
+      "implementation_blob_sha": "a6b52570ceb14b884daed3210e42a60262baa0fd",
       "validation_tests": [
         "modules/1_worlds/tests/test_planetary_evolution.py::test_thermal_history_is_deterministic_and_finite",
         "modules/1_worlds/tests/test_physical_remediation.py::test_earth_reference_thermal_history_cools_and_matches_heat_flow_envelope",
         "modules/1_worlds/tests/test_physical_remediation.py::test_thermal_integration_converges_under_step_halving",
         "modules/1_worlds/tests/test_physical_remediation.py::test_core_mantle_exchange_uses_declared_boundary_area_and_allows_reverse_flow",
         "modules/1_worlds/tests/test_planetary_evolution.py::test_history_keeps_radiogenic_and_tidal_heat_sources_independent",
-        "modules/1_worlds/tests/test_planetary_evolution.py::test_history_accepts_explicit_thermal_source_overrides"
+        "modules/1_worlds/tests/test_planetary_evolution.py::test_history_accepts_explicit_thermal_source_overrides",
+        "modules/1_worlds/tests/test_physical_remediation.py::test_explicit_thermal_integrator_converges_to_independent_rk4_reference",
+        "modules/1_worlds/tests/test_physical_remediation.py::test_thermal_energy_audit_is_independent_and_converges_under_step_halving"
       ],
       "validation_status": "pending",
       "executable_authority": false,
