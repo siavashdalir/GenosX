@@ -171,10 +171,18 @@ class ProgressiveEnrichmentEngine:
                 raise EnrichmentBlockedError(
                     f"Production capability is blocked because the SAR signer is unavailable: {exc}"
                 ) from exc
+        execution_context = dict(req.context)
+        # The registrar is injected by PEE, not accepted from the request JSON.
+        # Static adapters use it to prove the deployment signer is available
+        # before any large production output is created.
+        execution_context["_pee_artifact_registrar"] = self.artifact_registrar
+        execution_context["_pee_request_id"] = req.request_id
+        execution_context["_pee_capability_id"] = plan.capability_id
+        execution_context["_pee_capability_version"] = plan.capability_version
         outputs = self.executor.execute(
             req.capability_id,
             req.inputs,
-            context=req.context,
+            context=execution_context,
             version=plan.capability_version,
             approval=req.approval,
             expected_commit_sha=req.expected_commit_sha,
