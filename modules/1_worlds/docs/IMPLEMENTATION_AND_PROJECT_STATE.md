@@ -161,6 +161,19 @@ Chronology correction: `world_geologic_timescale.csv` now carries only a three-l
 
 Scientific convergence blocker: the independent B6 report found substantial output sensitivity across formation mesh widths at seed 7 and 100 systems: planet totals 1,295 / 1,429 / 1,218 / 798 and surviving mass 247.1 / 226.8 / 196.7 / 156.3 Earth masses at resolutions 0.28 / 0.14 / 0.07 / 0.035. The EV-07 diagnostic reports sensitivity but does not certify convergence. Do not treat the 0.14 default as physically converged.
 
+### B6 remediation design boundary
+
+The current `formation_resolution_log` is not a pure numerical integration control: `system_generation.py` uses it to choose `formation_count`, and each formation cell can become one physical embryo whose mass and growth efficiency are computed from that cell's integrated solids and area. Changing the setting therefore changes the assumed number, location and feeding-zone mass of embryos. The B6 sensitivity is structural in the current model; it cannot be repaired by merely increasing the number of cells or selecting the finest run as truth.
+
+The redesign must separate two different model concepts:
+
+1. **Physical population model:** define the planetesimal/embryo population, physical embryo spacing, feeding-zone boundaries, accretion prescription and migration as explicit physical assumptions/parameters. A plausible reduced-order starting point is oligarchic growth: embryos occupy feeding zones, with isolation mass estimated from the solid surface density integrated over each zone. Literature commonly uses separations of order 5–10 mutual Hill radii (often about 10 as a reference), not arbitrary one-embryo-per-numerical-bin placement. For two embryos, the mutual Hill radius is based on their combined mass and mean semimajor axis; this physical spacing must be declared and sensitivity-tested rather than hidden inside a grid step.
+2. **Numerical integration:** independently refine the quadrature used to integrate the disk's continuous solid surface-density profile and each feeding-zone mass. Refining this grid must not create or delete physical embryo seed sites. The same physical initial conditions and random draws must be retained across refinements.
+
+Before implementation, derive and document the feeding-zone/isolation-mass prescription, mass partition and edge treatment; specify how the model transitions from oligarchic embryos to the current reduced-order migration/merger stage; and define convergence observables and tolerances before running the refinement matrix. Test mass conservation at every refinement, compare the reduced-order embryo population against an independent N-body/collisional benchmark, and retain uncertainty for assumptions such as embryo spacing and planetesimal velocity dispersion. If the reduced-order prescription cannot meet those checks, limit the model's scientific claims rather than declaring convergence.
+
+Reference basis: [Baruteau et al., *Planet Formation: Key Mechanisms and Global Models* (2016), §2.1.2](https://sites.astro.caltech.edu/~lah/review/planetformation2016.pdf); [A Tale of Planet Formation: From Dust to Planets (2020)](https://iopscience.iop.org/article/10.1088/1674-4527/20/10/164); [Terrestrial Planet Formation (2011)](https://pmc.ncbi.nlm.nih.gov/articles/PMC3228478/).
+
 Other implementation boundaries remain:
 - Module 1 is abiotic and does not generate organisms, ecosystems or evolutionary histories.
 - The current planetary-history sidecar still contains constant surface-temperature/pressure proxies and placeholder solvent/redox time series. It is not yet a scientifically complete life-evolution input.
