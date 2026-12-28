@@ -286,3 +286,16 @@ def test_sar_requeue_audit_survives_registrar_reopen(tmp_path):
     history = reopened.lineage_event_requeue_history(event["event_id"])
     assert history[0]["reason"] == "Reviewed and corrected the source schema."
     assert history[0]["previous_error"] == "permanent schema issue"
+
+    with pytest.raises(sqlite3.IntegrityError, match="append-only"):
+        with sqlite3.connect(database) as db:
+            db.execute(
+                "UPDATE sar_lineage_outbox_requeue_audit SET reason=? WHERE event_id=?",
+                ("tampered reason", event["event_id"]),
+            )
+    with pytest.raises(sqlite3.IntegrityError, match="append-only"):
+        with sqlite3.connect(database) as db:
+            db.execute(
+                "DELETE FROM sar_lineage_outbox_requeue_audit WHERE event_id=?",
+                (event["event_id"],),
+            )
