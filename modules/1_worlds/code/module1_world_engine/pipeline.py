@@ -216,20 +216,23 @@ def run_pipeline(settings: dict[str, Any], *, config_path: str | Path) -> dict[s
         )
     module0_dir = (base / settings.get("module0_data_dir", "modules/0_registry/data")).resolve()
     output_root = resolve_external_output_root(base, settings.get("output_dir", "outputs"))
+
+    # Resolve and verify the independent SAR signing anchor before creating
+    # generation output directories, settings snapshots or artifact records.
+    registry = CapabilityRegistry.load(base / "contracts" / "registry.json")
+    executor = CapabilityExecutor(registry)
+    sar_path = resolve_external_sar_path(base)
+    artifact_registrar = SQLiteArtifactRegistrar(
+        sar_path, require_signatures=("1" in selected)
+    )
+    pee = ProgressiveEnrichmentEngine(
+        registry, executor=executor, artifact_registrar=artifact_registrar
+    )
     output_root.mkdir(parents=True, exist_ok=True)
     settings_copy = output_root / "generation_settings.json"
     settings_copy.write_text(
         json.dumps(settings, indent=2, sort_keys=True, allow_nan=False) + "\n",
         encoding="utf-8",
-    )
-
-    registry = CapabilityRegistry.load(base / "contracts" / "registry.json")
-    executor = CapabilityExecutor(registry)
-    sar_path = resolve_external_sar_path(base)
-    sar_path.parent.mkdir(parents=True, exist_ok=True)
-    artifact_registrar = SQLiteArtifactRegistrar(sar_path)
-    pee = ProgressiveEnrichmentEngine(
-        registry, executor=executor, artifact_registrar=artifact_registrar
     )
     bootstrap = executor.execute(
         "module0.snapshot.load_live",
