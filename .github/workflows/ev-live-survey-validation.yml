@@ -1,4 +1,5 @@
 name: EV-04/05 live survey reference validation
+# Runs only on an explicit marker commit or manual dispatch; outputs remain bounded.
 
 on:
   push:
