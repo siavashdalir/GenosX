@@ -296,8 +296,8 @@ def verify_runtime_code_integrity(
 
     executable_digest: str | None = None
     if require_immutable_runtime:
-        executable_path = Path(sys.executable).expanduser().resolve(strict=True)
         try:
+            executable_path = Path(sys.executable).expanduser().resolve(strict=True)
             executable_metadata = executable_path.stat()
             if (
                 not stat.S_ISREG(executable_metadata.st_mode)
