@@ -564,15 +564,26 @@ def run_ensemble_experiment(
             "refusing to report a complete population"
         )
     audits = []
-    for system in systems:
+    for system_index, system in enumerate(systems):
         try:
-            audit = audit_system(system)
-            audit["status"] = "passed" if audit["embryo_mass_ledger_complete"] else "incomplete"
+            audit = audit_system(
+                system,
+                trusted_generation_context={
+                    "root_seed": root_seed,
+                    "system_index": system_index,
+                    "formation_settings": formation_settings,
+                },
+            )
+            audit["status"] = (
+                "passed" if audit["embryo_mass_ledger_complete"] and audit["production_eligible"]
+                else "incomplete"
+            )
         except Exception as exc:
             audit = {
                 "system_id": system.system_id,
                 "status": "failed",
                 "embryo_mass_ledger_complete": False,
+                "production_eligible": False,
                 "error_type": type(exc).__name__,
                 "error": str(exc),
             }
