@@ -37,6 +37,10 @@
     {
       "ref": "../schemas/lupus_continuum_observation.schema.json",
       "kind": "json_schema"
+    },
+    {
+      "ref": "../schemas/kepler_dr25_observation.schema.json",
+      "kind": "json_schema"
     }
   ],
   "capabilities": [
@@ -251,6 +255,44 @@
       ],
       "tags": [
         "EV-05",
+        "observation-operator",
+        "synthetic-survey"
+      ]
+    },
+    {
+      "capability_id": "module1.ev05.kepler_dr25_transit_observation",
+      "version": "1.0.0",
+      "kind": "analyzer",
+      "owner": "1_worlds",
+      "status": "active",
+      "description": "Forward-model synthetic transiting planets through circular-orbit geometric transit probability and an externally supplied target-specific Kepler Q1-Q17 DR25 conditional recovery probability; preserve candidate reliability as a separate weight.",
+      "inputs": [
+        {
+          "name": "observation_request",
+          "description": "Synthetic planets with host-star radii and target-specific DR25 recovery/reliability values.",
+          "contract": {
+            "ref": "../../../contracts/schemas/ev05_kepler_dr25_request.schema.json"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "observation_result",
+          "description": "Versioned deterministic transit detections, geometric probabilities, DR25 recovery factors and separate reliability weights.",
+          "contract": {
+            "ref": "../schemas/kepler_dr25_observation.schema.json"
+          }
+        }
+      ],
+      "implementation": "module1_world_engine.capability_adapters:observe_kepler_dr25",
+      "validation": [
+        "The supplied conditional recovery probability must be derived from the target-specific Q1-Q17 DR25 completeness product for the relevant planet radius and period.",
+        "Candidate reliability is separate from detection probability and must not be multiplied into it.",
+        "This operator does not download or interpolate the official DR25 products, simulate false positives, or claim an empirical occurrence-rate result."
+      ],
+      "tags": [
+        "EV-05",
+        "Kepler-DR25",
         "observation-operator",
         "synthetic-survey"
       ]
