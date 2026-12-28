@@ -155,3 +155,35 @@ def test_generate_pipeline_blocks_before_creating_outputs_without_approval(tmp_p
     else:
         raise AssertionError("production pipeline accepted missing approval")
     assert not output.exists()
+
+
+def test_default_pipeline_outputs_resolve_outside_checkout(tmp_path, monkeypatch):
+    from module1_world_engine.pipeline import (
+        resolve_external_output_root, resolve_external_sar_path,
+    )
+
+    repository = tmp_path / "checkout"
+    repository.mkdir()
+    state_home = tmp_path / "state"
+    monkeypatch.setenv("XDG_STATE_HOME", str(state_home))
+    output = resolve_external_output_root(repository, "outputs")
+    sar = resolve_external_sar_path(repository)
+    assert output == (state_home / "genosx" / "outputs").resolve()
+    assert sar == (state_home / "genosx" / "sar.sqlite3").resolve()
+    assert repository not in output.parents
+    assert repository not in sar.parents
+
+
+def test_pipeline_rejects_output_and_sar_paths_inside_checkout(tmp_path, monkeypatch):
+    import pytest
+    from module1_world_engine.pipeline import (
+        resolve_external_output_root, resolve_external_sar_path,
+    )
+
+    repository = tmp_path / "checkout"
+    repository.mkdir()
+    with pytest.raises(ValueError, match="outside the GenosX source checkout"):
+        resolve_external_output_root(repository, repository / "outputs")
+    monkeypatch.setenv("GENOSX_SAR_PATH", str(repository / ".genosx" / "sar.sqlite3"))
+    with pytest.raises(ValueError, match="outside the GenosX source checkout"):
+        resolve_external_sar_path(repository)
