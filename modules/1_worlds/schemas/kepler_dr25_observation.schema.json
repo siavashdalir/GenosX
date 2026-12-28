@@ -27,7 +27,7 @@
         "additionalProperties": false,
         "required": [
           "target_id", "planet_id", "stellar_radius_solar",
-          "planet_radius_earth", "semimajor_axis_au",
+          "planet_radius_earth", "semimajor_axis_au", "orbital_period_days",
           "dr25_conditional_recovery_probability",
           "geometric_transit_probability", "detection_probability",
           "detected", "candidate_reliability",
@@ -39,6 +39,7 @@
           "stellar_radius_solar": { "type": "number", "exclusiveMinimum": 0 },
           "planet_radius_earth": { "type": "number", "exclusiveMinimum": 0 },
           "semimajor_axis_au": { "type": "number", "exclusiveMinimum": 0 },
+          "orbital_period_days": { "type": "number", "exclusiveMinimum": 0 },
           "dr25_conditional_recovery_probability": { "type": "number", "minimum": 0, "maximum": 1 },
           "geometric_transit_probability": { "type": "number", "minimum": 0, "maximum": 1 },
           "detection_probability": { "type": "number", "minimum": 0, "maximum": 1 },
