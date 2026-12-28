@@ -127,6 +127,8 @@ def test_population_preview_enforces_bounded_test_profile(tmp_path):
 
 
 def test_generate_pipeline_blocks_before_creating_outputs_without_approval(tmp_path, monkeypatch):
+    from pathlib import Path
+    import json
     from genosx_core.executor import CapabilityExecutionError
     from module1_world_engine import pipeline
 
