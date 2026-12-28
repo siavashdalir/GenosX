@@ -71,7 +71,8 @@
         "surviving_planet_count",
         "formation_resolution_log",
         "inventory_quadrature_log_step",
-        "formation_bin_count"
+        "formation_bin_count",
+        "migration_log_sigma"
       ],
       "properties": {
         "initial_mass_solar": {
@@ -159,6 +160,10 @@
           "type": "integer",
           "minimum": 12,
           "maximum": 256
+        },
+        "migration_log_sigma": {
+          "type": "number",
+          "minimum": 0
         }
       },
       "additionalProperties": false
@@ -324,7 +329,8 @@
               "minimum_embryo_mass_earth",
               "max_embryos",
               "embryo_count",
-              "surviving_planet_count"
+              "surviving_planet_count",
+              "migration_log_sigma"
             ],
             "properties": {
               "event_id": {
@@ -406,6 +412,10 @@
               },
               "surviving_planet_count": {
                 "type": "integer",
+                "minimum": 0
+              },
+              "migration_log_sigma": {
+                "type": "number",
                 "minimum": 0
               }
             },
