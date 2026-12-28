@@ -96,3 +96,12 @@ def validate_calibration_protocol(*, inputs: dict[str, Any], context: dict[str, 
 
     result = validate(inputs["protocol_request"]["protocol"])
     return {"validation_result": result}
+
+
+def analyze_formation_mesh_sensitivity(*, inputs: dict[str, Any], context: dict[str, Any]) -> dict[str, Any]:
+    """EV-07 bounded physical-mesh sensitivity diagnostic; no certification claim."""
+    from .resolution_analysis import analyze_formation_mesh_sensitivity as analyze
+
+    request = dict(inputs["sensitivity_request"])
+    result = analyze(**request)
+    return {"formation_mesh_sensitivity": result}
