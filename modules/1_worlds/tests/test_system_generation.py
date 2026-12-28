@@ -160,3 +160,170 @@ def test_resolution_sensitivity_is_reproducible_and_reports_convergence_deltas()
     assert first["runs"][-1]["relative_total_planet_mass_delta_to_finest"] == 0.0
     assert first["runs"][-1]["planet_count_delta_to_finest"] == 0
     assert all(row["mass_accounting_complete"] for row in first["runs"])
+
+
+def test_ev02_replays_merger_ancestry_and_rejects_mass_rearrangements():
+    from dataclasses import replace
+    import pytest
+    from module1_world_engine.ensemble_audit import audit_system
+
+    system = generate_planetary_system(root_seed=912, system_index=0, settings=settings())
+    assert len(system.planets) >= 2
+    assert any(event.get("event_type") == "EMBRYO_MERGER_SCREEN"
+               for event in system.formation_events)
+
+    collapsed = replace(
+        system.planets[0],
+        planet_id="forged_single_planet",
+        mass_earth=sum(planet.mass_earth for planet in system.planets),
+    )
+    with pytest.raises(ValueError):
+        audit_system(replace(system, planets=(collapsed,)))
+
+    planets = list(system.planets)
+    delta = min(planets[0].mass_earth, planets[1].mass_earth) / 10.0
+    planets[0] = replace(planets[0], mass_earth=planets[0].mass_earth + delta)
+    planets[1] = replace(planets[1], mass_earth=planets[1].mass_earth - delta)
+    with pytest.raises(ValueError, match="ancestry mass"):
+        audit_system(replace(system, planets=tuple(planets)))
+
+    duplicate_id = list(system.planets)
+    duplicate_id[1] = replace(duplicate_id[1], planet_id=duplicate_id[0].planet_id)
+    with pytest.raises(ValueError, match="planet IDs must be unique"):
+        audit_system(replace(system, planets=tuple(duplicate_id)))
+
+    duplicate_orbit = list(system.planets)
+    duplicate_orbit[1] = replace(duplicate_orbit[1], orbital_au=duplicate_orbit[0].orbital_au)
+    with pytest.raises(ValueError):
+        audit_system(replace(system, planets=tuple(duplicate_orbit)))
+
+    events_without_mergers = tuple(
+        event for event in system.formation_events
+        if event.get("event_type") != "EMBRYO_MERGER_SCREEN"
+    )
+    with pytest.raises(ValueError):
+        audit_system(replace(system, formation_events=events_without_mergers))
+
+    events_without_embryos = tuple(
+        event for event in system.formation_events
+        if event.get("event_type") != "LOCAL_ANNULUS_EMBRYO_GROWTH"
+    )
+    with pytest.raises(ValueError, match="embryo growth events"):
+        audit_system(replace(system, formation_events=events_without_embryos))
+
+
+def test_ev02_recomputes_disk_inventory_and_rejects_coordinated_scaling():
+    from dataclasses import replace
+    import pytest
+    from module1_world_engine.ensemble_audit import audit_system
+
+    system = generate_planetary_system(root_seed=912, system_index=0, settings=settings())
+    forged_disk = dict(system.disk)
+    forged_disk["solid_mass_earth"] *= 2.0
+    # Even a caller that also edits every ledger and planet total cannot change
+    # the solid mass implied by disk gas mass, dust fraction and metallicity.
+    with pytest.raises(ValueError, match="disk solid inventory"):
+        audit_system(replace(system, disk=forged_disk))
+
+
+def test_ev02_recomputes_annulus_geometry_and_rejects_removed_row():
+    from dataclasses import replace
+    import pytest
+    from module1_world_engine.ensemble_audit import audit_system
+
+    system = generate_planetary_system(root_seed=912, system_index=0, settings=settings())
+    events = [dict(event) for event in system.formation_events]
+    removed = next(event for event in events if event.get("event_type") == "ANNULUS_MASS_ACCOUNTING")
+    events.remove(removed)
+    budget = next(event for event in events if event.get("event_type") == "SOLID_MASS_BUDGET")
+    budget["annulus_count"] -= 1
+    budget["ledger_annulus_count"] -= 1
+    disk = dict(system.disk)
+    disk["annulus_count"] -= 1
+    with pytest.raises(ValueError, match="radial geometry"):
+        audit_system(replace(system, disk=disk, formation_events=tuple(events)))
+
+
+def test_ev02_rejects_cap_relabelling_and_inconsistent_cap_flags():
+    from dataclasses import replace
+    import pytest
+    from module1_world_engine.ensemble_audit import audit_system
+
+    config = settings()
+    config["disk"]["max_embryos"] = 1
+    system = generate_planetary_system(root_seed=781, system_index=0, settings=config)
+    events = [dict(event) for event in system.formation_events]
+    row = next(
+        event for event in events
+        if event.get("event_type") == "ANNULUS_MASS_ACCOUNTING"
+        and event.get("accounting_status") == "UNPROCESSED_AFTER_RESOLUTION_CAP"
+    )
+    row["accounting_status"] = "BELOW_EMBRYO_THRESHOLD"
+    row["unaccreted_local_solids_earth"] = row["annulus_solid_mass_earth"]
+    row["unprocessed_or_unresolved_solids_earth"] = 0.0
+    events = [event for event in events if event.get("event_type") != "EMBRYO_RESOLUTION_CAP_REACHED"]
+    budget = next(event for event in events if event.get("event_type") == "SOLID_MASS_BUDGET")
+    budget["resolution_cap_reached"] = False
+    budget["unprocessed_or_unresolved_solids_earth"] = 0.0
+    budget["unaccreted_local_solids_earth"] += row["annulus_solid_mass_earth"]
+    budget["mass_accounting_complete"] = True
+    with pytest.raises(ValueError, match="resolution-cap flag"):
+        audit_system(replace(system, formation_events=tuple(events)))
+
+
+def test_ev02_rejects_string_boolean_and_tampered_surviving_mass():
+    from dataclasses import replace
+    import pytest
+    from module1_world_engine.ensemble_audit import audit_system
+
+    system = generate_planetary_system(root_seed=912, system_index=0, settings=settings())
+    events = [dict(event) for event in system.formation_events]
+    budget = next(event for event in events if event.get("event_type") == "SOLID_MASS_BUDGET")
+    budget["mass_accounting_complete"] = "false"
+    with pytest.raises(ValueError, match="must be a boolean"):
+        audit_system(replace(system, formation_events=tuple(events)))
+
+    events = [dict(event) for event in system.formation_events]
+    budget = next(event for event in events if event.get("event_type") == "SOLID_MASS_BUDGET")
+    budget["surviving_planet_mass_earth"] = 1e9
+    with pytest.raises(ValueError, match="surviving-planet mass"):
+        audit_system(replace(system, formation_events=tuple(events)))
+
+
+def test_ev02_rejects_nonfinite_tolerances_and_coerced_annulus_indices():
+    from dataclasses import replace
+    import math
+    import pytest
+    from module1_world_engine.ensemble_audit import audit_system
+
+    system = generate_planetary_system(root_seed=912, system_index=0, settings=settings())
+    for tolerance in (math.nan, math.inf, -math.inf):
+        with pytest.raises(ValueError):
+            audit_system(system, relative_tolerance=tolerance)
+    events = [dict(event) for event in system.formation_events]
+    ledger = next(event for event in events if event.get("event_type") == "ANNULUS_MASS_ACCOUNTING")
+    ledger["annulus_index"] = str(ledger["annulus_index"])
+    with pytest.raises(ValueError, match="annulus_index must be an integer"):
+        audit_system(replace(system, formation_events=tuple(events)))
+
+
+def test_ev02_rejects_out_of_domain_planet_properties_and_orbits():
+    from dataclasses import replace
+    import math
+    import pytest
+    from module1_world_engine.ensemble_audit import audit_system
+
+    system = generate_planetary_system(root_seed=912, system_index=0, settings=settings())
+    assert system.planets
+    mutations = (
+        {"atm_pressure_atm": -1.0},
+        {"core_heat_index": math.nan},
+        {"radius_earth": 1e6},
+        {"formation_mass_fraction": 7.0},
+        {"orbital_au": 1e9},
+    )
+    for changes in mutations:
+        planets = list(system.planets)
+        planets[0] = replace(planets[0], **changes)
+        with pytest.raises(ValueError):
+            audit_system(replace(system, planets=tuple(planets)))
