@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import importlib
 import json
 import os
 from pathlib import Path
@@ -40,16 +39,6 @@ def pipeline_result_status(module_results: dict[str, Any]) -> str:
         if isinstance(result, dict) and "status" in result and result["status"] != "completed":
             return "completed_with_errors"
     return "completed"
-
-
-def _load_callable(spec: str):
-    module_name, separator, attribute = spec.partition(":")
-    if not separator:
-        raise ValueError(f"Module executor must be package.module:function, got {spec!r}")
-    function = getattr(importlib.import_module(module_name), attribute)
-    if not callable(function):
-        raise TypeError(f"Configured module executor is not callable: {spec}")
-    return function
 
 
 def discover_repository_root(config_path: str | Path, explicit_root: str | Path | None = None) -> Path:
@@ -188,6 +177,16 @@ def run_pipeline(settings: dict[str, Any], *, config_path: str | Path) -> dict[s
     selected = ordered_modules(settings.get("modules", ["1"]))
     if "0" in selected:
         selected.remove("0")
+    if settings.get("module_executors"):
+        raise ValueError(
+            "Runtime-configured module_executors are forbidden. Add a reviewed, "
+            "contract-registered static capability adapter before selecting a module."
+        )
+    unsupported = sorted(set(selected) - {"1"})
+    if unsupported:
+        raise ValueError(
+            f"Pipeline modules are not registered as approved static executors: {unsupported}"
+        )
     if "1" in selected:
         # Fail before creating output directories, settings snapshots or SAR records.
         verify_production_readiness_approval(
@@ -236,7 +235,6 @@ def run_pipeline(settings: dict[str, Any], *, config_path: str | Path) -> dict[s
         "enrichment_receipts": {},
     }
     configuration_sha256 = hashlib.sha256(json.dumps(settings, sort_keys=True).encode()).hexdigest()
-    executors = settings.get("module_executors", {})
     for module_id in selected:
         if module_id == "1":
             enrichment = pee.enrich({
@@ -260,13 +258,10 @@ def run_pipeline(settings: dict[str, Any], *, config_path: str | Path) -> dict[s
                 "lineage": enrichment["lineage"],
             }
         else:
-            spec = executors.get(module_id)
-            if not spec:
-                raise RuntimeError(
-                    f"Module {module_id} was requested but has no registered executor. "
-                    "Add its package.module:function adapter to module_executors."
-                )
-            result = _load_callable(spec)(context)
+            raise RuntimeError(
+                f"Module {module_id} has no reviewed static pipeline adapter. "
+                "Runtime module_executors are not supported."
+            )
         json.dumps(result, allow_nan=False)
         context["module_results"][module_id] = result
     digest = configuration_sha256
