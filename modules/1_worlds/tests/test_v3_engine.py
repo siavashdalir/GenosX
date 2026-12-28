@@ -5,7 +5,8 @@ import math
 from pathlib import Path
 import numpy as np
 import pytest
-from module1_world_engine.v3_engine import WorldGenerationConfig, _physics, generate_world, validate_world_output
+from module1_world_engine.v3_engine import WorldGenerationConfig, _physics, validate_world_output
+from module1_world_engine.worldgen import _generate_world_impl as generate_world
 
 EXPECTED_PERTURBATIONS = {"THERMAL_SHIFT", "PRESSURE_PULSE", "TIDAL_DISRUPTION", "SOLVENT_VOLATILITY",
                           "RADIATION_SPIKE", "REALM_FLUX_SURGE", "TECTONIC_UPLIFT_OR_RIFT", "IMPACT_BOTTLENECK"}
