@@ -13,7 +13,9 @@
     "EV-02",
     "EV-03",
     "EV-04",
-    "EV-05"
+    "EV-05",
+    "EV-06",
+    "EV-07"
   ],
   "dependencies": [
     {
@@ -373,6 +375,45 @@
         "formation-mesh",
         "numerical-sensitivity",
         "bounded-diagnostic"
+      ]
+    },
+    {
+      "capability_id": "module1.ev04.lupus_catalog.ingest",
+      "version": "1.0.0",
+      "kind": "analyzer",
+      "owner": "1_worlds",
+      "status": "active",
+      "description": "Opt-in download of the original CDS/VizieR Lupus 2016 ReadMe and three raw tables, immutable SHA-256 manifest creation and published row/detection-count verification.",
+      "inputs": [
+        {
+          "name": "ingestion_request",
+          "description": "Optional external destination directory and bounded network timeout.",
+          "contract": {
+            "ref": "../../../contracts/schemas/ev04_lupus_ingestion_request.schema.json"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "ingestion_result",
+          "description": "Source manifest and independent catalog-integrity verification result; no model fitting is performed.",
+          "contract": {
+            "ref": "../schemas/ev04_lupus_ingestion_result.schema.json"
+          }
+        }
+      ],
+      "implementation": "module1_world_engine.capability_adapters:ingest_lupus_2016_catalog",
+      "validation": [
+        "Raw ReadMe/table1/table2/table3 files are preserved unchanged; each is byte-counted and SHA-256 hashed.",
+        "The importer verifies published table row counts and continuum/CO detection totals before declaring the source dataset verified.",
+        "The destination must be outside the GenosX source checkout; existing verified datasets are not overwritten.",
+        "This capability is opt-in and performs network acquisition only when explicitly executed; it does not fit model priors or calibrate formation parameters."
+      ],
+      "tags": [
+        "EV-04",
+        "observational-data",
+        "provenance",
+        "lupus-2016"
       ]
     }
   ]
