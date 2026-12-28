@@ -1099,3 +1099,111 @@ def test_ev02_replay_context_is_mandatory_for_production_eligibility():
     assert result["passed"] is False
     assert result["production_eligible"] is False
     assert result["deterministic_replay"]["status"] == "not_verified"
+
+
+def test_ev02_trusted_replay_rejects_coordinated_system_tampering():
+    """The internal ledger may remain self-consistent; trusted replay must reject origin changes."""
+    from dataclasses import replace
+    import math
+    import pytest
+    from module1_world_engine.ensemble_audit import audit_system
+
+    root_seed = 912
+    formation_settings = settings()
+    original = generate_planetary_system(
+        root_seed=root_seed, system_index=0, settings=formation_settings
+    )
+    trusted = {
+        "root_seed": root_seed,
+        "system_index": 0,
+        "formation_settings": formation_settings,
+    }
+    assert audit_system(
+        original, trusted_generation_context=trusted
+    )["production_eligible"] is True
+
+    attacks = []
+
+    changed_star = dict(original.star)
+    changed_star["age_myr"] += 750.0
+    attacks.append(("stellar age", replace(original, star=changed_star)))
+
+    planets = list(original.planets)
+    if planets:
+        planet = planets[0]
+        forged_factor = planet.atmosphere_pressure_factor * 1.2
+        forged_pressure = max(
+            1e-6,
+            min(
+                1000.0,
+                forged_factor * (planet.mass_earth ** 0.25)
+                / max(
+                    0.5,
+                    math.sqrt(original.star["luminosity_solar"])
+                    * planet.orbital_au ** 0.25,
+                ),
+            ),
+        )
+        changed_planets = list(planets)
+        changed_planets[0] = replace(
+            planet,
+            atmosphere_pressure_factor=forged_factor,
+            atm_pressure_atm=forged_pressure,
+        )
+        attacks.append((
+            "pressure factor and pressure",
+            replace(original, planets=tuple(changed_planets)),
+        ))
+
+        planet = planets[0]
+        forged_component = planet.core_heat_random_component * 1.2
+        forged_heat = max(
+            0.05,
+            min(2.0, 0.25 + 0.30 * math.log1p(planet.mass_earth) + forged_component),
+        )
+        changed_planets = list(planets)
+        changed_planets[0] = replace(
+            planet,
+            core_heat_random_component=forged_component,
+            core_heat_index=forged_heat,
+        )
+        attacks.append((
+            "core heat component and index",
+            replace(original, planets=tuple(changed_planets)),
+        ))
+
+        planet = planets[0]
+        forged_exponent = 0.30 if planet.radius_mass_exponent != 0.30 else 0.27
+        forged_radius = max(0.05, planet.mass_earth ** forged_exponent)
+        changed_planets = list(planets)
+        changed_planets[0] = replace(
+            planet,
+            radius_mass_exponent=forged_exponent,
+            radius_earth=forged_radius,
+        )
+        attacks.append((
+            "radius exponent and radius",
+            replace(original, planets=tuple(changed_planets)),
+        ))
+
+    other_mesh_settings = settings()
+    other_mesh_settings["disk"]["formation_resolution_log"] = 0.035
+    other_mesh = generate_planetary_system(
+        root_seed=root_seed, system_index=0, settings=other_mesh_settings
+    )
+    attacks.append(("formation mesh", other_mesh))
+
+    other_seed_system = generate_planetary_system(
+        root_seed=root_seed + 1, system_index=0, settings=formation_settings
+    )
+    attacks.append(("root seed", other_seed_system))
+
+    for attack_name, forged_system in attacks:
+        untrusted = audit_system(forged_system)
+        assert untrusted["production_eligible"] is False, attack_name
+        assert untrusted["status"] == "unverified", attack_name
+        with pytest.raises(ValueError, match="deterministic regeneration"):
+            audit_system(
+                forged_system,
+                trusted_generation_context=trusted,
+            )
