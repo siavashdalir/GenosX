@@ -525,10 +525,14 @@ def run_ensemble_experiment(
         raise ValueError(f"requested system count {count} exceeds formation limit {maximum}")
     if not isinstance(bootstrap_replicates, int) or isinstance(bootstrap_replicates, bool) or bootstrap_replicates < 1:
         raise ValueError("bootstrap_replicates must be a positive integer")
+    from .pipeline import resolve_external_output_path
+    output_root = resolve_external_output_path(
+        Path(__file__).resolve().parents[4], output_dir
+    )
     try:
         systems = generate_system_population(count=count, root_seed=root_seed, settings=formation_settings)
     except Exception as exc:
-        failure_root = Path(output_dir).expanduser()
+        failure_root = output_root
         failure_root.mkdir(parents=True, exist_ok=True)
         failure_record = {
             "milestone": "EV-03",
@@ -586,7 +590,7 @@ def run_ensemble_experiment(
         audit_results=audits,
     )
     summary["status"] = status
-    manifest = write_ensemble_artifacts(summary, output_dir)
+    manifest = write_ensemble_artifacts(summary, output_root)
     manifest["execution_profile"] = "bounded_diagnostic_preview"
     manifest["production_generation"] = False
     manifest["requested_system_count"] = count
@@ -599,7 +603,7 @@ def run_ensemble_experiment(
         {"system_id": row["system_id"], "seed": row["seed"]}
         for row in summary["system_records"]
     ]
-    manifest_path = Path(output_dir) / "ensemble_manifest.json"
+    manifest_path = output_root / "ensemble_manifest.json"
     manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
     return manifest
 
