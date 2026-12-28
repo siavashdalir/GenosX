@@ -8,6 +8,8 @@ formation physics or the selected embryo mesh.
 from __future__ import annotations
 
 from copy import deepcopy
+import hashlib
+import json
 import math
 from typing import Any, Iterable
 
@@ -53,8 +55,27 @@ def analyze_resolution_sensitivity(
         audit = audit_system(system)
         masses = [float(planet.mass_earth) for planet in system.planets]
         orbits = sorted(float(planet.orbital_au) for planet in system.planets)
+        formation_payload = {
+            "planets": [planet.to_dict() for planet in system.planets],
+            "formation_events": [
+                event for event in system.formation_events
+                if event.get("event_type") in {
+                    "LOCAL_ANNULUS_EMBRYO_GROWTH",
+                    "REDUCED_ORDER_DISK_MIGRATION",
+                    "EMBRYO_MERGER_SCREEN",
+                    "EMBRYO_RESOLUTION_CAP_REACHED",
+                }
+            ],
+        }
+        formation_fingerprint = hashlib.sha256(
+            json.dumps(
+                formation_payload, sort_keys=True, separators=(",", ":"),
+                allow_nan=False,
+            ).encode("utf-8")
+        ).hexdigest()
         runs.append({
             "radial_resolution_log": resolution,
+            "formation_output_sha256": formation_fingerprint,
             "formation_resolution_log": float(system.disk["formation_resolution_log"]),
             "annulus_count": int(system.disk["annulus_count"]),
             "formation_bin_count": int(system.disk["formation_bin_count"]),
@@ -84,8 +105,12 @@ def analyze_resolution_sensitivity(
         count_delta = abs(row["planet_count"] - reference["planet_count"])
         row["relative_total_planet_mass_delta_to_finest"] = mass_delta
         row["planet_count_delta_to_finest"] = row["planet_count"] - reference["planet_count"]
+        row["same_formation_output_as_finest"] = (
+            row["formation_output_sha256"] == reference["formation_output_sha256"]
+        )
         row["ledger_grid_independence_pass"] = (
             mass_delta <= tolerance and count_delta <= planet_count_tolerance
+            and row["same_formation_output_as_finest"]
             and row["mass_accounting_complete"] and not row["resolution_cap_reported"]
         )
 
@@ -110,7 +135,7 @@ def analyze_resolution_sensitivity(
         "formation_resolution_log": reference["formation_resolution_log"],
         "runs": runs,
         "limitations": [
-            "This verifies that changing the accounting annulus grid does not change embryo seeds, migration, mergers, planet count or planet mass.",
+            "The formation-output fingerprint must be identical across accounting-grid variants, covering every planet property plus embryo, migration, merger and cap records.",
             "The embryo-formation mesh remains a separate explicit model parameter; its physical convergence and empirical calibration are not certified by this experiment.",
             "The reduced-order model still does not replace direct N-body integration or hydrodynamic disk evolution.",
         ],
