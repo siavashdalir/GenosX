@@ -57,12 +57,19 @@ def evolve_thermal_history(
     step_myr: float = 10.0,
     convective_cooling_coefficient: float | None = None,
 ) -> list[ThermalState]:
-    """Integrate a stable explicit two-reservoir heat-budget model.
+    """Integrate a reduced-order explicit two-reservoir heat-budget model.
+
+    energy_budget_residual_w on each state is the interval-average residual for
+    the step ending at that state. It compares stored sensible-energy change
+    with exact exponential radiogenic input, exact constant tidal input, and
+    trapezoidal surface-cooling quadrature. The first state has no preceding
+    interval and reports zero. This is a numerical quadrature diagnostic, not
+    independent physical validation of the model.
 
     convective_cooling_coefficient is a deprecated compatibility alias for
-    reference_surface_heat_flux_w_m2. Cooling is calibrated as a surface
-    heat-flux law at the Earth-reference mantle temperature. Core-mantle
-    exchange is signed, so heat can flow in either direction.
+    reference_surface_heat_flux_w_m2. Cooling is a prescribed surface-loss law,
+    not a parameterized-convection solver. Core-mantle exchange is signed and
+    cancels in the whole-system energy ledger because it is an internal transfer.
     """
     if mass_kg <= 0 or radius_m <= 0 or age_myr < 0 or step_myr <= 0:
         raise ValueError("mass/radius/step must be positive and age non-negative")
@@ -97,6 +104,9 @@ def evolve_thermal_history(
     seconds = dt_myr * MYR_SECONDS
     states: list[ThermalState] = []
     last_residual_w = 0.0
+    radiogenic_time_constant_seconds = (
+        radiogenic_half_life_myr * MYR_SECONDS / math.log(2.0)
+    )
 
     def cooling_power(temperature_k: float) -> float:
         excess = max(0.0, temperature_k - EARTH_REFERENCE_TEMPERATURE_FLOOR_K)
@@ -143,7 +153,25 @@ def evolve_thermal_history(
             mantle_capacity * (mantle_t - mantle_before)
             + core_capacity * (core_t - core_before)
         )
-        expected_energy_change = (radiogenic + tidal_power_w - cooling) * seconds
-        last_residual_w = (actual_energy_change - expected_energy_change) / seconds if seconds else 0.0
+
+        # Integrate the exponential radiogenic source exactly and estimate
+        # surface cooling independently with endpoint trapezoidal quadrature.
+        # This measures finite-step quadrature error instead of cancelling
+        # algebraically against the explicit left-endpoint update.
+        next_decay = 0.5 ** ((elapsed + dt_myr) / radiogenic_half_life_myr)
+        radiogenic_energy_input = (
+            radiogenic_power_w
+            * radiogenic_time_constant_seconds
+            * (decay - next_decay)
+        )
+        tidal_energy_input = tidal_power_w * seconds
+        cooling_after = cooling_power(mantle_t)
+        surface_energy_loss = 0.5 * (cooling + cooling_after) * seconds
+        independently_integrated_energy_change = (
+            radiogenic_energy_input + tidal_energy_input - surface_energy_loss
+        )
+        last_residual_w = (
+            actual_energy_change - independently_integrated_energy_change
+        ) / seconds if seconds else 0.0
 
     return states
