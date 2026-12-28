@@ -399,6 +399,9 @@ def generate_planetary_system(
         "outer_edge_au": outer,
         "surface_density_exponent": exponent,
         "radial_resolution_log": resolution,
+        "minimum_embryo_mass_earth": minimum_embryo,
+        "max_embryos": max_embryos,
+        "disk_lifetime_myr": disk_lifetime,
         "embryo_count": len(embryos),
         "surviving_planet_count": len(planets),
     })
@@ -425,6 +428,8 @@ def generate_planetary_system(
             "snow_line_au": snow_line,
             "snow_line_solid_enhancement": snow_line_enhancement,
             "radial_resolution_log": resolution,
+            "minimum_embryo_mass_earth": minimum_embryo,
+            "max_embryos": max_embryos,
             "annulus_count": annulus_count,
             "embryo_count": len(embryos),
             "surviving_planet_count": len(planets),
