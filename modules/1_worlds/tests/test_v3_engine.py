@@ -94,18 +94,20 @@ def test_history_sums_and_current_state_are_exact(six_world_outputs):
             assert float(r["local_pressure_atm"]) == pytest.approx(float(b["local_pressure_atm"]))
             assert json.loads(r["active_perturbation_ids_json"]) == []
 
-def test_corridor_history_has_opening_and_closing_in_viable_worlds(six_world_outputs):
-    for world_id in ("boron_nitrogen", "cryogenic_silane", "siloxane_dense", "sulfur_chain"):
-        output = six_world_outputs[world_id]
+def test_abiotic_envelope_preserves_only_present_day_corridor_state(six_world_outputs):
+    for output in six_world_outputs.values():
         base = read_csv(output / "biome_adjacency.csv")
         history = read_csv(output / "biome_adjacency_periods.csv")
-        base_state = {(r["from_biome_id"], r["to_biome_id"]): r["corridor_state"] for r in base}
-        seen = {}
-        for r in history:
-            seen.setdefault((r["from_biome_id"], r["to_biome_id"]), set()).add(r["corridor_state"])
-        opened = any(base_state[k] in ("RESTRICTED", "CLOSED") and "OPEN" in states for k, states in seen.items())
-        closed = any(base_state[k] in ("OPEN", "RESTRICTED") and "CLOSED" in states for k, states in seen.items())
-        assert opened and closed
+        base_state = {
+            (row["from_biome_id"], row["to_biome_id"]): row["corridor_state"]
+            for row in base
+        }
+        assert len(history) == len(base)
+        for row in history:
+            key = (row["from_biome_id"], row["to_biome_id"])
+            assert row["timeslice_id"].endswith("present_day_abiotic_envelope_period")
+            assert row["corridor_state"] == base_state[key]
+            assert row["cause_event_ids_json"] == "[]"
 
 def test_determinism_and_pocket_budget_independence(tmp_path, configs, m0_snapshot, m0_data, allow_test_world_generation):
     raw = dict(configs["boron_nitrogen"]); raw["pocket_budget"] = 36
@@ -172,8 +174,11 @@ def test_young_planet_gets_age_limited_abiotic_timeline(tmp_path, configs, m0_sn
     assert world["timescale_summary"]["duration_myr"] == pytest.approx(1000.0)
     assert world["timescale_summary"]["current_period_id"].endswith("present_day_abiotic_envelope_period")
     timeline = read_csv(output / "world_geologic_timescale.csv")
-    assert len(timeline) == 1
-    assert timeline[0]["biotic_realized"].lower() == "false"
+    assert [row["level"] for row in timeline] == ["EON", "ERA", "PERIOD"]
+    assert all(row["biotic_realized"].lower() == "false" for row in timeline)
+    assert all(float(row["start_myr_bp"]) == pytest.approx(1000.0) for row in timeline)
+    assert all(float(row["end_myr_bp"]) == pytest.approx(0.0) for row in timeline)
+    assert all(row["boundary_event_id"] == "" for row in timeline)
 
 
 def test_output_validator_rejects_artifact_tampering(six_world_outputs, tmp_path):
