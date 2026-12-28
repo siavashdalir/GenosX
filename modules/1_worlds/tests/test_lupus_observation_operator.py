@@ -135,3 +135,40 @@ def test_shared_calibration_factor_must_remain_positive():
             seed=1,
             calibration_standard_normal=-20.0,
         )
+
+
+def test_forward_observation_result_validates_versioned_schema():
+    import json
+    from pathlib import Path
+    import jsonschema
+
+    from module1_world_engine.calibration.observation_operators import (
+        simulate_lupus_continuum_observations,
+    )
+
+    result = simulate_lupus_continuum_observations(
+        [
+            {
+                "target_id": "observed",
+                "dust_mass_earth": 0.5,
+                "distance_pc": 160.0,
+                "rms_mjy_per_beam": 0.1,
+            },
+            {"target_id": "parent-only", "observed_by_alma": False},
+        ],
+        seed=91,
+    )
+    schema_path = (
+        Path(__file__).resolve().parents[1]
+        / "schemas" / "lupus_continuum_observation.schema.json"
+    )
+    jsonschema.validate(
+        result, json.loads(schema_path.read_text(encoding="utf-8"))
+    )
+
+    corrupted = dict(result)
+    corrupted["operator_version"] = "0.0.0"
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate(
+            corrupted, json.loads(schema_path.read_text(encoding="utf-8"))
+        )
