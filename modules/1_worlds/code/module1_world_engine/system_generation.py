@@ -401,7 +401,6 @@ def generate_planetary_system(
         "radial_resolution_log": resolution,
         "minimum_embryo_mass_earth": minimum_embryo,
         "max_embryos": max_embryos,
-        "disk_lifetime_myr": disk_lifetime,
         "embryo_count": len(embryos),
         "surviving_planet_count": len(planets),
     })
