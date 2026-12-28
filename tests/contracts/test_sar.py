@@ -301,3 +301,70 @@ def test_sar_requeue_audit_survives_registrar_reopen(tmp_path):
                 "DELETE FROM sar_lineage_outbox_requeue_audit WHERE event_id=?",
                 (event["event_id"],),
             )
+
+
+
+def test_sar_lineage_audit_detects_fingerprinted_artifacts_without_outbox_events(tmp_path):
+    database = tmp_path / "legacy-lineage-audit.sqlite3"
+    registrar = SQLiteArtifactRegistrar(database)
+    missing = registrar.register(
+        request_id="legacy-request",
+        capability_id="module1.test.calculate",
+        capability_version="1.0.0",
+        outputs={"result": {"value": 1}},
+        provenance={"entity_id": "world-legacy", "input_sha256": "d" * 64},
+    )["result"]
+    registrar.register(
+        request_id="untracked-request",
+        capability_id="module1.test.calculate",
+        capability_version="1.0.0",
+        outputs={"result": {"value": 2}},
+        provenance={"entity_id": "world-untracked"},
+    )
+    event = registrar.list_lineage_outbox(request_id="legacy-request")[0]
+    with sqlite3.connect(database) as db:
+        db.execute(
+            "DELETE FROM sar_lineage_outbox WHERE event_id=?",
+            (event["event_id"],),
+        )
+
+    report = registrar.audit_lineage_outbox()
+    assert report["artifact_revision_count"] == 2
+    assert report["candidate_artifact_revision_count"] == 1
+    assert report["excluded_without_input_fingerprint_count"] == 1
+    assert report["candidate_request_count"] == 1
+    assert report["missing_request_ids"] == ["legacy-request"]
+    assert report["missing_artifact_ids"] == [missing["artifact_id"]]
+    assert report["complete_within_scope"] is False
+
+
+def test_sar_lineage_audit_counts_outbox_statuses_and_is_read_only(tmp_path):
+    database = tmp_path / "complete-lineage-audit.sqlite3"
+    registrar = SQLiteArtifactRegistrar(database)
+    registrar.register(
+        request_id="pending-audit",
+        capability_id="module1.test.calculate",
+        capability_version="1.0.0",
+        outputs={"result": {"value": 3}},
+        provenance={"input_sha256": "e" * 64},
+    )
+    registrar.register(
+        request_id="applied-audit",
+        capability_id="module1.test.calculate",
+        capability_version="1.0.0",
+        outputs={"result": {"value": 4}},
+        provenance={"input_sha256": "f" * 64},
+    )
+    event = registrar.list_lineage_outbox(request_id="applied-audit")[0]
+    registrar.mark_lineage_event_applied(event["event_id"])
+
+    before = registrar.list_lineage_outbox(limit=100)
+    report = registrar.audit_lineage_outbox()
+    after = registrar.list_lineage_outbox(limit=100)
+
+    assert report["complete_within_scope"] is True
+    assert report["candidate_artifact_revision_count"] == 2
+    assert report["outbox_event_count"] == 2
+    assert report["outbox_event_status_counts"]["pending"] == 1
+    assert report["outbox_event_status_counts"]["applied"] == 1
+    assert before == after
