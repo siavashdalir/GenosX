@@ -303,18 +303,16 @@ def verify_runtime_code_integrity(
                     f"Python bytecode is forbidden in production source: {bytecode_file}"
                 )
 
-    # An ignored or .git/info/exclude-hidden Python file under a project code
-    # root must not be available as an alternate import target.
-    for relative_root in ("core", "modules/0_registry/code", "modules/1_worlds/code"):
-        source_root = repository / relative_root
-        if not source_root.exists():
+    # An ignored or .git/info/exclude-hidden Python file anywhere in the
+    # checkout can shadow an imported package when the repository is on sys.path.
+    for candidate in repository.rglob("*.py"):
+        if ".git" in candidate.parts or "__pycache__" in candidate.parts:
             continue
-        for candidate in source_root.rglob("*.py"):
-            relative = candidate.relative_to(repository).as_posix()
-            if relative not in tracked_python:
-                raise CapabilityExecutionError(
-                    f"Untracked Python source is present in an executable code root: {relative}"
-                )
+        relative = candidate.relative_to(repository).as_posix()
+        if relative not in tracked_python:
+            raise CapabilityExecutionError(
+                f"Untracked Python source is present in the GenosX checkout: {relative}"
+            )
 
     if validate_loaded_packages:
         project_packages = ("genosx_core", "module0_registry", "module1_world_engine")
@@ -323,7 +321,9 @@ def verify_runtime_code_integrity(
                 continue
             module_file = getattr(module, "__file__", None)
             if not module_file:
-                continue
+                raise CapabilityExecutionError(
+                    f"GenosX package {name} has no verifiable source-file origin."
+                )
             resolved_module = Path(module_file).expanduser().resolve()
             if repository not in resolved_module.parents or resolved_module.suffix != ".py":
                 raise CapabilityExecutionError(
