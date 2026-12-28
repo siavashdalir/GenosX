@@ -52,3 +52,77 @@ def test_ev02_audit_adapter_cannot_be_called_directly_without_review():
     from module1_world_engine.capability_adapters import audit_formation
     with pytest.raises(CapabilityExecutionError, match="production-readiness approval"):
         audit_formation(inputs={}, context={})
+
+
+def _make_integrity_test_checkout(tmp_path, tracked_files):
+    import subprocess
+
+    repository = tmp_path / "integrity-checkout"
+    repository.mkdir()
+    subprocess.run(["/usr/bin/git", "init", "-q", str(repository)], check=True)
+    subprocess.run(
+        ["/usr/bin/git", "-C", str(repository), "config", "user.name", "GenosX tests"],
+        check=True,
+    )
+    subprocess.run(
+        ["/usr/bin/git", "-C", str(repository), "config", "user.email", "tests@genosx.invalid"],
+        check=True,
+    )
+    for relative, content in tracked_files.items():
+        target = repository / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(content, encoding="utf-8")
+    subprocess.run(["/usr/bin/git", "-C", str(repository), "add", "-A"], check=True)
+    subprocess.run(
+        ["/usr/bin/git", "-C", str(repository), "commit", "-qm", "integrity fixture"],
+        check=True,
+    )
+    return repository
+
+
+def test_runtime_integrity_detects_skip_worktree_source_edits(tmp_path):
+    import subprocess
+    from genosx_core.executor import verify_runtime_code_integrity
+
+    relative = "modules/1_worlds/code/module1_world_engine/engine.py"
+    repository = _make_integrity_test_checkout(tmp_path, {relative: "SAFE = True\\n"})
+    subprocess.run(
+        ["/usr/bin/git", "-C", str(repository), "update-index", "--skip-worktree", relative],
+        check=True,
+    )
+    (repository / relative).write_text("SAFE = False\\n", encoding="utf-8")
+    with pytest.raises(CapabilityExecutionError, match="differs from reviewed HEAD"):
+        verify_runtime_code_integrity(
+            repository, require_immutable_runtime=False, validate_loaded_packages=False
+        )
+
+
+def test_runtime_integrity_detects_ignored_python_injection(tmp_path):
+    from genosx_core.executor import verify_runtime_code_integrity
+
+    tracked = "modules/1_worlds/code/module1_world_engine/__init__.py"
+    repository = _make_integrity_test_checkout(tmp_path, {tracked: ""})
+    exclude = repository / ".git" / "info" / "exclude"
+    exclude.write_text(
+        "modules/1_worlds/code/module1_world_engine/sitecustomize.py\\n",
+        encoding="utf-8",
+    )
+    injected = repository / "modules/1_worlds/code/module1_world_engine/sitecustomize.py"
+    injected.write_text("INJECTED = True\\n", encoding="utf-8")
+    with pytest.raises(CapabilityExecutionError, match="Untracked Python source"):
+        verify_runtime_code_integrity(
+            repository, require_immutable_runtime=False, validate_loaded_packages=False
+        )
+
+
+def test_runtime_integrity_rejects_genosx_package_loaded_from_foreign_path(monkeypatch):
+    import sys
+    from types import ModuleType
+    from genosx_core.executor import verify_runtime_code_integrity
+
+    foreign = ModuleType("module1_world_engine")
+    foreign.__file__ = "/tmp/foreign/module1_world_engine/__init__.py"
+    monkeypatch.setitem(sys.modules, "module1_world_engine", foreign)
+    repository = Path(__file__).resolve().parents[2]
+    with pytest.raises(CapabilityExecutionError, match="imported from outside"):
+        verify_runtime_code_integrity(repository, require_immutable_runtime=False)
