@@ -288,6 +288,8 @@ def analyze_formation_mesh_sensitivity(
                 "seed": int(system.seed),
                 "planet_count": len(planets),
                 "surviving_planet_mass_earth": system_mass,
+                "formation_bin_count": int(system.disk["formation_bin_count"]),
+                "embryo_count": int(system.disk["embryo_count"]),
                 "audit_status": audit_status,
             }
             if audit_status == "failed":
@@ -380,9 +382,27 @@ def analyze_formation_mesh_sensitivity(
             index == len(runs) - 1
         )
 
+    configuration_payload = {
+        "settings": settings,
+        "root_seed": root_seed,
+        "requested_system_count": count,
+        "formation_resolution_log_values": resolutions,
+        "diagnostic_tolerances": tolerances,
+        "fixed_ledger_resolution_log": fixed_ledger_resolution,
+    }
+    configuration_sha256 = hashlib.sha256(
+        json.dumps(
+            configuration_payload, sort_keys=True, separators=(",", ":"),
+            allow_nan=False,
+        ).encode("utf-8")
+    ).hexdigest()
+
     return {
         "schema_version": "1.0",
         "analysis_type": "formation_mesh_sensitivity",
+        "formation_model": "reduced_order_disk_growth_v2",
+        "configuration_sha256": configuration_sha256,
+        "tested_formation_resolution_log_values": resolutions,
         "execution_profile": "bounded_diagnostic_preview",
         "production_generation": False,
         "root_seed": root_seed,
