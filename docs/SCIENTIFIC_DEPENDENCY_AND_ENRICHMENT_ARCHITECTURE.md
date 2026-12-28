@@ -569,21 +569,6 @@ The first thermal correction is registered as `module1.thermal.two_reservoir_hea
 Next, replace the single decay law with isotope-resolved heating where abundance and reservoir-partitioning inputs are available; otherwise retain an explicitly named aggregate approximation. Establish an independently accounted Earth energy budget and compare the numerical solver with a higher-accuracy reference integration over the declared parameter domain. Only after these steps should surface heat-loss and core-mantle exchange parameters be fitted to multiple independent observables. Do not tune a single parameter set to surface heat flow alone.
 
 
-#### 13.2.3 Independent Earth-reference evidence and scope reconciliation
-
-The literature does not provide one exact Earth thermal trajectory or a single uncontested Urey ratio. The sources indexed in SCIENTIFIC_SOURCES_AND_PRIORS.md provide complementary constraints with different system boundaries:
-
-- McDonough et al. (2020) estimate present-day whole-Earth radiogenic power at 19.9 ± 3.0 TW and resolve multiple long-lived heat-producing nuclides; they also identify a much stronger early contribution from short-lived ²⁶Al. This supports comparing the model's aggregate present-day source with a range, but not replacing the isotope history with a single physical decay law.
-- Dye (2012) summarizes whole-Earth surface heat loss of approximately 43–49 TW and a broad range of radiogenic/primordial partitions. The uncertainty in the split is scientifically material.
-- Patočka, Šrámek & Tosi (2020) report a preferred convecting-mantle heat flow of 38 TW (35–41 TW), present-day mantle potential temperature of 1680 K, convecting-mantle radiogenic heating of 11 TW (9–17 TW), and a preferred present Urey ratio of 0.29 (range 0.12–0.49). A 2026 review emphasizes that mantle-potential-temperature histories must also satisfy whole-Earth energy-balance and geological constraints, and reports a present Urey ratio near 0.25 from its preferred petrological synthesis.
-
-For the configured 1-Earth-mass, 1-Earth-radius, 4.5-Gyr numerical reference case (2200 K initial mantle, 4800 K initial core, 6×10¹³ W aggregate initial radiogenic power, 3000 Myr half-life, 0.08 W m⁻² reference cooling flux and 10 Myr steps), the current equations produce approximately 1568 K mantle-reservoir temperature, 4759 K core-reservoir temperature, 21.2 TW endpoint radiogenic power, and 38.9 TW endpoint surface-cooling power (76.3 mW m⁻²). These are reproducible outputs of the reduced-order implementation, not new observational measurements or fitted results.
-
-The 21.2 TW aggregate source is numerically within the whole-Earth 19.9 ± 3.0 TW estimate, while the 38.9 TW cooling term is numerically close to the convecting-mantle heat-flow benchmark. This apparent agreement is not yet a valid joint calibration: the implementation has one bulk silicate reservoir and does not separately represent crustal radiogenic heat production, convecting-mantle radiogenic heating, whole-Earth surface loss, or an independently parameterized core heat flux. Consequently, dividing the model's 21.2 TW by its 38.9 TW and comparing that ratio directly with a mantle Urey ratio would mix different system boundaries. The internal core-mantle exchange cancels in the total-reservoir energy sum and is not an external core heat source. The model's mantle-reservoir temperature is also not formally a petrological mantle potential temperature.
-
-No thermal parameter is calibrated by this comparison. Keep the SFMR model pending until reservoir definitions and source partitioning are explicit, isotope-specific abundances/partitioning or defensible aggregate priors are supplied, the world-history input path is tested, and a joint multi-observable/held-out assessment is completed.
-
-
 #### 13.2.2 Earth-reference long-lived isotope benchmark
 
 A calibration-only reference function is provided at module1_world_engine.calibration.radiogenic_reference:earth_reference_long_lived_radiogenic_power. It evaluates each isotope independently using P_i(t) = P_i(now) × 2^(t/t_half,i), where t is age before present. It uses the central present-day BSE powers and half-lives in McDonough, Sramek & Wipperfurth (2020), Table 3:
@@ -604,13 +589,30 @@ This long-lived-only calculation is not the complete early-Earth heating history
 
 For context, the current reduced-order thermal history supplies 60 TW at the beginning of its run for a 1-Earth-mass body and decays that aggregate with one 3,000 Myr half-life. Its present-endpoint output is about 21.21 TW. These numbers cannot be judged against the BSE reference as a direct apples-to-apples residual until the code's reservoir and system boundary is defined (whole BSE versus mantle reservoir, crustal contribution, and core heat budget). The substantial difference in the back-extrapolated long-lived reference also shows why one aggregate half-life should not be mistaken for isotope-resolved early heating. The SFMR thermal model remains pending.
 
-#### 13.2.2 Thermal benchmark order
+#### 13.2.3 Thermal benchmark order
 
 - **Energy-budget closure:** independently reconcile surface heat loss, radiogenic production, core-to-mantle heat flow, secular cooling and any included tidal power. Earth provides a useful benchmark, but published radiogenic and core heat-flow estimates have substantial uncertainty and must be represented as ranges/distributions rather than a single exact target.
 - **Source-history calibration:** derive or sample isotope-specific U-238, U-235, Th-232 and K-40 heating from explicit abundances and reservoir partitioning. If short-lived radionuclides are represented, model their early-time contribution separately and state the formation-time reference.
 - **Thermal trajectory calibration:** compare mantle potential-temperature history, core/mantle temperature constraints, present-day surface heat flow, core heat flow, geochemical/petrological constraints and independent paleothermal indicators. The model must reproduce a joint evidence envelope, not merely one endpoint.
 - **Numerical verification:** compare the explicit integrator with a higher-accuracy independent solver, perform timestep refinement over the full declared parameter range, and report global error/convergence diagnostics.
 - **Transfer validation:** evaluate other terrestrial planets and moons only with independently justified composition, structure, radiogenic inventory, tidal history and tectonic-regime assumptions. Do not transfer the Earth parameter set unchanged.
+
+
+#### 13.2.4 Independent Earth-reference evidence and scope reconciliation
+
+The literature does not provide one exact Earth thermal trajectory or a single uncontested Urey ratio. The sources indexed in SCIENTIFIC_SOURCES_AND_PRIORS.md provide complementary constraints with different system boundaries:
+
+- McDonough et al. (2020) estimate present-day whole-Earth radiogenic power at 19.9 ± 3.0 TW and resolve multiple long-lived heat-producing nuclides; they also identify a much stronger early contribution from short-lived ²⁶Al. This supports comparing the model's aggregate present-day source with a range, but not replacing the isotope history with a single physical decay law.
+- Dye (2012) summarizes whole-Earth surface heat loss of approximately 43–49 TW and a broad range of radiogenic/primordial partitions. The uncertainty in the split is scientifically material.
+- Patočka, Šrámek & Tosi (2020) report a preferred convecting-mantle heat flow of 38 TW (35–41 TW), present-day mantle potential temperature of 1680 K, convecting-mantle radiogenic heating of 11 TW (9–17 TW), and a preferred present Urey ratio of 0.29 (range 0.12–0.49). A 2026 review emphasizes that mantle-potential-temperature histories must also satisfy whole-Earth energy-balance and geological constraints, and reports a present Urey ratio near 0.25 from its preferred petrological synthesis.
+
+For the configured 1-Earth-mass, 1-Earth-radius, 4.5-Gyr numerical reference case (2200 K initial mantle, 4800 K initial core, 6×10¹³ W aggregate initial radiogenic power, 3000 Myr half-life, 0.08 W m⁻² reference cooling flux and 10 Myr steps), the current equations produce approximately 1568 K mantle-reservoir temperature, 4759 K core-reservoir temperature, 21.2 TW endpoint radiogenic power, and 38.9 TW endpoint surface-cooling power (76.3 mW m⁻²). These are reproducible outputs of the reduced-order implementation, not new observational measurements or fitted results.
+
+The 21.2 TW aggregate source is numerically within the whole-Earth 19.9 ± 3.0 TW estimate, while the 38.9 TW cooling term is numerically close to the convecting-mantle heat-flow benchmark. This apparent agreement is not yet a valid joint calibration: the implementation has one bulk silicate reservoir and does not separately represent crustal radiogenic heat production, convecting-mantle radiogenic heating, whole-Earth surface loss, or an independently parameterized core heat flux. Consequently, dividing the model's 21.2 TW by its 38.9 TW and comparing that ratio directly with a mantle Urey ratio would mix different system boundaries. The internal core-mantle exchange cancels in the total-reservoir energy sum and is not an external core heat source. The model's mantle-reservoir temperature is also not formally a petrological mantle potential temperature.
+
+No thermal parameter is calibrated by this comparison. Keep the SFMR model pending until reservoir definitions and source partitioning are explicit, isotope-specific abundances/partitioning or defensible aggregate priors are supplied, the world-history input path is tested, and a joint multi-observable/held-out assessment is completed.
+
+
 
 
 
