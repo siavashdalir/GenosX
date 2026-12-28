@@ -105,3 +105,27 @@ def analyze_formation_mesh_sensitivity(*, inputs: dict[str, Any], context: dict[
     request = dict(inputs["sensitivity_request"])
     result = analyze(**request)
     return {"formation_mesh_sensitivity": result}
+
+
+def ingest_lupus_2016_catalog(*, inputs: dict[str, Any], context: dict[str, Any]) -> dict[str, Any]:
+    """EV-04 opt-in source acquisition and immutable catalog verification."""
+    from .calibration.fetch_lupus_2016 import (
+        DEFAULT_DATA_DIRECTORY,
+        download_lupus_2016_catalog,
+        verify_lupus_2016_dataset,
+    )
+
+    request = dict(inputs["ingestion_request"])
+    destination = Path(request.get("destination_directory") or DEFAULT_DATA_DIRECTORY)
+    manifest = download_lupus_2016_catalog(
+        destination,
+        timeout_seconds=request.get("timeout_seconds", 30.0),
+    )
+    verification = verify_lupus_2016_dataset(destination)
+    return {
+        "ingestion_result": {
+            "status": "verified",
+            "source_manifest": manifest,
+            "verification": verification,
+        }
+    }
