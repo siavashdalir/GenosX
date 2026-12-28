@@ -249,6 +249,23 @@ def test_ev02_replays_merger_ancestry_and_rejects_mass_rearrangements():
     with pytest.raises(ValueError, match="embryo growth events"):
         audit_system(replace(system, formation_events=events_without_embryos))
 
+    events_without_migrations = tuple(
+        event for event in system.formation_events
+        if event.get("event_type") != "REDUCED_ORDER_DISK_MIGRATION"
+    )
+    with pytest.raises(ValueError, match="migration events"):
+        audit_system(replace(system, formation_events=events_without_migrations))
+
+    events_without_embryos_or_migrations = tuple(
+        event for event in system.formation_events
+        if event.get("event_type") not in {
+            "LOCAL_ANNULUS_EMBRYO_GROWTH",
+            "REDUCED_ORDER_DISK_MIGRATION",
+        }
+    )
+    with pytest.raises(ValueError):
+        audit_system(replace(system, formation_events=events_without_embryos_or_migrations))
+
 
 def test_ev02_recomputes_disk_inventory_and_rejects_coordinated_scaling():
     from dataclasses import replace
@@ -893,3 +910,32 @@ def test_ev02_randomized_single_field_mutation_rejects_every_event_ledger_and_pl
         with pytest.raises(ValueError):
             audit_system(mutate())
     assert len(probes) >= 100
+
+
+def test_ev02_rejects_removed_annulus_even_when_budget_counts_and_totals_are_adjusted():
+    from dataclasses import replace
+    import pytest
+    from module1_world_engine.ensemble_audit import audit_system
+
+    system = generate_planetary_system(root_seed=912, system_index=0, settings=settings())
+    events = [dict(event) for event in system.formation_events]
+    ledger = next(
+        event for event in events
+        if event.get("event_type") == "ANNULUS_MASS_ACCOUNTING"
+    )
+    removed_mass = ledger["annulus_solid_mass_earth"]
+    removed_index = ledger["annulus_index"]
+    events = [
+        event for event in events
+        if not (
+            event.get("event_type") == "ANNULUS_MASS_ACCOUNTING"
+            and event.get("annulus_index") == removed_index
+        )
+    ]
+    budget = next(event for event in events if event.get("event_type") == "SOLID_MASS_BUDGET")
+    budget["annulus_count"] -= 1
+    budget["ledger_annulus_count"] -= 1
+    budget["annulus_input_mass_earth"] -= removed_mass
+    budget["annulus_ledger_residual_earth"] += removed_mass
+    with pytest.raises(ValueError, match="budget annulus count disagrees with independently reconstructed"):
+        audit_system(replace(system, formation_events=tuple(events)))
