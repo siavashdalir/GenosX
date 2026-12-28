@@ -322,7 +322,7 @@ The EV workstream is an evidence sequence, not seven interchangeable test labels
 
 **Exit condition:** all targeted regression and adversarial gate tests pass on the exact candidate SHA; configured CI passes; a fresh independent review returns APPROVED for that SHA; deployment trust material/runtime is provisioned and verified. The full production batch still requires the owner's separate explicit authorization.
 
-**Current state:** additional merger, direct-generation, output-path and runtime-source-integrity protections have been committed to the remediation branch. They have not yet passed the current complete CI run or received a fresh independent review. Do not run full production generation.
+**Current state:** the remediation branch now repeats adjacent mutual-Hill screening after every mass-weighted merger until the surviving prefix satisfies the spacing rule; deterministic multi-seed audit coverage exercises 738 systems. Signed-review gates cover the root pipeline, system runner, public single- and multi-world APIs, registered direct adapters and direct population requests above the 50-system diagnostic ceiling. EV-03 diagnostics and EV-01 lightweight sky catalogues are separately bounded; the 138-entry sky catalogue remains a non-world, non-production path. Repository output/SAR paths are externalized, runtime-configured Python module executors are rejected, and production approval checks committed Python source bytes against the Git tree, rejects hidden/untracked import sources and requires an immutable isolated runtime. These changes are committed but the current CI run is still queued, no fresh independent review has approved the current SHA, and deployment trust material/runtime have not been provisioned. Do not run full production generation.
 
 ### EV-03 — reproducible synthetic population diagnostics
 
@@ -337,7 +337,7 @@ The EV workstream is an evidence sequence, not seven interchangeable test labels
 
 **Exit condition:** exact-schema and mutation tests pass; deterministic smoke outputs reproduce byte-for-byte; CI passes; the 50-system ceiling and failure reporting are verified. No observational agreement claim is made.
 
-**Current state:** implementation, schemas and regression tests exist. Current validation run is pending; a reproducible checked-in smoke result has not yet been independently reviewed.
+**Current state:** implementation, versioned schemas, audit-status distinctions, artifact verification and bounded diagnostic entry points exist. The 50-system diagnostic ceiling is separate from the 138-entry EV-01 lightweight catalogue, and EV-03 artifacts resolve outside the source checkout. Regression tests cover a multi-seed formation-audit batch and output-path containment. The current full CI run remains queued; no checked-in smoke result has been reviewed as an observational or production result.
 
 ### EV-04 — observational source acquisition and provenance
 
@@ -383,7 +383,7 @@ The EV workstream is an evidence sequence, not seven interchangeable test labels
 
 **Exit condition:** the calibration pipeline is reproducible from immutable EV-04 data and EV-05 observation operators; independent holdout results fall within declared uncertainty or the model discrepancy is reported and the model remains uncalibrated.
 
-**Current state:** not implemented. Existing priors are provisional and the current formation model is not empirically calibrated by the presence of an importer or the existence of observational references.
+**Current state:** a versioned preregistration schema and registered `module1.ev06.calibration_protocol.validate@1.0.0` capability validate dataset-role coverage, strict freeze-time order, independent calibration/holdout custodians, role-separated source-manifest hashes, group-leakage prevention, fit-only likelihood bindings, observation/selection operator versions, covariance provenance, finite distribution priors and preregistered predictive-check intervals for fit/validation/blind-holdout roles. The result is explicitly `protocol_validated_not_calibrated`; no raw survey data are loaded, no likelihood is evaluated, no posterior is sampled and no model parameter is calibrated. Real EV-04/EV-05 inputs, hierarchical fitting, identifiability, uncertainty propagation and posterior predictive computation remain open.
 
 ### EV-07 — blind validation, numerical/scientific convergence and release certification
 
