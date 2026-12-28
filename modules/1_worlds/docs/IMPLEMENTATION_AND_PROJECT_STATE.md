@@ -135,9 +135,9 @@ This report is the consolidated status reference for the implementation describe
 
 **Current candidate branch:** `feat/module1-ev03-remediation`
 
-**EV-02 remediation code candidate at this report update:** `d1381919545deb3368c03614cb67534e7bd84c4f`. 
+**EV-02 remediation code candidate at this report update:** `5de9205bc723a91a051f8dc8ca71991cb8331b29`. 
 
-The configured validation workflow remains pending for exact HEAD `d1381919545deb3368c03614cb67534e7bd84c4f`: push run #1242 (`52320273130`) and pull-request run #1243 (`52320280844`). Both jobs are still queued, so no test log or pass/fail result is available. The current report therefore makes no claim that this integrated remediation HEAD passes the full test suite.
+The configured validation workflow is pending for exact HEAD `5de9205bc723a91a051f8dc8ca71991cb8331b29`: push run #1256 (`52324831763`) is queued and pull-request run #1257 (`52324840770`) is pending with its job queued. Earlier runs for preceding candidate SHAs were cancelled as newer commits arrived; no completed test log or pass/fail result is available for this exact HEAD. The current report therefore makes no claim that the integrated remediation passes the full test suite.
 
 Earlier workflow runs #466 and #470 tested older commits and are historical evidence only. Their pass counts do not validate the present remediation branch.
 
@@ -172,7 +172,7 @@ Other implementation boundaries remain:
 - The full EV-02 production generation batch has **not** been run.
 - No signed production-ready attestation has been provisioned or verified for the current candidate SHA.
 - No fresh independent review has approved the current candidate SHA.
-- Current Actions workflow #1242 (push run ID `52320273130`) and #1243 (pull-request run ID `52320280844`) target exact HEAD `d1381919545deb3368c03614cb67534e7bd84c4f`; both are pending and their `module1-tests` job remains queued. No runner/job result or pass/fail output is available.
+- Current Actions workflow #1256 (push run ID `52324831763`) and #1257 (pull-request run ID `52324840770`) target exact HEAD `5de9205bc723a91a051f8dc8ca71991cb8331b29`; the push run is queued and the pull-request run is pending with `module1-tests` queued. No runner/job result or pass/fail output is available.
 - A deterministic 138-entry lightweight catalogue integration test has been added but has not run in a completed CI job.
 - The real Lupus CDS tables have not been acquired; the new registered ingestion capability has only a mocked network test, and importer tests use synthetic fixed-width fixtures. The actual official DR25 KIC window/one-sigma-depth FITS and shared detection-efficiency product bundle have also not been acquired.
 - EV-05 includes first-order synthetic Lupus continuum and Kepler per-target completeness interfaces, but no complete ALMA/Kepler selection model, spatial/beam/optical-depth model, line operator, false-positive operator or empirical comparison has been completed. EV-06 currently validates preregistration structure only; it has not fitted parameters or produced posteriors.
@@ -199,7 +199,7 @@ Other implementation boundaries remain:
 At the time of the latest repository comparison:
 - Repository: `siavashdalir/GenosX`
 - Branch: `feat/module1-ev03-remediation`
-- Branch HEAD at this report update: `d1381919545deb3368c03614cb67534e7bd84c4f`
+- Branch HEAD at this report update: `5de9205bc723a91a051f8dc8ca71991cb8331b29`
 - Comparison against `main` at this report update: 936 commits ahead and 9 behind; branches diverged (merge base `c4597a40a3c46de797f6b6d30317b099157f3d48`).
 - Temporary validation PR #3 targets `ci/ev02-validation-base` at `db814edaec61620cd90c7c822ce5d6dfd35e671a`; it is a draft validation PR and must not be merged.
 - The temporary PR base does not imply that the remediation branch is ready to merge into `main`.
