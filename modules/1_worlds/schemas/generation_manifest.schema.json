@@ -186,7 +186,8 @@
         "signed_artifact_capability",
         "all_system_output_files_listed",
         "system_output_file_count",
-        "deletion_detection_scope"
+        "deletion_detection_scope",
+        "inventory_verification"
       ],
       "properties": {
         "scheme": {
@@ -212,6 +213,32 @@
         "deletion_detection_scope": {
           "type": "string",
           "minLength": 1
+        },
+        "inventory_verification": {
+          "type": "object",
+          "required": [
+            "status",
+            "verified_file_count",
+            "system_count",
+            "inventory_root"
+          ],
+          "properties": {
+            "status": {
+              "const": "verified"
+            },
+            "verified_file_count": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "system_count": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "inventory_root": {
+              "const": "."
+            }
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": false
