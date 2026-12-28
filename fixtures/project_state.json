@@ -38,7 +38,8 @@
     "Module 1 two-reservoir thermal evolution applies core-mantle conductance over an explicit configured core-mantle boundary area",
     "Module 1 planetary history separates radiogenic and tidal heat inputs, supports explicit thermal configuration overrides, and records effective thermal input provenance",
     "Lupus 2016 offline importer records per-table SHA-256 provenance and observed/reference row-count reconciliation, and rejects non-finite numeric catalog values",
-    "Lupus 2016 importer computes the continuum greater-than-3-sigma detection count and 13CO/C18O detection counts from catalog limit flags, with comparison against the paper's published 62/36/11 totals"
+    "Lupus 2016 importer computes the continuum greater-than-3-sigma detection count and 13CO/C18O detection counts from catalog limit flags, with comparison against the paper's published 62/36/11 totals",
+    "Gravity and hydrostatic uncertainty inputs distinguish unknown standard uncertainties from explicit zero; profile uncertainty reports complete/assumed_exact/partial/unavailable and withholds sigma values when input uncertainty or covariance assumptions are incomplete"
   ],
   "known_limitations": [
     "Module 1 system formation is statistical and does not yet use direct N-body or hydrodynamic disk integration",
@@ -52,12 +53,12 @@
     "SDDG persists typed graph lineage and supports dependency/impact traversal, feedback detection and scope metadata. SCPE also validates declared exact-version coupled-solver contracts in affected feedback groups, but only plans review-only work; no coupled solver executes and no production solver is registered.",
     "All four initial SFMR Module 1 model definitions (formation, thermal, gravity and fixed-column hydrostatic) remain validation_status=pending and executable_authority=false; bounded numerical tests do not constitute full scientific calibration or production authorization",
     "SCPE produces review-only dry-run plans and evaluates a bounded set of declared conditions and spatial/temporal scopes. Coupled-solver contracts are validated for planning only; SCPE does not execute recalculation, run coupled atmosphere/climate solvers or publish world revisions.",
-    "Gravity uncertainty currently supports only the declared mass-radius and temperature-mean-molar-mass covariance pairs; cross-pair covariance, altitude-dependent gravity, rotation/oblateness and evolving atmospheric columns are not modeled.",
     "The thermal model's core_radius_fraction defaults to a provisional Earth-like 0.55 and must be calibrated from planetary-specific interior/composition constraints; it is not inferred from bulk mass and radius.",
     "Formation planet radii and atmospheric surface pressures remain provisional proxies rather than composition-resolved interior and volatile-evolution calculations; they are not calibration evidence.",
     "Thermal source separation removes tidal double-counting through the radiogenic multiplier, but default radiogenic heating remains a mass-scaled aggregate prior with a single half-life and tidal heating remains a constant moon-derived proxy; neither is calibrated or isotope/orbit resolved.",
     "Lupus 2016 importer has only synthetic-fixture verification; the original CDS tables have not yet been ingested, and importer row-count/checksum metadata does not constitute empirical formation-model calibration",
-    "Lupus detection-summary comparison is still unverified on the original CDS files; synthetic test fixtures only verify the counting rules"
+    "Lupus detection-summary comparison is still unverified on the original CDS files; synthetic test fixtures only verify the counting rules",
+    "Gravity/hydrostatic first-order uncertainty omits cross-pair covariance and requires explicit input-independence declaration when those covariance terms are not supplied; unknown uncertainty is reported as unavailable/partial rather than zero"
   ],
   "next_priorities": [
     "Ingest the original CDS/VizieR J/ApJ/828/46 table1.dat, table2.dat and table3.dat; verify file hashes, 93/89/89 row counts, joins, signed fluxes and published detection totals before fitting any formation prior",
