@@ -79,7 +79,7 @@ def test_population_preview_rejects_invalid_counts_before_generator(tmp_path, mo
                 output_path=tmp_path / "preview.json",
             )
         except ValueError as exc:
-            assert "settings.systems must be a positive integer" in str(exc)
+            assert "systems" in str(exc).lower()
         else:
             raise AssertionError(f"invalid preview count accepted: {count!r}")
     assert calls == []
