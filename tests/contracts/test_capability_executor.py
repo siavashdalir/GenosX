@@ -46,3 +46,9 @@ def test_single_system_adapter_cannot_be_called_around_executor_gate():
             inputs={"request": {"root_seed": 1, "system_index": 0, "settings": {}}},
             context={},
         )
+
+
+def test_ev02_audit_adapter_cannot_be_called_directly_without_review():
+    from module1_world_engine.capability_adapters import audit_formation
+    with pytest.raises(CapabilityExecutionError, match="production-readiness approval"):
+        audit_formation(inputs={}, context={})
