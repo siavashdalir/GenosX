@@ -74,7 +74,9 @@
     "EV-02 orbital-invariant regressions reconcile planet pressure and migration events before proving rejection of duplicate orbits, sub-eight-Hill spacing and out-of-disk orbital positions",
     "EV-02 approval identity derives from the checkout containing the executing executor module; caller-selected alternate repositories and inherited GIT_* redirection variables cannot redirect the HEAD/worktree check",
     "EV-02 trusted Ed25519 public-key location is code-pinned to /etc/genosx/ev02-approval.pub; request data and environment variables cannot select an alternate trust root",
-    "EV-02 randomized one-field mutation probes cover every field in complete and capped event, ledger and planet records"
+    "EV-02 randomized one-field mutation probes cover every field in complete and capped event, ledger and planet records",
+    "Production approval verification pins /etc/genosx/ev02-approval.pub in code and ignores caller-controlled key-path and raw-key environment variables",
+    "Repository identity validation derives the root from the executing executor module, rejects caller-selected alternate checkouts, strips GIT_* redirection variables and disables system/global Git config plus fsmonitor/untracked-cache during status verification"
   ],
   "known_limitations": [
     "Module 1 system formation is statistical and does not yet use direct N-body or hydrodynamic disk integration",
