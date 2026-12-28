@@ -3,10 +3,19 @@
   "title": "GenosX EV-05 Kepler Q1-Q17 DR25 observation request",
   "type": "object",
   "additionalProperties": false,
-  "required": ["seed", "planets", "completeness_products"],
+  "required": [
+    "seed",
+    "planets",
+    "completeness_products"
+  ],
   "properties": {
-    "seed": { "type": "integer" },
-    "data_release": { "const": "Q1-Q17 DR25", "default": "Q1-Q17 DR25" },
+    "seed": {
+      "type": "integer"
+    },
+    "data_release": {
+      "const": "Q1-Q17 DR25",
+      "default": "Q1-Q17 DR25"
+    },
     "completeness_products": {
       "type": "array",
       "minItems": 1,
@@ -14,30 +23,69 @@
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "schema_version", "product_id", "data_release", "pipeline_version",
-          "completeness_model_id", "target_id", "software_source", "data_root",
-          "source_assets", "target_parameters", "contour",
-          "product_manifest_sha256"
+          "schema_version",
+          "product_id",
+          "data_release",
+          "pipeline_version",
+          "completeness_model_id",
+          "target_id",
+          "software_source",
+          "data_root",
+          "source_assets",
+          "target_parameters",
+          "contour",
+          "product_manifest_sha256",
+          "contour_generation"
         ],
         "properties": {
-          "schema_version": { "const": "1.0" },
-          "product_id": { "type": "string", "minLength": 1 },
-          "data_release": { "const": "Q1-Q17 DR25" },
-          "pipeline_version": { "const": "SOC 9.3" },
-          "completeness_model_id": { "const": "NASA-KeplerPORTs-KSCI-19111-001" },
-          "target_id": { "type": "string", "pattern": "^[0-9]{1,9}$" },
+          "schema_version": {
+            "const": "1.0"
+          },
+          "product_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "data_release": {
+            "const": "Q1-Q17 DR25"
+          },
+          "pipeline_version": {
+            "const": "SOC 9.3"
+          },
+          "completeness_model_id": {
+            "const": "NASA-KeplerPORTs-KSCI-19111-001"
+          },
+          "target_id": {
+            "type": "string",
+            "pattern": "^[0-9]{1,9}$"
+          },
           "software_source": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["repository", "commit_sha", "source_path", "source_blob_sha"],
+            "required": [
+              "repository",
+              "commit_sha",
+              "source_path",
+              "source_blob_sha"
+            ],
             "properties": {
-              "repository": { "const": "https://github.com/nasa/KeplerPORTs" },
-              "commit_sha": { "const": "6770bc14516592f4e502a20d5c67e61d361c050f" },
-              "source_path": { "const": "KeplerPORTs.py" },
-              "source_blob_sha": { "const": "8d8352fdb94471c58a6b36c6cc1061475bfbb633" }
+              "repository": {
+                "const": "https://github.com/nasa/KeplerPORTs"
+              },
+              "commit_sha": {
+                "const": "6770bc14516592f4e502a20d5c67e61d361c050f"
+              },
+              "source_path": {
+                "const": "KeplerPORTs.py"
+              },
+              "source_blob_sha": {
+                "const": "8d8352fdb94471c58a6b36c6cc1061475bfbb633"
+              }
             }
           },
-          "data_root": { "type": "string", "minLength": 1 },
+          "data_root": {
+            "type": "string",
+            "minLength": 1
+          },
           "source_assets": {
             "type": "array",
             "minItems": 5,
@@ -45,7 +93,12 @@
             "items": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["role", "path", "size_bytes", "sha256"],
+              "required": [
+                "role",
+                "path",
+                "size_bytes",
+                "sha256"
+              ],
               "properties": {
                 "role": {
                   "enum": [
@@ -56,9 +109,18 @@
                     "detection_efficiency_cdpp_slopes_ascii"
                   ]
                 },
-                "path": { "type": "string", "minLength": 1 },
-                "size_bytes": { "type": "integer", "minimum": 1 },
-                "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+                "path": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "size_bytes": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
               }
             }
           },
@@ -66,37 +128,87 @@
             "type": "object",
             "additionalProperties": false,
             "required": [
-              "stellar_radius_solar", "logg_cgs", "effective_temperature_K",
-              "cdpp_slope_long", "cdpp_slope_short", "duty_cycle", "data_span_days"
+              "stellar_radius_solar",
+              "logg_cgs",
+              "effective_temperature_K",
+              "cdpp_slope_long",
+              "cdpp_slope_short",
+              "duty_cycle",
+              "data_span_days",
+              "eccentricity",
+              "limb_darkening_coefficients"
             ],
             "properties": {
-              "stellar_radius_solar": { "type": "number", "exclusiveMinimum": 0 },
-              "logg_cgs": { "type": "number" },
-              "effective_temperature_K": { "type": "number", "exclusiveMinimum": 0 },
-              "cdpp_slope_long": { "type": "number" },
-              "cdpp_slope_short": { "type": "number" },
-              "duty_cycle": { "type": "number", "minimum": 0, "maximum": 1 },
-              "data_span_days": { "type": "number", "exclusiveMinimum": 0 }
+              "stellar_radius_solar": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "logg_cgs": {
+                "type": "number"
+              },
+              "effective_temperature_K": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "cdpp_slope_long": {
+                "type": "number"
+              },
+              "cdpp_slope_short": {
+                "type": "number"
+              },
+              "duty_cycle": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "data_span_days": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "eccentricity": {
+                "const": 0
+              },
+              "limb_darkening_coefficients": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 4,
+                "items": {
+                  "type": "number"
+                }
+              }
             }
           },
           "contour": {
             "type": "object",
             "additionalProperties": false,
             "required": [
-              "probability_semantics", "period_days", "planet_radius_earth",
-              "pipeline_recovery_probability_grid", "contour_sha256"
+              "probability_semantics",
+              "period_days",
+              "planet_radius_earth",
+              "pipeline_recovery_probability_grid",
+              "contour_sha256"
             ],
             "properties": {
               "probability_semantics": {
                 "const": "pipeline_detection_efficiency_times_window_function; excludes_geometric_transit_probability"
               },
               "period_days": {
-                "type": "array", "minItems": 2, "uniqueItems": true,
-                "items": { "type": "number", "exclusiveMinimum": 0 }
+                "type": "array",
+                "minItems": 2,
+                "uniqueItems": true,
+                "items": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
               },
               "planet_radius_earth": {
-                "type": "array", "minItems": 2, "uniqueItems": true,
-                "items": { "type": "number", "exclusiveMinimum": 0 }
+                "type": "array",
+                "minItems": 2,
+                "uniqueItems": true,
+                "items": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
               },
               "pipeline_recovery_probability_grid": {
                 "type": "array",
@@ -104,13 +216,65 @@
                 "items": {
                   "type": "array",
                   "minItems": 2,
-                  "items": { "type": "number", "minimum": 0, "maximum": 1 }
+                  "items": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
                 }
               },
-              "contour_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+              "contour_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
             }
           },
-          "product_manifest_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+          "product_manifest_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "contour_generation": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "function_name",
+              "numpy_random_seed",
+              "numpy_version",
+              "scipy_version",
+              "astropy_version",
+              "h5py_version",
+              "generated_at_utc"
+            ],
+            "properties": {
+              "function_name": {
+                "const": "kepler_single_comp_dr25"
+              },
+              "numpy_random_seed": {
+                "type": "integer"
+              },
+              "numpy_version": {
+                "type": "string",
+                "minLength": 1
+              },
+              "scipy_version": {
+                "type": "string",
+                "minLength": 1
+              },
+              "astropy_version": {
+                "type": "string",
+                "minLength": 1
+              },
+              "h5py_version": {
+                "type": "string",
+                "minLength": 1
+              },
+              "generated_at_utc": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              }
+            }
+          }
         }
       }
     },
@@ -120,20 +284,62 @@
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "target_id", "planet_id", "stellar_radius_solar",
-          "planet_radius_earth", "semimajor_axis_au", "orbital_period_days",
+          "target_id",
+          "planet_id",
+          "stellar_radius_solar",
+          "planet_radius_earth",
+          "semimajor_axis_au",
+          "orbital_period_days",
           "completeness_product_id"
         ],
         "properties": {
-          "target_id": { "type": "string", "minLength": 1 },
-          "planet_id": { "type": "string", "minLength": 1 },
-          "stellar_radius_solar": { "type": "number", "exclusiveMinimum": 0 },
-          "planet_radius_earth": { "type": "number", "exclusiveMinimum": 0 },
-          "semimajor_axis_au": { "type": "number", "exclusiveMinimum": 0 },
-          "orbital_period_days": { "type": "number", "exclusiveMinimum": 0 },
-          "completeness_product_id": { "type": "string", "minLength": 1 },
-          "candidate_reliability_probability": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
-          "candidate_reliability_source": { "type": ["string", "null"], "minLength": 1 }
+          "target_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "planet_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "stellar_radius_solar": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "planet_radius_earth": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "semimajor_axis_au": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "orbital_period_days": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "completeness_product_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "candidate_reliability_probability": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "candidate_reliability_source": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "eccentricity": {
+            "type": "number",
+            "const": 0
+          }
         }
       }
     }
