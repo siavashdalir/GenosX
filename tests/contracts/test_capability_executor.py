@@ -256,3 +256,28 @@ def test_kepler_dr25_capability_rejects_invalid_recovery_probability(executor):
             },
             version="1.0.0",
         )
+
+
+def test_kepler_dr25_capability_requires_completeness_provenance(executor):
+    with pytest.raises(PayloadValidationError):
+        executor.execute(
+            "module1.ev05.kepler_dr25_transit_observation",
+            {
+                "observation_request": {
+                    "seed": 3,
+                    "planets": [
+                        {
+                            "target_id": "t",
+                            "planet_id": "p",
+                            "stellar_radius_solar": 1.0,
+                            "planet_radius_earth": 1.0,
+                            "semimajor_axis_au": 1.0,
+                            "orbital_period_days": 365.25,
+                            "dr25_pipeline_completeness_probability": 0.7,
+                            "completeness_model_id": "NASA-KeplerPORTs-KSCI-19111-002",
+                        }
+                    ],
+                }
+            },
+            version="1.0.0",
+        )
