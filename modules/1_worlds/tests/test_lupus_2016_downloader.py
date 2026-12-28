@@ -8,7 +8,14 @@ import pytest
 from module1_world_engine.calibration import fetch_lupus_2016
 
 
-def _catalog():
+def _catalog(root):
+    import hashlib
+    from pathlib import Path
+
+    source_hashes = {
+        name: hashlib.sha256((Path(root) / name).read_bytes()).hexdigest()
+        for name in ("table1.dat", "table2.dat", "table3.dat")
+    }
     return SimpleNamespace(
         row_counts_match_reference=True,
         detection_counts_match_reference=True,
@@ -24,6 +31,7 @@ def _catalog():
         detection_counts={
             "continuum_3sigma": 62, "f13co": 36, "c18o": 11,
         },
+        source_table_sha256=source_hashes,
         absolute_flux_calibration_fraction=0.10,
         continuum_statistical_error_excludes_calibration=True,
     )
@@ -36,7 +44,7 @@ def _mock_download(url, destination, *, timeout):
 
 def test_lupus_downloader_records_raw_source_hashes_and_is_idempotent(tmp_path, monkeypatch):
     monkeypatch.setattr(fetch_lupus_2016, "_download_file", _mock_download)
-    monkeypatch.setattr(fetch_lupus_2016, "load_lupus_2016", lambda root: _catalog())
+    monkeypatch.setattr(fetch_lupus_2016, "load_lupus_2016", lambda root: _catalog(root))
     destination = tmp_path / "lupus-2016"
 
     first = fetch_lupus_2016.download_lupus_2016_catalog(destination)
