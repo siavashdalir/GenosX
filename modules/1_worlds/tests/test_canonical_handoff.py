@@ -16,7 +16,16 @@ def allow_test_runner_without_production_approval(monkeypatch):
     monkeypatch.setattr(
         system_runner,
         "verify_production_readiness_approval",
-        lambda approval: {"signature_verified": True, "working_tree_clean": True},
+        lambda approval: {
+            "reviewer": "claude", "decision": "production_ready",
+            "reviewed_commit_sha": "a" * 40,
+            "review_reference": "test-only runner fixture",
+            "reviewed_at": "2026-12-28T00:00:00Z",
+            "signature_algorithm": "ed25519", "signature": "A" * 88,
+            "public_key_sha256": "b" * 64,
+            "running_commit_sha": "a" * 40,
+            "working_tree_clean": True, "signature_verified": True,
+        },
     )
 
 
