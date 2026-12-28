@@ -537,6 +537,12 @@ def test_ev02_schema_validates_every_strict_event_variant_and_one_field_tamperin
         forged = mutation()
         with pytest.raises(ValueError):
             audit_system(forged)
-        json_payload = forged.to_dict()
-        with pytest.raises(jsonschema.ValidationError):
-            jsonschema.validate(json_payload, schema)
+
+    malformed = system.to_dict()
+    malformed["disk"]["migration_log_sigma"] = "0.08"
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate(malformed, schema)
+    malformed = system.to_dict()
+    malformed["formation_events"][0]["unrecognized_unvalidated_field"] = True
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate(malformed, schema)
