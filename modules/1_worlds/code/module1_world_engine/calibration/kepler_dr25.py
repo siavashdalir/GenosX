@@ -16,7 +16,7 @@ import random
 import sys
 import threading
 from typing import Any, Iterable, Mapping
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 import re
 
@@ -236,8 +236,8 @@ def _verify_kepler_dr25_product(
     if contour_generation.get("function_name") != "kepler_single_comp_dr25":
         raise ValueError("Kepler DR25 contour must identify kepler_single_comp_dr25 as its generator")
     random_seed = contour_generation.get("numpy_random_seed")
-    if isinstance(random_seed, bool) or not isinstance(random_seed, int):
-        raise ValueError("contour_generation.numpy_random_seed must be an integer")
+    if isinstance(random_seed, bool) or not isinstance(random_seed, int) or not 0 <= random_seed <= 0xFFFFFFFF:
+        raise ValueError("contour_generation.numpy_random_seed must be between 0 and 2^32-1")
     for version_field in ("numpy_version", "scipy_version", "astropy_version", "h5py_version"):
         version_value = contour_generation.get(version_field)
         if not isinstance(version_value, str) or not version_value.strip():
@@ -265,6 +265,13 @@ def _verify_kepler_dr25_product(
         raise ValueError("Kepler DR25 contour probability semantics are not the required conditional recovery")
     periods = _strictly_increasing_axis(contour.get("period_days"), "contour.period_days")
     radii = _strictly_increasing_axis(contour.get("planet_radius_earth"), "contour.planet_radius_earth")
+    period_domain = contour_generation.get("period_domain_days")
+    if not isinstance(period_domain, list) or len(period_domain) != 2:
+        raise ValueError("contour_generation.period_domain_days must contain [minimum, maximum]")
+    period_min = _positive(period_domain[0], "contour_generation.period_domain_days[0]")
+    period_max = _positive(period_domain[1], "contour_generation.period_domain_days[1]")
+    if period_max <= period_min or periods[0] < period_min or periods[-1] > period_max:
+        raise ValueError("contour period grid lies outside the recorded target FITS period domain")
     grid = contour.get("pipeline_recovery_probability_grid")
     if not isinstance(grid, list) or len(grid) != len(radii):
         raise ValueError("Kepler DR25 contour grid must have one row per planet-radius coordinate")
@@ -323,7 +330,7 @@ def _load_pinned_keplerports_module(data_root: Path):
         raise ValueError("Pinned KeplerPORTs.py must be a regular file inside data_root")
     source_bytes = source_path.read_bytes()
     git_blob_sha = hashlib.sha1(
-        b"blob " + str(len(source_bytes)).encode("ascii") + b"\\0" + source_bytes
+        b"blob " + str(len(source_bytes)).encode("ascii") + b"\0" + source_bytes
     ).hexdigest()
     if git_blob_sha != KEPLERPORTS_SCRIPT_BLOB_SHA:
         raise ValueError(
@@ -591,9 +598,7 @@ def build_kepler_dr25_completeness_product(
             **versions,
             "software_source_blob_sha": KEPLERPORTS_SCRIPT_BLOB_SHA,
             "period_domain_days": [lower_period, upper_period],
-            "generated_at_utc": datetime.now().astimezone().astimezone(
-                __import__("datetime").timezone.utc
-            ).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         },
         "contour": contour,
     }

@@ -334,6 +334,10 @@ def test_kepler_dr25_contour_builder_executes_pinned_function_and_builds_verifie
     assert data.ecc == 0.0
     assert data.period_want.tolist() == [1.0, 10.0]
     assert data.rp_want.tolist() == [1.0, 2.0]
+    import json
+    import jsonschema
+    schema_path = Path(__file__).resolve().parents[1] / "schemas" / "kepler_dr25_completeness_product.schema.json"
+    jsonschema.validate(product, json.loads(schema_path.read_text(encoding="utf-8")))
 
 
 def test_kepler_dr25_contour_builder_rejects_period_clamping_and_unpinned_source(tmp_path, monkeypatch):

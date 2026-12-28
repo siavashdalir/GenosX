@@ -333,7 +333,7 @@
         "The derived contour is pipeline detection efficiency multiplied by the target window function; it excludes geometric transit probability and candidate reliability.",
         "GenosX interpolates in log period and log planet radius, and rejects extrapolation outside the verified contour grid.",
         "Candidate reliability remains an independent, source-declared weight; it is never multiplied into pipeline completeness or geometric transit probability.",
-        "The adapter does not reproduce the NASA injection-recovery model, download official products or claim empirical occurrence-rate calibration."
+        "The contour-builder capability executes the pinned NASA KeplerPORTs function from verified local files; the observation adapter consumes the resulting manifest and does not claim empirical occurrence-rate calibration."
       ],
       "tags": [
         "EV-05",
