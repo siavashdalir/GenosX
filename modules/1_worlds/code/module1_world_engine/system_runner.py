@@ -126,6 +126,8 @@ def verify_generation_artifact_inventory(
             f"unlisted={sorted(actual_root_entries - expected_system_roots)}"
         )
     expected_count = integrity.get("system_output_file_count")
+    if isinstance(expected_count, bool) or not isinstance(expected_count, int) or expected_count < 0:
+        raise ValueError("manifest system_output_file_count must be a non-negative integer")
     if expected_count != verified_count:
         raise ValueError(
             f"manifest system_output_file_count {expected_count!r} != verified {verified_count}"
@@ -630,8 +632,9 @@ def generate_systems(
                 len(item["artifact_files"]) for item in results
             ),
             "deletion_detection_scope": (
-                "file additions or mutations are detected by comparing system artifact_files "
-                "with the Ed25519-signed generation_manifest; deletion of the signed SAR record "
+                "file additions, removals or mutations inside the listed system roots are detected "
+                "by comparing system artifact_files with the Ed25519-signed generation_manifest; "
+                "deletion of the signed SAR record "
                 "requires external SAR database backup/replication and is outside local-file verification"
             ),
         },
