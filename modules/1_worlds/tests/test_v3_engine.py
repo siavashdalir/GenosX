@@ -240,3 +240,16 @@ def test_subsurface_solvent_depth_is_local_and_zero_without_local_solvent(six_wo
                 assert biome["solvent_depth_ratio"] == 0.0
             else:
                 assert 0.0 < biome["solvent_depth_ratio"] <= 1.0
+
+
+def test_public_world_generation_api_requires_signed_review_before_writing(tmp_path):
+    from genosx_core.executor import CapabilityExecutionError
+    from module1_world_engine.v3_engine import generate_world as protected_generate_world
+
+    output = tmp_path / "unapproved-world"
+    with pytest.raises(CapabilityExecutionError, match="production-readiness approval"):
+        protected_generate_world(
+            {"world_id": "blocked", "seed": 1, "planet": {"mass_earth": 1.0, "radius_earth": 1.0}},
+            output,
+        )
+    assert not output.exists()
