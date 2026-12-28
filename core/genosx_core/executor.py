@@ -121,6 +121,7 @@ def verify_runtime_code_integrity(
     repo_root: str | Path | None = None,
     *,
     require_immutable_runtime: bool = True,
+    validate_loaded_packages: bool = True,
 ) -> dict[str, Any]:
     """Bind loaded GenosX Python code to the exact committed source tree.
 
@@ -176,10 +177,39 @@ def verify_runtime_code_integrity(
             raise CapabilityExecutionError(
                 f"Cannot verify external Python bytecode cache: {exc}"
             ) from exc
-        if os.access(repository, os.W_OK):
+        if repository.stat().st_uid != 0 or repository.stat().st_mode & 0o222 or os.access(repository, os.W_OK):
             raise CapabilityExecutionError(
-                "Production GenosX checkout must be read-only for the executing user."
+                "Production GenosX checkout root must be root-owned and read-only for the executing user."
             )
+        git_path = repository / ".git"
+        if git_path.is_file():
+            if git_path.stat().st_uid != 0 or git_path.stat().st_mode & 0o022 or os.access(git_path, os.W_OK):
+                raise CapabilityExecutionError("Production Git metadata pointer must be root-owned and read-only.")
+            marker = git_path.read_text(encoding="utf-8").strip()
+            if not marker.startswith("gitdir: "):
+                raise CapabilityExecutionError("Production .git file has an invalid gitdir pointer.")
+            git_directory = (repository / marker[7:]).resolve()
+        else:
+            git_directory = git_path.resolve()
+        if not git_directory.is_dir():
+            raise CapabilityExecutionError("Production Git metadata directory is missing.")
+        for directory, subdirectories, filenames in os.walk(git_directory):
+            directory_path = Path(directory)
+            metadata = directory_path.stat()
+            if metadata.st_uid != 0 or metadata.st_mode & 0o022 or os.access(directory_path, os.W_OK):
+                raise CapabilityExecutionError(
+                    f"Production Git metadata directory must be root-owned and read-only: {directory_path}"
+                )
+            for filename in filenames:
+                file_path = directory_path / filename
+                try:
+                    file_metadata = file_path.lstat()
+                except OSError as exc:
+                    raise CapabilityExecutionError(f"Cannot inspect Git metadata file {file_path}: {exc}") from exc
+                if file_metadata.st_uid != 0 or file_metadata.st_mode & 0o022 or os.access(file_path, os.W_OK):
+                    raise CapabilityExecutionError(
+                        f"Production Git metadata file must be root-owned and read-only: {file_path}"
+                    )
 
     git_executable = Path("/usr/bin/git")
     git_env = {
@@ -230,6 +260,13 @@ def verify_runtime_code_integrity(
                     raise CapabilityExecutionError(
                         f"Committed Python source is not a regular file: {relative}"
                     )
+                if require_immutable_runtime and (
+                    metadata_stat.st_uid != 0 or metadata_stat.st_mode & 0o022
+                    or os.access(resolved, os.W_OK)
+                ):
+                    raise CapabilityExecutionError(
+                        f"Production Python source must be root-owned and read-only: {relative}"
+                    )
                 source_bytes = stream.read()
         except CapabilityExecutionError:
             raise
@@ -259,25 +296,26 @@ def verify_runtime_code_integrity(
                     f"Untracked Python source is present in an executable code root: {relative}"
                 )
 
-    project_packages = ("genosx_core", "module0_registry", "module1_world_engine")
-    for name, module in tuple(sys.modules.items()):
-        if not any(name == package or name.startswith(package + ".") for package in project_packages):
-            continue
-        module_file = getattr(module, "__file__", None)
-        if not module_file:
-            continue
-        resolved_module = Path(module_file).expanduser().resolve()
-        if repository not in resolved_module.parents or resolved_module.suffix != ".py":
-            raise CapabilityExecutionError(
-                f"GenosX package {name} was imported from outside the reviewed checkout: {resolved_module}"
-            )
-        cached_file = getattr(module, "__cached__", None)
-        if cached_file:
-            resolved_cache = Path(cached_file).expanduser().resolve()
-            if repository == resolved_cache or repository in resolved_cache.parents:
+    if validate_loaded_packages:
+        project_packages = ("genosx_core", "module0_registry", "module1_world_engine")
+        for name, module in tuple(sys.modules.items()):
+            if not any(name == package or name.startswith(package + ".") for package in project_packages):
+                continue
+            module_file = getattr(module, "__file__", None)
+            if not module_file:
+                continue
+            resolved_module = Path(module_file).expanduser().resolve()
+            if repository not in resolved_module.parents or resolved_module.suffix != ".py":
                 raise CapabilityExecutionError(
-                    f"GenosX package {name} loaded or selected bytecode inside the checkout."
+                    f"GenosX package {name} was imported from outside the reviewed checkout: {resolved_module}"
                 )
+            cached_file = getattr(module, "__cached__", None)
+            if cached_file:
+                resolved_cache = Path(cached_file).expanduser().resolve()
+                if repository == resolved_cache or repository in resolved_cache.parents:
+                    raise CapabilityExecutionError(
+                        f"GenosX package {name} loaded or selected bytecode inside the checkout."
+                    )
 
     digest_rows.sort()
     source_manifest_sha256 = hashlib.sha256(
