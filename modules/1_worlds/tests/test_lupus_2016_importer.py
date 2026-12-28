@@ -58,7 +58,7 @@ def test_lupus_importer_preserves_signed_flux_limits_and_source_provenance(tmp_p
     assert target.observed_by_alma is True
     assert target.continuum["continuum_flux_890um_mjy"] == pytest.approx(-0.60)
     assert target.continuum["reported_dust_mass_earth"] == pytest.approx(-0.2400)
-    assert target.gas["f13co_limit_flag"] == ""
+    assert target.gas["f13co_limit_flag"] is None
     assert target.gas["fc18o_limit_flag"] == "<"
     assert target.gas["gas_mass_limit_flag"] == "<"
     assert catalog.continuum_statistical_error_excludes_calibration is True
@@ -88,7 +88,7 @@ def test_lupus_importer_reports_reference_row_count_mismatch_without_hiding_it(t
 def test_lupus_importer_rejects_non_finite_scientific_measurements(tmp_path):
     _write_tables(tmp_path, stellar_mass=" NaN")
 
-    with pytest.raises(ValueError, match="non-finite floating-point value"):
+    with pytest.raises(ValueError, match="non-finite float value"):
         load_lupus_2016(tmp_path)
 
 
