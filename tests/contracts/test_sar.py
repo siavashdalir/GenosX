@@ -408,6 +408,8 @@ def test_sar_signature_detects_coordinated_payload_and_hash_tampering(tmp_path):
     # payload, digest, artifact identity, capability/version, provenance and time.
     with pytest.raises(ArtifactIntegrityError, match="Ed25519 signature verification failed"):
         registrar.verify(record["artifact_id"])
+    with pytest.raises(ArtifactIntegrityError, match="Ed25519 signature verification failed"):
+        registrar.get(record["artifact_id"])
 
 
 def test_sar_rejects_hash_only_records_as_unanchored(tmp_path):
