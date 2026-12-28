@@ -263,15 +263,15 @@
     },
     {
       "capability_id": "module1.ev05.kepler_dr25_transit_observation",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "kind": "analyzer",
       "owner": "1_worlds",
       "status": "active",
-      "description": "Forward-model synthetic transiting planets using circular-orbit geometric transit probability and a provenance-tracked, externally computed per-target DR25 pipeline-completeness contour; preserve any separately sourced candidate-reliability weight.",
+      "description": "Forward-model synthetic transiting planets using circular-orbit geometric transit probability and a hash-verified, per-target NASA KeplerPORTs DR25 completeness contour interpolated at each planet's radius and orbital period; preserve any separately sourced candidate-reliability weight.",
       "inputs": [
         {
           "name": "observation_request",
-          "description": "Synthetic planets with host-star radii, planet radius and orbital period, per-target DR25 pipeline-completeness contour plus a source-manifest digest, and optional separately sourced candidate reliability.",
+          "description": "Synthetic planets linked to per-target completeness products with verified target FITS and shared pipeline-detection-efficiency assets, pinned KeplerPORTs source, product manifest and recovery contour.",
           "contract": {
             "ref": "../../../contracts/schemas/ev05_kepler_dr25_request.schema.json"
           }
@@ -288,11 +288,12 @@
       ],
       "implementation": "module1_world_engine.capability_adapters:observe_kepler_dr25",
       "validation": [
-        "The supplied per-target pipeline-completeness contour must be calculated from the official Q1-Q17 DR25 window-function FITS, one-sigma-depth FITS and pipeline detection-efficiency model for the relevant target, radius and period.",
-        "The contour excludes geometric transit probability; the operator applies circular-orbit geometric transit probability separately.",
-        "A SHA-256 digest of the source/product manifest and a versioned completeness model identifier are mandatory.",
-        "Any candidate-reliability probability is independent, source-declared and never multiplied into pipeline completeness or geometric transit probability.",
-        "This operator does not download or interpolate official DR25 products, simulate false positives, or claim an empirical occurrence-rate result."
+        "The per-target contour product must hash-verify the official Q1-Q17 DR25 window-function FITS and one-sigma-depth FITS for the target plus the three shared KeplerPORTs detection-efficiency model assets.",
+        "Software provenance is pinned to the NASA KeplerPORTs source repository, immutable commit and KeplerPORTs.py Git blob.",
+        "The derived contour is pipeline detection efficiency multiplied by the target window function; it excludes geometric transit probability and candidate reliability.",
+        "GenosX interpolates in log period and log planet radius, and rejects extrapolation outside the verified contour grid.",
+        "Candidate reliability remains an independent, source-declared weight; it is never multiplied into pipeline completeness or geometric transit probability.",
+        "The adapter does not reproduce the NASA injection-recovery model, download official products or claim empirical occurrence-rate calibration."
       ],
       "tags": [
         "EV-05",
