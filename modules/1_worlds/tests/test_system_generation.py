@@ -434,11 +434,9 @@ def test_formation_population_is_independent_of_ledger_grid_across_50_systems():
         observed = [
             (
                 tuple(
-                    (
-                        planet.planet_id, planet.mass_earth, planet.radius_earth,
-                        planet.orbital_au, planet.atm_pressure_atm,
-                        planet.core_heat_index, planet.formation_mass_fraction,
-                        planet.formation_stage, planet.formation_cluster_id,
+                    json.dumps(
+                        planet.to_dict(), sort_keys=True, separators=(",", ":"),
+                        allow_nan=False,
                     )
                     for planet in system.planets
                 ),
