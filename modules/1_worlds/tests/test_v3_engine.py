@@ -8,8 +8,6 @@ import pytest
 from module1_world_engine.v3_engine import WorldGenerationConfig, _physics, validate_world_output
 from module1_world_engine.worldgen import generate_world
 
-EXPECTED_PERTURBATIONS = {"THERMAL_SHIFT", "PRESSURE_PULSE", "TIDAL_DISRUPTION", "SOLVENT_VOLATILITY",
-                          "RADIATION_SPIKE", "REALM_FLUX_SURGE", "TECTONIC_UPLIFT_OR_RIFT", "IMPACT_BOTTLENECK"}
 
 def read_csv(path: Path):
     with path.open(encoding="utf-8", newline="") as f:
@@ -34,7 +32,11 @@ def test_six_world_contracts(world_id, six_world_outputs):
     timeline = read_csv(output / "world_geologic_timescale.csv")
     assert timeline and all(r["biotic_realized"].lower() == "false" for r in timeline)
     events = read_csv(output / "perturbation_events.csv")
-    assert EXPECTED_PERTURBATIONS.issubset({e["perturbation_id"] for e in events})
+    assert events == []
+    assert ws["timescale_summary"]["legacy_structural_timeline_role"] == (
+        "single_present_day_abiotic_envelope_not_a_causal_chronology"
+    )
+    assert ws["timescale_summary"]["causal_history_artifact"] == "planetary_evolution.json"
 
 @pytest.mark.parametrize("world_id", ["earth_prime", "nyx_sterile"])
 def test_sterile_worlds_never_claim_biotic_realization(world_id, six_world_outputs):
@@ -42,7 +44,7 @@ def test_sterile_worlds_never_claim_biotic_realization(world_id, six_world_outpu
     ws = json.loads((output / "world_state.json").read_text())
     assert ws["world_viability"] == "STERILE_WORLD"
     assert ws["timescale_summary"]["legacy_structural_timeline"] is True
-    assert ws["timescale_summary"]["legacy_structural_timeline_role"] == "compatibility_only_not_authoritative"
+    assert ws["timescale_summary"]["legacy_structural_timeline_role"] == "single_present_day_abiotic_envelope_not_a_causal_chronology"
     rows = read_csv(output / "world_geologic_timescale.csv")
     assert rows and all(r["biotic_realized"].lower() == "false" for r in rows)
     assert all(r["slot_id"] not in {"EARLY_BIOSPHERE", "COMPLEX_BIOSPHERE"} for r in rows)
@@ -168,7 +170,7 @@ def test_young_planet_gets_age_limited_abiotic_timeline(tmp_path, configs, m0_sn
     assert world["planetary_globals"]["host_star_age_myr"] == 1000.0
     assert world["timescale_summary"]["eon_count"] == 1
     assert world["timescale_summary"]["duration_myr"] == pytest.approx(1000.0)
-    assert world["timescale_summary"]["current_period_id"].endswith("age_limited_abiotic")
+    assert world["timescale_summary"]["current_period_id"].endswith("present_day_abiotic_envelope_period")
     timeline = read_csv(output / "world_geologic_timescale.csv")
     assert len(timeline) == 1
     assert timeline[0]["biotic_realized"].lower() == "false"
