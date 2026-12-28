@@ -288,3 +288,123 @@ not bootstrap Module 0, create planetary worlds, apply world-level climate
 profiles, write planetary histories or create environmental handoffs. It is a
 formation diagnostic, not a canonical mapping exercise, not the EV-02
 production batch and not observational calibration.
+
+## 8. EV-01 through EV-07 completion contracts
+
+The EV workstream is an evidence sequence, not seven interchangeable test labels. Completion of a software milestone does not imply empirical calibration, production-world success or scientific validation.
+
+### EV-01 — catalogue sizing and lightweight sky output
+
+**Scope:** size the product's canonical full-world population separately from background/lightweight sky entries, and generate the latter without creating full planetary-world artifacts.
+
+**Required evidence:**
+- Strict integer validation and bounded, documented catalogue settings.
+- Stable IDs and deterministic star/disk/planet records from the configured seed.
+- Finite 3D position, distance, parallax, V-band magnitude and color proxies, with units and model limitations.
+- Default sizing is six requested full-world systems plus 138 lightweight entries (144 total) under the current presentation assumption of 24 visible entries per sky field.
+- A lightweight catalogue run records `full_world_generation_count: 0` and cannot create world grids, chemistry, climate, histories or life handoffs.
+
+**Exit condition:** sizing tests and a deterministic 138-entry lightweight-catalogue integration run pass; a real renderer test confirms the camera/FOV/limiting-magnitude density target. The 144 count is a product planning target, not a prediction of real stellar or planetary occurrence.
+
+**Current state:** calculator and sky-catalogue implementation exist; the new 138-entry route is being validated. The rendering-density acceptance remains open until connected to the actual game renderer.
+
+### EV-02 — formation conservation, ancestry audit and execution gate
+
+**Scope:** independently audit the reduced-order stellar-disk formation result and make every full-world production route fail closed without exact, independent approval.
+
+**Required evidence:**
+- Independently reconstructed disk inventory and annulus geometry.
+- Complete embryo, migration, merger-parent and final-planet ancestry; every embryo consumed exactly once.
+- Recomputed mass-weighted merger outputs, radial bounds, strict orbital ordering and post-screening spacing.
+- Strict event/ledger typing, resolution-cap accounting and explicit `incomplete`/`failed` status; capped systems cannot be certified as complete.
+- Runner and public full-world APIs verify an Ed25519 approval for the exact clean checkout. Approval provenance identifies the source revision and runtime; the trusted public key is provisioned outside the checkout and private-key custody is independent.
+- No pipeline, direct generator, adapter or CLI shortcut may promote an incomplete/failed system to a successful full-world result.
+
+**Exit condition:** all targeted regression and adversarial gate tests pass on the exact candidate SHA; configured CI passes; a fresh independent review returns APPROVED for that SHA; deployment trust material/runtime is provisioned and verified. The full production batch still requires the owner's separate explicit authorization.
+
+**Current state:** additional merger, direct-generation, output-path and runtime-source-integrity protections have been committed to the remediation branch. They have not yet passed the current complete CI run or received a fresh independent review. Do not run full production generation.
+
+### EV-03 — reproducible synthetic population diagnostics
+
+**Scope:** describe the unselected synthetic formation population; do not fit it to observations or call it calibrated.
+
+**Required evidence:**
+- Per-system seeds, stellar/disk variables, zero-planet outcomes, planet properties and formation audit states.
+- System-weighted and planet-weighted summaries; sample accounting; multiplicity including zero; quantiles/histograms; adjacent-period and spacing diagnostics; stratified correlations.
+- Deterministic bootstrap seed/replicates, quantile/histogram method, versioned schema, artifact hashes and explicit failure/cap diagnostics.
+- Bounded software/diagnostic entry points cannot silently become production ensemble runs; current diagnostic maximum is 50 systems.
+- Conditional Earth-analogue resampling is reported separately from unbiased formation-population statistics.
+
+**Exit condition:** exact-schema and mutation tests pass; deterministic smoke outputs reproduce byte-for-byte; CI passes; the 50-system ceiling and failure reporting are verified. No observational agreement claim is made.
+
+**Current state:** implementation, schemas and regression tests exist. Current validation run is pending; a reproducible checked-in smoke result has not yet been independently reviewed.
+
+### EV-04 — observational source acquisition and provenance
+
+**Scope:** ingest published disk-survey measurements without changing or silently reinterpreting source values.
+
+**First dataset:** Ansdell et al. (2016), CDS/VizieR J/ApJ/828/46, DOI `10.3847/0004-637X/828/1/46`.
+
+**Required evidence:**
+- Preserve the 93-object parent sample separately from the 89 targets represented in the ALMA continuum/gas tables. The four parent-sample objects missing from those measurement tables remain unobserved, not nondetections.
+- Preserve signed continuum fluxes, statistical uncertainties, the separate 10% absolute flux-calibration fraction, limit flags, non-detections, units, source identifiers and table row order.
+- Verify source row totals (93/89/89) and reported detections (62 continuum, 36 13CO, 11 C18O) before admitting the catalog to calibration.
+- Record the official source URL, DOI/citation, retrieval time, source-file byte counts and SHA-256 hashes. Raw tables stay immutable and outside the Git checkout. Importer output remains a derived view.
+- Do not convert measured dust mass directly into total disk mass or infer a gas mass without preserving the paper's opacity, temperature, CO abundance/depletion and censoring assumptions.
+
+**Exit condition:** official raw tables are acquired and hash-verified; the importer passes against the real 93/89/89 catalog and its published detection totals; all missing/limit/uncertainty semantics survive round-trip export.
+
+**Current state:** fixed-width importer and synthetic-fixture tests exist. A CDS downloader/manifest verifier has now been added, but the real tables have not been acquired or verified in this work session.
+
+### EV-05 — observation operators and selection-function modelling
+
+**Scope:** compare simulated populations to what a survey could actually observe, not directly to an unfiltered intrinsic population.
+
+**Required evidence:**
+- For disk surveys, derive synthetic continuum/line observables from latent disk properties with explicit dust temperature, opacity, distance, optical depth, gas chemistry/CO depletion and instrumental noise/sensitivity assumptions.
+- Apply the survey's target selection, angular-resolution limits, censoring, upper limits and detection criteria. Retain unobserved targets and nondetections distinctly.
+- For mature-planet comparisons, treat Kepler DR25 completeness and reliability as a separate observation operator, including transit geometry and target-specific detection efficiency. Do not use Kepler detection corrections as a substitute for ALMA disk-survey selection.
+- Every comparison labels intrinsic vs detected sample, selection denominator, false-positive/reliability treatment, missingness and uncertainty.
+
+**Exit condition:** a synthetic-recovery test recovers a known input population through each observation operator; censored likelihoods handle upper limits; held-out data are not used to tune the operator.
+
+**Current state:** documented sources and selection rules exist; observation operators and selection-aware comparisons are not implemented.
+
+### EV-06 — scientific parameter calibration and uncertainty quantification
+
+**Scope:** infer formation-model parameters from multiple compatible datasets after EV-04/05 are complete.
+
+**Required evidence:**
+- Versioned likelihood and nuisance-parameter definitions, observational covariance, measurement errors, selection functions and data-provenance fingerprints.
+- A hierarchical treatment for survey/region age, stellar mass, metallicity, environment and survey-specific systematics; no pooling of unlike radius/mass definitions.
+- Parameter identifiability, prior sensitivity, posterior convergence, parameter covariance and model-discrepancy reporting.
+- Predeclared calibration/validation splits by independent survey, region or cohort. Do not randomly split correlated measurements from the same target across train and holdout.
+- Posterior predictive checks for disk masses, sizes, lifetimes, stellar-mass trends, multiplicity and surviving planet populations, with explicit scope limits.
+
+**Exit condition:** the calibration pipeline is reproducible from immutable EV-04 data and EV-05 observation operators; independent holdout results fall within declared uncertainty or the model discrepancy is reported and the model remains uncalibrated.
+
+**Current state:** not implemented. Existing priors are provisional and the current formation model is not empirically calibrated by the presence of an importer or the existence of observational references.
+
+### EV-07 — blind validation, numerical/scientific convergence and release certification
+
+**Scope:** establish whether a calibrated model predicts independent evidence and meets its declared physical/operational envelope.
+
+**Required evidence:**
+- Blind holdout predictions are frozen before unblinding and compared with predeclared metrics/uncertainties.
+- Numerical convergence is tested for the physical formation mesh, not only the reporting/accounting ledger mesh. Compare relevant outputs under mesh refinement and time-step changes.
+- Reduced-order migration/merger results are compared against direct N-body benchmarks; disk growth/transport assumptions against hydrodynamic or validated population-synthesis benchmarks; thermal/impact components against independent reference datasets and energy/invariant checks.
+- Sensitivity, uncertainty propagation, failure modes and out-of-domain behavior are documented. No single Earth analogue or six reference worlds serve as the sole calibration target.
+- Independent scientific and software reviews are recorded against an immutable exact revision. Any material source change restarts the applicable review/holdout gate.
+
+**Exit condition:** blind validation passes its declared metrics (or the model is explicitly limited/rejected), all critical scientific limitations are documented, production security and artifact provenance are verified, and an independent release decision approves the exact revision.
+
+**Current state:** not implemented. The present ledger-grid invariance test does not certify formation-physics convergence; N-body/hydrodynamic validation, multi-survey calibration and blind holdout validation remain open.
+
+### Global sequencing and stop rules
+
+- EV-01 can proceed as a lightweight product catalogue task and does not authorize full-world production.
+- EV-02's full-world production gate remains closed until exact-SHA independent approval, trust-root provisioning and separate owner authorization.
+- EV-03 is synthetic-only and bounded to 50 systems; it does not replace EV-04 or EV-05.
+- EV-04 must complete before any empirical calibration. EV-05 must complete before comparing intrinsic synthetic populations to observed detections.
+- EV-06 must complete before describing model parameters as observationally calibrated.
+- EV-07 is the final independent predictive-validation and release gate. A passing software test suite alone never completes EV-07.
