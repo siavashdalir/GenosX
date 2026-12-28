@@ -354,7 +354,7 @@ The EV workstream is an evidence sequence, not seven interchangeable test labels
 
 **Exit condition:** official raw tables are acquired and hash-verified; the importer passes against the real 93/89/89 catalog and its published detection totals; all missing/limit/uncertainty semantics survive round-trip export.
 
-**Current state:** fixed-width importer and synthetic-fixture tests exist. A CDS downloader/manifest verifier has now been added, but the real tables have not been acquired or verified in this work session.
+**Current state:** fixed-width importer and synthetic-fixture tests exist. A CDS downloader/manifest verifier is registered as `module1.ev04.lupus_catalog.ingest@1.0.0` with request/result schemas and a mocked capability-contract test. The capability downloads the original ReadMe and three raw tables, verifies SHA-256/byte counts and published row/detection totals, and preserves the source files outside the checkout. The actual CDS files have not been downloaded or verified in this work session; the exit condition remains open.
 
 ### EV-05 — observation operators and selection-function modelling
 
