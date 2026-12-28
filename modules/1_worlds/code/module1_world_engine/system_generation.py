@@ -17,6 +17,7 @@ from typing import Any
 
 SOLAR_TO_EARTH_MASS = 332946.0
 EARTH_PER_AU2_TO_G_CM2 = 0.0267
+MAX_BOUNDED_POPULATION_PREVIEW_SYSTEMS = 50
 
 
 @dataclass(frozen=True)
@@ -508,10 +509,27 @@ def generate_planetary_system(
 
 
 def generate_system_population(
-    *, count: int, root_seed: int, settings: dict[str, Any]
+    *, count: int, root_seed: int, settings: dict[str, Any],
+    production_approval: dict[str, Any] | None = None,
+    expected_commit_sha: str | None = None,
 ) -> list[PlanetarySystem]:
-    if count < 1 or count > int(settings.get("limits", {}).get("max_systems", 10000)):
-        raise ValueError("system count is outside configured limits")
+    """Generate an in-memory population.
+
+    Counts up to the explicitly bounded preview ceiling are diagnostics only.
+    Larger populations require a signed approval bound to the executing checkout.
+    """
+    if isinstance(count, bool) or not isinstance(count, int) or count < 1:
+        raise ValueError("system count must be a positive integer")
+    configured_maximum = settings.get("limits", {}).get("max_systems", 10000)
+    if isinstance(configured_maximum, bool) or not isinstance(configured_maximum, int) or configured_maximum < 1:
+        raise ValueError("settings.limits.max_systems must be a positive integer")
+    if count > configured_maximum:
+        raise ValueError("system count exceeds configured limits")
+    if count > MAX_BOUNDED_POPULATION_PREVIEW_SYSTEMS:
+        from genosx_core.executor import verify_production_readiness_approval
+        verify_production_readiness_approval(
+            production_approval, expected_commit_sha
+        )
     return [
         generate_planetary_system(
             root_seed=root_seed, system_index=index, settings=settings
