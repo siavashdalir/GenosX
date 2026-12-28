@@ -65,6 +65,23 @@ def discover_repository_root(config_path: str | Path, explicit_root: str | Path 
     )
 
 
+def resolve_external_output_path(
+    repository_root: str | Path, configured_output: str | Path
+) -> Path:
+    """Resolve a preview artifact without writing into the source checkout."""
+    repository = Path(repository_root).expanduser().resolve()
+    configured = Path(configured_output).expanduser()
+    destination = (
+        configured if configured.is_absolute()
+        else _genosx_state_root() / configured
+    ).resolve()
+    if destination == repository or repository in destination.parents:
+        raise ValueError(
+            f"Generation preview output must be outside the GenosX source checkout: {destination}"
+        )
+    return destination
+
+
 def run_population_preview(
     settings: dict[str, Any], *, output_path: str | Path
 ) -> dict[str, Any]:
@@ -82,6 +99,9 @@ def run_population_preview(
     formation = settings.get("formation", {})
     if not isinstance(formation, dict):
         raise ValueError("settings.formation must be an object")
+    destination = resolve_external_output_path(
+        Path(__file__).resolve().parents[4], output_path
+    )
     systems = generate_system_population(
         count=requested_count, root_seed=root_seed, settings=formation
     )
@@ -121,7 +141,6 @@ def run_population_preview(
             "Canonical scenario identities are not assigned automatically; mappings require explicit review.",
         ],
     }
-    destination = Path(output_path).expanduser().resolve()
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(
         json.dumps(preview, indent=2, allow_nan=False) + "\n", encoding="utf-8"
