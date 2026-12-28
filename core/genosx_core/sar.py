@@ -177,19 +177,31 @@ class SQLiteArtifactRegistrar:
                 )
         return registered
 
-    def list_lineage_outbox(self, *, limit: int = 100) -> list[dict[str, Any]]:
-        """Return pending or retryable lineage events in deterministic creation order."""
+    def list_lineage_outbox(
+        self, *, limit: int = 100, request_id: str | None = None
+    ) -> list[dict[str, Any]]:
+        """Return pending/retryable events, optionally prioritizing one exact request."""
         if limit < 1:
             raise ValueError("outbox limit must be positive")
         with closing(self._connect()) as db, db:
-            rows = db.execute(
-                """SELECT event_id, request_id, event_json, status, attempts, last_error,
-                          created_at, updated_at
-                   FROM sar_lineage_outbox
-                   WHERE status IN ('pending', 'retryable')
-                   ORDER BY created_at, event_id LIMIT ?""",
-                (limit,),
-            ).fetchall()
+            if request_id is None:
+                rows = db.execute(
+                    """SELECT event_id, request_id, event_json, status, attempts, last_error,
+                              created_at, updated_at
+                       FROM sar_lineage_outbox
+                       WHERE status IN ('pending', 'retryable')
+                       ORDER BY created_at, event_id LIMIT ?""",
+                    (limit,),
+                ).fetchall()
+            else:
+                rows = db.execute(
+                    """SELECT event_id, request_id, event_json, status, attempts, last_error,
+                              created_at, updated_at
+                       FROM sar_lineage_outbox
+                       WHERE request_id=? AND status IN ('pending', 'retryable')
+                       ORDER BY created_at, event_id LIMIT ?""",
+                    (request_id, limit),
+                ).fetchall()
         return [{
             "event_id": row["event_id"],
             "request_id": row["request_id"],
@@ -201,12 +213,23 @@ class SQLiteArtifactRegistrar:
             "updated_at": row["updated_at"],
         } for row in rows]
 
+    def lineage_event_statuses(self, request_id: str) -> list[dict[str, Any]]:
+        """Return every durable outbox event state for one PEE request."""
+        with closing(self._connect()) as db, db:
+            rows = db.execute(
+                """SELECT event_id, status, attempts, last_error
+                   FROM sar_lineage_outbox WHERE request_id=?
+                   ORDER BY created_at, event_id""",
+                (request_id,),
+            ).fetchall()
+        return [dict(row) for row in rows]
+
     def mark_lineage_event_applied(self, event_id: str) -> None:
         with closing(self._connect()) as db, db:
             db.execute(
                 """UPDATE sar_lineage_outbox
                    SET status='applied', attempts=attempts+1, last_error=NULL, updated_at=?
-                   WHERE event_id=?""",
+                   WHERE event_id=? AND status IN ('pending', 'retryable')""",
                 (datetime.now(timezone.utc).isoformat(), event_id),
             )
 
@@ -216,7 +239,7 @@ class SQLiteArtifactRegistrar:
             db.execute(
                 """UPDATE sar_lineage_outbox
                    SET status=?, attempts=attempts+1, last_error=?, updated_at=?
-                   WHERE event_id=?""",
+                   WHERE event_id=? AND status IN ('pending', 'retryable')""",
                 (status, str(error)[:2000], datetime.now(timezone.utc).isoformat(), event_id),
             )
 
