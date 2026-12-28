@@ -74,8 +74,8 @@ def _verify_deterministic_replay(
     root_seed = trusted_generation_context.get("root_seed")
     system_index = trusted_generation_context.get("system_index")
     formation_settings = trusted_generation_context.get("formation_settings")
-    if isinstance(root_seed, bool) or not isinstance(root_seed, int):
-        raise ValueError("trusted generation root_seed must be an integer")
+    if isinstance(root_seed, bool) or not isinstance(root_seed, int) or root_seed < 0:
+        raise ValueError("trusted generation root_seed must be a non-negative integer")
     if isinstance(system_index, bool) or not isinstance(system_index, int) or system_index < 0:
         raise ValueError("trusted generation system_index must be a non-negative integer")
     if not isinstance(formation_settings, dict):
