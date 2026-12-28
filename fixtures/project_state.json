@@ -39,7 +39,8 @@
     "Module 1 planetary history separates radiogenic and tidal heat inputs, supports explicit thermal configuration overrides, and records effective thermal input provenance",
     "Lupus 2016 offline importer records per-table SHA-256 provenance and observed/reference row-count reconciliation, and rejects non-finite numeric catalog values",
     "Lupus 2016 importer computes the continuum greater-than-3-sigma detection count and 13CO/C18O detection counts from catalog limit flags, with comparison against the paper's published 62/36/11 totals",
-    "Gravity and hydrostatic uncertainty inputs distinguish unknown standard uncertainties from explicit zero; profile uncertainty reports complete/assumed_exact/partial/unavailable and withholds sigma values when input uncertainty or covariance assumptions are incomplete"
+    "Gravity and hydrostatic uncertainty inputs distinguish unknown standard uncertainties from explicit zero; profile uncertainty reports complete/assumed_exact/partial/unavailable and withholds sigma values when input uncertainty or covariance assumptions are incomplete",
+    "SCPE coupled-solver planning verifies state-variable units/dimensions, source-node type/unit and same-entity ownership for initial and boundary conditions; mismatches are unsupported rather than planned"
   ],
   "known_limitations": [
     "Module 1 system formation is statistical and does not yet use direct N-body or hydrodynamic disk integration",
@@ -58,7 +59,8 @@
     "Thermal source separation removes tidal double-counting through the radiogenic multiplier, but default radiogenic heating remains a mass-scaled aggregate prior with a single half-life and tidal heating remains a constant moon-derived proxy; neither is calibrated or isotope/orbit resolved.",
     "Lupus 2016 importer has only synthetic-fixture verification; the original CDS tables have not yet been ingested, and importer row-count/checksum metadata does not constitute empirical formation-model calibration",
     "Lupus detection-summary comparison is still unverified on the original CDS files; synthetic test fixtures only verify the counting rules",
-    "Gravity/hydrostatic first-order uncertainty omits cross-pair covariance and requires explicit input-independence declaration when those covariance terms are not supplied; unknown uncertainty is reported as unavailable/partial rather than zero"
+    "Gravity/hydrostatic first-order uncertainty omits cross-pair covariance and requires explicit input-independence declaration when those covariance terms are not supplied; unknown uncertainty is reported as unavailable/partial rather than zero",
+    "SCPE exact unit matching does not perform unit conversions; contracts and SDDG metadata must use identical declared units before a coupled solver can be planned"
   ],
   "next_priorities": [
     "Ingest the original CDS/VizieR J/ApJ/828/46 table1.dat, table2.dat and table3.dat; verify file hashes, 93/89/89 row counts, joins, signed fluxes and published detection totals before fitting any formation prior",
