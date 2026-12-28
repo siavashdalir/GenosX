@@ -121,6 +121,7 @@ def run_population_preview(
         "requested_system_count": requested_count,
         "generated_system_count": len(systems),
         "configuration_sha256": config_hash,
+        "output_path": str(destination),
         "formation_model": "reduced_order_disk_growth_v2",
         "planet_count_semantics": "emergent_after_disk_growth_and_merger_screen",
         "systems": [
@@ -321,7 +322,7 @@ def main(argv: list[str] | None = None) -> int:
             result = run_population_preview(settings, output_path=args.output)
             print(json.dumps({
                 "status": "preview_written",
-                "output": str(Path(args.output).expanduser().resolve()),
+                "output": result["output_path"],
                 "generated_system_count": result["generated_system_count"],
                 "generated_planet_count": sum(row["planet_count"] for row in result["systems"]),
                 "production_generation": False,
