@@ -237,3 +237,22 @@ def test_ev06_rejects_likelihood_covariance_not_bound_to_dataset_manifest():
     protocol["likelihoods"][0]["covariance_sha256"] = "e" * 64
     with pytest.raises(CalibrationProtocolError, match="covariance hash does not match"):
         validate_calibration_protocol(protocol)
+
+
+def test_ev06_rejects_nonfinite_predictive_bounds_and_convergence_thresholds():
+    protocol = valid_protocol()
+    protocol["posterior_predictive_checks"][0]["acceptance_lower"] = float("nan")
+    with pytest.raises(CalibrationProtocolError, match="bounds must be finite"):
+        validate_calibration_protocol(protocol)
+
+    protocol = valid_protocol()
+    protocol["calibration_algorithm"]["maximum_rhat"] = float("inf")
+    with pytest.raises(CalibrationProtocolError, match="maximum_rhat must be finite"):
+        validate_calibration_protocol(protocol)
+
+
+def test_ev06_rejects_blank_calibration_owners():
+    protocol = valid_protocol()
+    protocol["blind_holdout_custodian"] = "   "
+    with pytest.raises(CalibrationProtocolError, match="must be non-blank"):
+        validate_calibration_protocol(protocol)
