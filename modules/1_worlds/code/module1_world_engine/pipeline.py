@@ -80,8 +80,10 @@ def run_population_preview(
     if settings.get("world_template"):
         raise ValueError("population preview does not accept a world_template")
     requested_count = settings.get("systems", 1)
-    if isinstance(requested_count, bool) or not isinstance(requested_count, int) or requested_count < 1:
-        raise ValueError("settings.systems must be a positive integer")
+    if isinstance(requested_count, bool) or not isinstance(requested_count, int) or not 1 <= requested_count <= MAX_BOUNDED_PREVIEW_SYSTEMS:
+        raise ValueError(
+            f"bounded population preview requires 1..{MAX_BOUNDED_PREVIEW_SYSTEMS} systems"
+        )
     root_seed = settings.get("seed", 42)
     if isinstance(root_seed, bool) or not isinstance(root_seed, int):
         raise ValueError("settings.seed must be an integer")
@@ -101,6 +103,7 @@ def run_population_preview(
     preview = {
         "schema_version": "1.0",
         "preview_type": "system_population_only",
+        "execution_profile": "bounded_population_test",
         "production_generation": False,
         "root_seed": root_seed,
         "requested_system_count": requested_count,
@@ -192,6 +195,8 @@ def run_pipeline(settings: dict[str, Any], *, config_path: str | Path) -> dict[s
                 "dependency_results": {
                     "module0.snapshot.load_live": {"snapshot": snapshot},
                 },
+                "approval": settings.get("production_approval"),
+                "expected_commit_sha": settings.get("expected_commit_sha"),
             })
             result = enrichment["outputs"]["generation_manifest"]
             context["enrichment_receipts"][module_id] = {
@@ -257,6 +262,6 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         result = run_pipeline(settings, config_path=args.config)
         print(json.dumps(result, indent=2, allow_nan=False))
-        return 0
+        return 0 if result.get("status") == "completed" else 1
     except Exception as exc:
         parser.exit(2, f"[GenosX] ERROR: {exc}\n")
