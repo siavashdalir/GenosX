@@ -394,6 +394,7 @@ def test_direct_system_runner_blocks_world_generation_without_signed_review(tmp_
 
 
 def test_formation_population_is_independent_of_ledger_grid_across_50_systems():
+    import json
     import pytest
 
     resolutions = (0.28, 0.14, 0.07, 0.035)
@@ -414,6 +415,16 @@ def test_formation_population_is_independent_of_ledger_grid_across_50_systems():
                     )
                     for planet in system.planets
                 ),
+                tuple(
+                    json.dumps(event, sort_keys=True, separators=(",", ":"), allow_nan=False)
+                    for event in system.formation_events
+                    if event.get("event_type") in {
+                        "LOCAL_ANNULUS_EMBRYO_GROWTH",
+                        "REDUCED_ORDER_DISK_MIGRATION",
+                        "EMBRYO_MERGER_SCREEN",
+                        "EMBRYO_RESOLUTION_CAP_REACHED",
+                    }
+                ),
                 sum(planet.mass_earth for planet in system.planets),
             )
             for system in systems
@@ -421,8 +432,9 @@ def test_formation_population_is_independent_of_ledger_grid_across_50_systems():
         if reference is None:
             reference = observed
         else:
-            for (planet_rows, mass), (reference_planets, reference_mass) in zip(observed, reference):
+            for (planet_rows, formation_events, mass), (reference_planets, reference_events, reference_mass) in zip(observed, reference):
                 assert planet_rows == reference_planets
+                assert formation_events == reference_events
                 assert mass == pytest.approx(reference_mass, rel=0.01, abs=1e-10)
 
 
