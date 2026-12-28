@@ -383,7 +383,7 @@ def test_kepler_dr25_operator_rejects_target_mismatch_and_contour_extrapolation(
                         "planet_id": "outside-contour",
                         "stellar_radius_solar": 1.0,
                         "planet_radius_earth": 2.5,
-                        "semimajor_axis_au": 0.05,
+                        "semimajor_axis_au": 0.05722509467001106,
                         "orbital_period_days": 5.0,
                         "completeness_product_id": product["product_id"],
                     }],
