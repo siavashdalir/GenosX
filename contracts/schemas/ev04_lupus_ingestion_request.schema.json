@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GenosX EV-04 Lupus catalog ingestion request",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "destination_directory": { "type": "string", "minLength": 1 },
+    "timeout_seconds": { "type": "number", "exclusiveMinimum": 0, "maximum": 300 }
+  }
+}
