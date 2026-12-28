@@ -70,6 +70,8 @@ def audit_system(system: Any, *, relative_tolerance: float = 1e-9) -> dict[str, 
     how each embryo is consumed into exactly one final planet.
     """
     tolerance = _number(relative_tolerance, "relative_tolerance", minimum=0.0, maximum=0.01)
+    system_id = _identifier(system.system_id, "system_id")
+    _integer(system.seed, "system.seed")
     star = system.star
     disk = system.disk
     if not isinstance(star, dict) or not isinstance(disk, dict):
@@ -265,10 +267,14 @@ def audit_system(system: Any, *, relative_tolerance: float = 1e-9) -> dict[str, 
     if len(budget_events) != 1:
         raise ValueError("exactly one SOLID_MASS_BUDGET event is required")
     budget = budget_events[0]
+    if budget["event_id"] != f"{system_id}_mass_budget":
+        raise ValueError("SOLID_MASS_BUDGET event ID is not the canonical system budget ID")
     disk_events = events_by_type.get("DISK_INITIAL_CONDITIONS", [])
     if len(disk_events) != 1:
         raise ValueError("exactly one DISK_INITIAL_CONDITIONS event is required")
     disk_event = disk_events[0]
+    if disk_event["event_id"] != f"{system_id}_disk_initial_conditions":
+        raise ValueError("DISK_INITIAL_CONDITIONS event ID is not canonical")
     for field, actual in (
         ("stellar_mass_solar", stellar_mass),
         ("disk_mass_solar", disk_mass_solar),
@@ -316,6 +322,8 @@ def audit_system(system: Any, *, relative_tolerance: float = 1e-9) -> dict[str, 
     unprocessed_indices: list[int] = []
     for index in range(expected_annuli):
         row = rows_by_index[index]
+        if row.get("event_id") != f"{system_id}_annulus_ledger_{index:03d}":
+            raise ValueError(f"annulus {index} event ID is not canonical")
         source = _number(row["annulus_solid_mass_earth"], f"annulus[{index}].source", minimum=0.0)
         embryo = _number(row["embryo_mass_earth"], f"annulus[{index}].embryo_mass", minimum=0.0)
         leftover = _number(row["unaccreted_local_solids_earth"], f"annulus[{index}].unaccreted", minimum=0.0)
@@ -380,6 +388,10 @@ def audit_system(system: Any, *, relative_tolerance: float = 1e-9) -> dict[str, 
         raise ValueError("resolution-cap budget flag and cap event disagree")
     if cap_flag:
         cap = cap_events[0]
+        if cap.get("event_id") != f"{system_id}_resolution_cap":
+            raise ValueError("resolution-cap event ID is not canonical")
+        if cap.get("note") != "Numerical formation-bin cap; remaining disk inventory is recorded as unresolved.":
+            raise ValueError("resolution-cap event note does not match the registered explanation")
         first_unprocessed = _integer(
             cap["first_unprocessed_formation_bin_index"],
             "cap.first_unprocessed_formation_bin_index",
@@ -410,8 +422,10 @@ def audit_system(system: Any, *, relative_tolerance: float = 1e-9) -> dict[str, 
         if index not in expected_embryos_by_bin or index in embryo_by_formation_bin:
             raise ValueError("embryo event has a missing or duplicate formation-bin assignment")
         expected = expected_embryos_by_bin[index]
-        if embryo_id != f"{system.system_id}_embryo_{len(embryos) + 1:03d}":
+        if embryo_id != f"{system_id}_embryo_{len(embryos) + 1:03d}":
             raise ValueError("embryo ID does not match deterministic formation-bin order")
+        if event.get("event_id") != f"{embryo_id}_growth":
+            raise ValueError(f"embryo {embryo_id} event ID is not canonical")
         for field, key in (
             ("formation_bin_source_mass_earth", "source_mass"),
             ("embryo_mass_earth", "embryo_mass"),
@@ -436,6 +450,9 @@ def audit_system(system: Any, *, relative_tolerance: float = 1e-9) -> dict[str, 
         embryo_id = _identifier(event.get("embryo_id"), "migration.embryo_id")
         if embryo_id not in embryos or embryo_id in migrated_ids:
             raise ValueError("migration record references a missing or duplicated embryo")
+        embryo_rank = int(embryo_id.rsplit("_embryo_", 1)[1])
+        if event.get("event_id") != f"{system_id}_migration_{embryo_rank:03d}":
+            raise ValueError(f"migration {embryo_id} event ID is not canonical")
         cluster_id = _identifier(event["cluster_id"], "migration.cluster_id")
         if cluster_id != embryo_id:
             raise ValueError("migration cluster ID must equal its source embryo ID")
@@ -461,7 +478,9 @@ def audit_system(system: Any, *, relative_tolerance: float = 1e-9) -> dict[str, 
 
     mergers = events_by_type.get("EMBRYO_MERGER_SCREEN", [])
     all_cluster_ids = set(active_clusters)
-    for event in mergers:
+    for merger_index, event in enumerate(mergers, 1):
+        if event.get("event_id") != f"{system_id}_merger_{merger_index:03d}":
+            raise ValueError("merger event ID is not canonical and sequential")
         parents = event.get("parent_cluster_ids")
         if not isinstance(parents, list) or len(parents) != 2 or parents[0] == parents[1]:
             raise ValueError("merger must identify exactly two distinct parent clusters")
@@ -488,6 +507,8 @@ def audit_system(system: Any, *, relative_tolerance: float = 1e-9) -> dict[str, 
         if right["orbit"] - left["orbit"] >= 8.0 * mutual_hill:
             raise ValueError("merger event combines parents outside the 8-mutual-Hill screening distance")
         child_id = _identifier(event.get("output_cluster_id"), "merger.output_cluster_id")
+        if child_id != f"{system_id}_cluster_{merger_index:03d}":
+            raise ValueError("merger child cluster ID is not canonical and sequential")
         if child_id in all_cluster_ids:
             raise ValueError("merger output cluster ID is not unique")
         _close(_number(event["combined_mass_earth"], "merger.combined_mass_earth", minimum=0.0),
@@ -520,7 +541,9 @@ def audit_system(system: Any, *, relative_tolerance: float = 1e-9) -> dict[str, 
     planet_mass = 0.0
     orbits: list[float] = []
     planet_masses: list[float] = []
-    for planet in planets:
+    for planet_index, planet in enumerate(planets, 1):
+        if planet.planet_id != f"{system_id}_planet_{planet_index:02d}":
+            raise ValueError("planet ID does not match deterministic ordered system identity")
         mass = _number(planet.mass_earth, f"planet {planet.planet_id}.mass_earth", minimum=1e-12)
         radius = _number(planet.radius_earth, f"planet {planet.planet_id}.radius_earth", minimum=0.05, maximum=100.0)
         orbit = _number(planet.orbital_au, f"planet {planet.planet_id}.orbital_au", minimum=1e-12)
@@ -586,8 +609,6 @@ def audit_system(system: Any, *, relative_tolerance: float = 1e-9) -> dict[str, 
     accounting_complete = _boolean(budget["mass_accounting_complete"], "budget.mass_accounting_complete")
     if accounting_complete != expected_complete:
         raise ValueError("budget mass_accounting_complete disagrees with recomputed cap and ledger state")
-    system_id = _identifier(system.system_id, "system_id")
-    _integer(system.seed, "system.seed")
     model = _identifier(system.model, "system.model")
     if model != "reduced_order_disk_growth_v2":
         raise ValueError(f"unsupported formation model {model!r}")
