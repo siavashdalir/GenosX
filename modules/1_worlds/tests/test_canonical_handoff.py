@@ -161,6 +161,10 @@ def test_system_runner_blocks_world_generation_when_formation_audit_is_incomplet
         assert target.is_file()
         assert target.stat().st_size == item["size_bytes"]
         assert hashlib.sha256(target.read_bytes()).hexdigest() == item["sha256"]
+    schema_path = Path(__file__).resolve().parents[1] / "schemas" / "generation_manifest.schema.json"
+    jsonschema.validate(
+        result, json.loads(schema_path.read_text(encoding="utf-8"))
+    )
 
 
 class _FakePlanet:
