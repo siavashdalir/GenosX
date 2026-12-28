@@ -114,13 +114,17 @@ def _parse_value(raw: str, kind: str, *, path: Path, line_number: int, field: st
             return int(value)
         if kind == "float":
             parsed = float(value.replace("D", "E").replace("d", "e"))
-            if not math.isfinite(parsed):
-                raise ValueError("non-finite floating-point value")
-            return parsed
+        else:
+            raise ValueError(f"Unsupported field kind {kind!r} for {field}")
     except ValueError as exc:
         raise ValueError(
             f"{path}:{line_number}: invalid {kind} value {value!r} for {field}"
         ) from exc
+    if not math.isfinite(parsed):
+        raise ValueError(
+            f"{path}:{line_number}: non-finite float value {value!r} for {field}"
+        )
+    return parsed
     raise ValueError(f"Unsupported field kind {kind!r} for {field}")
 
 
