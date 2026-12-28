@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 from types import SimpleNamespace
 
 import pytest
@@ -152,6 +153,14 @@ def test_system_runner_blocks_world_generation_when_formation_audit_is_incomplet
     assert result["status"] == "completed_with_errors"
     assert result["systems"][0]["status"] == "failed_formation_audit"
     assert result["systems"][0]["formation_audit"]["resolution_cap_reported"] is True
+    assert result["artifact_integrity"]["scheme"] == "ed25519_signed_sar_generation_manifest"
+    listed = result["systems"][0]["artifact_files"]
+    assert any(item["path"].endswith("/system.json") for item in listed)
+    for item in listed:
+        target = tmp_path / item["path"]
+        assert target.is_file()
+        assert target.stat().st_size == item["size_bytes"]
+        assert hashlib.sha256(target.read_bytes()).hexdigest() == item["sha256"]
 
 
 class _FakePlanet:
@@ -487,3 +496,43 @@ def test_system_runner_rejects_in_checkout_output_before_population(tmp_path, mo
         )
     assert called == []
     assert not output.exists()
+
+
+def test_system_runner_requires_trusted_sar_before_creating_output(tmp_path):
+    output = tmp_path / "unanchored-output"
+    with pytest.raises(RuntimeError, match="persistent SAR registrar"):
+        system_runner.generate_systems(
+            {"seed": 5, "systems": 1, "formation": {}},
+            output,
+            module0_data_dir=tmp_path,
+            snapshot=_snapshot(),
+            artifact_registrar=None,
+        )
+    assert not output.exists()
+
+
+def test_system_runner_rejects_nonempty_output_root_before_generation(tmp_path, monkeypatch):
+    output = tmp_path / "existing-output"
+    output.mkdir()
+    (output / "unrelated.txt").write_text("preserve")
+    called = []
+    monkeypatch.setattr(
+        system_runner, "generate_system_population",
+        lambda **kwargs: called.append(True),
+    )
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    registrar = _TestDeploymentSAR(
+        tmp_path.parent / f"{tmp_path.name}-existing-test-sar.sqlite3",
+        signing_private_key=Ed25519PrivateKey.from_private_bytes(bytes(range(32))),
+        require_signatures=True,
+    )
+    with pytest.raises(FileExistsError, match="must be new or empty"):
+        system_runner.generate_systems(
+            {"seed": 5, "systems": 1, "formation": {}},
+            output,
+            module0_data_dir=tmp_path,
+            snapshot=_snapshot(),
+            artifact_registrar=registrar,
+        )
+    assert called == []
+    assert (output / "unrelated.txt").read_text() == "preserve"
