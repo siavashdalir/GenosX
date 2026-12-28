@@ -37,7 +37,8 @@
     "SAR writes versioned durable lineage-outbox events atomically with artifact revisions; SDDG reconciles them at least once with idempotent graph writes and PEE blocks completion when the current request cannot reconcile",
     "Module 1 two-reservoir thermal evolution applies core-mantle conductance over an explicit configured core-mantle boundary area",
     "Module 1 planetary history separates radiogenic and tidal heat inputs, supports explicit thermal configuration overrides, and records effective thermal input provenance",
-    "Lupus 2016 offline importer records per-table SHA-256 provenance and observed/reference row-count reconciliation, and rejects non-finite numeric catalog values"
+    "Lupus 2016 offline importer records per-table SHA-256 provenance and observed/reference row-count reconciliation, and rejects non-finite numeric catalog values",
+    "Lupus 2016 importer computes the continuum greater-than-3-sigma detection count and 13CO/C18O detection counts from catalog limit flags, with comparison against the paper's published 62/36/11 totals"
   ],
   "known_limitations": [
     "Module 1 system formation is statistical and does not yet use direct N-body or hydrodynamic disk integration",
@@ -55,7 +56,8 @@
     "The thermal model's core_radius_fraction defaults to a provisional Earth-like 0.55 and must be calibrated from planetary-specific interior/composition constraints; it is not inferred from bulk mass and radius.",
     "Formation planet radii and atmospheric surface pressures remain provisional proxies rather than composition-resolved interior and volatile-evolution calculations; they are not calibration evidence.",
     "Thermal source separation removes tidal double-counting through the radiogenic multiplier, but default radiogenic heating remains a mass-scaled aggregate prior with a single half-life and tidal heating remains a constant moon-derived proxy; neither is calibrated or isotope/orbit resolved.",
-    "Lupus 2016 importer has only synthetic-fixture verification; the original CDS tables have not yet been ingested, and importer row-count/checksum metadata does not constitute empirical formation-model calibration"
+    "Lupus 2016 importer has only synthetic-fixture verification; the original CDS tables have not yet been ingested, and importer row-count/checksum metadata does not constitute empirical formation-model calibration",
+    "Lupus detection-summary comparison is still unverified on the original CDS files; synthetic test fixtures only verify the counting rules"
   ],
   "next_priorities": [
     "Ingest the original CDS/VizieR J/ApJ/828/46 table1.dat, table2.dat and table3.dat; verify file hashes, 93/89/89 row counts, joins, signed fluxes and published detection totals before fitting any formation prior",
