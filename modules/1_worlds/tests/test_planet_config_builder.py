@@ -107,3 +107,23 @@ def test_earth_analogue_profile_narrows_only_climate_and_spin_priors():
     assert cfg["planet"]["orbital_au"] == 1.0
     assert cfg["planet"]["atm_pressure_atm"] == 1.0
     assert cfg["provenance"]["world_profile"] == "earth_analogue"
+
+
+def test_metallicity_is_applied_once_and_not_to_primordial_hydrogen_or_helium():
+    from module1_world_engine.planet_config_builder import _module0_relative_inventory
+
+    elements = {
+        "H": SimpleNamespace(cosmic_abundance=2.0, role_flags=frozenset()),
+        "He": SimpleNamespace(cosmic_abundance=1.0, role_flags=frozenset()),
+        "Fe": SimpleNamespace(cosmic_abundance=0.4, role_flags=frozenset()),
+        "Si": SimpleNamespace(cosmic_abundance=0.3, role_flags=frozenset()),
+    }
+    snapshot = SimpleNamespace(s0a=SimpleNamespace(elements=elements))
+    result = _module0_relative_inventory(
+        snapshot, metallicity_dex=0.3, orbital_au=1.0, snow_line_au=2.7
+    )
+    metal_scale = 10.0 ** 0.3
+    assert result["H"] == 2.0
+    assert result["He"] == 1.0
+    assert result["Fe"] == round(0.4 * metal_scale, 8)
+    assert result["Si"] == round(0.3 * metal_scale, 8)
