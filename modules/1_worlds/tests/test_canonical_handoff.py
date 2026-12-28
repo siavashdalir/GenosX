@@ -540,3 +540,77 @@ def test_system_runner_rejects_nonempty_output_root_before_generation(tmp_path, 
         )
     assert called == []
     assert (output / "unrelated.txt").read_text() == "preserve"
+
+
+def test_generation_artifact_inventory_detects_file_tampering_and_unlisted_additions(tmp_path):
+    from module1_world_engine.system_runner import verify_generation_artifact_inventory
+
+    root = tmp_path / "bundle"
+    system_dir = root / "system_0001"
+    system_dir.mkdir(parents=True)
+    artifact = system_dir / "system.json"
+    artifact.write_text('{"status":"completed"}', encoding="utf-8")
+    payload = artifact.read_bytes()
+    manifest = {
+        "artifact_integrity": {
+            "scheme": "ed25519_signed_sar_generation_manifest",
+            "system_output_file_count": 1,
+        },
+        "systems": [{
+            "system_id": "system_0001",
+            "output": "system_0001",
+            "artifact_files": [{
+                "path": "system_0001/system.json",
+                "size_bytes": len(payload),
+                "sha256": hashlib.sha256(payload).hexdigest(),
+            }],
+        }],
+    }
+    verified = verify_generation_artifact_inventory(manifest, root)
+    assert verified == {
+        "status": "verified", "verified_file_count": 1,
+        "system_count": 1, "inventory_root": ".",
+    }
+
+    artifact.write_text('{"status":"tampered"}', encoding="utf-8")
+    with pytest.raises(ValueError, match="artifact (size|SHA-256) mismatch"):
+        verify_generation_artifact_inventory(manifest, root)
+
+    artifact.write_bytes(payload)
+    (system_dir / "unlisted.txt").write_text("unexpected", encoding="utf-8")
+    with pytest.raises(ValueError, match="inventory does not cover disk contents"):
+        verify_generation_artifact_inventory(manifest, root)
+
+
+def test_generation_artifact_inventory_rejects_traversal_and_missing_files(tmp_path):
+    from module1_world_engine.system_runner import verify_generation_artifact_inventory
+
+    root = tmp_path / "bundle"
+    system_dir = root / "system_0001"
+    system_dir.mkdir(parents=True)
+    artifact = system_dir / "system.json"
+    artifact.write_text("{}", encoding="utf-8")
+    digest = hashlib.sha256(artifact.read_bytes()).hexdigest()
+    base = {
+        "artifact_integrity": {
+            "scheme": "ed25519_signed_sar_generation_manifest",
+            "system_output_file_count": 1,
+        },
+        "systems": [{
+            "system_id": "system_0001",
+            "output": "system_0001",
+            "artifact_files": [{
+                "path": "system_0001/system.json",
+                "size_bytes": artifact.stat().st_size,
+                "sha256": digest,
+            }],
+        }],
+    }
+    traversal = json.loads(json.dumps(base))
+    traversal["systems"][0]["artifact_files"][0]["path"] = "../outside.json"
+    with pytest.raises(ValueError, match="unsafe artifact path"):
+        verify_generation_artifact_inventory(traversal, root)
+
+    artifact.unlink()
+    with pytest.raises(FileNotFoundError):
+        verify_generation_artifact_inventory(base, root)
