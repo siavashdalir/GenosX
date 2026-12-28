@@ -206,7 +206,7 @@ def _valid_kepler_dr25_product(tmp_path):
 
     target_id = "3429335"
     data_root = tmp_path / "kepler-dr25-assets"
-    data_root.mkdir()
+    data_root.mkdir(parents=True)
     assets = [
         ("window_function_fits", f"kplr{int(target_id):09d}_dr25_window.fits"),
         ("one_sigma_depth_fits", f"kplr{int(target_id):09d}_dr25_onesigdepth.fits"),
@@ -312,7 +312,7 @@ def test_kepler_dr25_operator_rejects_tampered_source_asset(executor, tmp_path):
 
     product = _valid_kepler_dr25_product(tmp_path)
     asset = product["source_assets"][0]
-    (Path(product["data_root"]) / asset["path"]).write_bytes(b"tampered after manifest")
+    (Path(product["data_root"]) / asset["path"]).write_bytes(b"X" * asset["size_bytes"])
     with pytest.raises(CapabilityExecutionError, match="SHA-256 mismatch"):
         executor.execute(
             "module1.ev05.kepler_dr25_transit_observation",
