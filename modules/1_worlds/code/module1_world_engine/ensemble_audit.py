@@ -546,9 +546,44 @@ def audit_system(system: Any, *, relative_tolerance: float = 1e-9) -> dict[str, 
             raise ValueError("planet ID does not match deterministic ordered system identity")
         mass = _number(planet.mass_earth, f"planet {planet.planet_id}.mass_earth", minimum=1e-12)
         radius = _number(planet.radius_earth, f"planet {planet.planet_id}.radius_earth", minimum=0.05, maximum=100.0)
+        radius_exponent = _number(
+            planet.radius_mass_exponent,
+            f"planet {planet.planet_id}.radius_mass_exponent",
+            minimum=0.27, maximum=0.30,
+        )
+        if radius_exponent not in (0.27, 0.30):
+            raise ValueError(f"planet {planet.planet_id} has an unsupported radius-mass exponent")
+        _close(radius, max(0.05, mass ** radius_exponent), tolerance,
+               f"planet {planet.planet_id} radius proxy")
         orbit = _number(planet.orbital_au, f"planet {planet.planet_id}.orbital_au", minimum=1e-12)
-        pressure = _number(planet.atm_pressure_atm, f"planet {planet.planet_id}.atm_pressure_atm", minimum=0.0, maximum=1e6)
+        pressure = _number(planet.atm_pressure_atm, f"planet {planet.planet_id}.atm_pressure_atm", minimum=1e-6, maximum=1000.0)
+        pressure_factor = _number(
+            planet.atmosphere_pressure_factor,
+            f"planet {planet.planet_id}.atmosphere_pressure_factor",
+            minimum=1e-12,
+        )
+        expected_pressure = max(
+            1e-6,
+            min(
+                1000.0,
+                pressure_factor * (mass ** 0.25)
+                / max(0.5, math.sqrt(luminosity) * orbit ** 0.25),
+            ),
+        )
+        _close(pressure, expected_pressure, tolerance,
+               f"planet {planet.planet_id} atmospheric-pressure proxy")
         heat = _number(planet.core_heat_index, f"planet {planet.planet_id}.core_heat_index", minimum=0.05, maximum=2.0)
+        heat_component = _number(
+            planet.core_heat_random_component,
+            f"planet {planet.planet_id}.core_heat_random_component",
+            minimum=1e-12,
+        )
+        expected_heat = max(
+            0.05,
+            min(2.0, 0.25 + 0.30 * math.log1p(mass) + heat_component),
+        )
+        _close(heat, expected_heat, tolerance,
+               f"planet {planet.planet_id} core-heat proxy")
         fraction = _number(planet.formation_mass_fraction, f"planet {planet.planet_id}.formation_mass_fraction", minimum=0.0, maximum=1.0)
         _close(fraction, min(1.0, mass / derived_solid_mass), tolerance,
                f"planet {planet.planet_id} formation mass fraction")
