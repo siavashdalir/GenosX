@@ -17,7 +17,8 @@
     "planet_count_semantics",
     "systems",
     "status",
-    "production_review"
+    "production_review",
+    "artifact_integrity"
   ],
   "properties": {
     "schema_version": {
@@ -59,7 +60,58 @@
       "type": "string"
     },
     "systems": {
-      "type": "array"
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "system_id",
+          "status",
+          "artifact_files"
+        ],
+        "properties": {
+          "system_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "completed",
+              "completed_with_errors",
+              "failed",
+              "failed_formation_audit"
+            ]
+          },
+          "artifact_files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "path",
+                "size_bytes",
+                "sha256"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
+                },
+                "size_bytes": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": true
+      }
     },
     "status": {
       "enum": [
@@ -121,6 +173,45 @@
         },
         "signature_verified": {
           "const": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "artifact_integrity": {
+      "type": "object",
+      "required": [
+        "scheme",
+        "signing_public_key_sha256",
+        "signed_artifact_port",
+        "signed_artifact_capability",
+        "all_system_output_files_listed",
+        "system_output_file_count",
+        "deletion_detection_scope"
+      ],
+      "properties": {
+        "scheme": {
+          "const": "ed25519_signed_sar_generation_manifest"
+        },
+        "signing_public_key_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "signed_artifact_port": {
+          "const": "generation_manifest"
+        },
+        "signed_artifact_capability": {
+          "const": "module1.systems.generate@1.0.0"
+        },
+        "all_system_output_files_listed": {
+          "const": true
+        },
+        "system_output_file_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "deletion_detection_scope": {
+          "type": "string",
+          "minLength": 1
         }
       },
       "additionalProperties": false
