@@ -46,7 +46,8 @@
           "minimum": -5,
           "maximum": 5
         }
-      }
+      },
+      "additionalProperties": false
     },
     "disk": {
       "type": "object",
@@ -159,7 +160,8 @@
           "minimum": 12,
           "maximum": 256
         }
-      }
+      },
+      "additionalProperties": false
     },
     "planets": {
       "type": "array",
@@ -216,27 +218,442 @@
             "type": "string",
             "minLength": 1
           }
-        }
+        },
+        "additionalProperties": false
       }
     },
     "formation_events": {
       "type": "array",
+      "minItems": 2,
       "items": {
-        "type": "object",
-        "required": [
-          "event_id",
-          "event_type"
-        ],
-        "properties": {
-          "event_id": {
-            "type": "string",
-            "minLength": 1
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "event_id",
+              "event_type",
+              "initial_solid_mass_earth",
+              "embryo_mass_before_mergers_earth",
+              "surviving_planet_mass_earth",
+              "unaccreted_local_solids_earth",
+              "unprocessed_or_unresolved_solids_earth",
+              "annulus_count",
+              "ledger_annulus_count",
+              "annulus_input_mass_earth",
+              "annulus_ledger_residual_earth",
+              "merger_mass_residual_earth",
+              "resolution_cap_reached",
+              "mass_accounting_complete"
+            ],
+            "properties": {
+              "event_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "event_type": {
+                "const": "SOLID_MASS_BUDGET"
+              },
+              "initial_solid_mass_earth": {
+                "type": "number",
+                "minimum": 0
+              },
+              "embryo_mass_before_mergers_earth": {
+                "type": "number",
+                "minimum": 0
+              },
+              "surviving_planet_mass_earth": {
+                "type": "number",
+                "minimum": 0
+              },
+              "unaccreted_local_solids_earth": {
+                "type": "number",
+                "minimum": 0
+              },
+              "unprocessed_or_unresolved_solids_earth": {
+                "type": "number",
+                "minimum": 0
+              },
+              "annulus_count": {
+                "type": "integer",
+                "minimum": 12,
+                "maximum": 256
+              },
+              "ledger_annulus_count": {
+                "type": "integer",
+                "minimum": 12,
+                "maximum": 256
+              },
+              "annulus_input_mass_earth": {
+                "type": "number",
+                "minimum": 0
+              },
+              "annulus_ledger_residual_earth": {
+                "type": "number"
+              },
+              "merger_mass_residual_earth": {
+                "type": "number"
+              },
+              "resolution_cap_reached": {
+                "type": "boolean"
+              },
+              "mass_accounting_complete": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
           },
-          "event_type": {
-            "type": "string",
-            "minLength": 1
+          {
+            "type": "object",
+            "required": [
+              "event_id",
+              "event_type",
+              "stellar_mass_solar",
+              "disk_mass_solar",
+              "disk_solid_mass_earth",
+              "disk_lifetime_myr",
+              "characteristic_radius_au",
+              "snow_line_au",
+              "snow_line_solid_enhancement",
+              "inner_edge_au",
+              "outer_edge_au",
+              "surface_density_exponent",
+              "radial_resolution_log",
+              "formation_resolution_log",
+              "inventory_quadrature_log_step",
+              "formation_bin_count",
+              "minimum_embryo_mass_earth",
+              "max_embryos",
+              "embryo_count",
+              "surviving_planet_count"
+            ],
+            "properties": {
+              "event_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "event_type": {
+                "const": "DISK_INITIAL_CONDITIONS"
+              },
+              "stellar_mass_solar": {
+                "type": "number",
+                "minimum": 0
+              },
+              "disk_mass_solar": {
+                "type": "number",
+                "minimum": 0
+              },
+              "disk_solid_mass_earth": {
+                "type": "number",
+                "minimum": 0
+              },
+              "disk_lifetime_myr": {
+                "type": "number",
+                "minimum": 0
+              },
+              "characteristic_radius_au": {
+                "type": "number",
+                "minimum": 0
+              },
+              "snow_line_au": {
+                "type": "number",
+                "minimum": 0
+              },
+              "snow_line_solid_enhancement": {
+                "type": "number",
+                "minimum": 0
+              },
+              "inner_edge_au": {
+                "type": "number",
+                "minimum": 0
+              },
+              "outer_edge_au": {
+                "type": "number",
+                "minimum": 0
+              },
+              "surface_density_exponent": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 2
+              },
+              "radial_resolution_log": {
+                "type": "number",
+                "minimum": 0
+              },
+              "formation_resolution_log": {
+                "type": "number",
+                "minimum": 0
+              },
+              "inventory_quadrature_log_step": {
+                "const": 0.002
+              },
+              "formation_bin_count": {
+                "type": "integer",
+                "minimum": 12,
+                "maximum": 256
+              },
+              "minimum_embryo_mass_earth": {
+                "type": "number",
+                "minimum": 0
+              },
+              "max_embryos": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 512
+              },
+              "embryo_count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "surviving_planet_count": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "event_id",
+              "event_type",
+              "embryo_id",
+              "formation_bin_index",
+              "formation_bin_source_mass_earth",
+              "embryo_mass_earth",
+              "unaccreted_local_solids_earth",
+              "initial_orbit_au",
+              "growth_efficiency"
+            ],
+            "properties": {
+              "event_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "event_type": {
+                "const": "LOCAL_ANNULUS_EMBRYO_GROWTH"
+              },
+              "embryo_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "formation_bin_index": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "formation_bin_source_mass_earth": {
+                "type": "number",
+                "minimum": 0
+              },
+              "embryo_mass_earth": {
+                "type": "number",
+                "minimum": 0
+              },
+              "unaccreted_local_solids_earth": {
+                "type": "number",
+                "minimum": 0
+              },
+              "initial_orbit_au": {
+                "type": "number",
+                "minimum": 0
+              },
+              "growth_efficiency": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "event_id",
+              "event_type",
+              "embryo_id",
+              "cluster_id",
+              "initial_orbit_au",
+              "final_orbit_au",
+              "orbital_factor",
+              "model_sigma"
+            ],
+            "properties": {
+              "event_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "event_type": {
+                "const": "REDUCED_ORDER_DISK_MIGRATION"
+              },
+              "embryo_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "cluster_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "initial_orbit_au": {
+                "type": "number",
+                "minimum": 0
+              },
+              "final_orbit_au": {
+                "type": "number",
+                "minimum": 0
+              },
+              "orbital_factor": {
+                "type": "number",
+                "minimum": 0
+              },
+              "model_sigma": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "event_id",
+              "event_type",
+              "parent_cluster_ids",
+              "output_cluster_id",
+              "input_orbits_au",
+              "output_orbit_au",
+              "combined_mass_earth"
+            ],
+            "properties": {
+              "event_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "event_type": {
+                "const": "EMBRYO_MERGER_SCREEN"
+              },
+              "parent_cluster_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "uniqueItems": true
+              },
+              "output_cluster_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "input_orbits_au": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "output_orbit_au": {
+                "type": "number",
+                "minimum": 0
+              },
+              "combined_mass_earth": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "event_id",
+              "event_type",
+              "max_embryos",
+              "first_unprocessed_formation_bin_index",
+              "note"
+            ],
+            "properties": {
+              "event_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "event_type": {
+                "const": "EMBRYO_RESOLUTION_CAP_REACHED"
+              },
+              "max_embryos": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 512
+              },
+              "first_unprocessed_formation_bin_index": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "note": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "event_id",
+              "event_type",
+              "annulus_index",
+              "annulus_solid_mass_earth",
+              "annulus_midpoint_au",
+              "embryo_mass_earth",
+              "unaccreted_local_solids_earth",
+              "unprocessed_or_unresolved_solids_earth",
+              "accounting_status"
+            ],
+            "properties": {
+              "event_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "event_type": {
+                "const": "ANNULUS_MASS_ACCOUNTING"
+              },
+              "annulus_index": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "annulus_solid_mass_earth": {
+                "type": "number",
+                "minimum": 0
+              },
+              "annulus_midpoint_au": {
+                "type": "number",
+                "minimum": 0
+              },
+              "embryo_mass_earth": {
+                "type": "number",
+                "minimum": 0
+              },
+              "unaccreted_local_solids_earth": {
+                "type": "number",
+                "minimum": 0
+              },
+              "unprocessed_or_unresolved_solids_earth": {
+                "type": "number",
+                "minimum": 0
+              },
+              "accounting_status": {
+                "enum": [
+                  "EMBRYO_GROWN",
+                  "BELOW_EMBRYO_THRESHOLD",
+                  "UNPROCESSED_AFTER_RESOLUTION_CAP",
+                  "MIXED_WITH_RESOLUTION_CAP"
+                ]
+              }
+            },
+            "additionalProperties": false
           }
-        }
+        ]
       }
     },
     "formation_model": {
