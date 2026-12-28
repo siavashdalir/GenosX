@@ -39,7 +39,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install Module 1 test dependencies
-        run: python -m pip install --upgrade pip pytest numpy jsonschema pydantic
+        run: python -m pip install --upgrade pip pytest numpy jsonschema pydantic cryptography
       - name: Validate project knowledge base
         run: python scripts/validate_project_docs.py
       - name: Compile Module 1
