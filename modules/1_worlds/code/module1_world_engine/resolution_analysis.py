@@ -52,7 +52,14 @@ def analyze_resolution_sensitivity(
         system = generate_planetary_system(
             root_seed=root_seed, system_index=system_index, settings=run_settings
         )
-        audit = audit_system(system)
+        audit = audit_system(
+            system,
+            trusted_generation_context={
+                "root_seed": root_seed,
+                "system_index": system_index,
+                "formation_settings": run_settings,
+            },
+        )
         masses = [float(planet.mass_earth) for planet in system.planets]
         orbits = sorted(float(planet.orbital_au) for planet in system.planets)
         formation_payload = {
@@ -260,7 +267,7 @@ def analyze_formation_mesh_sensitivity(
         capped_count = 0
         total_planet_mass = 0.0
 
-        for system in systems:
+        for system_index, system in enumerate(systems):
             planets = list(system.planets)
             multiplicities.append(len(planets))
             planet_masses = [float(planet.mass_earth) for planet in planets]
@@ -270,7 +277,14 @@ def analyze_formation_mesh_sensitivity(
             system_mass = sum(planet_masses)
             total_planet_mass += system_mass
             try:
-                audit = audit_system(system)
+                audit = audit_system(
+                    system,
+                    trusted_generation_context={
+                        "root_seed": root_seed,
+                        "system_index": system_index,
+                        "formation_settings": run_settings,
+                    },
+                )
                 if audit["embryo_mass_ledger_complete"]:
                     audit_passed += 1
                     audit_status = "passed"
