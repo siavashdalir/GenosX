@@ -651,6 +651,106 @@
         "scientific_review"
       ],
       "implementation_blob_sha": "301ebc53655ab31054477e99bdc3d03d65388f1b"
+    },
+    {
+      "model_id": "module1.observation.lupus_2016_890um_continuum",
+      "version": "1.0.0",
+      "name": "Lupus-like 890 micron continuum observation operator",
+      "domain": "protoplanetary_disk_observation",
+      "kind": "observation_operator",
+      "description": "Forward maps latent synthetic dust mass to integrated 890 micron continuum flux for an observed-target sample, adding per-target Gaussian statistical noise and one shared survey absolute-calibration draw. It retains unobserved parent targets separately from nondetections.",
+      "inputs": [
+        {
+          "name": "dust_mass_earth",
+          "type": "number",
+          "unit": "Earth masses of dust"
+        },
+        {
+          "name": "distance_pc",
+          "type": "number",
+          "unit": "pc"
+        },
+        {
+          "name": "rms_mjy_per_beam",
+          "type": "number",
+          "unit": "mJy/beam"
+        },
+        {
+          "name": "observed_by_alma",
+          "type": "boolean",
+          "unit": "1"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "predicted_flux_mjy",
+          "type": "number|null",
+          "unit": "mJy"
+        },
+        {
+          "name": "measured_flux_mjy",
+          "type": "number|null",
+          "unit": "mJy"
+        },
+        {
+          "name": "detection_status",
+          "type": "string",
+          "unit": "1"
+        },
+        {
+          "name": "upper_limit_mjy",
+          "type": "number|null",
+          "unit": "mJy"
+        }
+      ],
+      "units": {
+        "frequency": "Hz",
+        "dust_mass": "kg or Earth masses",
+        "opacity": "cm2/g of dust",
+        "flux": "mJy",
+        "distance": "pc",
+        "temperature": "K"
+      },
+      "governing_description": "For optically thin isothermal dust, F_nu = kappa_nu B_nu(T_dust) M_dust / d^2. kappa_nu is per gram of dust. A single shared absolute-calibration factor is applied to the survey realization and independent Gaussian noise is added per observed target; detection is measured_flux > 3*rms by default.",
+      "assumptions": [
+        "Dust continuum is optically thin and isothermal.",
+        "The default 890 micron opacity is 3.37 cm2/g of dust and default dust temperature is 20 K, consistent with the commonly used Lupus conversion.",
+        "The model input is latent dust mass only; it does not multiply by gas-to-dust ratio or reinterpret total disk mass.",
+        "One calibration draw is shared across a survey realization; statistical noise is independent per observed target.",
+        "Targets outside the observed ALMA subset are explicitly not_observed, not nondetections."
+      ],
+      "validity_domain": {
+        "dust_mass_earth": "finite non-negative",
+        "distance_pc": "finite positive",
+        "rms_mjy_per_beam": "finite positive",
+        "dust_temperature_K": "finite positive",
+        "opacity_cm2_per_g": "finite positive",
+        "calibration_factor": "positive"
+      },
+      "uncertainty_method": "Explicit deterministic seed for independent Gaussian target noise; one caller-specified standard-normal shared absolute-calibration draw (default fraction 0.10). Full measurement covariance and target-specific imaging systematics are not yet modeled.",
+      "references": [
+        "https://doi.org/10.3847/0004-637X/828/1/46",
+        "https://www.aanda.org/articles/aa/pdf/2017/10/aa30890-17.pdf",
+        "https://iopscience.iop.org/article/10.3847/1538-4357/abb9af",
+        "docs/SCIENTIFIC_SOURCES_AND_PRIORS.md"
+      ],
+      "implementation_ref": "module1_world_engine.calibration.observation_operators:simulate_lupus_continuum_observations",
+      "implementation_blob_sha": "26eba13854f125edee0c2526b14ec5f9a59315ed",
+      "validation_tests": [
+        "modules/1_worlds/tests/test_lupus_observation_operator.py::test_optically_thin_flux_scales_linearly_with_dust_mass_and_opacity",
+        "modules/1_worlds/tests/test_lupus_observation_operator.py::test_optically_thin_flux_obeys_inverse_square_distance",
+        "modules/1_worlds/tests/test_lupus_observation_operator.py::test_forward_operator_is_seed_deterministic_and_retains_censoring",
+        "modules/1_worlds/tests/test_lupus_observation_operator.py::test_shared_absolute_calibration_changes_targets_coherently",
+        "modules/1_worlds/tests/test_lupus_observation_operator.py::test_forward_observation_result_validates_versioned_schema"
+      ],
+      "validation_status": "pending",
+      "executable_authority": false,
+      "propagation_actions": [
+        "recalculate_observables",
+        "stale_mark",
+        "scientific_review"
+      ],
+      "capability_ids": []
     }
   ]
 }
