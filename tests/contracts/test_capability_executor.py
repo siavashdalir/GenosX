@@ -261,6 +261,17 @@ def _valid_kepler_dr25_product(tmp_path):
             "cdpp_slope_short": -0.2,
             "duty_cycle": 0.92,
             "data_span_days": 1470.0,
+            "eccentricity": 0.0,
+            "limb_darkening_coefficients": [0.4, 0.2],
+        },
+        "contour_generation": {
+            "function_name": "kepler_single_comp_dr25",
+            "numpy_random_seed": 20261228,
+            "numpy_version": "1.26.4",
+            "scipy_version": "1.13.1",
+            "astropy_version": "6.1.0",
+            "h5py_version": "3.11.0",
+            "generated_at_utc": "2026-12-28T13:00:00Z",
         },
         "contour": contour,
     }
@@ -283,8 +294,8 @@ def test_executor_runs_kepler_dr25_operator_with_verified_per_target_contour(exe
                         "planet_id": "synthetic-short-period-planet",
                         "stellar_radius_solar": 1.0,
                         "planet_radius_earth": 2.0,
-                        "semimajor_axis_au": 0.01,
-                        "orbital_period_days": 10.0,
+                        "semimajor_axis_au": 0.019570707086403155,
+                        "orbital_period_days": 1.0,
                         "completeness_product_id": product["product_id"],
                         "candidate_reliability_probability": 0.9,
                         "candidate_reliability_source": "separate synthetic reliability fixture",
@@ -297,13 +308,13 @@ def test_executor_runs_kepler_dr25_operator_with_verified_per_target_contour(exe
     observation = result["observation_result"]
     row = observation["targets_and_planets"][0]
     assert observation["schema_version"] == "2.0"
-    assert row["dr25_pipeline_completeness_probability"] == pytest.approx(0.8)
+    assert row["dr25_pipeline_completeness_probability"] == pytest.approx(0.6)
     assert row["completeness_model_id"] == "NASA-KeplerPORTs-KSCI-19111-001"
     assert row["completeness_input_manifest_sha256"] == product["product_manifest_sha256"]
     assert row["completeness_contour_sha256"] == product["contour"]["contour_sha256"]
     assert row["candidate_reliability_probability"] == pytest.approx(0.9)
     assert row["detection_probability"] == pytest.approx(
-        row["geometric_transit_probability"] * 0.8
+        row["geometric_transit_probability"] * 0.6
     )
 
 
@@ -325,7 +336,7 @@ def test_kepler_dr25_operator_rejects_tampered_source_asset(executor, tmp_path):
                         "planet_id": "p1",
                         "stellar_radius_solar": 1.0,
                         "planet_radius_earth": 1.5,
-                        "semimajor_axis_au": 0.05,
+                        "semimajor_axis_au": 0.05722509467001106,
                         "orbital_period_days": 5.0,
                         "completeness_product_id": product["product_id"],
                     }],
