@@ -570,10 +570,12 @@ def test_production_import_paths_ignore_only_missing_stdlib_zip_entries(tmp_path
     root = tmp_path / "stdlib"
     root.mkdir()
     root.chmod(0o555)
+    tmp_path.chmod(0o555)
     absent_zip = root / "python313.zip"
     resolved = _resolve_production_import_roots(
         [str(absent_zip), str(root)],
         owner_uid=os.geteuid(),
+        boundary=tmp_path,
     )
     assert resolved == [root.resolve()]
 
@@ -583,6 +585,7 @@ def test_production_import_paths_ignore_only_missing_stdlib_zip_entries(tmp_path
     resolved = _resolve_production_import_roots(
         [str(archive), str(root)],
         owner_uid=os.geteuid(),
+        boundary=tmp_path,
     )
     assert resolved == [archive.resolve(), root.resolve()]
 
@@ -591,6 +594,26 @@ def test_production_import_paths_ignore_only_missing_stdlib_zip_entries(tmp_path
         _resolve_production_import_roots(
             [str(archive)],
             owner_uid=os.geteuid(),
+            boundary=tmp_path,
         )
 
 
+
+
+def test_missing_zip_import_entry_is_not_ignored_under_writable_parent(tmp_path):
+    import os
+    from genosx_core.executor import (
+        _resolve_production_import_roots,
+        CapabilityExecutionError,
+    )
+
+    writable = tmp_path / "writable"
+    writable.mkdir()
+    writable.chmod(0o777)
+    tmp_path.chmod(0o555)
+    with pytest.raises(CapabilityExecutionError, match="directory chain is not owned"):
+        _resolve_production_import_roots(
+            [str(writable / "stdlib.zip")],
+            owner_uid=os.geteuid(),
+            boundary=tmp_path,
+        )

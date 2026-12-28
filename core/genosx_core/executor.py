@@ -168,12 +168,14 @@ def _resolve_production_import_roots(
     entries: list[str] | tuple[str, ...],
     *,
     owner_uid: int = 0,
+    boundary: str | Path = "/",
 ) -> list[Path]:
     """Validate deployment-controlled sys.path roots.
 
     CPython normally includes a versioned stdlib zip path even when that archive
-    is absent. An absent *.zip entry is inert and may be ignored; any existing
-    import root must be an immutable root-owned directory or zip archive.
+    is absent. An absent *.zip entry is inert and may be ignored only when its
+    parent directory is itself immutable; any existing import root must be an
+    immutable root-owned directory or zip archive.
     """
     roots: list[Path] = []
     for entry in entries:
@@ -190,6 +192,10 @@ def _resolve_production_import_roots(
             resolved = candidate.resolve(strict=True)
         except FileNotFoundError:
             if candidate.suffix.lower() == ".zip" and candidate.parent.is_dir():
+                _assert_immutable_directory_chain(
+                    candidate.parent, boundary=boundary, owner_uid=owner_uid,
+                    label=f"Absent stdlib zip parent {entry!r}",
+                )
                 continue
             raise CapabilityExecutionError(
                 f"Production import path does not exist: {entry!r}"
@@ -201,7 +207,7 @@ def _resolve_production_import_roots(
 
         if resolved.is_dir():
             _assert_immutable_directory_chain(
-                resolved, boundary="/", owner_uid=owner_uid,
+                resolved, boundary=boundary, owner_uid=owner_uid,
                 label=f"Production import path {entry!r}",
             )
         elif resolved.is_file() and resolved.suffix.lower() == ".zip":
@@ -215,7 +221,7 @@ def _resolve_production_import_roots(
                     f"Production zip import archive must be owned by uid {owner_uid} and immutable: {resolved}"
                 )
             _assert_immutable_directory_chain(
-                resolved, boundary="/", owner_uid=owner_uid,
+                resolved, boundary=boundary, owner_uid=owner_uid,
                 label=f"Production zip import archive {entry!r}",
             )
         else:
@@ -325,7 +331,7 @@ def verify_runtime_code_integrity(
         # adapters or third-party modules. A missing stdlib zip entry is inert;
         # existing archives are verified just like other import roots.
         protected_import_roots = _resolve_production_import_roots(
-            sys.path, owner_uid=0
+            sys.path, owner_uid=0, boundary="/"
         )
 
         verified_external_modules = 0
