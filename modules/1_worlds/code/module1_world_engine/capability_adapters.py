@@ -35,7 +35,9 @@ def calculate_catalogue_sizing(*, inputs: dict[str, Any], context: dict[str, Any
     return {"sizing_result": calculate_system_requirements(canonical, **request).to_dict()}
 
 def audit_formation(*, inputs: dict[str, Any], context: dict[str, Any]) -> dict[str, Any]:
-    """EV-02 adapter. Execution is gated on independent production-readiness review."""
+    """EV-02 adapter. Direct and PEE invocation both require signed production approval."""
+    from genosx_core.executor import verify_production_readiness_approval
+    verify_production_readiness_approval((context or {}).get("production_approval"))
     from .ensemble_audit import audit_system
     from .system_generation import PlanetSeed, PlanetarySystem
     value = inputs["planetary_system"]
