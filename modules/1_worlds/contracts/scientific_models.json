@@ -576,7 +576,81 @@
       "propagation_actions": [
         "scientific_review"
       ],
-      "implementation_blob_sha": "4b93158c351150f6318068fdcf63c73526949b20"
+      "implementation_blob_sha": "301ebc53655ab31054477e99bdc3d03d65388f1b"
+    },
+    {
+      "model_id": "module1.calibration.al26_reference_radiogenic_power",
+      "version": "1.0.0",
+      "name": "CAI-referenced Al-26 initial heating",
+      "domain": "planetary_thermal_calibration",
+      "kind": "empirical_model",
+      "description": "A calibration-only short-lived radionuclide source term using the published initial Al-26 specific heating and an explicitly supplied aluminium reservoir mass and initial isotope ratio.",
+      "inputs": [
+        {
+          "name": "aluminium_mass_kg",
+          "type": "number",
+          "unit": "kg"
+        },
+        {
+          "name": "initial_26al_27al_ratio",
+          "type": "number",
+          "unit": "1"
+        },
+        {
+          "name": "elapsed_myr_after_cai",
+          "type": "number",
+          "unit": "Myr"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "specific_power_w_per_kg_al",
+          "type": "number",
+          "unit": "W/kg"
+        },
+        {
+          "name": "power_w",
+          "type": "number",
+          "unit": "W"
+        }
+      ],
+      "units": {
+        "aluminium_mass": "kg",
+        "initial_isotope_ratio": "1",
+        "elapsed_time": "Myr",
+        "power": "W"
+      },
+      "governing_description": "The Table 4 initial Al-26 heating coefficient (1.777e4 nW/kg Al at initial 26Al/27Al = 5.25e-5) is scaled linearly by the supplied ratio and aluminium reservoir mass, then decays as exp(-ln(2)*elapsed_myr/0.717 Myr).",
+      "assumptions": [
+        "The aluminium reservoir mass and initial 26Al/27Al ratio are explicit caller-supplied inputs.",
+        "The reference coefficient and central ratio are from the published CAI-time short-lived radionuclide table.",
+        "The function calculates a CAI-referenced source term only; it does not infer aluminium abundance, core/mantle partition, accretion history or whole-planet heat.",
+        "The initial ratio uncertainty and aluminium-mass uncertainty are not propagated.",
+        "This is calibration-only and is not connected to production planetary thermal evolution."
+      ],
+      "validity_domain": {
+        "aluminium_mass_kg": "finite non-negative",
+        "initial_26al_27al_ratio": "finite and within (0,1]",
+        "elapsed_myr_after_cai": "finite and within 0..4567 Myr"
+      },
+      "uncertainty_method": "Central published heating coefficient and explicit caller inputs; source ratio and reservoir-mass uncertainty are not propagated.",
+      "references": [
+        "https://doi.org/10.1029/2019GC008865",
+        "https://agupubs.onlinelibrary.wiley.com/doi/full/10.1029/2019GC008865",
+        "docs/SCIENTIFIC_SOURCES_AND_PRIORS.md"
+      ],
+      "capability_ids": [],
+      "implementation_ref": "module1_world_engine.calibration.radiogenic_reference:al26_reference_radiogenic_power",
+      "validation_tests": [
+        "modules/1_worlds/tests/test_radiogenic_reference.py::test_al26_reference_power_uses_explicit_aluminium_mass_ratio_and_cai_age",
+        "modules/1_worlds/tests/test_radiogenic_reference.py::test_al26_reference_power_rejects_invalid_inputs"
+      ],
+      "validation_status": "pending",
+      "executable_authority": false,
+      "propagation_actions": [
+        "scientific_review"
+      ],
+      "implementation_blob_sha": "301ebc53655ab31054477e99bdc3d03d65388f1b"
     }
   ]
 }
