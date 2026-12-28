@@ -229,11 +229,53 @@ def test_ev02_recomputes_disk_inventory_and_rejects_coordinated_scaling():
     system = generate_planetary_system(root_seed=912, system_index=0, settings=settings())
     forged_disk = dict(system.disk)
     forged_disk["solid_mass_earth"] *= 2.0
-    # Even a caller that also edits every ledger and planet total cannot change
-    # the solid mass implied by disk gas mass, dust fraction and metallicity.
+    events = [dict(event) for event in system.formation_events]
+    mass_fields = (
+        "initial_solid_mass_earth",
+        "embryo_mass_before_mergers_earth",
+        "surviving_planet_mass_earth",
+        "unaccreted_local_solids_earth",
+        "unprocessed_or_unresolved_solids_earth",
+        "annulus_input_mass_earth",
+        "annulus_ledger_residual_earth",
+        "merger_mass_residual_earth",
+    )
+    for event in events:
+        event_type = event.get("event_type")
+        if event_type == "SOLID_MASS_BUDGET":
+            for field in mass_fields:
+                event[field] *= 2.0
+        elif event_type == "DISK_INITIAL_CONDITIONS":
+            event["disk_solid_mass_earth"] *= 2.0
+        elif event_type == "ANNULUS_MASS_ACCOUNTING":
+            for field in (
+                "annulus_solid_mass_earth", "embryo_mass_earth",
+                "unaccreted_local_solids_earth", "unprocessed_or_unresolved_solids_earth",
+            ):
+                event[field] *= 2.0
+        elif event_type == "LOCAL_ANNULUS_EMBRYO_GROWTH":
+            for field in (
+                "formation_bin_source_mass_earth", "embryo_mass_earth",
+                "unaccreted_local_solids_earth",
+            ):
+                event[field] *= 2.0
+        elif event_type == "EMBRYO_MERGER_SCREEN":
+            event["combined_mass_earth"] *= 2.0
+    planets = tuple(
+        replace(
+            planet,
+            mass_earth=planet.mass_earth * 2.0,
+            formation_mass_fraction=min(
+                1.0, (planet.mass_earth * 2.0) / forged_disk["solid_mass_earth"]
+            ),
+        )
+        for planet in system.planets
+    )
+    forged = replace(
+        system, disk=forged_disk, planets=planets, formation_events=tuple(events)
+    )
     with pytest.raises(ValueError, match="disk solid inventory"):
-        audit_system(replace(system, disk=forged_disk))
-
+        audit_system(forged)
 
 def test_ev02_recomputes_annulus_geometry_and_rejects_removed_row():
     from dataclasses import replace
