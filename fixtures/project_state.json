@@ -58,7 +58,11 @@
     "Both registered Module 1 production formation capabilities (multi-system and single-system) are gated by signed approval for the actual clean repository HEAD",
     "The genosx generate pipeline verifies approval before creating output files; direct generation manifests persist the verified approval proof and PEE provenance records the attestation",
     "EV-02 strict formation schema enumerates all seven event variants with nested typed fields and rejects unrecognized event properties",
-    "EV-02 one-field mutation probes cover budget, disk, embryo-growth, migration, merger, ledger, star and planet data"
+    "EV-02 one-field mutation probes cover budget, disk, embryo-growth, migration, merger, ledger, star and planet data",
+    "The genosx generate pipeline verifies production approval before creating output directories or settings snapshots",
+    "The direct system-runner generation manifest persists the signed approval and verification metadata",
+    "module1.system.generate_single is gated alongside module1.systems.generate so registry callers cannot bypass the production gate",
+    "The formation schema strictly types all seven event variants, rejects unknown nested event properties, and the audit recomputes growth, migration, merger and residual fields"
   ],
   "known_limitations": [
     "Module 1 system formation is statistical and does not yet use direct N-body or hydrodynamic disk integration",
