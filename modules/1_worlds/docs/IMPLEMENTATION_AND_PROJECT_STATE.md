@@ -135,9 +135,9 @@ This report is the consolidated status reference for the implementation describe
 
 **Current candidate branch:** `feat/module1-ev03-remediation`
 
-**Current exact branch HEAD at this report update:** `ff65f73501bcb784b6329a30265c85167a689d91`
+**Current exact branch HEAD at this report update:** `18d7e2e67886ce2539211216bb7c7d7d8860bec7`
 
-The current code has not completed a CI run in the available GitHub Actions results. Validation workflows #851 (run ID 52300973444), #859 (52301223204), #865 (52301808960) and #884 (52302495577) were returned as **queued**, not successful. The current report therefore makes no claim that the latest remediation commits pass the full test suite. The live branch and workflow state must be rechecked before treating this result as current.
+The current code has not completed a CI run in the available GitHub Actions results. Validation workflows #851 (run ID 52300973444), #859 (52301223204), #865 (52301808960), #884 (52302495577), #886 (52302625034) and #921 (52303628227) were returned as **queued**, not successful. The current report therefore makes no claim that the latest remediation commits pass the full test suite. The live branch and workflow state must be rechecked before treating this result as current.
 
 Earlier workflow runs #466 and #470 tested older commits and are historical evidence only. Their pass counts do not validate the present remediation branch.
 
@@ -150,8 +150,8 @@ The configured workflow is `.github/workflows/module1-ci.yml`; it runs documenta
 | EV-01 | Sizing and lightweight sky catalogue | Calculator and spatial/photometric catalogue code exist; sizing inputs were tightened and the 138-entry catalogue path is no longer blocked by the 50-system diagnostic ceiling. | CI validation, a deterministic 138-entry run and a renderer/FOV/limiting-magnitude density check. No full planetary worlds should be generated for the lightweight entries. |
 | EV-02 | Formation audit, ancestry, production security | Audit, ledger, merger and production-gate remediation is in progress. Additional merger re-screening, full-world public API gates, external output paths and runtime source-integrity checks are committed. | Current CI, fresh independent review of the exact final SHA, deployment trust-root/runtime provisioning and separate owner authorization. Full production remains blocked. |
 | EV-03 | Synthetic population statistics | Statistical summaries, schemas, artifact hashing, audit outcomes and bounded diagnostic entry points exist. | Current CI and reproducible smoke-output verification. No observational calibration claim. |
-| EV-04 | Observational data acquisition | Lupus 2016 fixed-width importer and synthetic-fixture tests exist. An opt-in CDS downloader and hash/row/detection verifier were added. | Acquire the real CDS tables, verify 93/89/89 rows and 62/36/11 detections, and preserve immutable source hashes/manifest outside the checkout. |
-| EV-05 | Observation operators and survey selection | Source requirements and references are documented. | Implement disk-survey flux/line observation operators, sensitivity/noise/limits/censoring and separate Kepler DR25 transit selection/reliability. |
+| EV-04 | Observational data acquisition | Fixed-width importer, opt-in CDS downloader, hash manifest and row/detection-count verification tests exist. | Acquire and verify the real CDS raw tables (93/89/89 rows; 62/36/11 detections), then inspect missing/limit semantics and preserve the source bundle. |
+| EV-05 | Observation operators and survey selection | Static capability `module1.ev05.lupus_continuum_observation@1.0.0`, a Planck/optically-thin 890 μm forward operator, schemas, model-registry entry and tests exist. | Validate through CI; add spatial/beam and optical-depth effects, free-free handling, line observables, parent-target selection, censored likelihood/synthetic recovery and separate Kepler DR25 selection/reliability. |
 | EV-06 | Scientific calibration and uncertainty | Not implemented. | Multi-survey likelihoods, nuisance parameters, hierarchical calibration, identifiability, uncertainty propagation and predeclared holdouts. |
 | EV-07 | Blind predictive validation and release | Not implemented. | Physical formation-mesh convergence, N-body/hydrodynamic benchmarks, blind holdout validation, independent review and exact-revision release certification. |
 
@@ -169,7 +169,7 @@ Other implementation boundaries remain:
 - The current Actions workflows #851, #859, #865 and #884 were queued when inspected; no pass/fail result for the latest candidate was available.
 - The proposed 138-entry lightweight catalogue has not yet been run as an actual catalogue experiment in this session.
 - The real Lupus CDS tables have not been acquired; downloader tests use mocked source retrieval and synthetic importer fixtures.
-- No survey observation operator, EV-05 selection-aware comparison or EV-06 calibration has been implemented.
+- A first-order synthetic EV-05 continuum observation operator has been implemented, but no complete survey selection function, spatial/beam/optical-depth model, line operator, EV-05 calibration comparison or EV-06 calibration has been completed.
 - No blind holdout validation, formation-physics convergence proof, N-body or hydrodynamic validation has been completed for EV-07.
 - No default-seed world has been demonstrated to realize the Earth-like target or the latest-state landscape requirement in a production output.
 - No lions, orcas, other animals, novel organisms, ecosystems or evolutionary histories have been generated by Module 1.
@@ -182,7 +182,7 @@ Other implementation boundaries remain:
 3. Provision the deployment public key and isolated immutable runtime outside the source checkout, with independent private-key custody. Validate the real deployment procedure without generating production worlds.
 4. Complete EV-01 with a deterministic 138-entry lightweight catalogue run and a real renderer-density acceptance test.
 5. Acquire the real CDS Lupus tables using the new downloader, verify the catalog manifest/hashes and inspect every published limit/missing-value case.
-6. Implement EV-05 disk-survey observation operators and selection modelling, with synthetic-recovery tests and separate Kepler DR25 handling.
+6. Validate the first EV-05 Lupus continuum operator in CI; extend it with survey target selection, beam/spatial/optical-depth and gas-line observation models, censored likelihoods and synthetic-recovery tests. Implement Kepler DR25 transit completeness/reliability as a separate operator.
 7. Implement EV-06 multi-survey parameter calibration with explicit likelihoods, nuisance parameters, uncertainty and independent holdouts.
 8. Implement EV-07 blind predictive validation, formation-mesh convergence and independent dynamical/physical benchmarks.
 9. Only after the EV-02 production gate and separate owner authorization, run the full-world production batch. Empirical-calibration or release claims still require EV-04 through EV-07 as appropriate.
