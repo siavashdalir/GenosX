@@ -44,7 +44,8 @@
     "PEE verifies its own SAR lineage-outbox event is applied before reporting completion and performs targeted reconciliation when a bounded global batch leaves the current request pending",
     "SAR exposes request-scoped lineage event status, supports targeted outbox retrieval, and prevents terminal event states from being overwritten by late acknowledgements",
     "Lupus fixed-width importer preserves MDust/e_MDust in the CDS catalogue's documented Martian-mass unit Mgeo and names outputs accordingly",
-    "Thermal two-reservoir integrator reports an interval energy quadrature residual using exact exponential radiogenic input and endpoint-trapezoidal surface cooling, with timestep-convergence tests against an independent RK4 reference"
+    "Thermal two-reservoir integrator reports an interval energy quadrature residual using exact exponential radiogenic input and endpoint-trapezoidal surface cooling, with timestep-convergence tests against an independent RK4 reference",
+    "Calibration-only Earth-reference radiogenic benchmark back-extrapolates six published long-lived BSE isotope powers with separate half-lives; short-lived nuclides and production thermal solver are kept separate"
   ],
   "known_limitations": [
     "Module 1 system formation is statistical and does not yet use direct N-body or hydrodynamic disk integration",
@@ -68,11 +69,13 @@
     "SAR/SDDG graph projection and outbox acknowledgement still use separate transactions; at-least-once replay remains the crash-recovery mechanism, and no background retry worker or full legacy-artifact audit exists",
     "The provisional 93/89/89 Lupus CSV extraction was audited for exact joins but omits key measurement uncertainties; original table2.dat/table3.dat are still required before an uncertainty-aware likelihood or empirical calibration",
     "Thermal energy quadrature residual is a numerical integration diagnostic, not physical energy-budget validation; whole-Earth radiogenic power and convecting-mantle heat-flow references have different system boundaries that the current single-reservoir source/sink formulation does not yet separate",
-    "The default formation stellar-mass sampler is uniform over 0.65–1.35 solar masses, not a Galactic initial-mass-function prior; the provisional Lupus selected-disk sample has 69/93 reported masses with median 0.24 solar masses (IQR 0.16–0.46), so it requires survey-conditioned host-star selection before comparison and cannot directly recalibrate the production prior"
+    "The default formation stellar-mass sampler is uniform over 0.65–1.35 solar masses, not a Galactic initial-mass-function prior; the provisional Lupus selected-disk sample has 69/93 reported masses with median 0.24 solar masses (IQR 0.16–0.46), so it requires survey-conditioned host-star selection before comparison and cannot directly recalibrate the production prior",
+    "Earth-reference isotope benchmark uses central BSE isotope powers only and does not propagate abundance uncertainty/covariance, model short-lived radionuclides such as Al-26, separate crust/mantle reservoirs or represent arbitrary planetary compositions"
   ],
   "next_priorities": [
     "Ingest the original CDS/VizieR J/ApJ/828/46 table1.dat, table2.dat and table3.dat; verify file hashes, 93/89/89 row counts, joins, signed fluxes and published detection totals before fitting any formation prior",
     "Construct a survey-conditioned Lupus host-star comparison using the 69 measured stellar masses, explicit missing-mass handling and sample-selection metadata; do not replace the general production stellar-mass prior with the disk-selected Lupus sample distribution",
+    "Reconcile the calibration-only BSE isotope reference with explicit crust/mantle/core reservoir definitions and add short-lived radionuclide treatment (including Al-26) only after initial isotope ratios and reservoir aluminium abundances are sourced",
     "Reconcile thermal source and sink system boundaries (whole-Earth vs convecting mantle vs crust); add independently sourced isotope-specific abundances and reservoir partitioning before fitting radiogenic decay or cooling parameters",
     "Add domain-specific coupled-solver definitions only after governing models, state variables, initial/boundary conditions, convergence criteria and conservation checks are scientifically justified",
     "Complete SAR/SDDG reconciliation with a legacy-artifact audit, operational retry policy and shared-SQLite atomic projection/acknowledgement or an equally strong recovery proof",
