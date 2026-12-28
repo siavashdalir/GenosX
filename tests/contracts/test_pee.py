@@ -350,24 +350,24 @@ def test_trusted_approval_key_requires_root_owned_non_writable_file(tmp_path, mo
         base64.b64encode(Ed25519PrivateKey.generate().public_key().public_bytes_raw()).decode("ascii"),
     )
     real_fstat = os.fstat
+    def fake_stat_result(mode, uid):
+        return os.stat_result((mode, 123, 1, 1, uid, 0, 44, 0, 0, 0))
     monkeypatch.setattr(
         executor_module.os,
         "fstat",
-        lambda fd: SimpleNamespace(st_mode=stat.S_IFREG | 0o644, st_uid=0),
+        lambda fd: fake_stat_result(stat.S_IFREG | 0o644, 0),
     )
     monkeypatch.setattr(
         executor_module.Path,
         "stat",
-        lambda self, *args, **kwargs: SimpleNamespace(
-            st_mode=stat.S_IFDIR | 0o755, st_uid=0
-        ),
+        lambda self, *args, **kwargs: fake_stat_result(stat.S_IFDIR | 0o755, 0),
     )
     assert executor_module.load_trusted_approval_public_key() == public_key
 
     monkeypatch.setattr(
         executor_module.os,
         "fstat",
-        lambda fd: SimpleNamespace(st_mode=stat.S_IFREG | 0o664, st_uid=0),
+        lambda fd: fake_stat_result(stat.S_IFREG | 0o664, 0),
     )
     with pytest.raises(CapabilityExecutionError, match="not be group/world writable"):
         executor_module.load_trusted_approval_public_key()
@@ -375,7 +375,7 @@ def test_trusted_approval_key_requires_root_owned_non_writable_file(tmp_path, mo
     monkeypatch.setattr(
         executor_module.os,
         "fstat",
-        lambda fd: SimpleNamespace(st_mode=stat.S_IFREG | 0o644, st_uid=os.geteuid() + 1),
+        lambda fd: fake_stat_result(stat.S_IFREG | 0o644, os.geteuid() + 1),
     )
     with pytest.raises(CapabilityExecutionError, match="owned by root"):
         executor_module.load_trusted_approval_public_key()
@@ -383,9 +383,7 @@ def test_trusted_approval_key_requires_root_owned_non_writable_file(tmp_path, mo
     monkeypatch.setattr(
         executor_module.Path,
         "stat",
-        lambda self, *args, **kwargs: SimpleNamespace(
-            st_mode=stat.S_IFDIR | 0o777, st_uid=0
-        ),
+        lambda self, *args, **kwargs: fake_stat_result(stat.S_IFDIR | 0o777, 0),
     )
     with pytest.raises(CapabilityExecutionError, match="parent .* group/world writable"):
         executor_module.load_trusted_approval_public_key()
