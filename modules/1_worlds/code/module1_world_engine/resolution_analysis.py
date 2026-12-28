@@ -376,7 +376,7 @@ def analyze_formation_mesh_sensitivity(
             checks.append(value is not None and value <= tolerance)
         row["comparison_to_finest_mesh"] = comparison
         row["within_declared_diagnostic_tolerances"] = all(checks)
-        row["same_formation_outputs_as_finest"] = (
+        row["is_finest_reference_mesh"] = (
             index == len(runs) - 1
         )
 
