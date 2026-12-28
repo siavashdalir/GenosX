@@ -77,9 +77,12 @@ def audit_system(system: Any, *, relative_tolerance: float = 1e-9) -> dict[str, 
 
     stellar_mass = _number(star["mass_solar"], "star.mass_solar", minimum=1e-12)
     luminosity = _number(star["luminosity_solar"], "star.luminosity_solar", minimum=1e-12)
+    _number(star["age_myr"], "star.age_myr", minimum=0.0)
+    star_metallicity = _number(star["metallicity_dex"], "star.metallicity_dex", minimum=-5.0, maximum=5.0)
     disk_mass_solar = _number(disk["initial_mass_solar"], "disk.initial_mass_solar", minimum=1e-12)
     dust_to_gas = _number(disk["dust_to_gas_ratio"], "disk.dust_to_gas_ratio", minimum=1e-12, maximum=0.199999999)
     metallicity = _number(disk["metallicity_dex"], "disk.metallicity_dex", minimum=-5.0, maximum=5.0)
+    _close(star_metallicity, metallicity, 0.0, "star/disk metallicity")
     characteristic_radius = _number(
         disk["characteristic_radius_au"], "disk.characteristic_radius_au", minimum=1e-12
     )
@@ -96,6 +99,9 @@ def audit_system(system: Any, *, relative_tolerance: float = 1e-9) -> dict[str, 
         disk["minimum_embryo_mass_earth"], "disk.minimum_embryo_mass_earth", minimum=1e-12
     )
     maximum_embryos = _integer(disk["max_embryos"], "disk.max_embryos", minimum=1)
+    migration_log_sigma = _number(
+        disk["migration_log_sigma"], "disk.migration_log_sigma", minimum=0.0
+    )
     if maximum_embryos > 512:
         raise ValueError("disk.max_embryos exceeds the registered model limit")
     if outer <= inner:
@@ -188,6 +194,7 @@ def audit_system(system: Any, *, relative_tolerance: float = 1e-9) -> dict[str, 
             "embryo_mass": embryo_mass,
             "unaccreted": source_mass - embryo_mass,
             "initial_orbit": midpoint,
+            "growth_efficiency": efficiency,
         })
         for atom_index in range(atom_start, atom_stop):
             local_embryo = micro_masses[atom_index] * efficiency
@@ -276,8 +283,10 @@ def audit_system(system: Any, *, relative_tolerance: float = 1e-9) -> dict[str, 
         ("formation_resolution_log", formation_resolution),
         ("inventory_quadrature_log_step", inventory_step),
         ("formation_bin_count", float(expected_formation_bins)),
+        ("migration_log_sigma", migration_log_sigma),
         ("minimum_embryo_mass_earth", minimum_embryo),
         ("max_embryos", float(maximum_embryos)),
+        ("migration_log_sigma", migration_log_sigma),
         ("disk_lifetime_myr", disk_lifetime),
     ):
         _close(_number(disk_event[field], f"DISK_INITIAL_CONDITIONS.{field}"),
@@ -353,6 +362,8 @@ def audit_system(system: Any, *, relative_tolerance: float = 1e-9) -> dict[str, 
            derived_solid_mass, tolerance, "budget initial solid mass")
     _close(_number(budget["annulus_input_mass_earth"], "budget.annulus_input_mass_earth", minimum=0.0),
            ledger_input, tolerance, "budget annulus input")
+    _close(_number(budget["annulus_ledger_residual_earth"], "budget.annulus_ledger_residual_earth"),
+           derived_solid_mass - ledger_input, tolerance, "budget annulus ledger residual")
     for key, actual in (
         ("embryo_mass_before_mergers_earth", embryo_total),
         ("unaccreted_local_solids_earth", unaccreted_total),
@@ -406,6 +417,7 @@ def audit_system(system: Any, *, relative_tolerance: float = 1e-9) -> dict[str, 
             ("embryo_mass_earth", "embryo_mass"),
             ("unaccreted_local_solids_earth", "unaccreted"),
             ("initial_orbit_au", "initial_orbit"),
+            ("growth_efficiency", "growth_efficiency"),
         ):
             _close(_number(event[field], f"embryo.{field}", minimum=0.0),
                    float(expected[key]), tolerance, f"embryo {embryo_id} {field}")
@@ -424,8 +436,18 @@ def audit_system(system: Any, *, relative_tolerance: float = 1e-9) -> dict[str, 
         embryo_id = _identifier(event.get("embryo_id"), "migration.embryo_id")
         if embryo_id not in embryos or embryo_id in migrated_ids:
             raise ValueError("migration record references a missing or duplicated embryo")
+        cluster_id = _identifier(event["cluster_id"], "migration.cluster_id")
+        if cluster_id != embryo_id:
+            raise ValueError("migration cluster ID must equal its source embryo ID")
         initial_orbit = _number(event["initial_orbit_au"], "migration.initial_orbit_au", minimum=1e-12)
         final_orbit = _number(event["final_orbit_au"], "migration.final_orbit_au", minimum=1e-12)
+        orbital_factor = _number(event["orbital_factor"], "migration.orbital_factor", minimum=1e-12)
+        _close(orbital_factor, final_orbit / initial_orbit, tolerance,
+               f"migration {embryo_id} orbital factor")
+        model_sigma = _number(event["model_sigma"], "migration.model_sigma", minimum=0.0)
+        expected_model_sigma = migration_log_sigma * math.sqrt(max(0.1, disk_lifetime / 3.0))
+        _close(model_sigma, expected_model_sigma, tolerance,
+               f"migration {embryo_id} model sigma")
         _close(initial_orbit, embryos[embryo_id]["initial_orbit"], tolerance,
                f"migration {embryo_id} initial orbit")
         if not inner <= final_orbit <= outer:
@@ -447,6 +469,13 @@ def audit_system(system: Any, *, relative_tolerance: float = 1e-9) -> dict[str, 
         if any(parent_id not in active_clusters for parent_id in parent_ids):
             raise ValueError("merger consumes a missing or already-consumed parent cluster")
         left, right = (active_clusters[parent_id] for parent_id in parent_ids)
+        input_orbits = event.get("input_orbits_au")
+        if not isinstance(input_orbits, list) or len(input_orbits) != 2:
+            raise ValueError("merger input_orbits_au must contain its two parent orbits")
+        _close(_number(input_orbits[0], "merger.input_orbits_au[0]", minimum=1e-12),
+               left["orbit"], tolerance, "merger first parent orbit")
+        _close(_number(input_orbits[1], "merger.input_orbits_au[1]", minimum=1e-12),
+               right["orbit"], tolerance, "merger second parent orbit")
         if left["orbit"] > right["orbit"]:
             raise ValueError("merger parents are not in increasing orbital order")
         combined_mass = left["mass"] + right["mass"]
@@ -557,8 +586,13 @@ def audit_system(system: Any, *, relative_tolerance: float = 1e-9) -> dict[str, 
     accounting_complete = _boolean(budget["mass_accounting_complete"], "budget.mass_accounting_complete")
     if accounting_complete != expected_complete:
         raise ValueError("budget mass_accounting_complete disagrees with recomputed cap and ledger state")
+    system_id = _identifier(system.system_id, "system_id")
+    _integer(system.seed, "system.seed")
+    model = _identifier(system.model, "system.model")
+    if model != "reduced_order_disk_growth_v2":
+        raise ValueError(f"unsupported formation model {model!r}")
     return {
-        "system_id": _identifier(system.system_id, "system_id"),
+        "system_id": system_id,
         "status": "passed" if expected_complete else "incomplete",
         "passed": expected_complete,
         "disk_solid_mass_earth": derived_solid_mass,
