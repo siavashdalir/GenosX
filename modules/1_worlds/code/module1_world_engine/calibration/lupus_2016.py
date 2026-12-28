@@ -93,8 +93,8 @@ _CONTINUUM_FIELDS = (
     _Field("position_angle_uncertainty_deg", 84, 86, "float"),
     _Field("inclination_deg", 88, 90, "float"),
     _Field("inclination_uncertainty_deg", 92, 94, "float"),
-    _Field("reported_dust_mass_earth", 96, 103, "float"),
-    _Field("reported_dust_mass_statistical_uncertainty_earth", 105, 111, "float"),
+    _Field("reported_dust_mass_mars", 96, 103, "float"),
+    _Field("reported_dust_mass_statistical_uncertainty_mars", 105, 111, "float"),
 )
 
 _GAS_FIELDS = (
@@ -134,7 +134,6 @@ def _parse_value(raw: str, kind: str, *, path: Path, line_number: int, field: st
             f"{path}:{line_number}: non-finite float value {value!r} for {field}"
         )
     return parsed
-    raise ValueError(f"Unsupported field kind {kind!r} for {field}")
 
 
 def _read_fixed_width_table(path: Path, fields: tuple[_Field, ...]) -> tuple[Mapping[str, Any], ...]:
@@ -182,10 +181,13 @@ def _index(rows: tuple[Mapping[str, Any], ...], table_name: str) -> dict[str, Ma
 def load_lupus_2016(directory: str | Path) -> Lupus2016Catalog:
     """Load table1.dat, table2.dat and table3.dat from CDS/VizieR J/ApJ/828/46.
 
-    The parent selection (table 1) is retained in full. Targets absent from
-    tables 2 and 3 were not observed by this ALMA program; they are not treated
-    as nondetections. Nondetections among observed targets retain signed fluxes
-    and the catalog's explicit limit flags.
+    The 93-object parent selection (table 1) is retained in full. The 89
+    objects in tables 2 and 3 have ALMA measurements in the paper; five were
+    not observed by the Cycle-2 program, but existing ALMA data were used for
+    Sz 82. The four parent-sample objects absent from tables 2 and 3 therefore
+    remain unobserved in this catalog and are not treated as nondetections.
+    Nondetections among measured targets retain signed fluxes and explicit
+    limit flags. MDust and e_MDust are preserved in Martian masses (Mgeo).
     """
     root = Path(directory)
     table_paths = {
