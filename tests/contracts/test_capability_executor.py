@@ -1,6 +1,6 @@
 from pathlib import Path
 import pytest
-from genosx_core import CapabilityExecutor, CapabilityRegistry, PayloadValidationError
+from genosx_core import CapabilityExecutionError, CapabilityExecutor, CapabilityRegistry, PayloadValidationError
 
 ROOT = Path(__file__).resolve().parents[2]
 
