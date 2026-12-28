@@ -157,6 +157,8 @@ def test_resolution_sensitivity_is_reproducible_and_reports_convergence_deltas()
     assert first["convergence_status"] == "passed_within_declared_ledger_grid_tolerances"
     assert first["certification_scope"] == "accounting_annulus_grid_independence_for_fixed_formation_mesh"
     assert first["convergence_tolerances"]["relative_total_planet_mass"] == 0.01
+    assert all(row["same_formation_output_as_finest"] for row in first["runs"])
+    assert len({row["formation_output_sha256"] for row in first["runs"]}) == 1
     assert all(row["ledger_grid_independence_pass"] for row in first["runs"])
     assert [row["radial_resolution_log"] for row in first["runs"]] == [0.28, 0.14, 0.07]
     assert all(row["annulus_count"] > 0 for row in first["runs"])
