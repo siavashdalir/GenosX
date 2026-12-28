@@ -13,10 +13,7 @@ import random
 from pathlib import Path
 from typing import Any
 
-from .system_generation import (
-    MAX_BOUNDED_POPULATION_PREVIEW_SYSTEMS,
-    generate_system_population,
-)
+from .system_generation import generate_planetary_system
 
 
 def _period_days(semimajor_axis_au: float, stellar_mass_solar: float) -> float:
@@ -65,15 +62,28 @@ def _sky_observables(system: Any, settings: dict[str, Any]) -> dict[str, Any]:
 def build_sky_catalogue(
     *, count: int, root_seed: int, formation_settings: dict[str, Any]
 ) -> dict[str, Any]:
-    if isinstance(count, bool) or not isinstance(count, int) or not 1 <= count <= MAX_BOUNDED_POPULATION_PREVIEW_SYSTEMS:
-        raise ValueError(
-            f"sky catalogue is a bounded diagnostic preview of 1..{MAX_BOUNDED_POPULATION_PREVIEW_SYSTEMS} systems"
-        )
+    if isinstance(count, bool) or not isinstance(count, int) or count < 1:
+        raise ValueError("sky catalogue count must be a positive integer")
     settings = dict(formation_settings)
     sky_settings = dict(settings.pop("sky_catalogue", {}))
-    systems = generate_system_population(
-        count=count, root_seed=root_seed, settings=settings
-    )
+    limits = settings.get("limits", {})
+    maximum = limits.get("max_systems", 10000)
+    if isinstance(maximum, bool) or not isinstance(maximum, int) or maximum < 1:
+        raise ValueError("sky catalogue limits.max_systems must be a positive integer")
+    if count > maximum:
+        raise ValueError(
+            f"sky catalogue count {count} exceeds configured maximum {maximum}"
+        )
+    # This is an EV-01 lightweight catalogue path: it builds stellar/disk and
+    # compact orbital summaries only, never invoking full planetary-world
+    # generation. It is therefore separate from the EV-02 full-world gate and
+    # from the EV-03 50-system diagnostic preview ceiling.
+    systems = [
+        generate_planetary_system(
+            root_seed=root_seed, system_index=index, settings=settings
+        )
+        for index in range(count)
+    ]
     rows = []
     for system in systems:
         sky_id = f"sky_{system.system_id}"
