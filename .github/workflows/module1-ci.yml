@@ -1,5 +1,10 @@
 name: Module 1 validation
 
+# Validation is commit-scoped. Keep only the newest pending run for a branch.
+concurrency:
+  group: module1-validation-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     paths:
