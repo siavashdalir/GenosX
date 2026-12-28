@@ -200,7 +200,7 @@ def verify_runtime_code_integrity(
 
     tracked_python: set[str] = set()
     digest_rows: list[str] = []
-    for entry in listing.stdout.split(b"\\0"):
+    for entry in listing.stdout.split(b"\0"):
         if not entry:
             continue
         try:
@@ -238,7 +238,7 @@ def verify_runtime_code_integrity(
                 f"Cannot read committed Python source {relative}: {exc}"
             ) from exc
         actual_blob = hashlib.sha1(
-            b"blob " + str(len(source_bytes)).encode("ascii") + b"\\0" + source_bytes
+            b"blob " + str(len(source_bytes)).encode("ascii") + b"\0" + source_bytes
         ).hexdigest()
         if actual_blob != expected_blob:
             raise CapabilityExecutionError(
@@ -281,7 +281,7 @@ def verify_runtime_code_integrity(
 
     digest_rows.sort()
     source_manifest_sha256 = hashlib.sha256(
-        "\\n".join(digest_rows).encode("utf-8")
+        "\n".join(digest_rows).encode("utf-8")
     ).hexdigest()
     return {
         "tracked_python_source_count": len(digest_rows),
