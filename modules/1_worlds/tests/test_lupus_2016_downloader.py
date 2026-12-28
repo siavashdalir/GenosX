@@ -42,6 +42,24 @@ def _mock_download(url, destination, *, timeout):
     destination.write_text(f"official-source-fixture:{name}\\n", encoding="utf-8")
 
 
+def test_lupus_source_redirects_must_remain_https_and_on_the_same_archive_host():
+    from urllib.request import Request
+
+    handler = fetch_lupus_2016._HTTPSOnlySameHostRedirectHandler()
+    request = Request("https://cdsarc.cds.unistra.fr/source/ReadMe")
+    with pytest.raises(fetch_lupus_2016.LupusDatasetIntegrityError, match="redirect changed"):
+        handler.redirect_request(
+            request, None, 302, "Found", {}, "http://cdsarc.cds.unistra.fr/source/ReadMe"
+        )
+    with pytest.raises(fetch_lupus_2016.LupusDatasetIntegrityError, match="redirect changed"):
+        handler.redirect_request(
+            request, None, 302, "Found", {}, "https://attacker.invalid/source/ReadMe"
+        )
+    assert handler.redirect_request(
+        request, None, 302, "Found", {}, "https://cdsarc.cds.unistra.fr/new/ReadMe"
+    ).full_url == "https://cdsarc.cds.unistra.fr/new/ReadMe"
+
+
 def test_lupus_downloader_records_raw_source_hashes_and_is_idempotent(tmp_path, monkeypatch):
     monkeypatch.setattr(fetch_lupus_2016, "_download_file", _mock_download)
     monkeypatch.setattr(fetch_lupus_2016, "load_lupus_2016", lambda root: _catalog(root))
