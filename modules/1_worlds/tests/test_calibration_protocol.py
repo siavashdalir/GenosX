@@ -216,3 +216,24 @@ def test_ev06_protocol_capability_is_registered_and_schema_validated():
     validation = result["validation_result"]
     assert validation["status"] == "protocol_validated_not_calibrated"
     assert validation["calibration_run_performed"] is False
+
+
+def test_ev06_requires_holdout_freeze_strictly_before_calibration_start():
+    protocol = valid_protocol()
+    protocol["split"]["calibration_started_at"] = protocol["split"]["blind_holdout_frozen_at"]
+    with pytest.raises(CalibrationProtocolError, match="blind holdout must be frozen before calibration begins"):
+        validate_calibration_protocol(protocol)
+
+
+def test_ev06_rejects_nonfinite_prior_values():
+    protocol = valid_protocol()
+    protocol["parameter_priors"][0]["parameters"]["sigma"] = float("nan")
+    with pytest.raises(CalibrationProtocolError, match="finite numbers"):
+        validate_calibration_protocol(protocol)
+
+
+def test_ev06_rejects_likelihood_covariance_not_bound_to_dataset_manifest():
+    protocol = valid_protocol()
+    protocol["likelihoods"][0]["covariance_sha256"] = "e" * 64
+    with pytest.raises(CalibrationProtocolError, match="covariance hash does not match"):
+        validate_calibration_protocol(protocol)
