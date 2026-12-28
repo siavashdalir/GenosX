@@ -7,6 +7,8 @@ not infer detections, replace reported uncertainties, or fit model priors.
 from __future__ import annotations
 
 from dataclasses import dataclass
+import hashlib
+import math
 from pathlib import Path
 from types import MappingProxyType
 from typing import Any, Mapping
@@ -40,7 +42,19 @@ class Lupus2016Catalog:
     observed_target_count: int
     absolute_flux_calibration_fraction: float
     continuum_statistical_error_excludes_calibration: bool
+    source_table_row_counts: Mapping[str, int]
+    expected_table_row_counts: Mapping[str, int]
+    source_table_sha256: Mapping[str, str]
+    row_counts_match_reference: bool
+    row_count_warnings: tuple[str, ...]
     targets: tuple[Lupus2016Target, ...]
+
+
+_REFERENCE_TABLE_ROW_COUNTS = MappingProxyType({
+    "table1.dat": 93,
+    "table2.dat": 89,
+    "table3.dat": 89,
+})
 
 
 _STELLAR_FIELDS = (
@@ -99,7 +113,10 @@ def _parse_value(raw: str, kind: str, *, path: Path, line_number: int, field: st
         if kind == "int":
             return int(value)
         if kind == "float":
-            return float(value.replace("D", "E").replace("d", "e"))
+            parsed = float(value.replace("D", "E").replace("d", "e"))
+            if not math.isfinite(parsed):
+                raise ValueError("non-finite floating-point value")
+            return parsed
     except ValueError as exc:
         raise ValueError(
             f"{path}:{line_number}: invalid {kind} value {value!r} for {field}"
@@ -158,9 +175,14 @@ def load_lupus_2016(directory: str | Path) -> Lupus2016Catalog:
     and the catalog's explicit limit flags.
     """
     root = Path(directory)
-    stellar_rows = _read_fixed_width_table(root / "table1.dat", _STELLAR_FIELDS)
-    continuum_rows = _read_fixed_width_table(root / "table2.dat", _CONTINUUM_FIELDS)
-    gas_rows = _read_fixed_width_table(root / "table3.dat", _GAS_FIELDS)
+    table_paths = {
+        "table1.dat": root / "table1.dat",
+        "table2.dat": root / "table2.dat",
+        "table3.dat": root / "table3.dat",
+    }
+    stellar_rows = _read_fixed_width_table(table_paths["table1.dat"], _STELLAR_FIELDS)
+    continuum_rows = _read_fixed_width_table(table_paths["table2.dat"], _CONTINUUM_FIELDS)
+    gas_rows = _read_fixed_width_table(table_paths["table3.dat"], _GAS_FIELDS)
     stellar = _index(stellar_rows, "table1.dat")
     continuum = _index(continuum_rows, "table2.dat")
     gas = _index(gas_rows, "table3.dat")
@@ -180,6 +202,21 @@ def load_lupus_2016(directory: str | Path) -> Lupus2016Catalog:
         )
         for name, stellar_row in stellar.items()
     )
+    row_counts = {
+        "table1.dat": len(stellar_rows),
+        "table2.dat": len(continuum_rows),
+        "table3.dat": len(gas_rows),
+    }
+    row_count_warnings = tuple(
+        f"{name}: found {row_counts[name]} rows; CDS reference lists {expected}."
+        for name, expected in _REFERENCE_TABLE_ROW_COUNTS.items()
+        if row_counts[name] != expected
+    )
+    source_hashes = {
+        name: hashlib.sha256(path.read_bytes()).hexdigest()
+        for name, path in table_paths.items()
+    }
+
     return Lupus2016Catalog(
         catalog_id="J/ApJ/828/46",
         paper_doi="10.3847/0004-637X/828/1/46",
@@ -187,5 +224,10 @@ def load_lupus_2016(directory: str | Path) -> Lupus2016Catalog:
         observed_target_count=len(continuum),
         absolute_flux_calibration_fraction=0.10,
         continuum_statistical_error_excludes_calibration=True,
+        source_table_row_counts=MappingProxyType(row_counts),
+        expected_table_row_counts=_REFERENCE_TABLE_ROW_COUNTS,
+        source_table_sha256=MappingProxyType(source_hashes),
+        row_counts_match_reference=not row_count_warnings,
+        row_count_warnings=row_count_warnings,
         targets=targets,
     )
