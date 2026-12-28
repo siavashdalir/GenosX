@@ -711,8 +711,21 @@ def test_ev02_audit_result_schema_forbids_contradictory_pass_flags():
     complete_system = generate_planetary_system(
         root_seed=912, system_index=0, settings=settings()
     )
-    complete = audit_system(complete_system)
+    trusted_context = {
+        "root_seed": 912,
+        "system_index": 0,
+        "formation_settings": settings(),
+    }
+    complete = audit_system(
+        complete_system, trusted_generation_context=trusted_context
+    )
+    assert complete["production_eligible"] is True
     jsonschema.validate(complete, schema)
+
+    unverified = audit_system(complete_system)
+    assert unverified["status"] == "unverified"
+    assert unverified["production_eligible"] is False
+    jsonschema.validate(unverified, schema)
 
     contradictory = dict(complete, status="passed", passed=False)
     with pytest.raises(jsonschema.ValidationError):
@@ -723,7 +736,14 @@ def test_ev02_audit_result_schema_forbids_contradictory_pass_flags():
     capped_system = generate_planetary_system(
         root_seed=781, system_index=0, settings=capped_settings
     )
-    incomplete = audit_system(capped_system)
+    incomplete = audit_system(
+        capped_system,
+        trusted_generation_context={
+            "root_seed": 781,
+            "system_index": 0,
+            "formation_settings": capped_settings,
+        },
+    )
     assert incomplete["status"] == "incomplete"
     assert incomplete["passed"] is False
     jsonschema.validate(incomplete, schema)
@@ -1036,3 +1056,46 @@ def test_physical_formation_mesh_sensitivity_rejects_unbounded_or_invalid_reques
             root_seed=1, count=4, settings=config,
             formation_resolution_log_values=(0.14, 0.14),
         )
+
+
+def test_ev02_replay_rejects_coordinated_system_metadata_rewrite():
+    from dataclasses import replace
+    import pytest
+    from module1_world_engine.ensemble_audit import audit_system
+
+    formation_settings = settings()
+    system = generate_planetary_system(
+        root_seed=912, system_index=0, settings=formation_settings
+    )
+    forged_star = dict(system.star)
+    # Star age is internally plausible but cannot come from the trusted
+    # generation inputs. The previous audit accepted this coordinated rewrite.
+    forged_star["age_myr"] += 250.0
+    forged = replace(system, star=forged_star)
+    with pytest.raises(
+        ValueError,
+        match="differs from deterministic regeneration using the caller-supplied",
+    ):
+        audit_system(
+            forged,
+            trusted_generation_context={
+                "root_seed": 912,
+                "system_index": 0,
+                "formation_settings": formation_settings,
+            },
+        )
+
+
+def test_ev02_replay_context_is_mandatory_for_production_eligibility():
+    system_settings = settings()
+    system = generate_planetary_system(
+        root_seed=73, system_index=2, settings=system_settings
+    )
+    from module1_world_engine.ensemble_audit import audit_system
+
+    result = audit_system(system)
+    assert result["embryo_mass_ledger_complete"] is True
+    assert result["status"] == "unverified"
+    assert result["passed"] is False
+    assert result["production_eligible"] is False
+    assert result["deterministic_replay"]["status"] == "not_verified"
