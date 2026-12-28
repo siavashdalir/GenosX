@@ -67,7 +67,9 @@
     "The single-system adapter verifies the production approval even when invoked directly outside the generic capability executor",
     "The EV-02 formation audit adapter now enforces its signed approval when invoked directly, not only through PEE or CapabilityExecutor",
     "The ledger-grid independence proof compares full planet records and formation-event fingerprints exactly across 50 systems, in addition to 1% total-mass and exact count tolerances",
-    "The EV-02 audit output schema requires coherent combinations of passed/status/ledger-completeness/cap flags and explicit limitations for incomplete results"
+    "The EV-02 audit output schema requires coherent combinations of passed/status/ledger-completeness/cap flags and explicit limitations for incomplete results",
+    "Planetary radius, atmosphere-pressure and core-heat proxy inputs are persisted in PlanetSeed and independently recomputed by EV-02 audit",
+    "EV-02 single-field mutation tests include in-range edits to radius, pressure and core-heat outputs and their recorded proxy parameters"
   ],
   "known_limitations": [
     "Module 1 system formation is statistical and does not yet use direct N-body or hydrodynamic disk integration",
