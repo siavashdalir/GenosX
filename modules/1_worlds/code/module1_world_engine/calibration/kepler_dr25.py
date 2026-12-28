@@ -102,6 +102,9 @@ def simulate_kepler_dr25_observations(
         semimajor_axis = _positive(
             planet.get("semimajor_axis_au"), f"{planet_id}.semimajor_axis_au"
         )
+        orbital_period = _positive(
+            planet.get("orbital_period_days"), f"{planet_id}.orbital_period_days"
+        )
         recovery = _probability(
             planet.get("dr25_conditional_recovery_probability"),
             f"{planet_id}.dr25_conditional_recovery_probability",
@@ -124,6 +127,7 @@ def simulate_kepler_dr25_observations(
             "stellar_radius_solar": stellar_radius,
             "planet_radius_earth": planet_radius,
             "semimajor_axis_au": semimajor_axis,
+            "orbital_period_days": orbital_period,
             "dr25_conditional_recovery_probability": recovery,
             "geometric_transit_probability": geometric,
             "detection_probability": detection_probability,
