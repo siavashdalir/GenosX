@@ -603,3 +603,27 @@ def test_selective_kepler_asset_acquisition_refuses_overwrite_and_repo_paths(tmp
             target_id="3429335",
             destination_directory=existing,
         )
+
+
+def test_kepler_source_downloader_rejects_non_https_before_network_access(monkeypatch):
+    import urllib.request
+    from module1_world_engine.calibration.kepler_dr25_assets import (
+        _download_to_file,
+        KeplerDR25AcquisitionError,
+    )
+
+    called = []
+    monkeypatch.setattr(
+        urllib.request, "build_opener",
+        lambda *args, **kwargs: called.append(args) or (_ for _ in ()).throw(
+            AssertionError("network must not be opened for an HTTP URL")
+        ),
+    )
+    with pytest.raises(KeplerDR25AcquisitionError, match="approved source host"):
+        _download_to_file(
+            "http://exoplanetarchive.ipac.caltech.edu/bulk_data_download/wget_PDM.bat",
+            Path("/tmp/should-not-be-written"),
+            timeout_seconds=1.0,
+            max_bytes=1024,
+        )
+    assert called == []

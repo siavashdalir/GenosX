@@ -81,9 +81,10 @@ def _download_to_file(
     max_bytes: int,
 ) -> dict[str, Any]:
     requested = urlsplit(url)
-    if requested.scheme != "https" or requested.hostname is None:
+    allowed_hosts = {ARCHIVE_HOST, "raw.githubusercontent.com"}
+    if requested.scheme != "https" or requested.hostname not in allowed_hosts:
         raise KeplerDR25AcquisitionError(
-            f"Kepler DR25 source URL must use HTTPS: {url}"
+            f"Kepler DR25 source URL must use HTTPS on an approved source host: {url}"
         )
     request = urllib.request.Request(
         url,
@@ -151,13 +152,12 @@ def _select_target_pdm_urls(script: str, target_id: str) -> dict[str, str]:
             matches[filename].append(candidate)
     selected: dict[str, str] = {}
     for filename, urls in matches.items():
-        unique_urls = sorted(set(urls))
-        if len(unique_urls) != 1:
+        if len(urls) != 1:
             raise KeplerDR25AcquisitionError(
                 f"Official PDM wget script must contain exactly one URL for {filename}; "
-                f"found {len(unique_urls)}"
+                f"found {len(urls)}"
             )
-        selected[filename] = unique_urls[0]
+        selected[filename] = urls[0]
     origins = {urlsplit(url).netloc for url in selected.values()}
     if origins != {ARCHIVE_HOST}:
         raise KeplerDR25AcquisitionError(
