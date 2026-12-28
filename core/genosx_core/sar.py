@@ -97,6 +97,19 @@ class SQLiteArtifactRegistrar:
                 )
             """)
             db.execute("CREATE INDEX IF NOT EXISTS idx_sar_outbox_status ON sar_lineage_outbox(status, created_at)")
+            db.execute("""
+                CREATE TABLE IF NOT EXISTS sar_lineage_outbox_requeue_audit (
+                    audit_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    event_id TEXT NOT NULL REFERENCES sar_lineage_outbox(event_id),
+                    reason TEXT NOT NULL,
+                    previous_error TEXT,
+                    requeued_at TEXT NOT NULL
+                )
+            """)
+            db.execute(
+                "CREATE INDEX IF NOT EXISTS idx_sar_outbox_requeue_event "
+                "ON sar_lineage_outbox_requeue_audit(event_id, audit_id)"
+            )
 
     @staticmethod
     def _row_to_record(row: sqlite3.Row, *, include_payload: bool = False) -> dict[str, Any]:
@@ -221,6 +234,67 @@ class SQLiteArtifactRegistrar:
                    FROM sar_lineage_outbox WHERE request_id=?
                    ORDER BY created_at, event_id""",
                 (request_id,),
+            ).fetchall()
+        return [dict(row) for row in rows]
+
+    def requeue_lineage_event(self, event_id: str, reason: str) -> dict[str, Any]:
+        """Manually requeue a permanent failure, recording operator intent atomically.
+
+        The caller must first correct the underlying failure. Only events currently
+        in permanent_failure may be requeued; there is no automatic retry path.
+        """
+        if not isinstance(reason, str) or not reason.strip():
+            raise ValueError("a non-empty requeue reason is required")
+        cleaned_reason = reason.strip()
+        if len(cleaned_reason) > 2000:
+            raise ValueError("requeue reason must not exceed 2000 characters")
+
+        now = datetime.now(timezone.utc).isoformat()
+        with closing(self._connect()) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute(
+                "SELECT status, last_error FROM sar_lineage_outbox WHERE event_id=?",
+                (event_id,),
+            ).fetchone()
+            if row is None:
+                raise ArtifactNotFoundError(event_id)
+            if row["status"] != "permanent_failure":
+                raise ValueError(
+                    "only permanent_failure lineage events can be manually re-queued; "
+                    f"current status is {row['status']!r}"
+                )
+            db.execute(
+                """INSERT INTO sar_lineage_outbox_requeue_audit
+                   (event_id, reason, previous_error, requeued_at)
+                   VALUES (?, ?, ?, ?)""",
+                (event_id, cleaned_reason, row["last_error"], now),
+            )
+            db.execute(
+                """UPDATE sar_lineage_outbox
+                   SET status='retryable', updated_at=?
+                   WHERE event_id=? AND status='permanent_failure'""",
+                (now, event_id),
+            )
+            updated = db.execute(
+                """SELECT event_id, request_id, status, attempts, last_error, updated_at
+                   FROM sar_lineage_outbox WHERE event_id=?""",
+                (event_id,),
+            ).fetchone()
+        return dict(updated)
+
+    def lineage_event_requeue_history(self, event_id: str) -> list[dict[str, Any]]:
+        """Return operator requeue reasons and previous errors for one event."""
+        with closing(self._connect()) as db, db:
+            exists = db.execute(
+                "SELECT 1 FROM sar_lineage_outbox WHERE event_id=?", (event_id,)
+            ).fetchone()
+            if exists is None:
+                raise ArtifactNotFoundError(event_id)
+            rows = db.execute(
+                """SELECT reason, previous_error, requeued_at
+                   FROM sar_lineage_outbox_requeue_audit
+                   WHERE event_id=? ORDER BY audit_id""",
+                (event_id,),
             ).fetchall()
         return [dict(row) for row in rows]
 
