@@ -219,6 +219,33 @@ class ProgressiveEnrichmentEngine:
                     )
                 lineage = reconciliation["lineage_by_request_id"].get(req.request_id)
 
+                if hasattr(self.artifact_registrar, "lineage_event_statuses"):
+                    statuses = self.artifact_registrar.lineage_event_statuses(req.request_id)
+                    if not statuses:
+                        raise ArtifactRegistrationError(
+                            "SAR artifact revisions were stored, but no durable lineage-outbox "
+                            "event exists for the current request."
+                        )
+                    if any(item["status"] != "applied" for item in statuses):
+                        targeted = self.dependency_graph.reconcile_lineage_outbox(
+                            self.artifact_registrar, request_id=req.request_id
+                        )
+                        if req.request_id in (
+                            targeted["retryable_request_ids"]
+                            + targeted["permanent_failure_request_ids"]
+                        ):
+                            raise ArtifactRegistrationError(
+                                "SAR artifact revisions were stored, but the current request's "
+                                "targeted SDDG reconciliation failed; the outbox retains the event."
+                            )
+                        statuses = self.artifact_registrar.lineage_event_statuses(req.request_id)
+                        if any(item["status"] != "applied" for item in statuses):
+                            raise ArtifactRegistrationError(
+                                "SAR artifact revisions were stored, but the current request's "
+                                "lineage event remains unapplied; PEE completion is blocked."
+                            )
+                        lineage = targeted["lineage_by_request_id"].get(req.request_id) or lineage
+
             if lineage is None:
                 source_artifacts = []
                 for artifact_id in provenance["source_artifact_ids"]:
