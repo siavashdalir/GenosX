@@ -869,7 +869,7 @@
         "https://github.com/nasa/KeplerPORTs"
       ],
       "implementation_ref": "module1_world_engine.calibration.kepler_dr25:simulate_kepler_dr25_observations",
-      "implementation_blob_sha": "cab50406a8c537d0bd09dbeeb4092879e7b7e11c",
+      "implementation_blob_sha": "68bf76d8baff0511ac5743a86ef1786d635fd482",
       "validation_tests": [
         "modules/1_worlds/tests/test_kepler_dr25_observation.py::test_circular_geometric_transit_probability_uses_radius_and_orbit_geometry",
         "modules/1_worlds/tests/test_kepler_dr25_observation.py::test_dr25_operator_uses_recovery_probability_and_keeps_reliability_separate",
