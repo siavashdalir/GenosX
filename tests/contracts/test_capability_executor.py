@@ -527,3 +527,34 @@ def test_repository_state_uses_the_running_source_checkout_without_runtime_flags
     assert len(commit_sha) == 40
     assert all(character in "0123456789abcdef" for character in commit_sha)
     assert worktree_status == ""
+
+
+def test_immutable_directory_chain_rejects_writable_parent_replacement(tmp_path):
+    import os
+    from genosx_core.executor import _assert_immutable_directory_chain
+
+    trusted_root = tmp_path / "trusted"
+    package_root = trusted_root / "packages"
+    package_dir = package_root / "module1_world_engine"
+    package_dir.mkdir(parents=True)
+    module_file = package_dir / "engine.py"
+    module_file.write_text("SAFE = True\\n", encoding="utf-8")
+    module_file.chmod(0o444)
+    for directory in (trusted_root, package_root, package_dir):
+        directory.chmod(0o555)
+
+    _assert_immutable_directory_chain(
+        module_file,
+        boundary=trusted_root,
+        owner_uid=os.geteuid(),
+        label="test imported module",
+    )
+
+    package_root.chmod(0o777)
+    with pytest.raises(CapabilityExecutionError, match="directory chain is not owned"):
+        _assert_immutable_directory_chain(
+            module_file,
+            boundary=trusted_root,
+            owner_uid=os.geteuid(),
+            label="test imported module",
+        )

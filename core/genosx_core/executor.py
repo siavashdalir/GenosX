@@ -28,6 +28,53 @@ class CapabilityExecutionError(RuntimeError):
 DEFAULT_EV02_APPROVAL_PUBLIC_KEY_FILE = Path("/etc/genosx/ev02-approval.pub")
 
 
+def _assert_immutable_directory_chain(
+    path: str | Path,
+    *,
+    boundary: str | Path = "/",
+    owner_uid: int = 0,
+    label: str = "production path",
+) -> None:
+    """Require every directory from path to boundary to be trusted and immutable.
+
+    Checking a read-only file or checkout is not sufficient if a writable parent
+    can rename it and replace the path after verification. The boundary and every
+    intermediate directory must therefore have the expected owner and no group,
+    other-user or effective-user write permission.
+    """
+    try:
+        resolved_path = Path(path).expanduser().resolve(strict=True)
+        resolved_boundary = Path(boundary).expanduser().resolve(strict=True)
+    except OSError as exc:
+        raise CapabilityExecutionError(
+            f"Cannot resolve {label} directory chain: {exc}"
+        ) from exc
+    if resolved_path != resolved_boundary and resolved_boundary not in resolved_path.parents:
+        raise CapabilityExecutionError(
+            f"{label} is outside its trusted path boundary: {resolved_path}"
+        )
+    current = resolved_path if resolved_path.is_dir() else resolved_path.parent
+    while True:
+        try:
+            metadata = current.stat()
+        except OSError as exc:
+            raise CapabilityExecutionError(
+                f"Cannot inspect {label} directory {current}: {exc}"
+            ) from exc
+        if (
+            not stat.S_ISDIR(metadata.st_mode)
+            or metadata.st_uid != owner_uid
+            or metadata.st_mode & 0o022
+            or os.access(current, os.W_OK)
+        ):
+            raise CapabilityExecutionError(
+                f"{label} directory chain is not owned by uid {owner_uid} and immutable: {current}"
+            )
+        if current == resolved_boundary:
+            break
+        current = current.parent
+
+
 class ProductionReadinessApproval(BaseModel):
     """Cryptographically signed independent review approval for one exact revision."""
     model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
@@ -161,14 +208,10 @@ def verify_runtime_code_integrity(
             raise CapabilityExecutionError(
                 "Python bytecode cache must be outside the GenosX checkout."
             )
+        _assert_immutable_directory_chain(
+            cache_root, boundary="/", label="External Python bytecode cache"
+        )
         try:
-            cache_metadata = cache_root.stat()
-            if not stat.S_ISDIR(cache_metadata.st_mode):
-                raise CapabilityExecutionError("External Python bytecode cache path is not a directory.")
-            if cache_metadata.st_uid != 0 or cache_metadata.st_mode & 0o222:
-                raise CapabilityExecutionError(
-                    "External Python bytecode cache must be root-owned and read-only."
-                )
             if any(cache_root.iterdir()):
                 raise CapabilityExecutionError(
                     "External Python bytecode cache must be empty so no unverified bytecode can execute."
@@ -177,10 +220,9 @@ def verify_runtime_code_integrity(
             raise CapabilityExecutionError(
                 f"Cannot verify external Python bytecode cache: {exc}"
             ) from exc
-        if repository.stat().st_uid != 0 or repository.stat().st_mode & 0o222 or os.access(repository, os.W_OK):
-            raise CapabilityExecutionError(
-                "Production GenosX checkout root must be root-owned and read-only for the executing user."
-            )
+        _assert_immutable_directory_chain(
+            repository, boundary="/", label="Production GenosX checkout"
+        )
         git_path = repository / ".git"
         if git_path.is_file():
             if git_path.stat().st_uid != 0 or git_path.stat().st_mode & 0o022 or os.access(git_path, os.W_OK):
@@ -193,6 +235,9 @@ def verify_runtime_code_integrity(
             git_directory = git_path.resolve()
         if not git_directory.is_dir():
             raise CapabilityExecutionError("Production Git metadata directory is missing.")
+        _assert_immutable_directory_chain(
+            git_directory, boundary="/", label="Production Git metadata"
+        )
         for directory, subdirectories, filenames in os.walk(git_directory):
             directory_path = Path(directory)
             metadata = directory_path.stat()
@@ -228,20 +273,14 @@ def verify_runtime_code_integrity(
                 )
             try:
                 resolved_root = import_root.resolve(strict=True)
-                root_metadata = resolved_root.stat()
             except OSError as exc:
                 raise CapabilityExecutionError(
                     f"Cannot verify production import path {entry!r}: {exc}"
                 ) from exc
-            if (
-                not stat.S_ISDIR(root_metadata.st_mode)
-                or root_metadata.st_uid != 0
-                or root_metadata.st_mode & 0o022
-                or os.access(resolved_root, os.W_OK)
-            ):
-                raise CapabilityExecutionError(
-                    f"Production import path must be a root-owned, non-writable directory: {resolved_root}"
-                )
+            _assert_immutable_directory_chain(
+                resolved_root, boundary="/",
+                label=f"Production import path {entry!r}"
+            )
             protected_import_roots.append(resolved_root)
 
         verified_external_modules = 0
@@ -274,6 +313,14 @@ def verify_runtime_code_integrity(
                     raise CapabilityExecutionError(
                         f"Imported module {name} is not root-owned and immutable: {resolved_file}"
                     )
+                protected_root = next(
+                    root for root in protected_import_roots
+                    if root == resolved_file.parent or root in resolved_file.parents
+                )
+                _assert_immutable_directory_chain(
+                    resolved_file, boundary=protected_root,
+                    label=f"Imported module {name}"
+                )
                 verified_external_modules += 1
             else:
                 spec = getattr(module, "__spec__", None)
@@ -308,6 +355,9 @@ def verify_runtime_code_integrity(
                 raise CapabilityExecutionError(
                     f"Production Python executable must be root-owned and immutable: {executable_path}"
                 )
+            _assert_immutable_directory_chain(
+                executable_path, boundary="/", label="Production Python executable"
+            )
             executable_digest = hashlib.sha256(executable_path.read_bytes()).hexdigest()
         except OSError as exc:
             raise CapabilityExecutionError(
@@ -328,6 +378,9 @@ def verify_runtime_code_integrity(
             raise CapabilityExecutionError(
                 "Production Git executable must be root-owned and immutable."
             )
+        _assert_immutable_directory_chain(
+            git_resolved, boundary="/", label="Production Git executable"
+        )
     git_env = {
         key: value for key, value in os.environ.items()
         if not key.startswith("GIT_")
@@ -382,6 +435,11 @@ def verify_runtime_code_integrity(
                 ):
                     raise CapabilityExecutionError(
                         f"Production Python source must be root-owned and read-only: {relative}"
+                    )
+                if require_immutable_runtime:
+                    _assert_immutable_directory_chain(
+                        resolved, boundary=repository,
+                        label=f"Production Python source {relative}"
                     )
                 source_bytes = stream.read()
         except CapabilityExecutionError:
