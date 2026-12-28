@@ -290,3 +290,24 @@ def test_pee_targets_its_lineage_event_when_global_outbox_batch_is_full(tmp_path
     assert result["lineage"]["artifacts"]["sizing_result"]["artifact_id"] == (
         result["artifacts"]["sizing_result"]["artifact_id"]
     )
+
+
+def test_ev02_gate_blocks_full_world_generation_capability_without_approval(engine):
+    pee, _ = engine
+    request = {
+        "request_id": "pee-system-production-gate",
+        "capability_id": "module1.systems.generate",
+        "capability_version": "1.0.0",
+        "inputs": {
+            "generation_request": {"seed": 7, "systems": 1, "formation": {}},
+            "module0_snapshot": {},
+        },
+        "dependency_results": {
+            "module0.snapshot.load_live": {"snapshot": {}},
+        },
+    }
+    plan = pee.plan(request)
+    assert plan.execution_allowed is False
+    assert "production-readiness approval" in plan.blocked_reason
+    with pytest.raises(EnrichmentBlockedError):
+        pee.enrich(request)
