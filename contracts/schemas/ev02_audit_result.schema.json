@@ -3,6 +3,8 @@
   "title": "EV-02 audit result",
   "type": "object",
   "required": [
+    "status",
+    "passed",
     "system_id",
     "disk_solid_mass_earth",
     "annulus_input_mass_earth",
@@ -75,6 +77,16 @@
       "items": {
         "type": "string"
       }
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "passed",
+        "incomplete"
+      ]
+    },
+    "passed": {
+      "type": "boolean"
     }
   },
   "additionalProperties": false
