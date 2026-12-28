@@ -167,6 +167,15 @@ class ProgressiveEnrichmentEngine:
                 )
             try:
                 signer_ready()
+                if not getattr(self.artifact_registrar, "deployment_trust_anchor_verified", False):
+                    raise RuntimeError(
+                        "SAR signer was not loaded from the root-provisioned private key and external public trust anchor."
+                    )
+                if not hasattr(self.artifact_registrar, "require_signatures"):
+                    raise RuntimeError(
+                        "Production SAR registrar does not expose mandatory signature enforcement."
+                    )
+                self.artifact_registrar.require_signatures = True
             except Exception as exc:
                 raise EnrichmentBlockedError(
                     f"Production capability is blocked because the SAR signer is unavailable: {exc}"
