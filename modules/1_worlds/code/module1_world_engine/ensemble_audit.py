@@ -1,117 +1,436 @@
-"""Independent conservation and invariant audit for EV-02 and EV-03."""
+"""Independent, tamper-evident conservation and invariant audit for EV-02."""
 from __future__ import annotations
 
 from typing import Any
 import math
 
+SOLAR_TO_EARTH_MASS = 332946.0
+EARTH_PER_AU2_TO_G_CM2 = 0.0267
 
-def _finite_nonnegative(value: Any, field: str) -> float:
+
+def _number(value: Any, field: str, *, minimum: float | None = None,
+            maximum: float | None = None) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError(f"{field} must be a JSON number, not {type(value).__name__}")
     number = float(value)
-    if not math.isfinite(number) or number < 0:
-        raise ValueError(f"{field} must be finite and non-negative")
+    if not math.isfinite(number):
+        raise ValueError(f"{field} must be finite")
+    if minimum is not None and number < minimum:
+        raise ValueError(f"{field} must be >= {minimum}")
+    if maximum is not None and number > maximum:
+        raise ValueError(f"{field} must be <= {maximum}")
     return number
 
 
+def _integer(value: Any, field: str, *, minimum: int = 0) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
+        raise ValueError(f"{field} must be an integer >= {minimum}")
+    return value
+
+
+def _boolean(value: Any, field: str) -> bool:
+    if not isinstance(value, bool):
+        raise ValueError(f"{field} must be a boolean")
+    return value
+
+
+def _identifier(value: Any, field: str) -> str:
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"{field} must be a non-empty string")
+    return value
+
+
+def _close(actual: float, expected: float, tolerance: float, field: str) -> None:
+    if not math.isclose(
+        actual, expected, rel_tol=tolerance,
+        abs_tol=max(1e-10, max(abs(actual), abs(expected)) * tolerance),
+    ):
+        raise ValueError(f"{field} does not match independently recomputed value: "
+                         f"{actual} != {expected}")
+
+
+def _annulus_weights(edges: list[float], exponent: float,
+                     characteristic_radius: float) -> list[float]:
+    weights = []
+    for lo, hi in zip(edges[:-1], edges[1:]):
+        midpoint = math.sqrt(lo * hi)
+        radial = (hi ** (2.0 - exponent) - lo ** (2.0 - exponent)) / (2.0 - exponent)
+        weights.append(max(0.0, radial * math.exp(-midpoint / characteristic_radius)))
+    total = sum(weights)
+    if not math.isfinite(total) or total <= 0:
+        raise ValueError("disk surface-density profile has no positive finite mass")
+    return [weight / total for weight in weights]
+
+
 def audit_system(system: Any, *, relative_tolerance: float = 1e-9) -> dict[str, Any]:
-    """Reconcile each annulus independently, then verify merger and orbit invariants."""
-    disk_solids = _finite_nonnegative(system.disk["solid_mass_earth"], "disk solid mass")
-    if relative_tolerance < 0:
-        raise ValueError("relative_tolerance cannot be negative")
-    budget_events = [
-        event for event in system.formation_events
-        if event.get("event_type") == "SOLID_MASS_BUDGET"
+    """Recompute the disk inventory, replay embryo mergers and validate every survivor.
+
+    The audit intentionally refuses implicit type coercion. The disk parameters define
+    the expected radial grid and solid inventory; the formation-event graph defines
+    how each embryo is consumed into exactly one final planet.
+    """
+    tolerance = _number(relative_tolerance, "relative_tolerance", minimum=0.0, maximum=0.01)
+    star = system.star
+    disk = system.disk
+    if not isinstance(star, dict) or not isinstance(disk, dict):
+        raise ValueError("star and disk must be objects")
+
+    stellar_mass = _number(star["mass_solar"], "star.mass_solar", minimum=1e-12)
+    luminosity = _number(star["luminosity_solar"], "star.luminosity_solar", minimum=1e-12)
+    disk_mass_solar = _number(disk["initial_mass_solar"], "disk.initial_mass_solar", minimum=1e-12)
+    dust_to_gas = _number(disk["dust_to_gas_ratio"], "disk.dust_to_gas_ratio", minimum=1e-12, maximum=0.199999999)
+    metallicity = _number(disk["metallicity_dex"], "disk.metallicity_dex", minimum=-5.0, maximum=5.0)
+    characteristic_radius = _number(
+        disk["characteristic_radius_au"], "disk.characteristic_radius_au", minimum=1e-12
+    )
+    inner = _number(disk["inner_edge_au"], "disk.inner_edge_au", minimum=1e-12)
+    outer = _number(disk["outer_edge_au"], "disk.outer_edge_au", minimum=1e-12)
+    exponent = _number(disk["surface_density_exponent"], "disk.surface_density_exponent", minimum=1e-12, maximum=1.999999999)
+    resolution = _number(disk["radial_resolution_log"], "disk.radial_resolution_log", minimum=1e-12)
+    snow_line = _number(disk["snow_line_au"], "disk.snow_line_au", minimum=1e-12)
+    snow_enhancement = _number(
+        disk["snow_line_solid_enhancement"], "disk.snow_line_solid_enhancement", minimum=1e-12
+    )
+    if outer <= inner:
+        raise ValueError("disk outer edge must be greater than its inner edge")
+    if not 0.0 < dust_to_gas < 0.2 or not 0.0 < exponent < 2.0:
+        raise ValueError("disk dust ratio or surface-density exponent is outside its physical domain")
+
+    derived_solid_mass = (
+        disk_mass_solar * SOLAR_TO_EARTH_MASS * dust_to_gas * (10.0 ** metallicity)
+    )
+    recorded_solid_mass = _number(disk["solid_mass_earth"], "disk.solid_mass_earth", minimum=0.0)
+    if derived_solid_mass <= 0:
+        raise ValueError("derived disk solid inventory must be positive")
+    _close(recorded_solid_mass, derived_solid_mass, tolerance, "disk solid inventory")
+    _close(snow_line, 2.7 * math.sqrt(max(luminosity, 1e-8)),
+           tolerance, "disk snow line")
+
+    expected_annuli = max(12, min(256, math.ceil(math.log(outer / inner) / resolution)))
+    recorded_annuli = _integer(disk["annulus_count"], "disk.annulus_count", minimum=1)
+    if recorded_annuli != expected_annuli:
+        raise ValueError("disk annulus_count does not match radial geometry and radial_resolution_log")
+    edges = [
+        inner * math.exp(math.log(outer / inner) * index / expected_annuli)
+        for index in range(expected_annuli + 1)
     ]
+    base_weights = _annulus_weights(edges, exponent, characteristic_radius)
+    enhanced_weights = [
+        weight * (snow_enhancement if math.sqrt(lo * hi) >= snow_line else 1.0)
+        for lo, hi, weight in zip(edges[:-1], edges[1:], base_weights)
+    ]
+    weight_total = sum(enhanced_weights)
+    weights = [weight / weight_total for weight in enhanced_weights]
+    expected_annulus_masses = [derived_solid_mass * weight for weight in weights]
+
+    events = list(system.formation_events)
+    if any(not isinstance(event, dict) for event in events):
+        raise ValueError("every formation event must be an object")
+    event_ids = [_identifier(event.get("event_id"), "formation event_id") for event in events]
+    if len(event_ids) != len(set(event_ids)):
+        raise ValueError("formation event IDs must be unique")
+    events_by_type: dict[str, list[dict[str, Any]]] = {}
+    for event in events:
+        event_type = _identifier(event.get("event_type"), "formation event_type")
+        events_by_type.setdefault(event_type, []).append(event)
+
+    budget_events = events_by_type.get("SOLID_MASS_BUDGET", [])
     if len(budget_events) != 1:
         raise ValueError("exactly one SOLID_MASS_BUDGET event is required")
     budget = budget_events[0]
-    ledger = [
-        event for event in system.formation_events
-        if event.get("event_type") == "ANNULUS_MASS_ACCOUNTING"
-    ]
-    expected_annuli = int(budget["annulus_count"])
-    if len(ledger) != expected_annuli or int(budget["ledger_annulus_count"]) != len(ledger):
+    disk_events = events_by_type.get("DISK_INITIAL_CONDITIONS", [])
+    if len(disk_events) != 1:
+        raise ValueError("exactly one DISK_INITIAL_CONDITIONS event is required")
+    disk_event = disk_events[0]
+    for field, actual in (
+        ("stellar_mass_solar", stellar_mass),
+        ("disk_mass_solar", disk_mass_solar),
+        ("disk_solid_mass_earth", derived_solid_mass),
+        ("characteristic_radius_au", characteristic_radius),
+        ("snow_line_au", snow_line),
+        ("snow_line_solid_enhancement", snow_enhancement),
+        ("inner_edge_au", inner),
+        ("outer_edge_au", outer),
+        ("surface_density_exponent", exponent),
+        ("radial_resolution_log", resolution),
+    ):
+        _close(_number(disk_event[field], f"DISK_INITIAL_CONDITIONS.{field}"),
+               actual, tolerance, f"DISK_INITIAL_CONDITIONS.{field}")
+
+    expected_budget_annuli = _integer(budget["annulus_count"], "budget.annulus_count", minimum=1)
+    ledger_count = _integer(budget["ledger_annulus_count"], "budget.ledger_annulus_count", minimum=0)
+    if expected_budget_annuli != expected_annuli or ledger_count != expected_annuli:
+        raise ValueError("budget annulus count disagrees with independently reconstructed disk geometry")
+    ledger = events_by_type.get("ANNULUS_MASS_ACCOUNTING", [])
+    if len(ledger) != expected_annuli:
         raise ValueError("per-annulus mass ledger is incomplete")
-    indices = [int(row["annulus_index"]) for row in ledger]
+    indices = [_integer(row["annulus_index"], "annulus_index") for row in ledger]
     if sorted(indices) != list(range(expected_annuli)) or len(set(indices)) != len(indices):
         raise ValueError("per-annulus mass ledger indices are missing or duplicated")
+    rows_by_index = {row["annulus_index"]: row for row in ledger}
 
+    embryo_total = 0.0
+    unaccreted_total = 0.0
+    unresolved_total = 0.0
     ledger_input = 0.0
-    embryo_mass = 0.0
-    unaccreted = 0.0
-    unprocessed = 0.0
-    for row in ledger:
-        source = _finite_nonnegative(row["annulus_solid_mass_earth"], "annulus source mass")
-        embryo = _finite_nonnegative(row["embryo_mass_earth"], "annulus embryo mass")
-        leftover = _finite_nonnegative(row["unaccreted_local_solids_earth"], "annulus unaccreted mass")
-        unresolved = _finite_nonnegative(
-            row["unprocessed_or_unresolved_solids_earth"], "annulus unresolved mass"
+    grown_indices: set[int] = set()
+    unprocessed_indices: list[int] = []
+    for index in range(expected_annuli):
+        row = rows_by_index[index]
+        source = _number(row["annulus_solid_mass_earth"], f"annulus[{index}].source", minimum=0.0)
+        embryo = _number(row["embryo_mass_earth"], f"annulus[{index}].embryo_mass", minimum=0.0)
+        leftover = _number(row["unaccreted_local_solids_earth"], f"annulus[{index}].unaccreted", minimum=0.0)
+        unresolved = _number(
+            row["unprocessed_or_unresolved_solids_earth"],
+            f"annulus[{index}].unresolved", minimum=0.0,
         )
-        row_residual = source - embryo - leftover - unresolved
-        if abs(row_residual) > max(1e-10, source * relative_tolerance):
-            raise ValueError(f"annulus {row['annulus_index']} mass ledger does not reconcile")
+        midpoint = _number(row["annulus_midpoint_au"], f"annulus[{index}].midpoint", minimum=1e-12)
+        _close(source, expected_annulus_masses[index], tolerance, f"annulus[{index}] source mass")
+        _close(midpoint, math.sqrt(edges[index] * edges[index + 1]),
+               tolerance, f"annulus[{index}] midpoint")
+        _close(source, embryo + leftover + unresolved, tolerance, f"annulus[{index}] mass ledger")
+        status = _identifier(row["accounting_status"], f"annulus[{index}].accounting_status")
+        if status == "EMBRYO_GROWN":
+            if embryo <= 0 or unresolved > max(1e-10, source * tolerance):
+                raise ValueError(f"annulus {index} has invalid EMBRYO_GROWN accounting")
+            grown_indices.add(index)
+        elif status == "BELOW_EMBRYO_THRESHOLD":
+            if embryo != 0.0 or unresolved != 0.0:
+                raise ValueError(f"annulus {index} has invalid BELOW_EMBRYO_THRESHOLD accounting")
+            _close(leftover, source, tolerance, f"annulus[{index}] below-threshold remainder")
+        elif status == "UNPROCESSED_AFTER_RESOLUTION_CAP":
+            if embryo != 0.0 or leftover != 0.0 or unresolved <= 0.0:
+                raise ValueError(f"annulus {index} has invalid unprocessed-cap accounting")
+            unprocessed_indices.append(index)
+        else:
+            raise ValueError(f"annulus {index} has unknown accounting_status {status!r}")
         ledger_input += source
-        embryo_mass += embryo
-        unaccreted += leftover
-        unprocessed += unresolved
+        embryo_total += embryo
+        unaccreted_total += leftover
+        unresolved_total += unresolved
 
-    disk_residual = disk_solids - ledger_input
-    if abs(disk_residual) > max(1e-10, disk_solids * relative_tolerance):
-        raise ValueError(f"disk-to-annulus mass residual too large: {disk_residual}")
-    if not math.isclose(ledger_input, float(budget["annulus_input_mass_earth"]),
-                        rel_tol=relative_tolerance, abs_tol=1e-10):
-        raise ValueError("budget annulus input does not match independent ledger sum")
+    _close(ledger_input, derived_solid_mass, tolerance, "disk-to-annulus total")
+    _close(_number(budget["initial_solid_mass_earth"], "budget.initial_solid_mass_earth", minimum=0.0),
+           derived_solid_mass, tolerance, "budget initial solid mass")
+    _close(_number(budget["annulus_input_mass_earth"], "budget.annulus_input_mass_earth", minimum=0.0),
+           ledger_input, tolerance, "budget annulus input")
     for key, actual in (
-        ("embryo_mass_before_mergers_earth", embryo_mass),
-        ("unaccreted_local_solids_earth", unaccreted),
-        ("unprocessed_or_unresolved_solids_earth", unprocessed),
+        ("embryo_mass_before_mergers_earth", embryo_total),
+        ("unaccreted_local_solids_earth", unaccreted_total),
+        ("unprocessed_or_unresolved_solids_earth", unresolved_total),
     ):
-        recorded = float(budget[key])
-        if not math.isclose(actual, recorded, rel_tol=relative_tolerance, abs_tol=1e-10):
-            raise ValueError(f"budget {key} does not match independent ledger sum")
+        _close(_number(budget[key], f"budget.{key}", minimum=0.0), actual, tolerance, f"budget {key}")
 
-    planet_mass = sum(_finite_nonnegative(p.mass_earth, "planet mass") for p in system.planets)
-    if any(
-        not all(math.isfinite(value) and value > 0 for value in (p.orbital_au, p.mass_earth, p.radius_earth))
-        for p in system.planets
-    ):
-        raise ValueError("planet physical invariants failed")
-    orbits = [p.orbital_au for p in system.planets]
-    if orbits != sorted(orbits):
-        raise ValueError("planet orbital ordering invariant failed")
+    cap_events = events_by_type.get("EMBRYO_RESOLUTION_CAP_REACHED", [])
+    cap_flag = _boolean(budget["resolution_cap_reached"], "budget.resolution_cap_reached")
+    if len(cap_events) != (1 if cap_flag else 0):
+        raise ValueError("resolution-cap budget flag and cap event disagree")
+    if cap_flag:
+        cap = cap_events[0]
+        first_unprocessed = _integer(
+            cap["first_unprocessed_annulus_index"], "cap.first_unprocessed_annulus_index"
+        )
+        maximum = _integer(cap["max_embryos"], "cap.max_embryos", minimum=1)
+        if not unprocessed_indices or first_unprocessed != min(unprocessed_indices):
+            raise ValueError("resolution-cap event does not identify the first unresolved annulus")
+        if any(index < first_unprocessed for index in unprocessed_indices):
+            raise ValueError("unprocessed annuli appear before the recorded resolution cap")
+        if sum(index < first_unprocessed for index in grown_indices) != maximum:
+            raise ValueError("resolution-cap embryo count does not match processed embryo rows")
+        if any(index >= first_unprocessed for index in grown_indices):
+            raise ValueError("embryos were recorded after the resolution cap")
+    elif unprocessed_indices:
+        raise ValueError("unprocessed annulus rows exist without a resolution-cap event")
 
-    recorded_merger_residual = float(budget["merger_mass_residual_earth"])
-    merger_residual = embryo_mass - planet_mass
-    if not math.isclose(merger_residual, recorded_merger_residual,
-                        rel_tol=relative_tolerance, abs_tol=1e-10):
-        raise ValueError("recorded merger residual does not match independently summed masses")
-    if abs(merger_residual) > max(1e-10, embryo_mass * relative_tolerance):
-        raise ValueError(f"merger mass residual too large: {merger_residual}")
+    embryo_events = events_by_type.get("LOCAL_ANNULUS_EMBRYO_GROWTH", [])
+    if len(embryo_events) != len(grown_indices):
+        raise ValueError("embryo growth events do not correspond one-to-one with grown annuli")
+    embryos: dict[str, dict[str, float]] = {}
+    embryo_by_annulus: dict[int, str] = {}
+    for event in embryo_events:
+        embryo_id = _identifier(event.get("embryo_id"), "embryo_id")
+        if embryo_id in embryos:
+            raise ValueError(f"duplicate embryo ID {embryo_id!r}")
+        index = _integer(event["annulus_index"], "embryo.annulus_index")
+        if index not in grown_indices or index in embryo_by_annulus:
+            raise ValueError("embryo event has a missing or duplicate annulus assignment")
+        row = rows_by_index[index]
+        for field, actual in (
+            ("annulus_solid_mass_earth", row["annulus_solid_mass_earth"]),
+            ("embryo_mass_earth", row["embryo_mass_earth"]),
+            ("unaccreted_local_solids_earth", row["unaccreted_local_solids_earth"]),
+            ("initial_orbit_au", row["annulus_midpoint_au"]),
+        ):
+            _close(_number(event[field], f"embryo.{field}", minimum=0.0),
+                   float(actual), tolerance, f"embryo {embryo_id} {field}")
+        embryos[embryo_id] = {
+            "mass": float(row["embryo_mass_earth"]),
+            "initial_orbit": float(row["annulus_midpoint_au"]),
+        }
+        embryo_by_annulus[index] = embryo_id
 
-    cap_reported = any(
-        event.get("event_type") == "EMBRYO_RESOLUTION_CAP_REACHED"
-        for event in system.formation_events
+    migrations = events_by_type.get("REDUCED_ORDER_DISK_MIGRATION", [])
+    if len(migrations) != len(embryos):
+        raise ValueError("each embryo must have exactly one migration record")
+    active_clusters: dict[str, dict[str, Any]] = {}
+    migrated_ids: set[str] = set()
+    for event in migrations:
+        embryo_id = _identifier(event.get("embryo_id"), "migration.embryo_id")
+        if embryo_id not in embryos or embryo_id in migrated_ids:
+            raise ValueError("migration record references a missing or duplicated embryo")
+        initial_orbit = _number(event["initial_orbit_au"], "migration.initial_orbit_au", minimum=1e-12)
+        final_orbit = _number(event["final_orbit_au"], "migration.final_orbit_au", minimum=1e-12)
+        _close(initial_orbit, embryos[embryo_id]["initial_orbit"], tolerance,
+               f"migration {embryo_id} initial orbit")
+        if not inner <= final_orbit <= outer:
+            raise ValueError(f"migration {embryo_id} ends outside disk radial bounds")
+        active_clusters[embryo_id] = {
+            "mass": embryos[embryo_id]["mass"],
+            "orbit": final_orbit,
+            "embryo_ids": (embryo_id,),
+        }
+        migrated_ids.add(embryo_id)
+
+    mergers = events_by_type.get("EMBRYO_MERGER_SCREEN", [])
+    all_cluster_ids = set(active_clusters)
+    for event in mergers:
+        parents = event.get("parent_cluster_ids")
+        if not isinstance(parents, list) or len(parents) != 2 or parents[0] == parents[1]:
+            raise ValueError("merger must identify exactly two distinct parent clusters")
+        parent_ids = [_identifier(value, "merger parent cluster ID") for value in parents]
+        if any(parent_id not in active_clusters for parent_id in parent_ids):
+            raise ValueError("merger consumes a missing or already-consumed parent cluster")
+        left, right = (active_clusters[parent_id] for parent_id in parent_ids)
+        if left["orbit"] > right["orbit"]:
+            raise ValueError("merger parents are not in increasing orbital order")
+        combined_mass = left["mass"] + right["mass"]
+        combined_orbit = (
+            left["orbit"] * left["mass"] + right["orbit"] * right["mass"]
+        ) / combined_mass
+        mutual_hill = (
+            combined_mass / (3.0 * stellar_mass * SOLAR_TO_EARTH_MASS)
+        ) ** (1.0 / 3.0) * (left["orbit"] + right["orbit"]) / 2.0
+        if right["orbit"] - left["orbit"] >= 8.0 * mutual_hill:
+            raise ValueError("merger event combines parents outside the 8-mutual-Hill screening distance")
+        child_id = _identifier(event.get("output_cluster_id"), "merger.output_cluster_id")
+        if child_id in all_cluster_ids:
+            raise ValueError("merger output cluster ID is not unique")
+        _close(_number(event["combined_mass_earth"], "merger.combined_mass_earth", minimum=0.0),
+               combined_mass, tolerance, f"merger {child_id} combined mass")
+        _close(_number(event["output_orbit_au"], "merger.output_orbit_au", minimum=1e-12),
+               combined_orbit, tolerance, f"merger {child_id} output orbit")
+        del active_clusters[parent_ids[0]]
+        del active_clusters[parent_ids[1]]
+        active_clusters[child_id] = {
+            "mass": combined_mass,
+            "orbit": combined_orbit,
+            "embryo_ids": tuple(sorted(left["embryo_ids"] + right["embryo_ids"])),
+        }
+        all_cluster_ids.add(child_id)
+
+    planets = list(system.planets)
+    planet_ids = [_identifier(planet.planet_id, "planet_id") for planet in planets]
+    if len(planet_ids) != len(set(planet_ids)):
+        raise ValueError("planet IDs must be unique")
+    disk_planet_count = _integer(disk["surviving_planet_count"], "disk.surviving_planet_count")
+    disk_embryo_count = _integer(disk["embryo_count"], "disk.embryo_count")
+    _close(float(disk_planet_count), float(len(planets)), tolerance, "disk surviving planet count")
+    _close(float(disk_embryo_count), float(len(embryos)), tolerance, "disk embryo count")
+    _close(_number(disk_event["embryo_count"], "DISK_INITIAL_CONDITIONS.embryo_count", minimum=0.0),
+           float(len(embryos)), tolerance, "disk-event embryo count")
+    _close(_number(disk_event["surviving_planet_count"], "DISK_INITIAL_CONDITIONS.surviving_planet_count", minimum=0.0),
+           float(len(planets)), tolerance, "disk-event planet count")
+
+    seen_clusters: set[str] = set()
+    planet_mass = 0.0
+    orbits: list[float] = []
+    planet_masses: list[float] = []
+    for planet in planets:
+        mass = _number(planet.mass_earth, f"planet {planet.planet_id}.mass_earth", minimum=1e-12)
+        radius = _number(planet.radius_earth, f"planet {planet.planet_id}.radius_earth", minimum=0.05, maximum=100.0)
+        orbit = _number(planet.orbital_au, f"planet {planet.planet_id}.orbital_au", minimum=1e-12)
+        pressure = _number(planet.atm_pressure_atm, f"planet {planet.planet_id}.atm_pressure_atm", minimum=0.0, maximum=1e6)
+        heat = _number(planet.core_heat_index, f"planet {planet.planet_id}.core_heat_index", minimum=0.05, maximum=2.0)
+        fraction = _number(planet.formation_mass_fraction, f"planet {planet.planet_id}.formation_mass_fraction", minimum=0.0, maximum=1.0)
+        _close(fraction, min(1.0, mass / derived_solid_mass), tolerance,
+               f"planet {planet.planet_id} formation mass fraction")
+        if not inner <= orbit <= outer:
+            raise ValueError(f"planet {planet.planet_id} orbit lies outside disk radial bounds")
+        if not isinstance(planet.formation_stage, str) or planet.formation_stage != "POST_DISK_GROWTH_AND_HILL_MERGER_SCREEN":
+            raise ValueError(f"planet {planet.planet_id} has an unknown formation stage")
+        cluster_id = _identifier(getattr(planet, "formation_cluster_id", None),
+                                 f"planet {planet.planet_id}.formation_cluster_id")
+        if cluster_id in seen_clusters or cluster_id not in active_clusters:
+            raise ValueError("planet formation cluster is missing, duplicated or already consumed")
+        cluster = active_clusters[cluster_id]
+        _close(mass, cluster["mass"], tolerance, f"planet {planet.planet_id} ancestry mass")
+        _close(orbit, cluster["orbit"], tolerance, f"planet {planet.planet_id} ancestry orbit")
+        seen_clusters.add(cluster_id)
+        planet_mass += mass
+        orbits.append(orbit)
+        planet_masses.append(mass)
+
+    if len(seen_clusters) != len(active_clusters):
+        raise ValueError("one or more terminal embryo clusters were not consumed by a final planet")
+    consumed_embryos = [
+        embryo_id
+        for cluster_id in seen_clusters
+        for embryo_id in active_clusters[cluster_id]["embryo_ids"]
+    ]
+    if len(consumed_embryos) != len(set(consumed_embryos)) or set(consumed_embryos) != set(embryos):
+        raise ValueError("every embryo must be consumed exactly once by the final planet ancestry graph")
+    if len(migrated_ids) != len(embryos):
+        raise ValueError("one or more embryos have no migration record")
+
+    if any(right <= left for left, right in zip(orbits, orbits[1:])):
+        raise ValueError("planet orbital ordering must be strictly increasing with unique orbits")
+    for index in range(1, len(planets)):
+        left_orbit, right_orbit = orbits[index - 1], orbits[index]
+        left_mass, right_mass = planet_masses[index - 1], planet_masses[index]
+        mutual_hill = (
+            (left_mass + right_mass) / (3.0 * stellar_mass * SOLAR_TO_EARTH_MASS)
+        ) ** (1.0 / 3.0) * (left_orbit + right_orbit) / 2.0
+        if right_orbit - left_orbit < 8.0 * mutual_hill * (1.0 - tolerance):
+            raise ValueError("post-merger adjacent planets violate the 8-mutual-Hill spacing invariant")
+
+    _close(_number(budget["surviving_planet_mass_earth"], "budget.surviving_planet_mass_earth", minimum=0.0),
+           planet_mass, tolerance, "budget surviving-planet mass")
+    recorded_merger_residual = _number(
+        budget["merger_mass_residual_earth"], "budget.merger_mass_residual_earth"
     )
-    complete = bool(budget["mass_accounting_complete"]) and not cap_reported and unprocessed <= max(
-        1e-10, disk_solids * relative_tolerance
+    merger_residual = embryo_total - planet_mass
+    _close(recorded_merger_residual, merger_residual, tolerance, "budget merger residual")
+    _close(merger_residual, 0.0, tolerance, "embryo-to-planet mass conservation")
+
+    expected_complete = (
+        not cap_flag
+        and not unprocessed_indices
+        and unresolved_total <= max(1e-10, derived_solid_mass * tolerance)
+        and len(consumed_embryos) == len(embryos)
     )
+    accounting_complete = _boolean(budget["mass_accounting_complete"], "budget.mass_accounting_complete")
+    if accounting_complete != expected_complete:
+        raise ValueError("budget mass_accounting_complete disagrees with recomputed cap and ledger state")
     return {
-        "system_id": system.system_id,
-        "disk_solid_mass_earth": disk_solids,
+        "system_id": _identifier(system.system_id, "system_id"),
+        "status": "passed" if expected_complete else "incomplete",
+        "passed": expected_complete,
+        "disk_solid_mass_earth": derived_solid_mass,
         "annulus_input_mass_earth": ledger_input,
         "surviving_planet_mass_earth": planet_mass,
-        "embryo_mass_before_mergers_earth": embryo_mass,
-        "unaccreted_local_solids_earth": unaccreted,
-        "unprocessed_or_unresolved_solids_earth": unprocessed,
-        "disk_to_annulus_mass_residual_earth": disk_residual,
-        "solid_mass_budget_residual_earth": disk_residual,
+        "embryo_mass_before_mergers_earth": embryo_total,
+        "unaccreted_local_solids_earth": unaccreted_total,
+        "unprocessed_or_unresolved_solids_earth": unresolved_total,
+        "disk_to_annulus_mass_residual_earth": derived_solid_mass - ledger_input,
+        "solid_mass_budget_residual_earth": derived_solid_mass - ledger_input,
         "merger_mass_residual_earth": merger_residual,
-        "surviving_to_initial_solid_fraction": planet_mass / disk_solids if disk_solids else 0.0,
+        "surviving_to_initial_solid_fraction": planet_mass / derived_solid_mass,
         "orbit_ordered": True,
         "positive_mass_radius_orbits": True,
         "annulus_ledger_complete": len(ledger) == expected_annuli,
-        "embryo_mass_ledger_complete": complete,
-        "resolution_cap_reported": cap_reported,
-        "limitations": ([] if complete else [
+        "embryo_mass_ledger_complete": expected_complete,
+        "resolution_cap_reported": cap_flag,
+        "limitations": ([] if expected_complete else [
             "Resolution cap or unresolved annulus inventory prevents a production-complete audit."
         ]),
     }
