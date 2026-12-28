@@ -55,6 +55,10 @@ class CoupledSolverPlan(BaseModel):
     missing_state_variables: tuple[str, ...] = ()
     missing_initial_conditions: tuple[str, ...] = ()
     missing_boundary_conditions: tuple[str, ...] = ()
+    invalid_state_variables: tuple[str, ...] = ()
+    invalid_initial_conditions: tuple[str, ...] = ()
+    invalid_boundary_conditions: tuple[str, ...] = ()
+    entity_scope_valid: bool = True
     reason: str
     execution_enabled: Literal[False] = False
 
@@ -214,46 +218,106 @@ class ScientificChangePropagationEngine:
             undeclared_refs = tuple(sorted(
                 f"{model_id}@{version}" for model_id, version in observed_refs - required_refs
             ))
-            state_names = {
-                node.get("metadata", {}).get("state_variable")
-                for node in component_nodes
-                if node.get("metadata", {}).get("state_variable")
-            }
-            missing_states = tuple(sorted(
-                item.name for item in solver.solver_contract.state_variables
-                if item.name not in state_names
-            ))
-            known_node_ids = set(nodes)
-            missing_initial = tuple(sorted(
-                item.name for item in solver.solver_contract.initial_conditions
-                if item.source_node_id not in known_node_ids
-            ))
-            missing_boundary = tuple(sorted(
-                item.name for item in solver.solver_contract.boundary_conditions
-                if item.source_node_id not in known_node_ids
-            ))
+            component_entity_ids = {node.get("entity_id") for node in component_nodes}
+            entity_scope_valid = (
+                len(component_entity_ids) == 1
+                and None not in component_entity_ids
+                and all(node.get("entity_id") in component_entity_ids for node in component_nodes)
+            )
+            component_entity_id = (
+                next(iter(component_entity_ids)) if entity_scope_valid else None
+            )
 
-            if missing_refs or undeclared_refs:
+            state_nodes_by_name: dict[str, list[dict[str, Any]]] = {}
+            for node in component_nodes:
+                state_name = node.get("metadata", {}).get("state_variable")
+                if state_name:
+                    state_nodes_by_name.setdefault(str(state_name), []).append(node)
+            missing_states = []
+            invalid_states = []
+            for state in solver.solver_contract.state_variables:
+                matching_nodes = state_nodes_by_name.get(state.name, [])
+                if not matching_nodes:
+                    missing_states.append(state.name)
+                    continue
+                if len(matching_nodes) != 1:
+                    invalid_states.append(state.name)
+                    continue
+                node = matching_nodes[0]
+                metadata = node.get("metadata", {})
+                if (
+                    not entity_scope_valid
+                    or node.get("entity_id") != component_entity_id
+                    or metadata.get("unit") != state.unit
+                    or metadata.get("dimension") != state.dimension
+                ):
+                    invalid_states.append(state.name)
+
+            def validate_condition(condition):
+                source = nodes.get(condition.source_node_id)
+                if source is None:
+                    return "missing"
+                metadata = source.get("metadata", {})
+                if (
+                    source.get("node_type") not in condition.source_node_types
+                    or not entity_scope_valid
+                    or source.get("entity_id") != component_entity_id
+                    or metadata.get("unit") != condition.unit
+                ):
+                    return "invalid"
+                return "valid"
+
+            missing_initial = []
+            invalid_initial = []
+            for condition in solver.solver_contract.initial_conditions:
+                result = validate_condition(condition)
+                if result == "missing":
+                    missing_initial.append(condition.name)
+                elif result == "invalid":
+                    invalid_initial.append(condition.name)
+
+            missing_boundary = []
+            invalid_boundary = []
+            for condition in solver.solver_contract.boundary_conditions:
+                result = validate_condition(condition)
+                if result == "missing":
+                    missing_boundary.append(condition.name)
+                elif result == "invalid":
+                    invalid_boundary.append(condition.name)
+
+            invalid_contract_inputs = (
+                invalid_states or invalid_initial or invalid_boundary or not entity_scope_valid
+            )
+            missing_contract_inputs = missing_states or missing_initial or missing_boundary
+            if missing_refs or undeclared_refs or invalid_contract_inputs:
                 plans.append(CoupledSolverPlan(
                     component_node_ids=tuple(component),
                     solver_model_id=solver_id,
                     solver_model_version=solver_version,
                     status="unsupported",
                     missing_model_references=tuple(sorted(set(missing_refs + undeclared_refs))),
-                    missing_state_variables=missing_states,
-                    missing_initial_conditions=missing_initial,
-                    missing_boundary_conditions=missing_boundary,
-                    reason="The solver's exact governing model references do not match the feedback group's internal SDDG edges.",
+                    missing_state_variables=tuple(sorted(missing_states)),
+                    missing_initial_conditions=tuple(sorted(missing_initial)),
+                    missing_boundary_conditions=tuple(sorted(missing_boundary)),
+                    invalid_state_variables=tuple(sorted(invalid_states)),
+                    invalid_initial_conditions=tuple(sorted(invalid_initial)),
+                    invalid_boundary_conditions=tuple(sorted(invalid_boundary)),
+                    entity_scope_valid=entity_scope_valid,
+                    reason=(
+                        "The solver contract does not match the feedback group: check exact model references, "
+                        "state units/dimensions, source-node type/unit and shared entity ownership."
+                    ),
                 ))
-            elif missing_states or missing_initial or missing_boundary:
+            elif missing_contract_inputs:
                 plans.append(CoupledSolverPlan(
                     component_node_ids=tuple(component),
                     solver_model_id=solver_id,
                     solver_model_version=solver_version,
                     status="missing_inputs",
-                    missing_state_variables=missing_states,
-                    missing_initial_conditions=missing_initial,
-                    missing_boundary_conditions=missing_boundary,
+                    missing_state_variables=tuple(sorted(missing_states)),
+                    missing_initial_conditions=tuple(sorted(missing_initial)),
+                    missing_boundary_conditions=tuple(sorted(missing_boundary)),
+                    entity_scope_valid=entity_scope_valid,
                     reason="The feedback group is mapped to a solver, but required state variables or condition source nodes are missing.",
                 ))
             else:
@@ -262,7 +326,8 @@ class ScientificChangePropagationEngine:
                     solver_model_id=solver_id,
                     solver_model_version=solver_version,
                     status="planned",
-                    reason="Exact solver contract, governing model versions, state variables and condition source nodes are present; execution remains disabled.",
+                    entity_scope_valid=True,
+                    reason="Exact model versions, state units/dimensions, condition source types/units and shared entity ownership match; execution remains disabled.",
                 ))
         return tuple(plans)
 
