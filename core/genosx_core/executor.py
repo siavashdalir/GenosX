@@ -79,6 +79,8 @@ def get_repository_state(repo_root: str | Path | None = None) -> tuple[str, str]
         key: value for key, value in os.environ.items()
         if not key.startswith("GIT_")
     }
+    git_env["GIT_CONFIG_NOSYSTEM"] = "1"
+    git_env["GIT_CONFIG_GLOBAL"] = os.devnull
     try:
         top = subprocess.run(
             [str(git_executable), "rev-parse", "--show-toplevel"], cwd=repository,
@@ -98,7 +100,12 @@ def get_repository_state(repo_root: str | Path | None = None) -> tuple[str, str]
         if head.returncode != 0 or not re.fullmatch(r"[0-9a-f]{40}", head.stdout.strip()):
             raise CapabilityExecutionError("Cannot determine the running GenosX commit SHA.")
         status = subprocess.run(
-            [str(git_executable), "status", "--porcelain=v1", "--untracked-files=all"],
+            [
+                str(git_executable), "-c", "core.fsmonitor=false",
+                "-c", "core.untrackedCache=false",
+                "-c", f"core.excludesFile={os.devnull}",
+                "status", "--porcelain=v1", "--untracked-files=all",
+            ],
             cwd=actual_repository, env=git_env,
             text=True, capture_output=True, check=False,
         )
