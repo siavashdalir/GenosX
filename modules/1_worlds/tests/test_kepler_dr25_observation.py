@@ -16,8 +16,11 @@ def _planet(**overrides):
         "planet_radius_earth": 1.0,
         "semimajor_axis_au": 0.02,
         "orbital_period_days": 1.03,
-        "dr25_conditional_recovery_probability": 1.0,
-        "candidate_reliability": 0.95,
+        "dr25_pipeline_completeness_probability": 1.0,
+        "completeness_model_id": "NASA-KeplerPORTs-KSCI-19111-002",
+        "completeness_input_manifest_sha256": "a" * 64,
+        "candidate_reliability_probability": 0.95,
+        "candidate_reliability_source": "synthetic test candidate reliability",
         **overrides,
     }
 
@@ -39,11 +42,11 @@ def test_circular_geometric_transit_probability_uses_radius_and_orbit_geometry()
 
 def test_dr25_operator_uses_recovery_probability_and_keeps_reliability_separate():
     high_reliability = simulate_kepler_dr25_observations(
-        [_planet(candidate_reliability=0.99)],
+        [_planet(candidate_reliability_probability=0.99)],
         seed=1,
     )
     low_reliability = simulate_kepler_dr25_observations(
-        [_planet(candidate_reliability=0.30)],
+        [_planet(candidate_reliability_probability=0.30)],
         seed=1,
     )
     high = high_reliability["targets_and_planets"][0]
@@ -55,8 +58,8 @@ def test_dr25_operator_uses_recovery_probability_and_keeps_reliability_separate(
     assert high["detected"] is True
     assert low["detected"] is True
     assert high["detection_probability"] == low["detection_probability"]
-    assert high["candidate_reliability"] == pytest.approx(0.99)
-    assert low["candidate_reliability"] == pytest.approx(0.30)
+    assert high["candidate_reliability_probability"] == pytest.approx(0.99)
+    assert low["candidate_reliability_probability"] == pytest.approx(0.30)
     assert high["reliability_weighted_candidate_count"] == pytest.approx(0.99)
     assert low["reliability_weighted_candidate_count"] == pytest.approx(0.30)
 
@@ -66,15 +69,16 @@ def test_dr25_operator_records_undetected_true_planets_and_missing_reliability()
         [
             _planet(
                 semimajor_axis_au=1.0,
-                dr25_conditional_recovery_probability=0.0,
-                candidate_reliability=None,
+                dr25_pipeline_completeness_probability=0.0,
+                candidate_reliability_probability=None,
+                candidate_reliability_source=None,
             )
         ],
         seed=9,
     )
     row = result["targets_and_planets"][0]
     assert row["detected"] is False
-    assert row["candidate_reliability"] is None
+    assert row["candidate_reliability_probability"] is None
     assert row["reliability_weighted_candidate_count"] is None
     assert result["detected_candidate_count"] == 0
     assert result["undetected_planet_count"] == 1
@@ -88,7 +92,7 @@ def test_dr25_operator_is_deterministic_and_rejects_invalid_inputs():
 
     with pytest.raises(ValueError, match="within \[0, 1\]"):
         simulate_kepler_dr25_observations(
-            [_planet(dr25_conditional_recovery_probability=1.1)], seed=1,
+            [_planet(dr25_pipeline_completeness_probability=1.1)], seed=1,
         )
     with pytest.raises(ValueError, match="finite and positive"):
         simulate_kepler_dr25_observations(
