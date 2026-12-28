@@ -253,8 +253,7 @@
         "EV-05",
         "observation-operator",
         "synthetic-survey"
-      ],
-      "execution_gate": null
+      ]
     }
   ]
 }
