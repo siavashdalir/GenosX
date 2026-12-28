@@ -145,6 +145,19 @@ def test_repository_root_discovery_uses_config_ancestors_and_not_fixed_depth(tmp
             raise AssertionError(f"unexpected capability: {capability_id}")
 
     monkeypatch.setattr(pipeline, "CapabilityExecutor", FakeExecutor)
+    monkeypatch.setattr(
+        pipeline, "verify_production_readiness_approval",
+        lambda approval, expected_commit_sha=None, repo_root=None: {
+            "reviewer": "claude", "decision": "production_ready",
+            "reviewed_commit_sha": "c" * 40,
+            "review_reference": "test-only pipeline fixture",
+            "reviewed_at": "2026-12-28T00:00:00Z",
+            "signature_algorithm": "ed25519", "signature": "A" * 88,
+            "public_key_sha256": "d" * 64,
+            "running_commit_sha": "c" * 40,
+            "working_tree_clean": True, "signature_verified": True,
+        },
+    )
     result = pipeline.run_pipeline(settings, config_path=config_path)
     assert result["status"] == "completed"
     assert result["module_results"]["1"]["status"] == "completed"
