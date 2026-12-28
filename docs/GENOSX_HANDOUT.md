@@ -66,6 +66,8 @@ For testing, debugging, reproduction and validation, run any generation task rea
 This authorization is intentionally broader than the previous “unit fixtures only” restriction: bounded scientific-behavior experiments are permitted when they help diagnose or validate the implementation. It does not authorize an unbounded/full production population, does not turn synthetic fixtures into empirical evidence, does not waive EV-02 approval/security gates, and does not replace the owner's separate explicit authorization for the final production generation.
 
 ## Validation requirements
+
+**Temporary validation PR warning:** PR #3 (`[Validation] EV-02 remediation regression suite`) is a draft workflow trigger against the temporary base `ci/ev02-validation-base` at `db814edaec61620cd90c7c822ce5d6dfd35e671a`. It is not a merge proposal and must not be merged. The actual EV-01–EV-07 review and any merge decision must use a separate review process against the exact then-current branch HEAD.
 - Deterministic replay for identical seed, config and registry version.
 - Conservation/consistency checks for mass, energy budgets, orbital ordering/stability and timeline continuity.
 - Statistical calibration tests over ensembles, not only one seed.
