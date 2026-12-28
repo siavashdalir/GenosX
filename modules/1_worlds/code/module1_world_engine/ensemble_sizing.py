@@ -47,14 +47,28 @@ def calculate_system_requirements(
     that are dynamically part of a target system (e.g. companions or a
     specifically modelled shared reservoir), not arbitrary background stars.
     """
-    n = int(canonical_life_enabled_systems)
+    integer_inputs = {
+        "canonical_life_enabled_systems": canonical_life_enabled_systems,
+        "visible_systems_per_sky_field": visible_systems_per_sky_field,
+        "sky_fields_per_canonical_world": sky_fields_per_canonical_world,
+        "impact_context_systems_per_world": impact_context_systems_per_world,
+        "maximum_total_systems": maximum_total_systems,
+    }
+    for name, value in integer_inputs.items():
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise ValueError(f"{name} must be an integer")
+    if minimum_total_systems is not None and (
+        isinstance(minimum_total_systems, bool) or not isinstance(minimum_total_systems, int)
+    ):
+        raise ValueError("minimum_total_systems must be an integer when provided")
+    n = canonical_life_enabled_systems
     if n < 1:
         raise ValueError("canonical_life_enabled_systems must be at least 1")
     if visible_systems_per_sky_field < 1 or sky_fields_per_canonical_world < 1:
         raise ValueError("sky sizing inputs are outside valid ranges")
     if impact_context_systems_per_world < 0:
         raise ValueError("impact context count cannot be negative")
-    minimum_total_systems = n if minimum_total_systems is None else int(minimum_total_systems)
+    minimum_total_systems = n if minimum_total_systems is None else minimum_total_systems
     if minimum_total_systems < n or maximum_total_systems < minimum_total_systems:
         raise ValueError("total-system bounds must include canonical systems")
 
