@@ -62,7 +62,9 @@
     "The genosx generate pipeline verifies production approval before creating output directories or settings snapshots",
     "The direct system-runner generation manifest persists the signed approval and verification metadata",
     "module1.system.generate_single is gated alongside module1.systems.generate so registry callers cannot bypass the production gate",
-    "The formation schema strictly types all seven event variants, rejects unknown nested event properties, and the audit recomputes growth, migration, merger and residual fields"
+    "The formation schema strictly types all seven event variants, rejects unknown nested event properties, and the audit recomputes growth, migration, merger and residual fields",
+    "EV-02 Ed25519 approval verifier reads the trust anchor from a root-owned non-group/world-writable file outside the repository and rejects user-owned or writable key files",
+    "The single-system adapter verifies the production approval even when invoked directly outside the generic capability executor"
   ],
   "known_limitations": [
     "Module 1 system formation is statistical and does not yet use direct N-body or hydrodynamic disk integration",
@@ -91,7 +93,7 @@
     "Permanent SAR outbox failures require an operator to correct the cause and explicitly requeue the event; there is no automatic remediation, background retry worker or automatic backoff policy",
     "SAR's read-only lineage audit covers artifact revisions with provenance.input_sha256 only; it does not infer missing provenance for older artifacts without fingerprints, automatically reconstruct missing outbox events or detect arbitrary SDDG graph corruption",
     "EV-02 remains NOT APPROVED after the 2026-12-28 independent review; production generation is fail-closed until a new reviewer approval is signed for the exact clean repository HEAD",
-    "The Ed25519 production gate requires deployment-protected provisioning of GENOSX_EV02_APPROVAL_PUBLIC_KEY and independent custody of its corresponding private signing key; source code alone cannot establish the trustworthiness of a self-attested reviewer label",
+    "The Ed25519 production gate requires a root-owned, non-group/world-writable public-key file outside the repository (default /etc/genosx/ev02-approval.pub) and independent custody of its corresponding private signing key; an application caller cannot substitute a key through request data or a raw-key environment variable",
     "EV-02 ledger-grid independence is tested at radial ledger spacings 0.28, 0.14, 0.07 and 0.035 with a 1% total-planet-mass tolerance and exact planet-count tolerance; this does not certify physical convergence of formation_resolution_log, the analytic growth law or the reduced-order migration/merger model"
   ],
   "next_priorities": [
