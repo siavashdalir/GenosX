@@ -16,7 +16,8 @@
     "formation_model",
     "planet_count_semantics",
     "systems",
-    "status"
+    "status",
+    "production_review"
   ],
   "properties": {
     "schema_version": {
@@ -65,6 +66,64 @@
         "completed",
         "completed_with_errors"
       ]
+    },
+    "production_review": {
+      "type": "object",
+      "required": [
+        "reviewer",
+        "decision",
+        "reviewed_commit_sha",
+        "review_reference",
+        "reviewed_at",
+        "signature_algorithm",
+        "signature",
+        "public_key_sha256",
+        "running_commit_sha",
+        "working_tree_clean",
+        "signature_verified"
+      ],
+      "properties": {
+        "reviewer": {
+          "const": "claude"
+        },
+        "decision": {
+          "const": "production_ready"
+        },
+        "reviewed_commit_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "review_reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reviewed_at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "signature_algorithm": {
+          "const": "ed25519"
+        },
+        "signature": {
+          "type": "string",
+          "minLength": 80
+        },
+        "public_key_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "running_commit_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "working_tree_clean": {
+          "const": true
+        },
+        "signature_verified": {
+          "const": true
+        }
+      },
+      "additionalProperties": false
     }
   },
   "additionalProperties": true
