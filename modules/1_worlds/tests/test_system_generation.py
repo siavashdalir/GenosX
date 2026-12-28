@@ -327,3 +327,14 @@ def test_ev02_rejects_out_of_domain_planet_properties_and_orbits():
         planets[0] = replace(planets[0], **changes)
         with pytest.raises(ValueError):
             audit_system(replace(system, planets=tuple(planets)))
+
+
+def test_direct_system_runner_blocks_world_generation_without_signed_review(tmp_path):
+    import pytest
+    from genosx_core.executor import CapabilityExecutionError
+    from module1_world_engine.system_runner import generate_systems
+
+    output = tmp_path / "production"
+    with pytest.raises(CapabilityExecutionError, match="production-readiness approval"):
+        generate_systems({}, output, module0_data_dir=tmp_path)
+    assert not output.exists()
