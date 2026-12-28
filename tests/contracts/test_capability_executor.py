@@ -281,3 +281,42 @@ def test_kepler_dr25_capability_requires_completeness_provenance(executor):
             },
             version="1.0.0",
         )
+
+
+def test_executor_runs_bounded_ev07_formation_mesh_sensitivity(executor):
+    config = {
+        "limits": {"max_systems": 6},
+        "star": {"mass_solar_min": 0.8, "mass_solar_max": 1.2},
+        "disk": {
+            "mass_ratio_min": 0.03,
+            "mass_ratio_max": 0.03,
+            "dust_to_gas_ratio": 0.01,
+            "characteristic_radius_median_au": 50.0,
+            "characteristic_radius_log_sigma": 0.0,
+            "characteristic_radius_min_au": 50.0,
+            "characteristic_radius_max_au": 50.0,
+            "lifetime_median_myr": 3.0,
+            "lifetime_log_sigma": 0.0,
+            "lifetime_min_myr": 3.0,
+            "lifetime_max_myr": 3.0,
+            "radial_resolution_log": 0.14,
+        },
+        "population": {"migration_log_sigma": 0.08},
+    }
+    result = executor.execute(
+        "module1.ev07.formation_mesh_sensitivity",
+        {
+            "sensitivity_request": {
+                "root_seed": 41,
+                "count": 6,
+                "settings": config,
+                "formation_resolution_log_values": [0.28, 0.14, 0.07],
+            }
+        },
+        version="1.0.0",
+    )
+    diagnostic = result["formation_mesh_sensitivity"]
+    assert diagnostic["analysis_type"] == "formation_mesh_sensitivity"
+    assert diagnostic["production_generation"] is False
+    assert diagnostic["scientific_convergence_certified"] is False
+    assert len(diagnostic["runs"]) == 3
