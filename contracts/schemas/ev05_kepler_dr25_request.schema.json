@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GenosX EV-05 Kepler Q1-Q17 DR25 observation request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["seed", "planets"],
+  "properties": {
+    "seed": { "type": "integer" },
+    "data_release": { "const": "Q1-Q17 DR25", "default": "Q1-Q17 DR25" },
+    "planets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "target_id",
+          "planet_id",
+          "stellar_radius_solar",
+          "planet_radius_earth",
+          "semimajor_axis_au",
+          "dr25_conditional_recovery_probability"
+        ],
+        "properties": {
+          "target_id": { "type": "string", "minLength": 1 },
+          "planet_id": { "type": "string", "minLength": 1 },
+          "stellar_radius_solar": { "type": "number", "exclusiveMinimum": 0 },
+          "planet_radius_earth": { "type": "number", "exclusiveMinimum": 0 },
+          "semimajor_axis_au": { "type": "number", "exclusiveMinimum": 0 },
+          "dr25_conditional_recovery_probability": { "type": "number", "minimum": 0, "maximum": 1 },
+          "candidate_reliability": { "type": ["number", "null"], "minimum": 0, "maximum": 1 }
+        }
+      }
+    }
+  }
+}
