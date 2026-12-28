@@ -98,6 +98,9 @@ def _verify_kepler_dr25_product(
         raise ValueError("Kepler DR25 completeness product must be an object")
     if product.get("schema_version") != "1.0":
         raise ValueError("Kepler DR25 completeness product schema_version must be 1.0")
+    product_id_value = product.get("product_id")
+    if not isinstance(product_id_value, str) or not product_id_value.strip():
+        raise ValueError("Kepler DR25 product_id must be a non-empty string")
     if product.get("data_release") != "Q1-Q17 DR25":
         raise ValueError("Kepler DR25 product must identify Q1-Q17 DR25")
     if product.get("pipeline_version") != "SOC 9.3":
@@ -290,8 +293,6 @@ def _verify_kepler_dr25_product(
         ],
     }
 
-    }
-
 
 def verify_kepler_dr25_completeness_product(
     product: Mapping[str, Any],
@@ -459,11 +460,6 @@ def simulate_kepler_dr25_observations(
             raise ValueError(
                 f"{planet_id}.eccentricity does not match the DR25 contour generation assumption"
             )
-        if not math.isclose(
-            len(target_parameters["limb_darkening_coefficients"]),
-            len(target_parameters["limb_darkening_coefficients"]),
-        ):
-            raise ValueError("invalid limb-darkening coefficient metadata")
         stellar_mass = (
             10.0 ** target_parameters["logg_cgs"]
             * product_stellar_radius ** 2
