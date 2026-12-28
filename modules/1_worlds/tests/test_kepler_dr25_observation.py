@@ -440,3 +440,101 @@ def test_kepler_dr25_builder_rejects_nasa_duration_clamping(tmp_path, monkeypatc
             planet_radius_earth=[1.0, 2.0],
             numpy_random_seed=1,
         )
+
+
+def test_selective_kepler_pdm_script_parser_extracts_exact_target_files_only():
+    from module1_world_engine.calibration.kepler_dr25_assets import (
+        _select_target_pdm_urls,
+        KeplerDR25AcquisitionError,
+    )
+
+    script = """
+    wget https://exoplanetarchive.ipac.caltech.edu/data/DR25/kplr003429335_dr25_window.fits
+    wget https://exoplanetarchive.ipac.caltech.edu/data/DR25/kplr003429335_dr25_onesigdepth.fits
+    wget https://exoplanetarchive.ipac.caltech.edu/data/DR25/kplr000757450_dr25_window.fits
+    wget https://example.invalid/kplr003429335_dr25_window.fits
+    """
+    selected = _select_target_pdm_urls(script, "3429335")
+    assert set(selected) == {
+        "kplr003429335_dr25_window.fits",
+        "kplr003429335_dr25_onesigdepth.fits",
+    }
+    assert all("003429335" in url for url in selected.values())
+
+    with pytest.raises(KeplerDR25AcquisitionError, match="exactly one URL"):
+        _select_target_pdm_urls(
+            script + "\\nwget https://exoplanetarchive.ipac.caltech.edu/data/DR25/kplr003429335_dr25_window.fits",
+            "3429335",
+        )
+
+
+def test_selective_kepler_asset_acquisition_downloads_only_one_target_and_pinned_assets(
+    tmp_path, monkeypatch,
+):
+    import hashlib
+    from module1_world_engine.calibration import kepler_dr25_assets as acquisition
+
+    target = "3429335"
+    bulk_script = (
+        "wget https://exoplanetarchive.ipac.caltech.edu/data/DR25/"
+        f"kplr{int(target):09d}_dr25_window.fits\\n"
+        "wget https://exoplanetarchive.ipac.caltech.edu/data/DR25/"
+        f"kplr{int(target):09d}_dr25_onesigdepth.fits\\n"
+    )
+    payloads = {
+        "wget_PDM.bat": bulk_script.encode(),
+        "kplr003429335_dr25_window.fits": b"window-fit-data",
+        "kplr003429335_dr25_onesigdepth.fits": b"onesig-fit-data",
+        "detectEffData_alpha12_02272017.h5": b"shared-hdf5",
+        "detectEffData_alpha_base_02272017.txt": b"shared-base",
+        "detectEffData_alpha12_SlopeLongShort_02272017.txt": b"shared-slopes",
+        "KeplerPORTs.py": b"pinned-nasa-code",
+    }
+    def fake_download(url, destination, *, timeout_seconds, max_bytes):
+        filename = destination.name
+        payload = payloads[filename]
+        destination.write_bytes(payload)
+        return {
+            "requested_url": url,
+            "final_url": url,
+            "size_bytes": len(payload),
+            "sha256": hashlib.sha256(payload).hexdigest(),
+        }
+    monkeypatch.setattr(acquisition, "_download_to_file", fake_download)
+    for role, detail in acquisition.SHARED_ASSETS.items():
+        monkeypatch.setitem(
+            acquisition.SHARED_ASSETS[role],
+            "git_blob_sha",
+            acquisition._git_blob_sha(payloads[detail["filename"]]),
+        )
+    monkeypatch.setattr(
+        acquisition, "KEPLERPORTS_SCRIPT_BLOB_SHA",
+        acquisition._git_blob_sha(payloads["KeplerPORTs.py"]),
+    )
+
+    destination = tmp_path / "external" / "kic-3429335"
+    result = acquisition.download_kepler_dr25_source_assets(
+        target_id=target,
+        destination_directory=destination,
+    )
+    assert result["status"] == "verified_source_assets_acquired"
+    assert result["asset_count"] == 6
+    assert result["bulk_script_executed"] is False
+    manifest = json.loads((destination / "source_manifest.json").read_text())
+    assert manifest["retrieval_script"]["executed"] is False
+    assert len(manifest["retrieval_script"]["target_urls_selected"]) == 2
+    assert (destination / "KeplerPORTs.py").read_bytes() == payloads["KeplerPORTs.py"]
+    assert len(manifest["assets"]) == 6
+
+
+def test_selective_kepler_asset_acquisition_refuses_overwrite_and_repo_paths(tmp_path):
+    from module1_world_engine.calibration.kepler_dr25_assets import (
+        download_kepler_dr25_source_assets,
+    )
+    existing = tmp_path / "existing"
+    existing.mkdir()
+    with pytest.raises(FileExistsError, match="refusing to overwrite"):
+        download_kepler_dr25_source_assets(
+            target_id="3429335",
+            destination_directory=existing,
+        )

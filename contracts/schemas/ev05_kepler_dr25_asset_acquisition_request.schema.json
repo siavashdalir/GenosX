@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GenosX EV-05 selective Kepler DR25 asset acquisition request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["target_id", "destination_directory"],
+  "properties": {
+    "target_id": { "type": "string", "pattern": "^[0-9]{1,9}$" },
+    "destination_directory": { "type": "string", "minLength": 1 },
+    "timeout_seconds": { "type": "number", "exclusiveMinimum": 0, "maximum": 300 },
+    "max_bulk_script_bytes": {
+      "type": "integer",
+      "minimum": 1024,
+      "maximum": 134217728
+    }
+  }
+}

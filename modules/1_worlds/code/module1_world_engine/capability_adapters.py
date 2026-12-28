@@ -98,6 +98,15 @@ def observe_lupus_continuum(*, inputs: dict[str, Any], context: dict[str, Any]) 
     )
     return {"observation_result": result}
 
+def acquire_kepler_dr25_source_assets(*, inputs: dict[str, Any], context: dict[str, Any]) -> dict[str, Any]:
+    """Selectively acquire one KIC's PDM assets and pinned shared NASA model files."""
+    from .calibration.kepler_dr25_assets import download_kepler_dr25_source_assets
+
+    request = dict(inputs["acquisition_request"])
+    result = download_kepler_dr25_source_assets(**request)
+    return {"acquisition_result": result}
+
+
 def build_kepler_dr25_contour(*, inputs: dict[str, Any], context: dict[str, Any]) -> dict[str, Any]:
     """Reproduce a target-specific contour with the pinned official NASA code."""
     from .calibration.kepler_dr25 import build_kepler_dr25_completeness_product

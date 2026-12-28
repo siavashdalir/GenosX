@@ -262,6 +262,46 @@
       ]
     },
     {
+      "capability_id": "module1.ev05.kepler_dr25_assets.acquire",
+      "version": "1.0.0",
+      "kind": "analyzer",
+      "owner": "1_worlds",
+      "status": "active",
+      "description": "Selectively acquire one target's Q1-Q17 DR25 window/one-sigma-depth FITS and the pinned shared KeplerPORTs model files without executing the 670 GB bulk download script.",
+      "inputs": [
+        {
+          "name": "acquisition_request",
+          "description": "KIC target, external destination and bounded timeout/script-size policy.",
+          "contract": {
+            "ref": "../../../contracts/schemas/ev05_kepler_dr25_asset_acquisition_request.schema.json"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "acquisition_result",
+          "description": "External target asset bundle and byte/hash manifest with the bulk script marked as not executed.",
+          "contract": {
+            "ref": "../schemas/ev05_kepler_dr25_asset_acquisition_result.schema.json"
+          }
+        }
+      ],
+      "implementation": "module1_world_engine.capability_adapters:acquire_kepler_dr25_source_assets",
+      "validation": [
+        "The official PDM wget script is fetched as UTF-8 text and never executed; exactly two URLs matching the requested KIC are selected.",
+        "Only the target window FITS, target one-sigma-depth FITS, three shared detection-efficiency assets and pinned KeplerPORTs.py are downloaded.",
+        "Shared model assets and the source script must match the Git blob hashes from the pinned NASA repository commit.",
+        "All files are downloaded to a staging directory and atomically promoted; existing destinations are never overwritten.",
+        "All network requests require HTTPS and every file receives a byte count and SHA-256 digest."
+      ],
+      "tags": [
+        "EV-05",
+        "Kepler-DR25",
+        "selective-data-acquisition",
+        "source-provenance"
+      ]
+    },
+    {
       "capability_id": "module1.ev05.kepler_dr25_contour.generate",
       "version": "1.0.0",
       "kind": "analyzer",

@@ -6,7 +6,7 @@ ROOT=Path(__file__).resolve().parents[2]
 def test_module_owned_contracts_and_capabilities_load():
     r=CapabilityRegistry.load(ROOT/"contracts"/"registry.json")
     assert set(r.modules)=={"0_registry","1_worlds"}
-    assert len(r.list_capabilities())==12
+    assert len(r.list_capabilities())==13
 
 def test_versioned_resolution_does_not_import_implementation():
     r=CapabilityRegistry.load(ROOT/"contracts"/"registry.json")
@@ -63,5 +63,34 @@ def test_ev05_kepler_contour_builder_contract_is_registered_and_validated():
                 "period_days": [1.0, 1.0],
                 "planet_radius_earth": [1.0, 2.0],
                 "numpy_random_seed": -1,
+            }},
+        )
+
+
+def test_ev05_kepler_asset_acquisition_contract_is_registered_and_validated():
+    r = CapabilityRegistry.load(ROOT/"contracts"/"registry.json")
+    assert r.implementation_target(
+        "module1.ev05.kepler_dr25_assets.acquire", "1.0.0"
+    ) == (
+        "module1_world_engine.capability_adapters",
+        "acquire_kepler_dr25_source_assets",
+    )
+    r.validate_payload(
+        "module1.ev05.kepler_dr25_assets.acquire",
+        "inputs",
+        {"acquisition_request": {
+            "target_id": "3429335",
+            "destination_directory": "/srv/genosx/kepler-dr25/kic-3429335",
+            "timeout_seconds": 45.0,
+        }},
+    )
+    with pytest.raises(PayloadValidationError):
+        r.validate_payload(
+            "module1.ev05.kepler_dr25_assets.acquire",
+            "inputs",
+            {"acquisition_request": {
+                "target_id": "not-a-kic",
+                "destination_directory": "/srv/genosx/kepler-dr25",
+                "timeout_seconds": 999,
             }},
         )
