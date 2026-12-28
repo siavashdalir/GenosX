@@ -47,6 +47,10 @@ class Lupus2016Catalog:
     source_table_sha256: Mapping[str, str]
     row_counts_match_reference: bool
     row_count_warnings: tuple[str, ...]
+    detection_counts: Mapping[str, int]
+    expected_detection_counts: Mapping[str, int]
+    detection_counts_match_reference: bool
+    detection_count_warnings: tuple[str, ...]
     targets: tuple[Lupus2016Target, ...]
 
 
@@ -54,6 +58,11 @@ _REFERENCE_TABLE_ROW_COUNTS = MappingProxyType({
     "table1.dat": 93,
     "table2.dat": 89,
     "table3.dat": 89,
+})
+_REFERENCE_DETECTION_COUNTS = MappingProxyType({
+    "continuum_3sigma": 62,
+    "f13co": 36,
+    "c18o": 11,
 })
 
 
@@ -220,6 +229,30 @@ def load_lupus_2016(directory: str | Path) -> Lupus2016Catalog:
         name: hashlib.sha256(path.read_bytes()).hexdigest()
         for name, path in table_paths.items()
     }
+    detection_counts = {
+        "continuum_3sigma": sum(
+            row["continuum_flux_890um_mjy"] is not None
+            and row["continuum_flux_statistical_uncertainty_mjy"] is not None
+            and row["continuum_flux_890um_mjy"]
+            > 3.0 * row["continuum_flux_statistical_uncertainty_mjy"]
+            for row in continuum_rows
+        ),
+        "f13co": sum(
+            row["f13co_limit_flag"] is None
+            and row["f13co_integrated_flux_mjy_km_s"] is not None
+            for row in gas_rows
+        ),
+        "c18o": sum(
+            row["fc18o_limit_flag"] is None
+            and row["fc18o_integrated_flux_mjy_km_s"] is not None
+            for row in gas_rows
+        ),
+    }
+    detection_count_warnings = tuple(
+        f"{name}: computed {detection_counts[name]} detections; paper reports {expected}."
+        for name, expected in _REFERENCE_DETECTION_COUNTS.items()
+        if detection_counts[name] != expected
+    )
 
     return Lupus2016Catalog(
         catalog_id="J/ApJ/828/46",
@@ -233,5 +266,9 @@ def load_lupus_2016(directory: str | Path) -> Lupus2016Catalog:
         source_table_sha256=MappingProxyType(source_hashes),
         row_counts_match_reference=not row_count_warnings,
         row_count_warnings=row_count_warnings,
+        detection_counts=MappingProxyType(detection_counts),
+        expected_detection_counts=_REFERENCE_DETECTION_COUNTS,
+        detection_counts_match_reference=not detection_count_warnings,
+        detection_count_warnings=detection_count_warnings,
         targets=targets,
     )
