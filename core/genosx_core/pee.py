@@ -159,6 +159,18 @@ class ProgressiveEnrichmentEngine:
         plan = self.plan(req)
         if not plan.execution_allowed:
             raise EnrichmentBlockedError(plan.blocked_reason or "Capability execution is blocked.")
+        if plan.execution_gate == "external_production_review":
+            signer_ready = getattr(self.artifact_registrar, "ensure_signing_ready", None)
+            if not callable(signer_ready):
+                raise EnrichmentBlockedError(
+                    "Production capability requires a persistent SAR registrar with an external Ed25519 signer."
+                )
+            try:
+                signer_ready()
+            except Exception as exc:
+                raise EnrichmentBlockedError(
+                    f"Production capability is blocked because the SAR signer is unavailable: {exc}"
+                ) from exc
         outputs = self.executor.execute(
             req.capability_id,
             req.inputs,
