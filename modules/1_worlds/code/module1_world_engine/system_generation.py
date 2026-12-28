@@ -158,113 +158,157 @@ def generate_planetary_system(
     exponent = float(disk_cfg.get("surface_density_exponent", 1.0))
     if inner <= 0 or outer <= inner or not 0.0 < exponent < 2.0:
         raise ValueError("disk radial bounds or surface_density_exponent are invalid")
+    # The reporting ledger mesh and embryo-formation mesh are independent.
+    # Formation cells use their own stable spacing; radial_resolution_log only
+    # controls the annulus ledger resolution used for inventory auditing.
     resolution = float(disk_cfg.get("radial_resolution_log", 0.14))
-    if resolution <= 0:
-        raise ValueError("disk.radial_resolution_log must be positive")
-    annulus_count = max(12, min(256, math.ceil(math.log(outer / inner) / resolution)))
-    edges = [
-        inner * math.exp(math.log(outer / inner) * i / annulus_count)
-        for i in range(annulus_count + 1)
+    formation_resolution = float(disk_cfg.get("formation_resolution_log", 0.14))
+    if not math.isfinite(resolution) or resolution <= 0:
+        raise ValueError("disk.radial_resolution_log must be finite and positive")
+    if not math.isfinite(formation_resolution) or formation_resolution <= 0:
+        raise ValueError("disk.formation_resolution_log must be finite and positive")
+    log_span = math.log(outer / inner)
+    annulus_count = max(12, min(256, math.ceil(log_span / resolution)))
+    formation_count = max(12, min(256, math.ceil(log_span / formation_resolution)))
+    inventory_quadrature_log_step = 0.002
+    micro_count = max(4096, math.ceil(log_span / inventory_quadrature_log_step))
+    if micro_count > 20000:
+        raise ValueError("disk radial domain exceeds the bounded inventory quadrature limit")
+    micro_edges = [
+        inner * math.exp(log_span * index / micro_count)
+        for index in range(micro_count + 1)
     ]
-    weights = _annulus_weights(edges, exponent, characteristic_radius)
     snow_line = 2.7 * math.sqrt(max(luminosity, 1e-8))
     snow_line_enhancement = float(disk_cfg.get("snow_line_solid_enhancement", 2.0))
-    if snow_line_enhancement <= 0:
-        raise ValueError("disk.snow_line_solid_enhancement must be positive")
-    # Redistribute a fixed total solid inventory across the condensation front;
-    # normalization preserves disk mass while enhancing outer-disk solid surface density.
+    if not math.isfinite(snow_line_enhancement) or snow_line_enhancement <= 0:
+        raise ValueError("disk.snow_line_solid_enhancement must be finite and positive")
+    micro_weights = _annulus_weights(micro_edges, exponent, characteristic_radius)
     enhanced = [
-        weight * (snow_line_enhancement if math.sqrt(lo * hi) >= snow_line else 1.0)
-        for lo, hi, weight in zip(edges[:-1], edges[1:], weights)
+        weight * (
+            snow_line_enhancement
+            if math.sqrt(lo * hi) >= snow_line else 1.0
+        )
+        for weight, lo, hi in zip(micro_weights, micro_edges[:-1], micro_edges[1:])
     ]
     enhanced_total = sum(enhanced)
-    weights = [weight / enhanced_total for weight in enhanced]
+    micro_weights = [weight / enhanced_total for weight in enhanced]
+    micro_masses = [solid_mass * weight for weight in micro_weights]
+
+    def _grid_boundaries(bin_count: int) -> list[int]:
+        return [round(index * micro_count / bin_count) for index in range(bin_count + 1)]
+
+    ledger_boundaries = _grid_boundaries(annulus_count)
+    formation_boundaries = _grid_boundaries(formation_count)
+    edges = [micro_edges[index] for index in ledger_boundaries]
+    formation_edges = [micro_edges[index] for index in formation_boundaries]
+
     minimum_embryo = float(disk_cfg.get("minimum_embryo_mass_earth", 0.03))
     max_embryos = int(disk_cfg.get("max_embryos", 192))
-    if minimum_embryo <= 0 or not 1 <= max_embryos <= 512:
+    if not math.isfinite(minimum_embryo) or minimum_embryo <= 0 or not 1 <= max_embryos <= 512:
         raise ValueError("disk embryo resolution limits are invalid")
 
     events: list[dict[str, Any]] = []
     annulus_ledger: list[dict[str, Any]] = []
     embryos: list[tuple[str, float, float]] = []
+    micro_embryo_masses = [0.0] * micro_count
+    micro_unaccreted_masses = [0.0] * micro_count
+    micro_unresolved_masses = [0.0] * micro_count
     resolution_cap_reached = False
+    first_unprocessed_formation_bin: int | None = None
     migration_sigma = float(population_cfg.get("migration_log_sigma", 0.08))
     if migration_sigma < 0:
         raise ValueError("population.migration_log_sigma cannot be negative")
 
-    # Disk-limited growth: each annulus contributes only its local solid inventory.
-    # Growth time scales with orbital period and local solid surface density.
-    for index, (lo, hi, weight) in enumerate(zip(edges[:-1], edges[1:], weights)):
-        annulus_mass = solid_mass * weight
-        mid = math.sqrt(lo * hi)
+    # Embryos are seeded on the fixed formation mesh, never on the variable
+    # reporting/ledger annuli. Each fine inventory cell is apportioned to its
+    # parent formation bin, then later aggregated onto the requested ledger grid.
+    for formation_index, (atom_start, atom_stop) in enumerate(
+        zip(formation_boundaries[:-1], formation_boundaries[1:])
+    ):
+        lo, hi = formation_edges[formation_index:formation_index + 2]
+        formation_mass = sum(micro_masses[atom_start:atom_stop])
+        midpoint = math.sqrt(lo * hi)
         area_au2 = math.pi * (hi * hi - lo * lo)
-        sigma_solid = annulus_mass / max(area_au2, 1e-12) * EARTH_PER_AU2_TO_G_CM2
+        sigma_solid = formation_mass / max(area_au2, 1e-12) * EARTH_PER_AU2_TO_G_CM2
         growth_time = (
-            0.10 * (mid ** 1.5) / math.sqrt(mstar)
+            0.10 * (midpoint ** 1.5) / math.sqrt(mstar)
             * math.sqrt(10.0 / max(sigma_solid, 1e-4))
         )
         growth_efficiency = 1.0 - math.exp(-disk_lifetime / max(growth_time, 1e-6))
-        embryo_mass = annulus_mass * growth_efficiency
+        embryo_mass = formation_mass * growth_efficiency
         if embryo_mass < minimum_embryo:
-            annulus_ledger.append({
-                "event_id": f"{sid}_annulus_ledger_{index:03d}",
-                "event_type": "ANNULUS_MASS_ACCOUNTING",
-                "annulus_index": index,
-                "annulus_solid_mass_earth": annulus_mass,
-                "annulus_midpoint_au": mid,
-                "embryo_mass_earth": 0.0,
-                "unaccreted_local_solids_earth": annulus_mass,
-                "unprocessed_or_unresolved_solids_earth": 0.0,
-                "accounting_status": "BELOW_EMBRYO_THRESHOLD",
-            })
+            for atom_index in range(atom_start, atom_stop):
+                micro_unaccreted_masses[atom_index] = micro_masses[atom_index]
             continue
-        annulus_ledger.append({
-            "event_id": f"{sid}_annulus_ledger_{index:03d}",
-            "event_type": "ANNULUS_MASS_ACCOUNTING",
-            "annulus_index": index,
-            "annulus_solid_mass_earth": annulus_mass,
-            "annulus_midpoint_au": mid,
-            "embryo_mass_earth": embryo_mass,
-            "unaccreted_local_solids_earth": max(0.0, annulus_mass - embryo_mass),
-            "unprocessed_or_unresolved_solids_earth": 0.0,
-            "accounting_status": "EMBRYO_GROWN",
-        })
+
         embryo_id = f"{sid}_embryo_{len(embryos) + 1:03d}"
-        embryos.append((embryo_id, mid, embryo_mass))
+        embryos.append((embryo_id, midpoint, embryo_mass))
+        for atom_index in range(atom_start, atom_stop):
+            local_embryo_mass = micro_masses[atom_index] * growth_efficiency
+            micro_embryo_masses[atom_index] = local_embryo_mass
+            micro_unaccreted_masses[atom_index] = (
+                micro_masses[atom_index] - local_embryo_mass
+            )
         events.append({
             "event_id": f"{embryo_id}_growth",
             "event_type": "LOCAL_ANNULUS_EMBRYO_GROWTH",
             "embryo_id": embryo_id,
-            "annulus_index": index,
-            "annulus_solid_mass_earth": annulus_mass,
+            "formation_bin_index": formation_index,
+            "formation_bin_source_mass_earth": formation_mass,
             "embryo_mass_earth": embryo_mass,
-            "unaccreted_local_solids_earth": max(0.0, annulus_mass - embryo_mass),
-            "initial_orbit_au": mid,
+            "unaccreted_local_solids_earth": formation_mass - embryo_mass,
+            "initial_orbit_au": midpoint,
             "growth_efficiency": growth_efficiency,
         })
-        if len(embryos) >= max_embryos and index < annulus_count - 1:
+        if len(embryos) >= max_embryos and formation_index < formation_count - 1:
             resolution_cap_reached = True
+            first_unprocessed_formation_bin = formation_index + 1
             events.append({
                 "event_id": f"{sid}_resolution_cap",
                 "event_type": "EMBRYO_RESOLUTION_CAP_REACHED",
                 "max_embryos": max_embryos,
-                "first_unprocessed_annulus_index": index + 1,
-                "note": "Numerical resolution cap; remaining annulus inventory is recorded as unresolved.",
+                "first_unprocessed_formation_bin_index": first_unprocessed_formation_bin,
+                "note": "Numerical formation-bin cap; remaining disk inventory is recorded as unresolved.",
             })
-            for remaining_index in range(index + 1, annulus_count):
-                remaining_mass = solid_mass * weights[remaining_index]
-                annulus_ledger.append({
-                    "event_id": f"{sid}_annulus_ledger_{remaining_index:03d}",
-                    "event_type": "ANNULUS_MASS_ACCOUNTING",
-                    "annulus_index": remaining_index,
-                    "annulus_solid_mass_earth": remaining_mass,
-                    "annulus_midpoint_au": math.sqrt(edges[remaining_index] * edges[remaining_index + 1]),
-                    "embryo_mass_earth": 0.0,
-                    "unaccreted_local_solids_earth": 0.0,
-                    "unprocessed_or_unresolved_solids_earth": remaining_mass,
-                    "accounting_status": "UNPROCESSED_AFTER_RESOLUTION_CAP",
-                })
+            for remaining_start, remaining_stop in zip(
+                formation_boundaries[first_unprocessed_formation_bin:-1],
+                formation_boundaries[first_unprocessed_formation_bin + 1:],
+            ):
+                for atom_index in range(remaining_start, remaining_stop):
+                    micro_unresolved_masses[atom_index] = micro_masses[atom_index]
             break
+
+    # Aggregate the fine, fixed inventory quadrature into the independently
+    # configurable ledger annuli. Repartitioning this ledger cannot alter seeds.
+    for ledger_index, (atom_start, atom_stop) in enumerate(
+        zip(ledger_boundaries[:-1], ledger_boundaries[1:])
+    ):
+        source_mass = sum(micro_masses[atom_start:atom_stop])
+        embryo_mass = sum(micro_embryo_masses[atom_start:atom_stop])
+        unaccreted_mass = sum(micro_unaccreted_masses[atom_start:atom_stop])
+        unresolved_mass = sum(micro_unresolved_masses[atom_start:atom_stop])
+        midpoint = math.sqrt(edges[ledger_index] * edges[ledger_index + 1])
+        if unresolved_mass > max(1e-12, source_mass * 1e-12):
+            status = (
+                "MIXED_WITH_RESOLUTION_CAP"
+                if embryo_mass > 0.0 or unaccreted_mass > 0.0
+                else "UNPROCESSED_AFTER_RESOLUTION_CAP"
+            )
+        elif embryo_mass > 0.0:
+            status = "EMBRYO_GROWN"
+        else:
+            status = "BELOW_EMBRYO_THRESHOLD"
+        annulus_ledger.append({
+            "event_id": f"{sid}_annulus_ledger_{ledger_index:03d}",
+            "event_type": "ANNULUS_MASS_ACCOUNTING",
+            "annulus_index": ledger_index,
+            "annulus_solid_mass_earth": source_mass,
+            "annulus_midpoint_au": midpoint,
+            "embryo_mass_earth": embryo_mass,
+            "unaccreted_local_solids_earth": unaccreted_mass,
+            "unprocessed_or_unresolved_solids_earth": unresolved_mass,
+            "accounting_status": status,
+        })
 
     # Migration strength increases with time spent in the gas disk. Each embryo has
     # its own deterministic draw from this system's seeded random stream.
@@ -399,6 +443,9 @@ def generate_planetary_system(
         "outer_edge_au": outer,
         "surface_density_exponent": exponent,
         "radial_resolution_log": resolution,
+        "formation_resolution_log": formation_resolution,
+        "inventory_quadrature_log_step": inventory_quadrature_log_step,
+        "formation_bin_count": formation_count,
         "minimum_embryo_mass_earth": minimum_embryo,
         "max_embryos": max_embryos,
         "embryo_count": len(embryos),
@@ -427,6 +474,9 @@ def generate_planetary_system(
             "snow_line_au": snow_line,
             "snow_line_solid_enhancement": snow_line_enhancement,
             "radial_resolution_log": resolution,
+            "formation_resolution_log": formation_resolution,
+            "inventory_quadrature_log_step": inventory_quadrature_log_step,
+            "formation_bin_count": formation_count,
             "minimum_embryo_mass_earth": minimum_embryo,
             "max_embryos": max_embryos,
             "annulus_count": annulus_count,
