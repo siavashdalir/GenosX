@@ -44,3 +44,43 @@ def test_ev01_generates_real_138_entry_lightweight_catalogue_without_worlds():
         assert all(math.isfinite(position[axis]) for axis in ("x", "y", "z"))
         assert row["catalogue_role"] == "lightweight_observable_sky_system"
         assert "world_state.json" not in row
+
+
+def test_sky_catalogue_rejects_boolean_seed_and_nonfinite_spatial_settings(monkeypatch):
+    import pytest
+    from types import SimpleNamespace
+    from module1_world_engine import sky_catalogue
+
+    called = []
+    monkeypatch.setattr(
+        sky_catalogue,
+        "generate_planetary_system",
+        lambda **kwargs: called.append(kwargs) or SimpleNamespace(),
+    )
+    with pytest.raises(ValueError, match="root_seed must be an integer"):
+        sky_catalogue.build_sky_catalogue(
+            count=1, root_seed=True, formation_settings={"limits": {"max_systems": 2}},
+        )
+    assert called == []
+
+    fake = SimpleNamespace(
+        seed=1,
+        star={"mass_solar": 1.0, "luminosity_solar": 1.0},
+    )
+    with pytest.raises(ValueError, match="distance_pc_min must be finite"):
+        sky_catalogue._sky_observables(fake, {"distance_pc_min": float("nan")})
+    with pytest.raises(ValueError, match="visual_extinction_mag_per_kpc must be finite"):
+        sky_catalogue._sky_observables(fake, {"visual_extinction_mag_per_kpc": float("nan")})
+
+
+def test_sky_catalogue_rejects_nonpositive_star_photometry():
+    import pytest
+    from types import SimpleNamespace
+    from module1_world_engine.sky_catalogue import _sky_observables
+
+    fake = SimpleNamespace(
+        seed=1,
+        star={"mass_solar": 1.0, "luminosity_solar": float("nan")},
+    )
+    with pytest.raises(ValueError, match="luminosity_solar must be finite"):
+        _sky_observables(fake, {})
