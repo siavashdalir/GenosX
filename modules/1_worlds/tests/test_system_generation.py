@@ -939,3 +939,27 @@ def test_ev02_rejects_removed_annulus_even_when_budget_counts_and_totals_are_adj
     budget["annulus_ledger_residual_earth"] += removed_mass
     with pytest.raises(ValueError, match="budget annulus count disagrees with independently reconstructed"):
         audit_system(replace(system, formation_events=tuple(events)))
+
+
+def test_many_seed_batches_pass_the_post_merger_spacing_audit():
+    """Regression for merger children that move into the prior neighbour's gap."""
+    import pytest
+    from module1_world_engine.ensemble_audit import audit_system
+
+    for root_seed, count in ((12345, 500), (222, 138), (7, 100)):
+        config = settings()
+        config["limits"]["max_systems"] = count
+        systems = generate_system_population(
+            count=count, root_seed=root_seed, settings=config
+        )
+        assert len(systems) == count
+        failures = []
+        for index, system in enumerate(systems):
+            try:
+                audit_system(system)
+            except ValueError as exc:
+                failures.append((index, system.system_id, str(exc)))
+        assert failures == [], (
+            f"post-merger spacing audit failed for root seed {root_seed}: "
+            f"{failures[:10]}"
+        )
