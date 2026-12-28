@@ -113,17 +113,34 @@ def test_metallicity_is_applied_once_and_not_to_primordial_hydrogen_or_helium():
     from module1_world_engine.planet_config_builder import _module0_relative_inventory
 
     elements = {
-        "H": SimpleNamespace(cosmic_abundance=2.0, role_flags=frozenset()),
-        "He": SimpleNamespace(cosmic_abundance=1.0, role_flags=frozenset()),
-        "Fe": SimpleNamespace(cosmic_abundance=0.4, role_flags=frozenset()),
-        "Si": SimpleNamespace(cosmic_abundance=0.3, role_flags=frozenset()),
+        "H": SimpleNamespace(
+            cosmic_abundance=2.0, role_flags=frozenset(),
+            chemical_class="NONMETAL",
+        ),
+        "He": SimpleNamespace(
+            cosmic_abundance=1.0, role_flags=frozenset(),
+            chemical_class="NOBLE_GAS",
+        ),
+        "Fe": SimpleNamespace(
+            cosmic_abundance=0.4, role_flags=frozenset(),
+            chemical_class="TRANSITION_METAL",
+        ),
+        "Si": SimpleNamespace(
+            cosmic_abundance=0.3, role_flags=frozenset(),
+            chemical_class="METAL",
+        ),
     }
     snapshot = SimpleNamespace(s0a=SimpleNamespace(elements=elements))
-    result = _module0_relative_inventory(
+    baseline = _module0_relative_inventory(
+        snapshot, metallicity_dex=0.0, orbital_au=1.0, snow_line_au=2.7
+    )
+    enriched = _module0_relative_inventory(
         snapshot, metallicity_dex=0.3, orbital_au=1.0, snow_line_au=2.7
     )
     metal_scale = 10.0 ** 0.3
-    assert result["H"] == 2.0
-    assert result["He"] == 1.0
-    assert result["Fe"] == round(0.4 * metal_scale, 8)
-    assert result["Si"] == round(0.3 * metal_scale, 8)
+    # H/He primordial inventory is independent of [Fe/H]; He still follows its
+    # separately declared noble-gas retention class at the selected orbit.
+    assert enriched["H"] == baseline["H"] == 2.0
+    assert enriched["He"] == baseline["He"]
+    assert enriched["Fe"] == round(baseline["Fe"] * metal_scale, 8)
+    assert enriched["Si"] == round(baseline["Si"] * metal_scale, 8)
