@@ -74,9 +74,13 @@ def validate_calibration_protocol(
         raise CalibrationProtocolError(
             "blind holdout must be frozen before calibration begins"
         )
-    if payload["calibration_owner"].strip().casefold() == payload[
-        "blind_holdout_custodian"
-    ].strip().casefold():
+    calibration_owner = payload["calibration_owner"].strip()
+    holdout_custodian = payload["blind_holdout_custodian"].strip()
+    if not calibration_owner or not holdout_custodian:
+        raise CalibrationProtocolError(
+            "calibration_owner and blind_holdout_custodian must be non-blank"
+        )
+    if calibration_owner.casefold() == holdout_custodian.casefold():
         raise CalibrationProtocolError(
             "blind_holdout_custodian must be independent of calibration_owner"
         )
@@ -237,11 +241,21 @@ def validate_calibration_protocol(
     for row in payload["nuisance_priors"]:
         _validate_prior(row, label=row["nuisance_id"])
 
+    algorithm = payload["calibration_algorithm"]
+    for key in ("maximum_rhat",):
+        if not math.isfinite(float(algorithm[key])):
+            raise CalibrationProtocolError(
+                f"calibration_algorithm.{key} must be finite"
+            )
     predictive_roles = set()
     predictive_ids = []
     for check in payload["posterior_predictive_checks"]:
         predictive_ids.append(check["metric_id"])
         predictive_roles.add(check["dataset_role"])
+        if not math.isfinite(float(check["acceptance_lower"])) or not math.isfinite(float(check["acceptance_upper"])):
+            raise CalibrationProtocolError(
+                f"posterior predictive check {check['metric_id']!r} bounds must be finite"
+            )
         if check["acceptance_lower"] > check["acceptance_upper"]:
             raise CalibrationProtocolError(
                 f"posterior predictive check {check['metric_id']!r} has lower bound above upper bound"
