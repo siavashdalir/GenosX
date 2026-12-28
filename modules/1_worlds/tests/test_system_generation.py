@@ -775,3 +775,55 @@ def test_ev02_rejects_duplicate_orbit_after_reconciling_migration_and_pressure()
     migration["orbital_factor"] = duplicate_orbit / migration["initial_orbit_au"]
     with pytest.raises(ValueError, match="strictly increasing"):
         audit_system(replace(system, planets=tuple(planets), formation_events=tuple(events)))
+
+
+def test_ev02_rejects_planet_beyond_disk_after_reconciling_migration_and_pressure():
+    from dataclasses import replace
+    import math
+    import pytest
+    from module1_world_engine.ensemble_audit import audit_system
+
+    system = generate_planetary_system(root_seed=912, system_index=0, settings=settings())
+    merger_events = [
+        event for event in system.formation_events
+        if event.get("event_type") == "EMBRYO_MERGER_SCREEN"
+    ]
+    consumed = {
+        parent_id for event in merger_events
+        for parent_id in event["parent_cluster_ids"]
+    }
+    direct_terminal_ids = {
+        event["embryo_id"] for event in system.formation_events
+        if event.get("event_type") == "LOCAL_ANNULUS_EMBRYO_GROWTH"
+    } - consumed
+    index = next(
+        i for i, planet in enumerate(system.planets)
+        if planet.formation_cluster_id in direct_terminal_ids
+    )
+    planet = system.planets[index]
+    outside_orbit = 1.0e9
+    outside_pressure = max(
+        1e-6,
+        min(
+            1000.0,
+            planet.atmosphere_pressure_factor * (planet.mass_earth ** 0.25)
+            / max(
+                0.5,
+                math.sqrt(system.star["luminosity_solar"]) * outside_orbit ** 0.25,
+            ),
+        ),
+    )
+    planets = list(system.planets)
+    planets[index] = replace(
+        planet, orbital_au=outside_orbit, atm_pressure_atm=outside_pressure
+    )
+    events = [dict(event) for event in system.formation_events]
+    migration = next(
+        event for event in events
+        if event.get("event_type") == "REDUCED_ORDER_DISK_MIGRATION"
+        and event.get("embryo_id") == planet.formation_cluster_id
+    )
+    migration["final_orbit_au"] = outside_orbit
+    migration["orbital_factor"] = outside_orbit / migration["initial_orbit_au"]
+    with pytest.raises(ValueError, match="ends outside disk radial bounds"):
+        audit_system(replace(system, planets=tuple(planets), formation_events=tuple(events)))
