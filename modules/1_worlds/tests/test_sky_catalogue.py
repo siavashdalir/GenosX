@@ -84,3 +84,22 @@ def test_sky_catalogue_rejects_nonpositive_star_photometry():
     )
     with pytest.raises(ValueError, match="luminosity_solar must be finite"):
         _sky_observables(fake, {})
+
+
+def test_ev01_lightweight_catalogue_has_a_fixed_138_entry_ceiling(monkeypatch):
+    import pytest
+    from module1_world_engine import sky_catalogue
+
+    called = []
+    monkeypatch.setattr(
+        sky_catalogue,
+        "generate_planetary_system",
+        lambda **kwargs: called.append(kwargs),
+    )
+    with pytest.raises(ValueError, match="bounded to 138 entries"):
+        sky_catalogue.build_sky_catalogue(
+            count=139,
+            root_seed=19,
+            formation_settings={"limits": {"max_systems": 1000}},
+        )
+    assert called == []
