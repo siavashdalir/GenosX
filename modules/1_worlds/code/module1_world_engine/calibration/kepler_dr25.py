@@ -205,7 +205,38 @@ def _verify_kepler_dr25_product(
         "data_span_days": _positive(
             target.get("data_span_days"), "target_parameters.data_span_days"
         ),
+        "eccentricity": _finite_number(
+            target.get("eccentricity"), "target_parameters.eccentricity"
+        ),
+        "limb_darkening_coefficients": [
+            _finite_number(value, f"target_parameters.limb_darkening_coefficients[{index}]")
+            for index, value in enumerate(target.get("limb_darkening_coefficients", []))
+        ],
     }
+    if target_parameters["eccentricity"] != 0.0:
+        raise ValueError(
+            "this GenosX Kepler DR25 operator currently supports only circular-orbit contours (eccentricity=0)"
+        )
+    if not 1 <= len(target_parameters["limb_darkening_coefficients"]) <= 4:
+        raise ValueError(
+            "target_parameters.limb_darkening_coefficients must contain 1..4 finite coefficients"
+        )
+
+    contour_generation = product.get("contour_generation")
+    if not isinstance(contour_generation, Mapping):
+        raise ValueError("Kepler DR25 product contour_generation must be an object")
+    if contour_generation.get("function_name") != "kepler_single_comp_dr25":
+        raise ValueError("Kepler DR25 contour must identify kepler_single_comp_dr25 as its generator")
+    random_seed = contour_generation.get("numpy_random_seed")
+    if isinstance(random_seed, bool) or not isinstance(random_seed, int):
+        raise ValueError("contour_generation.numpy_random_seed must be an integer")
+    for version_field in ("numpy_version", "scipy_version", "astropy_version", "h5py_version"):
+        version_value = contour_generation.get(version_field)
+        if not isinstance(version_value, str) or not version_value.strip():
+            raise ValueError(f"contour_generation.{version_field} must be a non-empty version string")
+    generated_at = contour_generation.get("generated_at_utc")
+    if not isinstance(generated_at, str) or not generated_at.endswith("Z"):
+        raise ValueError("contour_generation.generated_at_utc must be a UTC timestamp ending in Z")
 
     contour = product.get("contour")
     if not isinstance(contour, Mapping):
@@ -239,7 +270,7 @@ def _verify_kepler_dr25_product(
     if product.get("product_manifest_sha256") != expected_product_sha:
         raise ValueError("Kepler DR25 product manifest SHA-256 mismatch")
     return {
-        "product_id": str(product.get("product_id", "")),
+        "product_id": product.get("product_id"),
         "target_id": target_id,
         "product_manifest_sha256": expected_product_sha,
         "contour_sha256": expected_contour_sha,
@@ -248,6 +279,7 @@ def _verify_kepler_dr25_product(
         "planet_radius_earth": radii,
         "pipeline_recovery_probability_grid": numeric_grid,
         "target_parameters": target_parameters,
+        "contour_generation": dict(contour_generation),
         "source_assets": [
             {
                 "role": role,
@@ -256,6 +288,8 @@ def _verify_kepler_dr25_product(
             }
             for role in sorted(assets_by_role)
         ],
+    }
+
     }
 
 
@@ -409,11 +443,37 @@ def simulate_kepler_dr25_observations(
                 f"{planet_id} target_id {target_id!r} does not match completeness product "
                 f"target_id {validated['target_id']!r}"
             )
-        product_stellar_radius = validated["target_parameters"]["stellar_radius_solar"]
+        target_parameters = validated["target_parameters"]
+        product_stellar_radius = target_parameters["stellar_radius_solar"]
         if not math.isclose(stellar_radius, product_stellar_radius, rel_tol=1e-6, abs_tol=1e-8):
             raise ValueError(
                 f"{planet_id}.stellar_radius_solar does not match the target parameters "
                 "used to generate the DR25 completeness contour"
+            )
+        if not math.isclose(
+            _finite_number(planet.get("eccentricity", 0.0), f"{planet_id}.eccentricity"),
+            target_parameters["eccentricity"],
+            rel_tol=0.0,
+            abs_tol=1e-12,
+        ):
+            raise ValueError(
+                f"{planet_id}.eccentricity does not match the DR25 contour generation assumption"
+            )
+        if not math.isclose(
+            len(target_parameters["limb_darkening_coefficients"]),
+            len(target_parameters["limb_darkening_coefficients"]),
+        ):
+            raise ValueError("invalid limb-darkening coefficient metadata")
+        stellar_mass = (
+            10.0 ** target_parameters["logg_cgs"]
+            * product_stellar_radius ** 2
+            / 10.0 ** 4.437
+        )
+        expected_period_days = 365.25 * math.sqrt(semimajor_axis ** 3 / stellar_mass)
+        if not math.isclose(orbital_period, expected_period_days, rel_tol=0.01, abs_tol=1e-8):
+            raise ValueError(
+                f"{planet_id}.orbital_period_days is inconsistent with semimajor_axis_au "
+                "and the DR25 target stellar mass derived from radius/logg (1% tolerance)"
             )
         pipeline_completeness = interpolate_kepler_dr25_completeness(
             product,
