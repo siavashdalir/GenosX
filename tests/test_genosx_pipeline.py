@@ -124,3 +124,32 @@ def test_population_preview_enforces_bounded_test_profile(tmp_path):
             {"seed": 1, "systems": MAX_BOUNDED_PREVIEW_SYSTEMS + 1, "formation": {}},
             output_path=tmp_path / "too-large.json",
         )
+
+
+def test_generate_pipeline_blocks_before_creating_outputs_without_approval(tmp_path, monkeypatch):
+    from genosx_core.executor import CapabilityExecutionError
+    from module1_world_engine import pipeline
+
+    repository_root = Path(__file__).resolve().parents[1]
+    config = tmp_path / "generation.json"
+    output = tmp_path / "blocked-output"
+    config.write_text(json.dumps({
+        "repository_root": str(repository_root),
+        "output_dir": str(output),
+        "modules": ["1"],
+        "seed": 7,
+        "systems": 1,
+        "formation": {},
+    }), encoding="utf-8")
+
+    def reject(*args, **kwargs):
+        raise CapabilityExecutionError("test: approval absent")
+
+    monkeypatch.setattr(pipeline, "verify_production_readiness_approval", reject)
+    try:
+        pipeline.run_pipeline(json.loads(config.read_text()), config_path=config)
+    except CapabilityExecutionError as exc:
+        assert "approval absent" in str(exc)
+    else:
+        raise AssertionError("production pipeline accepted missing approval")
+    assert not output.exists()
