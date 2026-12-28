@@ -760,7 +760,7 @@
       "name": "Kepler Q1-Q17 DR25 transit observation operator",
       "domain": "exoplanet_survey_observation",
       "kind": "observation_operator",
-      "description": "Combines circular-orbit geometric transit probability with an externally supplied target-specific DR25 conditional recovery probability. Candidate reliability is attached separately and is not part of detection probability.",
+      "description": "Combines circular-orbit geometric transit probability with a provenance-tracked, externally computed per-target DR25 pipeline-completeness contour. Candidate reliability is an independently sourced weight and is never included in detection probability.",
       "inputs": [
         {
           "name": "stellar_radius_solar",
@@ -783,14 +783,29 @@
           "unit": "days"
         },
         {
-          "name": "dr25_conditional_recovery_probability",
+          "name": "dr25_pipeline_completeness_probability",
           "type": "number",
           "unit": "probability"
         },
         {
-          "name": "candidate_reliability",
+          "name": "completeness_model_id",
+          "type": "string",
+          "unit": "1"
+        },
+        {
+          "name": "completeness_input_manifest_sha256",
+          "type": "string",
+          "unit": "SHA-256"
+        },
+        {
+          "name": "candidate_reliability_probability",
           "type": "number|null",
           "unit": "probability"
+        },
+        {
+          "name": "candidate_reliability_source",
+          "type": "string|null",
+          "unit": "1"
         }
       ],
       "outputs": [
@@ -810,9 +825,14 @@
           "unit": "1"
         },
         {
-          "name": "candidate_reliability",
+          "name": "candidate_reliability_probability",
           "type": "number|null",
           "unit": "probability"
+        },
+        {
+          "name": "candidate_reliability_source",
+          "type": "string|null",
+          "unit": "1"
         }
       ],
       "units": {
@@ -821,29 +841,35 @@
         "semimajor_axis": "AU",
         "probability": "1"
       },
-      "governing_description": "For isotropic inclinations and circular orbits, p_transit = min(1,(R_star+R_planet)/a). DR25 conditional recovery probability is supplied from the target-specific numerical completeness product; p_detect = p_transit * p_recovery. Catalog reliability is propagated separately as a candidate weight and does not change the detection draw.",
+      "governing_description": "NASA KeplerPORTs computes a per-target pipeline-completeness contour from (i) the target's window function, (ii) its one-sigma depth function, and (iii) the DR25 pipeline detection-efficiency model. This supplied per-target contour excludes geometric transit probability. The operator calculates p_detect = p_transit * p_pipeline_completeness, where for isotropic inclinations and circular orbits p_transit = min(1,(R_star+R_planet)/a). Any candidate-reliability probability is separately sourced and is not included in p_detect.",
       "assumptions": [
-        "Only the explicitly versioned Q1-Q17 DR25 product is accepted.",
-        "The supplied conditional recovery value is provided externally from the target-specific DR25 completeness product after interpolation by target, planet radius and orbital period.",
-        "The externally supplied recovery value is conditional on a transiting signal; geometric transit probability is applied separately.",
-        "Circular orbits and isotropic orientations are assumed.",
-        "Candidate reliability is separate from detection probability and is only attached as a weight for detected candidates."
+        "Only the explicitly versioned Q1-Q17 DR25 products and corresponding SOC 9.3 detection model are accepted.",
+        "The supplied DR25 pipeline-completeness contour is produced externally for the target, planet radius and orbital period using the official window-function FITS, one-sigma-depth FITS and pipeline detection-efficiency model.",
+        "The completeness input SHA-256 is a digest of the source/product manifest used to derive the supplied contour.",
+        "The supplied pipeline-completeness contour excludes geometric transit probability; geometric probability is applied separately.",
+        "Circular orbits and isotropic orientations are assumed for the geometric transit approximation.",
+        "Any candidate-reliability probability is an independently sourced value whose source is recorded. It is not derived or modified by this operator and does not change the detection draw."
       ],
       "validity_domain": {
         "stellar_radius_solar": "finite positive",
         "planet_radius_earth": "finite positive",
         "semimajor_axis_au": "finite positive",
-        "dr25_conditional_recovery_probability": "finite in [0,1]",
-        "candidate_reliability": "optional; finite in [0,1]"
+        "orbital_period_days": "finite positive",
+        "dr25_pipeline_completeness_probability": "finite in [0,1]",
+        "completeness_model_id": "non-empty versioned algorithm identifier",
+        "completeness_input_manifest_sha256": "64 lowercase hexadecimal characters",
+        "candidate_reliability_probability": "optional; finite in [0,1]",
+        "candidate_reliability_source": "required when candidate_reliability_probability is supplied"
       },
-      "uncertainty_method": "Seeded Bernoulli detection draw using the product of geometric transit probability and the supplied target-specific DR25 conditional recovery probability. Completeness interpolation uncertainty and reliability uncertainty are not propagated internally.",
+      "uncertainty_method": "Seeded Bernoulli detection draw using the product of the circular-orbit geometric transit probability and externally supplied per-target DR25 pipeline completeness. Completeness-product construction uncertainty and external candidate-reliability uncertainty are not propagated internally.",
       "references": [
-        "https://exoplanetarchive.ipac.caltech.edu/docs/Kepler_Data_Products_Overview.html",
         "https://exoplanetarchive.ipac.caltech.edu/docs/Kepler_completeness_reliability.html",
-        "https://iopscience.iop.org/article/10.3847/1538-4365/aab4f9"
+        "https://exoplanetarchive.ipac.caltech.edu/docs/KSCI-19101-002.pdf",
+        "https://exoplanetarchive.ipac.caltech.edu/docs/KSCI-19111-002.pdf",
+        "https://github.com/nasa/KeplerPORTs"
       ],
       "implementation_ref": "module1_world_engine.calibration.kepler_dr25:simulate_kepler_dr25_observations",
-      "implementation_blob_sha": "3289c27bfc07fabaccdee6bd816d6c846d0240ae",
+      "implementation_blob_sha": "cab50406a8c537d0bd09dbeeb4092879e7b7e11c",
       "validation_tests": [
         "modules/1_worlds/tests/test_kepler_dr25_observation.py::test_circular_geometric_transit_probability_uses_radius_and_orbit_geometry",
         "modules/1_worlds/tests/test_kepler_dr25_observation.py::test_dr25_operator_uses_recovery_probability_and_keeps_reliability_separate",
