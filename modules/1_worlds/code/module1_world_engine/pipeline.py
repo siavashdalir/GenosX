@@ -15,6 +15,8 @@ from genosx_core import (
 )
 from .system_generation import generate_system_population
 
+MAX_BOUNDED_PREVIEW_SYSTEMS = 50
+
 
 def module_sort_key(module_id: str):
     digits = "".join(ch for ch in module_id if ch.isdigit())
