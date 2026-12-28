@@ -724,12 +724,28 @@ def audit_system(
             "production_eligible": False,
         }
     )
+    replay_verified = bool(replay["production_eligible"])
+    production_eligible = bool(expected_complete and replay_verified)
+    status = (
+        "incomplete" if not expected_complete
+        else "passed" if production_eligible
+        else "unverified"
+    )
+    limitations = []
+    if not expected_complete:
+        limitations.append(
+            "Resolution cap or unresolved annulus inventory prevents a production-complete audit."
+        )
+    if not replay_verified:
+        limitations.append(
+            "Internal consistency was checked, but deterministic regeneration from trusted external inputs was not verified."
+        )
     return {
         "system_id": system_id,
-        "status": "passed" if expected_complete else "incomplete",
-        "passed": expected_complete,
+        "status": status,
+        "passed": production_eligible,
         "deterministic_replay": replay,
-        "production_eligible": bool(expected_complete and replay["production_eligible"]),
+        "production_eligible": production_eligible,
         "disk_solid_mass_earth": derived_solid_mass,
         "annulus_input_mass_earth": ledger_input,
         "surviving_planet_mass_earth": planet_mass,
@@ -745,7 +761,5 @@ def audit_system(
         "annulus_ledger_complete": len(ledger) == expected_annuli,
         "embryo_mass_ledger_complete": expected_complete,
         "resolution_cap_reported": cap_flag,
-        "limitations": ([] if expected_complete else [
-            "Resolution cap or unresolved annulus inventory prevents a production-complete audit."
-        ]),
+        "limitations": limitations,
     }
