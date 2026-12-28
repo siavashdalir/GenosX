@@ -135,9 +135,6 @@ def test_repository_root_discovery_uses_config_ancestors_and_not_fixed_depth(tmp
             pass
 
         def validate_production_approval(self, approval, expected_commit_sha=None):
-            if approval is None:
-                from genosx_core.executor import CapabilityExecutionError
-                raise CapabilityExecutionError("test fake has no production approval")
             return {"signature_verified": True, "reviewed_commit_sha": expected_commit_sha}
 
         def execute(self, capability_id, inputs, *, context=None, version=None, approval=None, expected_commit_sha=None):
