@@ -336,6 +336,44 @@
         "calibration-protocol",
         "blind-validation"
       ]
+    },
+    {
+      "capability_id": "module1.ev07.formation_mesh_sensitivity",
+      "version": "1.0.0",
+      "kind": "analyzer",
+      "owner": "1_worlds",
+      "status": "active",
+      "description": "Compare bounded synthetic formation populations across physical embryo-formation mesh refinements while holding reporting-grid resolution fixed; report sensitivity without claiming scientific convergence.",
+      "inputs": [
+        {
+          "name": "sensitivity_request",
+          "description": "Root seed, bounded system count, formation settings, mesh schedule and diagnostic tolerances.",
+          "contract": {
+            "ref": "../../../contracts/schemas/ev07_formation_mesh_sensitivity_request.schema.json"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "formation_mesh_sensitivity",
+          "description": "Versioned mesh-sensitivity report with per-run multiplicity, mass/orbit distributions, audit status and explicit non-certification.",
+          "contract": {
+            "ref": "../schemas/formation_mesh_sensitivity.schema.json"
+          }
+        }
+      ],
+      "implementation": "module1_world_engine.capability_adapters:analyze_formation_mesh_sensitivity",
+      "validation": [
+        "This capability is a bounded diagnostic of a numerical model parameter and is limited to 2..50 synthetic systems.",
+        "The reporting/accounting ledger grid is held fixed while the physical embryo-formation mesh is varied.",
+        "The result always sets scientific_convergence_certified=false; it does not use N-body or hydrodynamic ground truth and cannot satisfy EV-07 blind-validation exit conditions."
+      ],
+      "tags": [
+        "EV-07",
+        "formation-mesh",
+        "numerical-sensitivity",
+        "bounded-diagnostic"
+      ]
     }
   ]
 }
