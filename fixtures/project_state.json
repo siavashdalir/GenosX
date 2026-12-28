@@ -64,7 +64,10 @@
     "module1.system.generate_single is gated alongside module1.systems.generate so registry callers cannot bypass the production gate",
     "The formation schema strictly types all seven event variants, rejects unknown nested event properties, and the audit recomputes growth, migration, merger and residual fields",
     "EV-02 Ed25519 approval verifier reads the trust anchor from a root-owned non-group/world-writable file outside the repository and rejects user-owned or writable key files",
-    "The single-system adapter verifies the production approval even when invoked directly outside the generic capability executor"
+    "The single-system adapter verifies the production approval even when invoked directly outside the generic capability executor",
+    "The EV-02 formation audit adapter now enforces its signed approval when invoked directly, not only through PEE or CapabilityExecutor",
+    "The ledger-grid independence proof compares full planet records and formation-event fingerprints exactly across 50 systems, in addition to 1% total-mass and exact count tolerances",
+    "The EV-02 audit output schema requires coherent combinations of passed/status/ledger-completeness/cap flags and explicit limitations for incomplete results"
   ],
   "known_limitations": [
     "Module 1 system formation is statistical and does not yet use direct N-body or hydrodynamic disk integration",
