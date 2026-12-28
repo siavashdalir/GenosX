@@ -330,11 +330,13 @@ class SQLiteArtifactRegistrar:
                     (logical_key,),
                 ).fetchone()
                 if latest is not None and latest["content_sha256"] == content_hash:
-                    if not must_sign or latest["integrity_signature"]:
-                        # Never reuse a signed revision without checking its
-                        # anchor; a co-edited payload+digest must not be blessed.
-                        if must_sign:
-                            self._verify_row_signature(latest)
+                    if latest["integrity_signature"]:
+                        # A signed revision is always checked before reuse,
+                        # even from a development-mode registrar.
+                        self._verify_row_signature(latest)
+                        registered[port_name] = self._row_to_record(latest)
+                        continue
+                    if not must_sign:
                         registered[port_name] = self._row_to_record(latest)
                         continue
                     # An old hash-only revision is not upgraded in place.
