@@ -253,7 +253,7 @@ def test_ev02_replays_merger_ancestry_and_rejects_mass_rearrangements():
         event for event in system.formation_events
         if event.get("event_type") != "REDUCED_ORDER_DISK_MIGRATION"
     )
-    with pytest.raises(ValueError, match="migration events"):
+    with pytest.raises(ValueError, match="exactly one migration record"):
         audit_system(replace(system, formation_events=events_without_migrations))
 
     events_without_embryos_or_migrations = tuple(
