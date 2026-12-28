@@ -250,6 +250,7 @@ def run(output_dir: Path) -> dict[str, Any]:
         "lupus_operator_not_observed_target_count": lupus_observation["sample_accounting"]["not_observed_target_count"],
         "lupus_operator_detected_target_count": lupus_observation["sample_accounting"]["detected_target_count"],
         "lupus_operator_sha256": lupus_observation["observation_sha256"],
+        "lupus_operator_latent_mass_source": "synthetic_lognormal_smoke_test_not_empirical_fit",
         "lupus_operator_observation_path": str(lupus_observation_path),
         "product_path": str(product_path),
         "observation_path": str(observation_path),
@@ -266,7 +267,8 @@ def run(output_dir: Path) -> dict[str, Any]:
         "ev05": ev05,
         "limitations": [
             "EV-04 validation covers the Lupus 2016 catalog only; it does not fit formation priors.",
-            "EV-05 validation covers one Kepler target and a bounded synthetic planet set; it is not a multi-target occurrence-rate analysis.",
+            "The Lupus continuum operator uses synthetic latent dust masses with real target membership, distances and RMS values; it is not fitted to reported fluxes or dust masses.",
+            "EV-05 Kepler validation covers one target and a bounded synthetic planet set; it is not a multi-target occurrence-rate analysis.",
             "EV-06 calibration and EV-07 scientific convergence/release certification are not performed by this runner.",
             "This runner does not generate full planetary worlds or a production population.",
         ],
