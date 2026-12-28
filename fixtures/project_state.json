@@ -54,7 +54,11 @@
     "EV-02 audit independently reconstructs disk solids, fixed inventory quadrature, formation-bin growth and the separately configurable accounting ledger",
     "EV-02 merger audit replays stable embryo and parent/child cluster identifiers, requiring every embryo to be consumed exactly once",
     "EV-02 production generation and direct system runner require a valid Ed25519 approval for the actual clean repository HEAD, with the verified attestation recorded in PEE provenance",
-    "Module 1 population-only preview is isolated as a bounded test profile capped at 50 systems; production CLI partial failures return non-zero"
+    "Module 1 population-only preview is isolated as a bounded test profile capped at 50 systems; production CLI partial failures return non-zero",
+    "Both registered Module 1 production formation capabilities (multi-system and single-system) are gated by signed approval for the actual clean repository HEAD",
+    "The genosx generate pipeline verifies approval before creating output files; direct generation manifests persist the verified approval proof and PEE provenance records the attestation",
+    "EV-02 strict formation schema enumerates all seven event variants with nested typed fields and rejects unrecognized event properties",
+    "EV-02 one-field mutation probes cover budget, disk, embryo-growth, migration, merger, ledger, star and planet data"
   ],
   "known_limitations": [
     "Module 1 system formation is statistical and does not yet use direct N-body or hydrodynamic disk integration",
