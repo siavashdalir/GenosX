@@ -48,7 +48,7 @@ def _module0_relative_inventory(
         scale = 1.0 if element_id in {"H", "He"} else metal_scale
         if is_volatile:
             scale *= volatile_retention
-        inventory[element_id] = abundance * scale * metal_scale
+        inventory[element_id] = abundance * scale
     if not inventory:
         raise ValueError("Module 0A produced an empty relative elemental inventory.")
     return {key: round(value, 8) for key, value in sorted(inventory.items())}
