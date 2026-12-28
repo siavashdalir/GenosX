@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 from module0_registry import Module0Registry
@@ -18,6 +18,119 @@ from .seeds import derive_seed
 from .system_generation import generate_planetary_system, generate_system_population
 from .world_biases import assess_earth_analogue_environment, select_earth_analogue
 from .worldgen import generate_world
+
+
+def _safe_artifact_path(root: Path, relative_path: str) -> Path:
+    if not isinstance(relative_path, str) or not relative_path.strip():
+        raise ValueError("artifact path must be a non-empty relative string")
+    relative = PurePosixPath(relative_path)
+    if relative.is_absolute() or any(part in {"", ".", ".."} for part in relative.parts):
+        raise ValueError(f"unsafe artifact path: {relative_path!r}")
+    candidate = root
+    for part in relative.parts:
+        candidate = candidate / part
+        if candidate.is_symlink():
+            raise ValueError(f"artifact path contains a symbolic link: {relative_path!r}")
+    resolved = candidate.resolve(strict=True)
+    if root not in resolved.parents:
+        raise ValueError(f"artifact path escapes the generation root: {relative_path!r}")
+    if not resolved.is_file():
+        raise ValueError(f"artifact path is not a regular file: {relative_path!r}")
+    return resolved
+
+
+def verify_generation_artifact_inventory(
+    manifest: dict[str, Any],
+    output_root: str | Path,
+) -> dict[str, Any]:
+    """Verify every generated file against the inventory carried by the signed manifest."""
+    if not isinstance(manifest, dict):
+        raise ValueError("generation manifest must be an object")
+    root = Path(output_root).expanduser().resolve(strict=True)
+    systems = manifest.get("systems")
+    if not isinstance(systems, list) or not systems:
+        raise ValueError("generation manifest must contain a non-empty systems list")
+
+    verified_paths: set[str] = set()
+    verified_count = 0
+    for system in systems:
+        if not isinstance(system, dict):
+            raise ValueError("generation manifest system entries must be objects")
+        system_path = system.get("output")
+        system_directory = _safe_artifact_path_to_directory(root, system_path)
+        records = system.get("artifact_files")
+        if not isinstance(records, list) or not records:
+            raise ValueError(f"system {system.get('system_id')} has no artifact file inventory")
+        expected: set[str] = set()
+        for record in records:
+            if not isinstance(record, dict):
+                raise ValueError("system artifact inventory rows must be objects")
+            relative_path = record.get("path")
+            if not isinstance(relative_path, str) or relative_path in expected:
+                raise ValueError("system artifact paths must be unique non-empty strings")
+            file_path = _safe_artifact_path(root, relative_path)
+            if not file_path.is_relative_to(system_directory):
+                raise ValueError(
+                    f"artifact {relative_path!r} is outside system output {system_path!r}"
+                )
+            size_bytes = record.get("size_bytes")
+            if isinstance(size_bytes, bool) or not isinstance(size_bytes, int) or size_bytes < 0:
+                raise ValueError(f"artifact {relative_path!r} has an invalid size_bytes value")
+            if file_path.stat().st_size != size_bytes:
+                raise ValueError(f"artifact size mismatch: {relative_path}")
+            digest = record.get("sha256")
+            if not isinstance(digest, str) or _hash_file(file_path) != digest:
+                raise ValueError(f"artifact SHA-256 mismatch: {relative_path}")
+            expected.add(relative_path)
+            verified_paths.add(relative_path)
+            verified_count += 1
+
+        actual: set[str] = set()
+        for candidate in system_directory.rglob("*"):
+            if candidate.is_symlink():
+                raise ValueError(
+                    f"system output contains an unlisted or unsafe symbolic link: {candidate}"
+                )
+            if candidate.is_file():
+                actual.add(candidate.relative_to(root).as_posix())
+        if actual != expected:
+            missing = sorted(expected - actual)
+            unlisted = sorted(actual - expected)
+            raise ValueError(
+                f"system artifact inventory does not cover disk contents; "
+                f"missing={missing[:5]}, unlisted={unlisted[:5]}"
+            )
+
+    if len(verified_paths) != verified_count:
+        raise ValueError("duplicate artifact paths appear across system inventories")
+    expected_count = manifest.get("artifact_integrity", {}).get("system_output_file_count")
+    if expected_count != verified_count:
+        raise ValueError(
+            f"manifest system_output_file_count {expected_count!r} != verified {verified_count}"
+        )
+    return {
+        "status": "verified",
+        "verified_file_count": verified_count,
+        "system_count": len(systems),
+        "inventory_root": ".",
+    }
+
+
+def _safe_artifact_path_to_directory(root: Path, relative_path: str) -> Path:
+    if not isinstance(relative_path, str) or not relative_path.strip():
+        raise ValueError("system output path must be a non-empty relative string")
+    relative = PurePosixPath(relative_path)
+    if relative.is_absolute() or any(part in {"", ".", ".."} for part in relative.parts):
+        raise ValueError(f"unsafe system output path: {relative_path!r}")
+    candidate = root
+    for part in relative.parts:
+        candidate = candidate / part
+        if candidate.is_symlink():
+            raise ValueError(f"system output path contains a symbolic link: {relative_path!r}")
+    resolved = candidate.resolve(strict=True)
+    if root not in resolved.parents or not resolved.is_dir():
+        raise ValueError(f"system output is not a safe directory: {relative_path!r}")
+    return resolved
 
 
 def _validate_canonical_map_targets(canonical_map: dict[str, dict[str, str]], systems: list[Any]) -> None:
@@ -506,6 +619,9 @@ def generate_systems(
     }
     if canonical_map is not None:
         manifest["canonical_system_map"] = canonical_map
+    manifest["artifact_integrity"]["inventory_verification"] = (
+        verify_generation_artifact_inventory(manifest, out)
+    )
     (out / "generation_manifest.json").write_text(
         json.dumps(manifest, indent=2, allow_nan=False) + "\n",
         encoding="utf-8",
