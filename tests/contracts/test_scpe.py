@@ -234,12 +234,22 @@ def _coupled_solver_definition():
     }
 
 
-def _coupled_solver_graph(database, *, include_boundary=True, include_pressure_state=True):
+def _coupled_solver_graph(
+    database, *, include_boundary=True, include_pressure_state=True,
+    initial_entity_id="planet-A", boundary_unit="W/m2",
+    temperature_unit="K", pressure_unit="Pa",
+):
     graph = SQLiteScientificDependencyGraph(database)
     graph.add_node(node_id="input:mass", node_type="generated_primary_input", entity_id="planet-A")
-    graph.add_node(node_id="input:initial", node_type="source_observation", entity_id="planet-A")
+    graph.add_node(
+        node_id="input:initial", node_type="source_observation", entity_id=initial_entity_id,
+        metadata={"unit": "mixed_SI"},
+    )
     if include_boundary:
-        graph.add_node(node_id="input:surface-flux", node_type="source_observation", entity_id="planet-A")
+        graph.add_node(
+            node_id="input:surface-flux", node_type="source_observation", entity_id="planet-A",
+            metadata={"unit": boundary_unit},
+        )
     solver_id = "module1.solver.coupled_thermal_atmosphere"
     solver_metadata = {
         "coupled_solver_model_id": solver_id,
@@ -247,11 +257,16 @@ def _coupled_solver_graph(database, *, include_boundary=True, include_pressure_s
     }
     graph.add_node(
         node_id="state:temperature", node_type="derived_datum", entity_id="planet-A",
-        metadata={**solver_metadata, "state_variable": "temperature"},
+        metadata={
+            **solver_metadata, "state_variable": "temperature",
+            "unit": temperature_unit, "dimension": "temperature",
+        },
     )
     pressure_metadata = dict(solver_metadata)
     if include_pressure_state:
-        pressure_metadata["state_variable"] = "pressure"
+        pressure_metadata.update({
+            "state_variable": "pressure", "unit": pressure_unit, "dimension": "pressure"
+        })
     graph.add_node(
         node_id="state:pressure", node_type="derived_datum", entity_id="planet-A",
         metadata=pressure_metadata,
@@ -321,3 +336,54 @@ def test_scpe_reports_missing_solver_state_and_boundary_inputs(tmp_path):
     assert solver_plan.missing_state_variables == ("pressure",)
     assert solver_plan.missing_boundary_conditions == ("surface_flux",)
     assert solver_plan.execution_enabled is False
+
+
+
+def test_scpe_rejects_solver_sources_from_another_entity_or_with_wrong_units(tmp_path):
+    database = tmp_path / "wrong-source-entity.sqlite3"
+    graph = _coupled_solver_graph(database, initial_entity_id="planet-B")
+    registry = SQLiteScientificModelRegistry(database)
+    registry.load_catalog(CATALOG)
+    registry.register_model(_coupled_solver_definition())
+    plan = ScientificChangePropagationEngine(graph, registry).dry_run({
+        "change_id": "wrong-source-entity",
+        "target_node_id": "input:mass",
+        "change_type": "physical_scenario_change",
+        "reason": "Source data must belong to the same generated planet.",
+        "scope": {"entity_id": "planet-A"},
+    })
+    solver_plan = plan.coupled_solver_plans[0]
+    assert solver_plan.status == "unsupported"
+    assert solver_plan.invalid_initial_conditions == ("initial_thermal_state",)
+
+    database = tmp_path / "wrong-source-unit.sqlite3"
+    graph = _coupled_solver_graph(database, boundary_unit="Pa")
+    registry = SQLiteScientificModelRegistry(database)
+    registry.load_catalog(CATALOG)
+    registry.register_model(_coupled_solver_definition())
+    plan = ScientificChangePropagationEngine(graph, registry).dry_run({
+        "change_id": "wrong-source-unit",
+        "target_node_id": "input:mass",
+        "change_type": "physical_scenario_change",
+        "reason": "Boundary-condition units must match the registered solver contract.",
+        "scope": {"entity_id": "planet-A"},
+    })
+    solver_plan = plan.coupled_solver_plans[0]
+    assert solver_plan.status == "unsupported"
+    assert solver_plan.invalid_boundary_conditions == ("surface_flux",)
+
+    database = tmp_path / "wrong-state-unit.sqlite3"
+    graph = _coupled_solver_graph(database, temperature_unit="degC")
+    registry = SQLiteScientificModelRegistry(database)
+    registry.load_catalog(CATALOG)
+    registry.register_model(_coupled_solver_definition())
+    plan = ScientificChangePropagationEngine(graph, registry).dry_run({
+        "change_id": "wrong-state-unit",
+        "target_node_id": "input:mass",
+        "change_type": "physical_scenario_change",
+        "reason": "State-variable units must match the registered solver contract.",
+        "scope": {"entity_id": "planet-A"},
+    })
+    solver_plan = plan.coupled_solver_plans[0]
+    assert solver_plan.status == "unsupported"
+    assert solver_plan.invalid_state_variables == ("temperature",)
