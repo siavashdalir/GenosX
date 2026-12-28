@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from module0_registry import Module0Registry
+from genosx_core.executor import verify_production_readiness_approval
 from ._shared import _hash_file, WorldGenerationConfig
 from .ensemble_audit import audit_system
 from .life_enabled_handoff import validate_canonical_system_map
@@ -43,14 +44,16 @@ def generate_systems(
     settings: dict[str, Any], output_root: str | Path, *,
     module0_data_dir: str | Path, module0_archive_path: str | Path | None = None,
     snapshot: Any | None = None,
+    production_approval: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Generate systems with enforced formation audits and per-planet outcomes.
+    """Generate systems only after verifying signed review for the clean running revision.
 
     A resolution-capped or failed formation audit is recorded and blocks world
     generation for that system. A planet-level exception is recorded without
     falsely marking the complete batch successful. Output references are
     relative to the generation root so the result can be moved as one package.
     """
+    verify_production_readiness_approval(production_approval)
     if settings.get("world_template"):
         raise ValueError(
             "Population generation does not accept world_template. "
