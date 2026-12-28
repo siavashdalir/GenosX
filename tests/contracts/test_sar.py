@@ -240,12 +240,14 @@ def test_sar_permanent_failure_requires_operator_requeue_and_retains_audit(tmp_p
         },
     )
     event = registrar.list_lineage_outbox()[0]
+
+    # Pending events are not eligible for operator recovery.
+    with pytest.raises(ValueError, match="only permanent_failure"):
+        registrar.requeue_lineage_event(event["event_id"], "not yet permanent")
+
     registrar.mark_lineage_event_failed(
         event["event_id"], "unsupported schema version", retryable=False
     )
-
-    with pytest.raises(ValueError, match="only permanent_failure"):
-        registrar.requeue_lineage_event(event["event_id"], "not yet permanent")
     with pytest.raises(ValueError, match="non-empty requeue reason"):
         registrar.requeue_lineage_event(event["event_id"], "   ")
 
