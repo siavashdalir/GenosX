@@ -229,3 +229,19 @@ def test_dr25_operator_rejects_mismatched_target_and_non_circular_product(tmp_pa
     non_circular["product_manifest_sha256"] = compute_kepler_dr25_product_manifest_sha256(non_circular)
     with pytest.raises(ValueError, match="only supports circular-orbit contours"):
         verify_kepler_dr25_completeness_product(non_circular)
+
+
+def test_dr25_operator_rejects_period_semimajor_axis_inconsistency_and_eccentric_orbits(tmp_path):
+    product = _product(tmp_path)
+    with pytest.raises(ValueError, match="inconsistent with semimajor_axis_au"):
+        simulate_kepler_dr25_observations(
+            [_planet(product, semimajor_axis_au=0.03, orbital_period_days=1.0)],
+            completeness_products=[product],
+            seed=1,
+        )
+    with pytest.raises(ValueError, match="eccentricity does not match"):
+        simulate_kepler_dr25_observations(
+            [_planet(product, eccentricity=0.2)],
+            completeness_products=[product],
+            seed=1,
+        )
