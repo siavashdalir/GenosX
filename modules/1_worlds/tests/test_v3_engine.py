@@ -45,6 +45,7 @@ def test_sterile_worlds_never_claim_biotic_realization(world_id, six_world_outpu
     assert ws["timescale_summary"]["legacy_structural_timeline_role"] == "compatibility_only_not_authoritative"
     rows = read_csv(output / "world_geologic_timescale.csv")
     assert rows and all(r["biotic_realized"].lower() == "false" for r in rows)
+    assert all(r["slot_id"] not in {"EARLY_BIOSPHERE", "COMPLEX_BIOSPHERE"} for r in rows)
 
 def test_earth_physical_sanity(six_world_outputs):
     output = six_world_outputs["earth_prime"]
