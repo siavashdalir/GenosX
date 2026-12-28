@@ -518,3 +518,12 @@ def test_executor_runs_ev04_lupus_ingestion_capability_with_verified_manifest(ex
         "continuum_3sigma": 62, "f13co": 36, "c18o": 11,
     }
     assert calls == [(str(destination), 12.0)]
+
+
+def test_repository_state_uses_the_running_source_checkout_without_runtime_flags():
+    from genosx_core.executor import get_repository_state
+
+    commit_sha, worktree_status = get_repository_state(ROOT)
+    assert len(commit_sha) == 40
+    assert all(character in "0123456789abcdef" for character in commit_sha)
+    assert worktree_status == ""
