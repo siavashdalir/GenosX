@@ -320,3 +320,77 @@ def test_executor_runs_bounded_ev07_formation_mesh_sensitivity(executor):
     assert diagnostic["production_generation"] is False
     assert diagnostic["scientific_convergence_certified"] is False
     assert len(diagnostic["runs"]) == 3
+
+
+def test_executor_runs_ev04_lupus_ingestion_capability_with_verified_manifest(executor, monkeypatch, tmp_path):
+    from module1_world_engine.calibration import fetch_lupus_2016
+
+    digest = "a" * 64
+    manifest = {
+        "manifest_schema_version": "1.0",
+        "catalog_id": "J/ApJ/828/46",
+        "paper_doi": "10.3847/0004-637X/828/1/46",
+        "retrieved_at_utc": "2026-12-28T12:00:00+00:00",
+        "source_urls": {
+            "ReadMe": "https://cdsarc.cds.unistra.fr/ftp/J/ApJ/828/46/ReadMe",
+            "table1.dat": "https://cdsarc.cds.unistra.fr/ftp/J/ApJ/828/46/table1.dat",
+            "table2.dat": "https://cdsarc.cds.unistra.fr/ftp/J/ApJ/828/46/table2.dat",
+            "table3.dat": "https://cdsarc.cds.unistra.fr/ftp/J/ApJ/828/46/table3.dat",
+        },
+        "source_files": [
+            {"path": name, "size_bytes": 128, "sha256": digest}
+            for name in ("ReadMe", "table1.dat", "table2.dat", "table3.dat")
+        ],
+        "ingestion_policy": {
+            "raw_tables_preserved_without_rewriting": True,
+            "limit_flags_preserved": True,
+            "signed_continuum_fluxes_preserved": True,
+            "unobserved_parent_sample_targets_are_not_nondetections": True,
+            "dust_and_gas_masses_are_not_treated_as_direct_disk_masses": True,
+            "model_prior_fitting_performed": False,
+        },
+    }
+    verification = {
+        "status": "verified",
+        "catalog_id": "J/ApJ/828/46",
+        "paper_doi": "10.3847/0004-637X/828/1/46",
+        "parent_sample_count": 93,
+        "observed_target_count": 89,
+        "source_table_row_counts": {
+            "table1.dat": 93, "table2.dat": 89, "table3.dat": 89,
+        },
+        "detection_counts": {
+            "continuum": 62, "13CO": 36, "C18O": 11,
+        },
+        "source_table_sha256": {
+            "table1.dat": digest, "table2.dat": digest, "table3.dat": digest,
+        },
+    }
+    calls = []
+    monkeypatch.setattr(
+        fetch_lupus_2016,
+        "download_lupus_2016_catalog",
+        lambda destination, timeout_seconds: calls.append((str(destination), timeout_seconds)) or manifest,
+    )
+    monkeypatch.setattr(
+        fetch_lupus_2016,
+        "verify_lupus_2016_dataset",
+        lambda destination: verification,
+    )
+    destination = tmp_path / "lupus-source"
+    result = executor.execute(
+        "module1.ev04.lupus_catalog.ingest",
+        {"ingestion_request": {
+            "destination_directory": str(destination),
+            "timeout_seconds": 12.0,
+        }},
+        version="1.0.0",
+    )
+    ingestion = result["ingestion_result"]
+    assert ingestion["status"] == "verified"
+    assert ingestion["verification"]["parent_sample_count"] == 93
+    assert ingestion["verification"]["observed_target_count"] == 89
+    assert ingestion["verification"]["detection_counts"] == {
+        "continuum": 62, "13CO": 36, "C18O": 11,
+    }
+    assert calls == [(str(destination), 12.0)]
