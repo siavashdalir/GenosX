@@ -23,19 +23,20 @@ class _TestDeploymentSAR(SQLiteArtifactRegistrar):
 @pytest.fixture(autouse=True)
 def allow_test_runner_without_production_approval(monkeypatch, tmp_path):
     """These tests exercise runner behavior behind a controlled test trust root."""
+    test_review = {
+        "reviewer": "claude", "decision": "production_ready",
+        "reviewed_commit_sha": "a" * 40,
+        "review_reference": "test-only runner fixture",
+        "reviewed_at": "2026-12-28T00:00:00Z",
+        "signature_algorithm": "ed25519", "signature": "A" * 88,
+        "public_key_sha256": "b" * 64,
+        "running_commit_sha": "a" * 40,
+        "working_tree_clean": True, "signature_verified": True,
+    }
     monkeypatch.setattr(
         system_runner,
         "verify_production_readiness_approval",
-        lambda approval, expected_commit_sha=None: {
-            "reviewer": "claude", "decision": "production_ready",
-            "reviewed_commit_sha": "a" * 40,
-            "review_reference": "test-only runner fixture",
-            "reviewed_at": "2026-12-28T00:00:00Z",
-            "signature_algorithm": "ed25519", "signature": "A" * 88,
-            "public_key_sha256": "b" * 64,
-            "running_commit_sha": "a" * 40,
-            "working_tree_clean": True, "signature_verified": True,
-        },
+        lambda approval, expected_commit_sha=None: dict(test_review),
     )
     registrar = _TestDeploymentSAR(
         tmp_path.parent / f"{tmp_path.name}-test-runner-sar.sqlite3",
@@ -46,6 +47,17 @@ def allow_test_runner_without_production_approval(monkeypatch, tmp_path):
 
     def run_with_test_sar(*args, **kwargs):
         kwargs.setdefault("artifact_registrar", registrar)
+        kwargs.setdefault("artifact_request_id", "test-system-runner-request")
+        kwargs.setdefault("artifact_capability_id", "module1.systems.generate")
+        kwargs.setdefault("artifact_capability_version", "1.0.0")
+        kwargs.setdefault("artifact_provenance", {
+            "request_id": "test-system-runner-request",
+            "capability_id": "module1.systems.generate",
+            "capability_version": "1.0.0",
+            "owner": "module1",
+            "input_sha256": "c" * 64,
+            "production_review": dict(test_review),
+        })
         return original_generate_systems(*args, **kwargs)
 
     monkeypatch.setattr(system_runner, "generate_systems", run_with_test_sar)
