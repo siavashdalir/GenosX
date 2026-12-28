@@ -172,21 +172,8 @@ class ProgressiveEnrichmentEngine:
                     f"Production capability is blocked because the SAR signer is unavailable: {exc}"
                 ) from exc
         execution_context = dict(req.context)
-        # The registrar is injected by PEE, not accepted from the request JSON.
-        # Static adapters use it to prove the deployment signer is available
-        # before any large production output is created.
-        execution_context["_pee_artifact_registrar"] = self.artifact_registrar
-        execution_context["_pee_request_id"] = req.request_id
-        execution_context["_pee_capability_id"] = plan.capability_id
-        execution_context["_pee_capability_version"] = plan.capability_version
-        outputs = self.executor.execute(
-            req.capability_id,
-            req.inputs,
-            context=execution_context,
-            version=plan.capability_version,
-            approval=req.approval,
-            expected_commit_sha=req.expected_commit_sha,
-        )
+        # Build provenance before execution so the production adapter can sign
+        # the manifest before returning a successful system-generation result.
         _, _, capability, _ = self.registry.resolve(req.capability_id, plan.capability_version)
         input_json = json.dumps(req.inputs, sort_keys=True, separators=(",", ":"), allow_nan=False, default=_json_default)
         provenance = {
@@ -213,6 +200,19 @@ class ProgressiveEnrichmentEngine:
             provenance["production_review"] = self.executor.validate_production_approval(
                 req.approval, req.expected_commit_sha
             )
+        execution_context["_pee_artifact_registrar"] = self.artifact_registrar
+        execution_context["_pee_request_id"] = req.request_id
+        execution_context["_pee_capability_id"] = plan.capability_id
+        execution_context["_pee_capability_version"] = plan.capability_version
+        execution_context["_pee_artifact_provenance"] = provenance
+        outputs = self.executor.execute(
+            req.capability_id,
+            req.inputs,
+            context=execution_context,
+            version=plan.capability_version,
+            approval=req.approval,
+            expected_commit_sha=req.expected_commit_sha,
+        )
         artifacts = self.artifact_registrar.register(
             request_id=req.request_id,
             capability_id=plan.capability_id,
