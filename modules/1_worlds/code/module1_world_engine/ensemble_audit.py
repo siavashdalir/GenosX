@@ -91,6 +91,13 @@ def audit_system(system: Any, *, relative_tolerance: float = 1e-9) -> dict[str, 
     snow_enhancement = _number(
         disk["snow_line_solid_enhancement"], "disk.snow_line_solid_enhancement", minimum=1e-12
     )
+    disk_lifetime = _number(disk["lifetime_myr"], "disk.lifetime_myr", minimum=1e-12)
+    minimum_embryo = _number(
+        disk["minimum_embryo_mass_earth"], "disk.minimum_embryo_mass_earth", minimum=1e-12
+    )
+    maximum_embryos = _integer(disk["max_embryos"], "disk.max_embryos", minimum=1)
+    if maximum_embryos > 512:
+        raise ValueError("disk.max_embryos exceeds the registered model limit")
     if outer <= inner:
         raise ValueError("disk outer edge must be greater than its inner edge")
     if not 0.0 < dust_to_gas < 0.2 or not 0.0 < exponent < 2.0:
@@ -123,6 +130,41 @@ def audit_system(system: Any, *, relative_tolerance: float = 1e-9) -> dict[str, 
     weights = [weight / weight_total for weight in enhanced_weights]
     expected_annulus_masses = [derived_solid_mass * weight for weight in weights]
 
+    expected_rows: list[dict[str, float | str]] = []
+    expected_grown_count = 0
+    expected_cap_first_unprocessed: int | None = None
+    for index, source_mass in enumerate(expected_annulus_masses):
+        if expected_cap_first_unprocessed is not None:
+            expected_rows.append({
+                "status": "UNPROCESSED_AFTER_RESOLUTION_CAP",
+                "embryo": 0.0, "unaccreted": 0.0, "unresolved": source_mass,
+            })
+            continue
+        area_au2 = math.pi * (edges[index + 1] ** 2 - edges[index] ** 2)
+        midpoint = math.sqrt(edges[index] * edges[index + 1])
+        sigma_solid = source_mass / max(area_au2, 1e-12) * EARTH_PER_AU2_TO_G_CM2
+        growth_time = (
+            0.10 * (midpoint ** 1.5) / math.sqrt(stellar_mass)
+            * math.sqrt(10.0 / max(sigma_solid, 1e-4))
+        )
+        efficiency = 1.0 - math.exp(-disk_lifetime / max(growth_time, 1e-6))
+        potential_embryo = source_mass * efficiency
+        if potential_embryo < minimum_embryo:
+            expected_rows.append({
+                "status": "BELOW_EMBRYO_THRESHOLD",
+                "embryo": 0.0, "unaccreted": source_mass, "unresolved": 0.0,
+            })
+            continue
+        expected_grown_count += 1
+        expected_rows.append({
+            "status": "EMBRYO_GROWN",
+            "embryo": potential_embryo,
+            "unaccreted": max(0.0, source_mass - potential_embryo),
+            "unresolved": 0.0,
+        })
+        if expected_grown_count >= maximum_embryos and index < expected_annuli - 1:
+            expected_cap_first_unprocessed = index + 1
+
     events = list(system.formation_events)
     if any(not isinstance(event, dict) for event in events):
         raise ValueError("every formation event must be an object")
@@ -153,6 +195,9 @@ def audit_system(system: Any, *, relative_tolerance: float = 1e-9) -> dict[str, 
         ("outer_edge_au", outer),
         ("surface_density_exponent", exponent),
         ("radial_resolution_log", resolution),
+        ("minimum_embryo_mass_earth", minimum_embryo),
+        ("max_embryos", float(maximum_embryos)),
+        ("disk_lifetime_myr", disk_lifetime),
     ):
         _close(_number(disk_event[field], f"DISK_INITIAL_CONDITIONS.{field}"),
                actual, tolerance, f"DISK_INITIAL_CONDITIONS.{field}")
@@ -190,6 +235,12 @@ def audit_system(system: Any, *, relative_tolerance: float = 1e-9) -> dict[str, 
                tolerance, f"annulus[{index}] midpoint")
         _close(source, embryo + leftover + unresolved, tolerance, f"annulus[{index}] mass ledger")
         status = _identifier(row["accounting_status"], f"annulus[{index}].accounting_status")
+        expected_row = expected_rows[index]
+        if status != expected_row["status"]:
+            raise ValueError(f"annulus {index} accounting status disagrees with independently recomputed growth and cap")
+        _close(embryo, float(expected_row["embryo"]), tolerance, f"annulus[{index}] independently recomputed embryo mass")
+        _close(leftover, float(expected_row["unaccreted"]), tolerance, f"annulus[{index}] independently recomputed unaccreted mass")
+        _close(unresolved, float(expected_row["unresolved"]), tolerance, f"annulus[{index}] independently recomputed unresolved mass")
         if status == "EMBRYO_GROWN":
             if embryo <= 0 or unresolved > max(1e-10, source * tolerance):
                 raise ValueError(f"annulus {index} has invalid EMBRYO_GROWN accounting")
@@ -223,6 +274,9 @@ def audit_system(system: Any, *, relative_tolerance: float = 1e-9) -> dict[str, 
 
     cap_events = events_by_type.get("EMBRYO_RESOLUTION_CAP_REACHED", [])
     cap_flag = _boolean(budget["resolution_cap_reached"], "budget.resolution_cap_reached")
+    expected_cap_flag = expected_cap_first_unprocessed is not None
+    if cap_flag != expected_cap_flag:
+        raise ValueError("resolution-cap flag disagrees with independently recomputed embryo-resolution limit")
     if len(cap_events) != (1 if cap_flag else 0):
         raise ValueError("resolution-cap budget flag and cap event disagree")
     if cap_flag:
@@ -231,6 +285,8 @@ def audit_system(system: Any, *, relative_tolerance: float = 1e-9) -> dict[str, 
             cap["first_unprocessed_annulus_index"], "cap.first_unprocessed_annulus_index"
         )
         maximum = _integer(cap["max_embryos"], "cap.max_embryos", minimum=1)
+        if maximum != maximum_embryos or first_unprocessed != expected_cap_first_unprocessed:
+            raise ValueError("resolution-cap event disagrees with the independently recomputed cap boundary")
         if not unprocessed_indices or first_unprocessed != min(unprocessed_indices):
             raise ValueError("resolution-cap event does not identify the first unresolved annulus")
         if any(index < first_unprocessed for index in unprocessed_indices):
