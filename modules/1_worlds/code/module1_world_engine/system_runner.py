@@ -53,7 +53,9 @@ def generate_systems(
     falsely marking the complete batch successful. Output references are
     relative to the generation root so the result can be moved as one package.
     """
-    production_review = verify_production_readiness_approval(production_approval)
+    production_review = verify_production_readiness_approval(
+        production_approval, settings.get("expected_commit_sha")
+    )
     out = resolve_external_artifact_path(
         output_root, Path(__file__).resolve().parents[4]
     )
