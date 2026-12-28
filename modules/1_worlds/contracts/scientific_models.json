@@ -753,6 +753,108 @@
       "capability_ids": [
         "module1.ev05.lupus_continuum_observation"
       ]
+    },
+    {
+      "model_id": "module1.observation.kepler_q1_q17_dr25_transit",
+      "version": "1.0.0",
+      "name": "Kepler Q1-Q17 DR25 transit observation operator",
+      "domain": "exoplanet_survey_observation",
+      "kind": "observation_operator",
+      "description": "Combines circular-orbit geometric transit probability with an externally supplied target-specific DR25 conditional recovery probability. Candidate reliability is attached separately and is not part of detection probability.",
+      "inputs": [
+        {
+          "name": "stellar_radius_solar",
+          "type": "number",
+          "unit": "solar radii"
+        },
+        {
+          "name": "planet_radius_earth",
+          "type": "number",
+          "unit": "Earth radii"
+        },
+        {
+          "name": "semimajor_axis_au",
+          "type": "number",
+          "unit": "AU"
+        },
+        {
+          "name": "dr25_conditional_recovery_probability",
+          "type": "number",
+          "unit": "probability"
+        },
+        {
+          "name": "candidate_reliability",
+          "type": "number|null",
+          "unit": "probability"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "geometric_transit_probability",
+          "type": "number",
+          "unit": "probability"
+        },
+        {
+          "name": "detection_probability",
+          "type": "number",
+          "unit": "probability"
+        },
+        {
+          "name": "detected",
+          "type": "boolean",
+          "unit": "1"
+        },
+        {
+          "name": "candidate_reliability",
+          "type": "number|null",
+          "unit": "probability"
+        }
+      ],
+      "units": {
+        "stellar_radius": "solar radii",
+        "planet_radius": "Earth radii",
+        "semimajor_axis": "AU",
+        "probability": "1"
+      },
+      "governing_description": "For isotropic inclinations and circular orbits, p_transit = min(1,(R_star+R_planet)/a). DR25 conditional recovery probability is supplied from the target-specific numerical completeness product; p_detect = p_transit * p_recovery. Catalog reliability is propagated separately as a candidate weight and does not change the detection draw.",
+      "assumptions": [
+        "Only the explicitly versioned Q1-Q17 DR25 product is accepted.",
+        "The supplied conditional recovery value is provided externally from the target-specific DR25 completeness product after interpolation by target, planet radius and orbital period.",
+        "The externally supplied recovery value is conditional on a transiting signal; geometric transit probability is applied separately.",
+        "Circular orbits and isotropic orientations are assumed.",
+        "Candidate reliability is separate from detection probability and is only attached as a weight for detected candidates."
+      ],
+      "validity_domain": {
+        "stellar_radius_solar": "finite positive",
+        "planet_radius_earth": "finite positive",
+        "semimajor_axis_au": "finite positive",
+        "dr25_conditional_recovery_probability": "finite in [0,1]",
+        "candidate_reliability": "optional; finite in [0,1]"
+      },
+      "uncertainty_method": "Seeded Bernoulli detection draw using the product of geometric transit probability and the supplied target-specific DR25 conditional recovery probability. Completeness interpolation uncertainty and reliability uncertainty are not propagated internally.",
+      "references": [
+        "https://exoplanetarchive.ipac.caltech.edu/docs/Kepler_Data_Products_Overview.html",
+        "https://exoplanetarchive.ipac.caltech.edu/docs/Kepler_completeness_reliability.html",
+        "https://iopscience.iop.org/article/10.3847/1538-4365/aab4f9"
+      ],
+      "implementation_ref": "module1_world_engine.calibration.kepler_dr25:simulate_kepler_dr25_observations",
+      "implementation_blob_sha": "868dc2cfe8673eb9ff388065967ff4979def4408",
+      "validation_tests": [
+        "modules/1_worlds/tests/test_kepler_dr25_observation.py::test_circular_geometric_transit_probability_uses_radius_and_orbit_geometry",
+        "modules/1_worlds/tests/test_kepler_dr25_observation.py::test_dr25_operator_uses_recovery_probability_and_keeps_reliability_separate",
+        "modules/1_worlds/tests/test_kepler_dr25_observation.py::test_dr25_operator_is_deterministic_and_rejects_invalid_inputs",
+        "modules/1_worlds/tests/test_kepler_dr25_observation.py::test_dr25_operator_result_validates_versioned_schema"
+      ],
+      "validation_status": "pending",
+      "executable_authority": false,
+      "propagation_actions": [
+        "recalculate_observables",
+        "stale_mark",
+        "scientific_review"
+      ],
+      "capability_ids": [
+        "module1.ev05.kepler_dr25_transit_observation"
+      ]
     }
   ]
 }
