@@ -12,6 +12,7 @@ def generate_systems(*, inputs: dict[str, Any], context: dict[str, Any]) -> dict
         module0_data_dir=context["module0_data_dir"],
         module0_archive_path=context.get("module0_archive_path"),
         snapshot=inputs["module0_snapshot"],
+        production_approval=context.get("production_approval"),
     )
     return {"generation_manifest": manifest}
 
