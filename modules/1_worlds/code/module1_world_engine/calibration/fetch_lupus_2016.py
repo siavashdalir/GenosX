@@ -26,6 +26,14 @@ from .lupus_2016 import (
 CATALOG_ID = "J/ApJ/828/46"
 PAPER_DOI = "10.3847/0004-637X/828/1/46"
 BASE_URL = "https://cdsarc.cds.unistra.fr/ftp/J/ApJ/828/46"
+# VizieR documents these two mirrors as alternative access points while the
+# primary CDS archive is unavailable. A whole catalog attempt uses one mirror
+# consistently so the four immutable source files are not mixed across hosts.
+MIRROR_BASE_URLS = (
+    BASE_URL,
+    "https://vizier.cfa.harvard.edu/ftp/J/ApJ/828/46",
+    "https://vizier.idia.ac.za/ftp/J/ApJ/828/46",
+)
 SOURCE_FILES = ("ReadMe", "table1.dat", "table2.dat", "table3.dat")
 DEFAULT_DATA_DIRECTORY = (
     Path.home() / ".local" / "share" / "genosx" / "reference-data" / "lupus_2016"
@@ -91,6 +99,18 @@ def verify_lupus_2016_dataset(directory: str | Path) -> dict[str, Any]:
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     if manifest.get("catalog_id") != CATALOG_ID or manifest.get("paper_doi") != PAPER_DOI:
         raise LupusDatasetIntegrityError("Lupus source manifest identifies a different catalog.")
+    source_urls = manifest.get("source_urls")
+    if not isinstance(source_urls, dict) or set(source_urls) != set(SOURCE_FILES):
+        raise LupusDatasetIntegrityError(
+            "Lupus source manifest must record the exact retrieval URL for every raw file."
+        )
+    for name, url in source_urls.items():
+        allowed_urls = {f"{base.rstrip('/')}/{name}" for base in MIRROR_BASE_URLS}
+        if not isinstance(url, str) or url not in allowed_urls:
+            raise LupusDatasetIntegrityError(
+                f"Lupus source manifest records an unapproved retrieval URL for {name}."
+            )
+
     file_rows = manifest.get("source_files")
     if not isinstance(file_rows, list):
         raise LupusDatasetIntegrityError("Lupus source manifest has no source_files list.")
@@ -155,23 +175,52 @@ def download_lupus_2016_catalog(
     root.parent.mkdir(parents=True, exist_ok=True)
     stage = Path(tempfile.mkdtemp(prefix=".lupus_2016-", dir=root.parent))
     try:
-        source_urls = {}
-        for name in SOURCE_FILES:
-            url = f"{BASE_URL}/{name}"
-            _download_file(url, stage / name, timeout=float(timeout_seconds))
-            source_urls[name] = url
+        source_urls: dict[str, str] | None = None
+        catalog = None
+        mirror_failures: list[str] = []
+        selected_base_url: str | None = None
 
-        catalog = load_lupus_2016(stage)
-        if not catalog.row_counts_match_reference:
+        # Retry the complete immutable bundle against each mirror. This avoids
+        # accidentally combining a ReadMe from one archive with tables from a
+        # different replica and falls back on parsing/count failures as well as
+        # transport errors.
+        for base_url in MIRROR_BASE_URLS:
+            for name in SOURCE_FILES:
+                (stage / name).unlink(missing_ok=True)
+            candidate_urls: dict[str, str] = {}
+            try:
+                for name in SOURCE_FILES:
+                    url = f"{base_url.rstrip('/')}/{name}"
+                    _download_file(url, stage / name, timeout=float(timeout_seconds))
+                    candidate_urls[name] = url
+
+                candidate_catalog = load_lupus_2016(stage)
+                if not candidate_catalog.row_counts_match_reference:
+                    raise LupusDatasetIntegrityError(
+                        "table row counts differ from the CDS ReadMe: "
+                        + "; ".join(candidate_catalog.row_count_warnings)
+                    )
+                if not candidate_catalog.detection_counts_match_reference:
+                    raise LupusDatasetIntegrityError(
+                        "detection totals differ from the published values: "
+                        + "; ".join(candidate_catalog.detection_count_warnings)
+                    )
+            except Exception as exc:
+                mirror_failures.append(f"{base_url}: {type(exc).__name__}: {exc}")
+                continue
+
+            source_urls = candidate_urls
+            catalog = candidate_catalog
+            selected_base_url = base_url
+            break
+
+        if catalog is None or source_urls is None or selected_base_url is None:
             raise LupusDatasetIntegrityError(
-                "Downloaded table row counts do not match the CDS ReadMe: "
-                + "; ".join(catalog.row_count_warnings)
+                "No official Lupus VizieR archive or documented mirror supplied a "
+                "complete, parseable catalog matching the published row/detection "
+                "totals. Attempts: " + " | ".join(mirror_failures)
             )
-        if not catalog.detection_counts_match_reference:
-            raise LupusDatasetIntegrityError(
-                "Downloaded detection totals do not match the published values: "
-                + "; ".join(catalog.detection_count_warnings)
-            )
+
         manifest = {
             "manifest_schema_version": "1.0",
             "catalog_id": CATALOG_ID,
@@ -181,7 +230,12 @@ def download_lupus_2016_catalog(
                 "doi:10.3847/0004-637X/828/1/46"
             ),
             "publisher_archive": "CDS/VizieR",
-            "retrieval_base_url": BASE_URL,
+            "retrieval_base_url": selected_base_url,
+            "retrieval_mirror_policy": {
+                "attempted_base_urls_in_order": list(MIRROR_BASE_URLS),
+                "selected_base_url": selected_base_url,
+                "all_source_files_from_one_archive": True,
+            },
             "retrieved_at_utc": datetime.now(timezone.utc).isoformat(),
             "parent_sample_count": catalog.parent_sample_count,
             "observed_target_count": catalog.observed_target_count,

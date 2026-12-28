@@ -52,6 +52,12 @@ def test_lupus_downloader_records_raw_source_hashes_and_is_idempotent(tmp_path, 
 
     assert first == second
     assert first["catalog_id"] == "J/ApJ/828/46"
+    assert first["retrieval_base_url"] == fetch_lupus_2016.BASE_URL
+    assert set(first["source_urls"]) == set(fetch_lupus_2016.SOURCE_FILES)
+    assert all(
+        url.startswith(first["retrieval_base_url"] + "/")
+        for url in first["source_urls"].values()
+    )
     assert first["parent_sample_count"] == 93
     assert first["observed_target_count"] == 89
     assert first["detection_counts"] == {
@@ -96,3 +102,77 @@ def test_lupus_downloader_rejects_storage_inside_repository(tmp_path, monkeypatc
 
     with pytest.raises(ValueError, match="outside the GenosX source checkout"):
         fetch_lupus_2016.download_lupus_2016_catalog(repository / "datasets")
+
+
+def test_lupus_downloader_falls_back_to_one_documented_mirror_for_all_files(tmp_path, monkeypatch):
+    calls = []
+    primary, mirror = (
+        "https://primary.invalid/J/ApJ/828/46",
+        "https://mirror.invalid/J/ApJ/828/46",
+    )
+    monkeypatch.setattr(
+        fetch_lupus_2016, "MIRROR_BASE_URLS", (primary, mirror)
+    )
+
+    def fail_primary_then_write_mirror(url, destination, *, timeout):
+        calls.append(url)
+        if url.startswith(primary):
+            raise RuntimeError("simulated primary archive outage")
+        destination.write_text(
+            f"mirror-source-fixture:{destination.name}\\n",
+            encoding="utf-8",
+        )
+
+    monkeypatch.setattr(fetch_lupus_2016, "_download_file", fail_primary_then_write_mirror)
+    monkeypatch.setattr(fetch_lupus_2016, "load_lupus_2016", lambda root: _catalog(root))
+    destination = tmp_path / "lupus-mirror"
+
+    manifest = fetch_lupus_2016.download_lupus_2016_catalog(destination)
+
+    assert manifest["retrieval_base_url"] == mirror
+    assert manifest["retrieval_mirror_policy"]["selected_base_url"] == mirror
+    assert manifest["retrieval_mirror_policy"]["all_source_files_from_one_archive"] is True
+    assert set(manifest["source_urls"].values()) == {
+        f"{mirror}/{name}" for name in fetch_lupus_2016.SOURCE_FILES
+    }
+    assert len(calls) == 2 * len(fetch_lupus_2016.SOURCE_FILES)
+    assert fetch_lupus_2016.verify_lupus_2016_dataset(destination)["status"] == "verified"
+
+
+def test_lupus_downloader_rejects_catalog_without_verified_mirror_source_urls(tmp_path, monkeypatch):
+    monkeypatch.setattr(fetch_lupus_2016, "_download_file", _mock_download)
+    monkeypatch.setattr(fetch_lupus_2016, "load_lupus_2016", lambda root: _catalog(root))
+    destination = tmp_path / "lupus-2016"
+    manifest = fetch_lupus_2016.download_lupus_2016_catalog(destination)
+    manifest["source_urls"]["table1.dat"] = "https://unapproved.invalid/table1.dat"
+    (destination / "source_manifest.json").write_text(
+        json.dumps(manifest, indent=2), encoding="utf-8"
+    )
+
+    with pytest.raises(fetch_lupus_2016.LupusDatasetIntegrityError, match="unapproved retrieval URL"):
+        fetch_lupus_2016.verify_lupus_2016_dataset(destination)
+
+
+def test_lupus_downloader_reports_all_mirror_failures_without_publishing_partial_data(tmp_path, monkeypatch):
+    mirrors = (
+        "https://primary.invalid/J/ApJ/828/46",
+        "https://cfa.invalid/J/ApJ/828/46",
+        "https://idia.invalid/J/ApJ/828/46",
+    )
+    monkeypatch.setattr(fetch_lupus_2016, "MIRROR_BASE_URLS", mirrors)
+    calls = []
+
+    def reject(url, destination, *, timeout):
+        calls.append(url)
+        raise RuntimeError("offline fixture")
+
+    monkeypatch.setattr(fetch_lupus_2016, "_download_file", reject)
+    destination = tmp_path / "unavailable-lupus"
+
+    with pytest.raises(fetch_lupus_2016.LupusDatasetIntegrityError, match="No official Lupus"):
+        fetch_lupus_2016.download_lupus_2016_catalog(destination)
+
+    assert len(calls) == len(mirrors)
+    assert all(base in str(calls[index]) for index, base in enumerate(mirrors))
+    assert not destination.exists()
+    assert list(tmp_path.glob(".lupus_2016-*")) == []
