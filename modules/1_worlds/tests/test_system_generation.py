@@ -154,7 +154,10 @@ def test_resolution_sensitivity_is_reproducible_and_reports_convergence_deltas()
     first = analyze_resolution_sensitivity(**args)
     second = analyze_resolution_sensitivity(**args)
     assert first == second
-    assert first["convergence_status"] == "measured_not_certified"
+    assert first["convergence_status"] == "passed_within_declared_ledger_grid_tolerances"
+    assert first["certification_scope"] == "accounting_annulus_grid_independence_for_fixed_formation_mesh"
+    assert first["convergence_tolerances"]["relative_total_planet_mass"] == 0.01
+    assert all(row["ledger_grid_independence_pass"] for row in first["runs"])
     assert [row["radial_resolution_log"] for row in first["runs"]] == [0.28, 0.14, 0.07]
     assert all(row["annulus_count"] > 0 for row in first["runs"])
     assert first["runs"][-1]["relative_total_planet_mass_delta_to_finest"] == 0.0
@@ -344,3 +347,75 @@ def test_direct_system_runner_blocks_world_generation_without_signed_review(tmp_
     with pytest.raises(CapabilityExecutionError, match="production-readiness approval"):
         generate_systems({}, output, module0_data_dir=tmp_path)
     assert not output.exists()
+
+
+def test_formation_population_is_independent_of_ledger_grid_across_50_systems():
+    import pytest
+
+    resolutions = (0.28, 0.14, 0.07, 0.035)
+    reference = None
+    for resolution in resolutions:
+        config = settings()
+        config["limits"]["max_systems"] = 50
+        config["disk"]["radial_resolution_log"] = resolution
+        systems = generate_system_population(count=50, root_seed=240128, settings=config)
+        observed = [
+            (len(system.planets), sum(planet.mass_earth for planet in system.planets))
+            for system in systems
+        ]
+        if reference is None:
+            reference = observed
+        else:
+            assert [count for count, _ in observed] == [count for count, _ in reference]
+            for (_, mass), (_, reference_mass) in zip(observed, reference):
+                assert mass == pytest.approx(reference_mass, rel=0.01, abs=1e-10)
+
+
+def test_resolution_cap_exactly_at_last_and_one_before_last_formation_bin():
+    from module1_world_engine.ensemble_audit import audit_system
+
+    config = settings(disk_ratio=0.1)
+    config["disk"]["minimum_embryo_mass_earth"] = 1e-12
+    config["disk"]["max_embryos"] = 512
+    uncapped = generate_planetary_system(root_seed=4481, system_index=0, settings=config)
+    formation_bin_count = uncapped.disk["formation_bin_count"]
+    assert uncapped.disk["embryo_count"] == formation_bin_count
+
+    exactly_last_config = settings(disk_ratio=0.1)
+    exactly_last_config["disk"]["minimum_embryo_mass_earth"] = 1e-12
+    exactly_last_config["disk"]["max_embryos"] = uncapped.disk["embryo_count"]
+    exactly_last = generate_planetary_system(
+        root_seed=4481, system_index=0, settings=exactly_last_config
+    )
+    assert exactly_last.disk["embryo_count"] == formation_bin_count
+    assert audit_system(exactly_last)["resolution_cap_reported"] is False
+
+    one_before_config = settings(disk_ratio=0.1)
+    one_before_config["disk"]["minimum_embryo_mass_earth"] = 1e-12
+    one_before_config["disk"]["max_embryos"] = formation_bin_count - 1
+    one_before = generate_planetary_system(
+        root_seed=4481, system_index=0, settings=one_before_config
+    )
+    cap = next(
+        event for event in one_before.formation_events
+        if event.get("event_type") == "EMBRYO_RESOLUTION_CAP_REACHED"
+    )
+    assert cap["first_unprocessed_formation_bin_index"] == formation_bin_count - 1
+    assert audit_system(one_before)["resolution_cap_reported"] is True
+
+
+def test_ev02_rejects_unique_ids_orbits_and_merge_spacing_tampering():
+    from dataclasses import replace
+    import pytest
+    from module1_world_engine.ensemble_audit import audit_system
+
+    system = generate_planetary_system(root_seed=912, system_index=0, settings=settings())
+    assert len(system.planets) > 1
+    planets = list(system.planets)
+    planets[1] = replace(
+        planets[1],
+        orbital_au=planets[0].orbital_au,
+        formation_mass_fraction=planets[1].formation_mass_fraction,
+    )
+    with pytest.raises(ValueError):
+        audit_system(replace(system, planets=tuple(planets)))
