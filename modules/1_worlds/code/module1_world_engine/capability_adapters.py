@@ -19,7 +19,10 @@ def generate_systems(*, inputs: dict[str, Any], context: dict[str, Any]) -> dict
 def generate_single_system(*, inputs: dict[str, Any], context: dict[str, Any]) -> dict[str, Any]:
     from genosx_core.executor import verify_production_readiness_approval
     from .system_generation import generate_planetary_system
-    verify_production_readiness_approval((context or {}).get("production_approval"))
+    verify_production_readiness_approval(
+        (context or {}).get("production_approval"),
+        (context or {}).get("expected_commit_sha"),
+    )
     request = inputs["request"]
     system = generate_planetary_system(
         root_seed=request["root_seed"],
@@ -37,7 +40,16 @@ def calculate_catalogue_sizing(*, inputs: dict[str, Any], context: dict[str, Any
 def audit_formation(*, inputs: dict[str, Any], context: dict[str, Any]) -> dict[str, Any]:
     """EV-02 adapter. Direct and PEE invocation both require signed production approval."""
     from genosx_core.executor import verify_production_readiness_approval
-    verify_production_readiness_approval((context or {}).get("production_approval"))
+    verify_production_readiness_approval(
+        (context or {}).get("production_approval"),
+        (context or {}).get("expected_commit_sha"),
+    )
+    trusted_generation_context = (context or {}).get("trusted_generation_context")
+    if not isinstance(trusted_generation_context, dict):
+        raise ValueError(
+            "EV-02 audit requires trusted_generation_context supplied by the "
+            "generation orchestrator, not copied from the submitted system record."
+        )
     from .ensemble_audit import audit_system
     from .system_generation import PlanetSeed, PlanetarySystem
     value = inputs["planetary_system"]
@@ -52,7 +64,11 @@ def audit_formation(*, inputs: dict[str, Any], context: dict[str, Any]) -> dict[
             formation_events=tuple(value["formation_events"]),
             model=value.get("formation_model", "reduced_order_disk_growth_v2"),
         )
-    return {"audit_result": audit_system(value)}
+    return {
+        "audit_result": audit_system(
+            value, trusted_generation_context=trusted_generation_context
+        )
+    }
 
 def summarize_ensemble(*, inputs: dict[str, Any], context: dict[str, Any]) -> dict[str, Any]:
     from .ensemble_statistics import summarize_ensemble as summarize
