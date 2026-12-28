@@ -82,7 +82,7 @@ def get_repository_state(repo_root: str | Path | None = None) -> tuple[str, str]
         raise CapabilityExecutionError(f"Cannot inspect the running GenosX checkout: {exc}") from exc
 
 
-def load_trusted_approval_public_key() -> bytes:
+def load_trusted_approval_public_key(*, repo_root: str | Path | None = None) -> bytes:
     """Load the deployment-pinned Ed25519 key from a root-owned file.
 
     The caller may select a path, but cannot substitute a key: the selected file
@@ -96,6 +96,20 @@ def load_trusted_approval_public_key() -> bytes:
     path = Path(configured_path)
     if not path.is_absolute():
         raise CapabilityExecutionError("Trusted EV-02 approval key path must be absolute.")
+    repository = (
+        Path(repo_root).resolve()
+        if repo_root is not None else Path(__file__).resolve().parents[2]
+    )
+    try:
+        resolved_path = path.resolve(strict=True)
+    except OSError as exc:
+        raise CapabilityExecutionError(
+            f"Cannot resolve deployment-trusted EV-02 approval key path: {exc}"
+        ) from exc
+    if resolved_path == repository or repository in resolved_path.parents:
+        raise CapabilityExecutionError(
+            "Trusted EV-02 approval key must be stored outside the GenosX repository."
+        )
     flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
     try:
         descriptor = os.open(path, flags)
@@ -176,7 +190,7 @@ def verify_production_readiness_approval(
             "Review approval commit does not match the actual running GenosX HEAD."
         )
 
-    public_key_bytes = load_trusted_approval_public_key()
+    public_key_bytes = load_trusted_approval_public_key(repo_root=repo_root)
     try:
         public_key = Ed25519PublicKey.from_public_bytes(public_key_bytes)
     except ValueError as exc:
