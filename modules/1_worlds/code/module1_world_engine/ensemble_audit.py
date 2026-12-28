@@ -172,8 +172,19 @@ def audit_system(system: Any, *, relative_tolerance: float = 1e-9) -> dict[str, 
     if len(event_ids) != len(set(event_ids)):
         raise ValueError("formation event IDs must be unique")
     events_by_type: dict[str, list[dict[str, Any]]] = {}
+    allowed_event_types = {
+        "SOLID_MASS_BUDGET",
+        "DISK_INITIAL_CONDITIONS",
+        "LOCAL_ANNULUS_EMBRYO_GROWTH",
+        "REDUCED_ORDER_DISK_MIGRATION",
+        "EMBRYO_MERGER_SCREEN",
+        "EMBRYO_RESOLUTION_CAP_REACHED",
+        "ANNULUS_MASS_ACCOUNTING",
+    }
     for event in events:
         event_type = _identifier(event.get("event_type"), "formation event_type")
+        if event_type not in allowed_event_types:
+            raise ValueError(f"unknown formation event type {event_type!r}")
         events_by_type.setdefault(event_type, []).append(event)
 
     budget_events = events_by_type.get("SOLID_MASS_BUDGET", [])
