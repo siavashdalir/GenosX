@@ -253,3 +253,17 @@ def test_public_world_generation_api_requires_signed_review_before_writing(tmp_p
             output,
         )
     assert not output.exists()
+
+
+def test_public_multi_world_generation_api_requires_signed_review(tmp_path):
+    from genosx_core.executor import CapabilityExecutionError
+    from module1_world_engine.worldgen import generate_many
+
+    output = tmp_path / "unapproved-batch"
+    with pytest.raises(CapabilityExecutionError, match="production-readiness approval"):
+        generate_many(
+            [{"world_id": "blocked", "seed": 1}],
+            output,
+            module0_data_dir=tmp_path,
+        )
+    assert not output.exists()
