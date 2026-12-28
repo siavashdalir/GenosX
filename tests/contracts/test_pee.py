@@ -355,6 +355,13 @@ def test_trusted_approval_key_requires_root_owned_non_writable_file(tmp_path, mo
         "fstat",
         lambda fd: SimpleNamespace(st_mode=stat.S_IFREG | 0o644, st_uid=0),
     )
+    monkeypatch.setattr(
+        executor_module.Path,
+        "stat",
+        lambda self, *args, **kwargs: SimpleNamespace(
+            st_mode=stat.S_IFDIR | 0o755, st_uid=0
+        ),
+    )
     assert executor_module.load_trusted_approval_public_key() == public_key
 
     monkeypatch.setattr(
@@ -373,6 +380,16 @@ def test_trusted_approval_key_requires_root_owned_non_writable_file(tmp_path, mo
     with pytest.raises(CapabilityExecutionError, match="owned by root"):
         executor_module.load_trusted_approval_public_key()
 
+    monkeypatch.setattr(
+        executor_module.Path,
+        "stat",
+        lambda self, *args, **kwargs: SimpleNamespace(
+            st_mode=stat.S_IFDIR | 0o777, st_uid=0
+        ),
+    )
+    with pytest.raises(CapabilityExecutionError, match="parent .* group/world writable"):
+        executor_module.load_trusted_approval_public_key()
+
     repository = tmp_path / "repo"
     repository.mkdir()
     repository_key = repository / "ev02-approval.pub"
@@ -380,6 +397,13 @@ def test_trusted_approval_key_requires_root_owned_non_writable_file(tmp_path, mo
         base64.b64encode(public_key).decode("ascii"), encoding="ascii"
     )
     monkeypatch.setenv("GENOSX_EV02_APPROVAL_PUBLIC_KEY_FILE", str(repository_key))
+    monkeypatch.setattr(
+        executor_module.Path,
+        "stat",
+        lambda self, *args, **kwargs: SimpleNamespace(
+            st_mode=stat.S_IFDIR | 0o755, st_uid=0
+        ),
+    )
     with pytest.raises(CapabilityExecutionError, match="outside the GenosX repository"):
         executor_module.load_trusted_approval_public_key(repo_root=repository)
     monkeypatch.setattr(executor_module.os, "fstat", real_fstat)
