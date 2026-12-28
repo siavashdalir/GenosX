@@ -330,7 +330,7 @@ def generate_planetary_system(
             "cluster_id": embryo_id,
             "initial_orbit_au": orbit,
             "final_orbit_au": migrated_orbit,
-            "orbital_factor": factor,
+            "orbital_factor": migrated_orbit / orbit,
             "model_sigma": sigma,
         })
 
