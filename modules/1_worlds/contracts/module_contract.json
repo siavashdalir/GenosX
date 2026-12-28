@@ -2,7 +2,7 @@
   "contract_version": "1.0",
   "module_id": "1_worlds",
   "name": "Module 1 Planetary and World Generation",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "status": "active",
   "description": "Deterministic reduced-order stellar-system and abiotic planetary-world generation; Module 1 owns its science and schemas.",
   "owns": [
@@ -11,7 +11,9 @@
     "environment handoff",
     "EV-01",
     "EV-02",
-    "EV-03"
+    "EV-03",
+    "EV-04",
+    "EV-05"
   ],
   "dependencies": [
     {
@@ -30,6 +32,10 @@
     },
     {
       "ref": "../schemas/generation_manifest.schema.json",
+      "kind": "json_schema"
+    },
+    {
+      "ref": "../schemas/lupus_continuum_observation.schema.json",
       "kind": "json_schema"
     }
   ],
@@ -212,6 +218,43 @@
         "EV-03",
         "ensemble-validation"
       ]
+    },
+    {
+      "capability_id": "module1.ev05.lupus_continuum_observation",
+      "version": "1.0.0",
+      "kind": "analyzer",
+      "owner": "1_worlds",
+      "status": "active",
+      "description": "Forward-map latent synthetic dust masses into noisy Lupus-like 890 μm continuum observations; retain observed, nondetected and not-observed target states separately.",
+      "inputs": [
+        {
+          "name": "observation_request",
+          "description": "Deterministic seed, latent synthetic target properties, survey noise and continuum nuisance parameters.",
+          "contract": {
+            "ref": "../../../contracts/schemas/ev05_lupus_continuum_request.schema.json"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "observation_result",
+          "description": "Versioned synthetic survey-space measurements, censoring states and explicit model limitations.",
+          "contract": {
+            "ref": "../schemas/lupus_continuum_observation.schema.json"
+          }
+        }
+      ],
+      "implementation": "module1_world_engine.capability_adapters:observe_lupus_continuum",
+      "validation": [
+        "This capability creates synthetic survey-space data only; it does not ingest, fit or claim reproduction of the real Lupus catalog.",
+        "The first-order relation assumes optically thin isothermal dust and leaves disk morphology, spatial filtering, free-free emission and target selection unmodeled."
+      ],
+      "tags": [
+        "EV-05",
+        "observation-operator",
+        "synthetic-survey"
+      ],
+      "execution_gate": null
     }
   ]
 }
