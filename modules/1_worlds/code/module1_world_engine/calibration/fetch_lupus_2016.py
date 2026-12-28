@@ -104,20 +104,42 @@ def verify_lupus_2016_dataset(directory: str | Path) -> dict[str, Any]:
         raise LupusDatasetIntegrityError(
             "Lupus source manifest must record the exact retrieval URL for every raw file."
         )
-    for name, url in source_urls.items():
-        allowed_urls = {f"{base.rstrip('/')}/{name}" for base in MIRROR_BASE_URLS}
-        if not isinstance(url, str) or url not in allowed_urls:
-            raise LupusDatasetIntegrityError(
-                f"Lupus source manifest records an unapproved retrieval URL for {name}."
-            )
+    selected_base_url = manifest.get("retrieval_base_url")
+    mirror_policy = manifest.get("retrieval_mirror_policy")
+    if selected_base_url not in MIRROR_BASE_URLS:
+        raise LupusDatasetIntegrityError(
+            "Lupus source manifest records an unapproved retrieval archive."
+        )
+    if (
+        not isinstance(mirror_policy, dict)
+        or mirror_policy.get("selected_base_url") != selected_base_url
+        or mirror_policy.get("all_source_files_from_one_archive") is not True
+    ):
+        raise LupusDatasetIntegrityError(
+            "Lupus source manifest has inconsistent single-archive mirror provenance."
+        )
+    expected_source_urls = {
+        name: f"{selected_base_url.rstrip('/')}/{name}" for name in SOURCE_FILES
+    }
+    if source_urls != expected_source_urls:
+        raise LupusDatasetIntegrityError(
+            "Lupus source manifest must retrieve every raw file from the same "
+            "approved archive with its exact catalog-relative path."
+        )
 
     file_rows = manifest.get("source_files")
-    if not isinstance(file_rows, list):
-        raise LupusDatasetIntegrityError("Lupus source manifest has no source_files list.")
-    recorded = {row.get("path"): row for row in file_rows if isinstance(row, dict)}
-    if set(recorded) != set(SOURCE_FILES):
+    if (
+        not isinstance(file_rows, list)
+        or len(file_rows) != len(SOURCE_FILES)
+        or any(not isinstance(row, dict) for row in file_rows)
+    ):
         raise LupusDatasetIntegrityError(
-            f"Lupus source manifest must contain exactly {SOURCE_FILES}."
+            "Lupus source manifest must contain exactly one metadata record per raw file."
+        )
+    recorded = {row.get("path"): row for row in file_rows}
+    if len(recorded) != len(SOURCE_FILES) or set(recorded) != set(SOURCE_FILES):
+        raise LupusDatasetIntegrityError(
+            f"Lupus source manifest must contain exactly {SOURCE_FILES}, without duplicates."
         )
     for name in SOURCE_FILES:
         path = root / name
@@ -141,6 +163,27 @@ def verify_lupus_2016_dataset(directory: str | Path) -> dict[str, Any]:
             "Lupus detection totals differ from the published reference: "
             + "; ".join(catalog.detection_count_warnings)
         )
+
+    # The manifest is itself an auditable record, not a trusted source of
+    # derived catalog statistics. Recompute and compare every summary field.
+    expected_summaries = {
+        "parent_sample_count": catalog.parent_sample_count,
+        "observed_target_count": catalog.observed_target_count,
+        "expected_table_row_counts": dict(_REFERENCE_TABLE_ROW_COUNTS),
+        "source_table_row_counts": dict(catalog.source_table_row_counts),
+        "expected_detection_counts": dict(_REFERENCE_DETECTION_COUNTS),
+        "detection_counts": dict(catalog.detection_counts),
+        "absolute_flux_calibration_fraction": catalog.absolute_flux_calibration_fraction,
+        "continuum_statistical_error_excludes_calibration": (
+            catalog.continuum_statistical_error_excludes_calibration
+        ),
+    }
+    for field, expected in expected_summaries.items():
+        if manifest.get(field) != expected:
+            raise LupusDatasetIntegrityError(
+                f"Lupus source manifest summary does not match the verified catalog: {field}."
+            )
+
     return {
         "status": "verified",
         "catalog_id": CATALOG_ID,
