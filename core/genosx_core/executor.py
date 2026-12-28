@@ -234,7 +234,7 @@ def verify_runtime_code_integrity(
         if not entry:
             continue
         try:
-            metadata, raw_path = entry.split(b"\\t", 1)
+            metadata, raw_path = entry.split(b"\t", 1)
             mode, object_type, expected_blob = metadata.decode("ascii").split()
             relative = os.fsdecode(raw_path)
         except (ValueError, UnicodeDecodeError) as exc:
@@ -282,6 +282,26 @@ def verify_runtime_code_integrity(
                 f"Executable Python source differs from reviewed HEAD despite Git status: {relative}"
             )
         digest_rows.append(f"{relative} {actual_blob}")
+
+    if require_immutable_runtime:
+        # No bytecode is trusted, including tracked bytecode committed alongside
+        # source. -B stops writes but Python may still read existing .pyc files.
+        for relative in tracked_python:
+            source_file = repository / relative
+            if any(part == "__pycache__" for part in source_file.parts):
+                raise CapabilityExecutionError(
+                    f"Committed bytecode cache is forbidden in production source: {relative}"
+                )
+        for cache_dir in repository.rglob("__pycache__"):
+            if cache_dir.is_dir():
+                raise CapabilityExecutionError(
+                    f"Bytecode cache directory is forbidden in production source: {cache_dir}"
+                )
+        for bytecode_file in repository.rglob("*.pyc"):
+            if bytecode_file.is_file():
+                raise CapabilityExecutionError(
+                    f"Python bytecode is forbidden in production source: {bytecode_file}"
+                )
 
     # An ignored or .git/info/exclude-hidden Python file under a project code
     # root must not be available as an alternate import target.
