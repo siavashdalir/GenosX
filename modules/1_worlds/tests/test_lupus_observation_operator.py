@@ -59,7 +59,7 @@ def test_forward_operator_is_seed_deterministic_and_retains_censoring():
         },
     ]
     args = dict(
-        seed=123,
+        seed=0,
         calibration_standard_normal=0.5,
         targets=targets,
     )
