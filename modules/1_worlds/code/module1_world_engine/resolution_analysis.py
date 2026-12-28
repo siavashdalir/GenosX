@@ -94,6 +94,7 @@ def analyze_resolution_sensitivity(
                 if orbits else None
             ),
             "mass_accounting_complete": bool(audit["embryo_mass_ledger_complete"]),
+            "production_replay_verified": bool(audit["production_eligible"]),
             "resolution_cap_reported": bool(audit["resolution_cap_reported"]),
             "unprocessed_or_unresolved_solids_earth": float(
                 audit["unprocessed_or_unresolved_solids_earth"]
@@ -119,6 +120,7 @@ def analyze_resolution_sensitivity(
             mass_delta <= tolerance and count_delta <= planet_count_tolerance
             and row["same_formation_output_as_finest"]
             and row["mass_accounting_complete"] and not row["resolution_cap_reported"]
+            and row["production_replay_verified"]
         )
 
     passed = all(row["ledger_grid_independence_pass"] for row in runs)
@@ -285,12 +287,15 @@ def analyze_formation_mesh_sensitivity(
                         "formation_settings": run_settings,
                     },
                 )
-                if audit["embryo_mass_ledger_complete"]:
+                if audit["production_eligible"]:
                     audit_passed += 1
                     audit_status = "passed"
-                else:
+                elif not audit["embryo_mass_ledger_complete"]:
                     audit_incomplete += 1
                     audit_status = "incomplete"
+                else:
+                    audit_failed += 1
+                    audit_status = "unverified"
                 if audit.get("resolution_cap_reported"):
                     capped_count += 1
             except Exception as exc:
@@ -305,6 +310,7 @@ def analyze_formation_mesh_sensitivity(
                 "formation_bin_count": int(system.disk["formation_bin_count"]),
                 "embryo_count": int(system.disk["embryo_count"]),
                 "audit_status": audit_status,
+                "production_replay_verified": bool(audit.get("production_eligible", False)),
             }
             if audit_status == "failed":
                 record["audit_error"] = audit_error
