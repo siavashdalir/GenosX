@@ -44,6 +44,9 @@ class SolverCondition(BaseModel):
     name: str = Field(min_length=1)
     unit: str = Field(min_length=1)
     source_node_id: str = Field(min_length=1)
+    source_node_types: tuple[
+        Literal["source_observation", "generated_primary_input", "assumption"], ...
+    ] = ("source_observation", "generated_primary_input", "assumption")
 
 
 class SolverInvariant(BaseModel):
