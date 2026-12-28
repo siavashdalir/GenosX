@@ -19,17 +19,13 @@ def test_executor_invokes_registered_ev01_adapter_and_validates_result(executor)
     assert sizing["full_world_systems"] == 6
     assert sizing["recommended_total_systems"] == 144
 
-def test_executor_invokes_registered_single_system_generator(executor):
-    result = executor.execute(
-        "module1.system.generate_single",
-        {"request": {"root_seed": 31, "system_index": 0, "settings": {}}},
-        version="1.0.0",
-    )
-    system = result["planetary_system"]
-    assert system["system_id"] == "system_0001"
-    assert system["seed"] > 0
-    assert isinstance(system["planets"], list)
-    assert isinstance(system["formation_events"], list)
+def test_executor_blocks_registered_single_system_generator_without_review(executor):
+    with pytest.raises(CapabilityExecutionError, match="production-readiness approval"):
+        executor.execute(
+            "module1.system.generate_single",
+            {"request": {"root_seed": 31, "system_index": 0, "settings": {}}},
+            version="1.0.0",
+        )
 
 def test_executor_rejects_invalid_inputs_before_execution(executor):
     with pytest.raises(PayloadValidationError):
