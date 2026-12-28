@@ -101,3 +101,26 @@ def test_default_generation_profile_is_independent_and_declares_world_biases():
     assert config["world_generation_biases"]["earth_analogue"]["environment_limits"]["global_surface_mean_temperature_K"] == [250, 315]
     assert config["world_generation_biases"]["final_iteration_landscapes"]["scope"] == "latest_generated_world_state_only"
     assert config["world_generation_biases"]["final_iteration_landscapes"]["max_attempts"] == 8
+
+
+def test_generate_cli_returns_nonzero_for_partial_pipeline_result(tmp_path, monkeypatch):
+    from module1_world_engine import pipeline
+
+    config = tmp_path / "settings.json"
+    config.write_text('{"seed": 1, "systems": 1, "formation": {}}', encoding="utf-8")
+    monkeypatch.setattr(
+        pipeline, "run_pipeline",
+        lambda settings, config_path: {"status": "completed_with_errors"},
+    )
+    assert pipeline.main(["generate", "--config", str(config)]) == 1
+
+
+def test_population_preview_enforces_bounded_test_profile(tmp_path):
+    import pytest
+    from module1_world_engine.pipeline import MAX_BOUNDED_PREVIEW_SYSTEMS, run_population_preview
+
+    with pytest.raises(ValueError, match="bounded population preview"):
+        run_population_preview(
+            {"seed": 1, "systems": MAX_BOUNDED_PREVIEW_SYSTEMS + 1, "formation": {}},
+            output_path=tmp_path / "too-large.json",
+        )
