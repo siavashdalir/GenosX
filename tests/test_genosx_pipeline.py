@@ -187,3 +187,33 @@ def test_pipeline_rejects_output_and_sar_paths_inside_checkout(tmp_path, monkeyp
     monkeypatch.setenv("GENOSX_SAR_PATH", str(repository / ".genosx" / "sar.sqlite3"))
     with pytest.raises(ValueError, match="outside the GenosX source checkout"):
         resolve_external_sar_path(repository)
+
+
+def test_pipeline_rejects_runtime_configured_module_executor(tmp_path):
+    import pytest
+    from pathlib import Path
+    from module1_world_engine.pipeline import run_pipeline
+
+    repository_root = Path(__file__).resolve().parents[1]
+    config = tmp_path / "unsafe-modules.json"
+    settings = {
+        "repository_root": str(repository_root),
+        "modules": ["2"],
+        "module_executors": {"2": "os:system"},
+    }
+    config.write_text(json.dumps(settings), encoding="utf-8")
+    with pytest.raises(ValueError, match="Runtime-configured module_executors are forbidden"):
+        run_pipeline(settings, config_path=config)
+
+
+def test_pipeline_rejects_unregistered_module_without_dynamic_executor(tmp_path):
+    import pytest
+    from pathlib import Path
+    from module1_world_engine.pipeline import run_pipeline
+
+    repository_root = Path(__file__).resolve().parents[1]
+    config = tmp_path / "unregistered-module.json"
+    settings = {"repository_root": str(repository_root), "modules": ["2"]}
+    config.write_text(json.dumps(settings), encoding="utf-8")
+    with pytest.raises(ValueError, match="not registered as approved static executors"):
+        run_pipeline(settings, config_path=config)
