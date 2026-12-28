@@ -47,6 +47,24 @@ Module 1 now generates seeded stellar/disk/planet populations using a reduced-or
 
 The top-level runner bootstraps Module 0 and executes Module 1. Modules 2 and later plug into the same runner through explicit `module_executors` adapters; requesting a module without an adapter fails rather than silently skipping it.
 
+## EV-01 through EV-07 status and release boundaries
+
+- **EV-01:** catalogue sizing and lightweight sky-catalogue implementation exist. The renderer-density acceptance remains open; the planned 144-entry catalogue is a product target, not an astrophysical occurrence prediction.
+- **EV-02:** formation conservation, ancestry replay, adversarial accounting tests and production-gate remediation are implemented in the feature branch. Production remains blocked pending a clean exact-SHA independent approval, provisioned external trust root/runtime, and separate owner authorization. Physical formation-mesh non-convergence is still a scientific blocker.
+- **EV-03:** deterministic synthetic population statistics and bounded diagnostic entry points exist. This is not empirical calibration.
+- **EV-04:** Lupus/CDS acquisition and provenance-verification capability exists, but actual official tables have not yet been acquired and verified in this workstream.
+- **EV-05:** Lupus continuum and Kepler DR25 observation operators exist. The Kepler builder executes the pinned NASA KeplerPORTs function after source-blob and local-asset verification. Current regression tests use synthetic assets and a mocked NASA function; real DR25 product reproduction and full synthetic-recovery acceptance remain open.
+- **EV-06:** preregistration/protocol validation exists only. No empirical likelihood fitting, posterior sampling, parameter calibration or posterior predictive analysis has been completed.
+- **EV-07:** bounded physical formation-mesh sensitivity analysis exists and currently reports scientific_convergence_certified=false. Independent N-body/hydrodynamic benchmarks, blind holdout and scientific release review remain open.
+
+The authoritative detailed scope, exit criteria and current evidence for each EV are in modules/1_worlds/docs/EV_REMEDIATION_AND_EV03_SPEC.md. A passing software test suite does not itself complete a scientific EV or authorize production.
+
+## Bounded generation authorization
+
+For testing, debugging, reproduction and validation, run any generation task reasonably needed across Module 1 and EV-01–EV-07. This includes deterministic synthetic systems, small ensembles, fixture data, observation-operator realizations, seed sweeps, mesh/time-step sensitivity batches and regeneration of bounded diagnostic artifacts. Prefer explicit size/time/resource ceilings, fixed and recorded seeds, external output directories, versioned settings and artifact hashes. Inspect failures and generated outputs rather than treating command completion as proof of correctness.
+
+This authorization is intentionally broader than the previous “unit fixtures only” restriction: bounded scientific-behavior experiments are permitted when they help diagnose or validate the implementation. It does not authorize an unbounded/full production population, does not turn synthetic fixtures into empirical evidence, does not waive EV-02 approval/security gates, and does not replace the owner's separate explicit authorization for the final production generation.
+
 ## Validation requirements
 - Deterministic replay for identical seed, config and registry version.
 - Conservation/consistency checks for mass, energy budgets, orbital ordering/stability and timeline continuity.
