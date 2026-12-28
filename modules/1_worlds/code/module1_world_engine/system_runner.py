@@ -45,6 +45,7 @@ def generate_systems(
     module0_data_dir: str | Path, module0_archive_path: str | Path | None = None,
     snapshot: Any | None = None,
     production_approval: dict[str, Any] | None = None,
+    artifact_registrar: Any | None = None,
 ) -> dict[str, Any]:
     """Generate systems only after verifying signed review for the clean running revision.
 
@@ -56,6 +57,21 @@ def generate_systems(
     production_review = verify_production_readiness_approval(
         production_approval, settings.get("expected_commit_sha")
     )
+    from genosx_core.sar import SQLiteArtifactRegistrar
+    if not isinstance(artifact_registrar, SQLiteArtifactRegistrar):
+        raise RuntimeError(
+            "Full system generation must be invoked through PEE with its persistent SAR registrar; "
+            "direct runner calls without the artifact registry are blocked."
+        )
+    if not artifact_registrar.require_signatures:
+        raise RuntimeError(
+            "Full system generation requires SAR Ed25519 signatures for its output manifest."
+        )
+    artifact_signing_public_key_sha256 = artifact_registrar.ensure_signing_ready()
+    if not artifact_registrar.deployment_trust_anchor_verified:
+        raise RuntimeError(
+            "Full system generation requires the root-provisioned SAR signing key and external public trust anchor."
+        )
     out = resolve_external_artifact_path(
         output_root, Path(__file__).resolve().parents[4]
     )
@@ -381,6 +397,13 @@ def generate_systems(
             json.dumps(system_payload, indent=2, allow_nan=False) + "\n",
             encoding="utf-8",
         )
+        system_artifacts = []
+        for artifact_path in sorted(path for path in system_dir.rglob("*") if path.is_file()):
+            system_artifacts.append({
+                "path": artifact_path.relative_to(out).as_posix(),
+                "size_bytes": artifact_path.stat().st_size,
+                "sha256": _hash_file(artifact_path),
+            })
         results.append({
             "system_id": system.system_id,
             "status": system_status,
@@ -388,6 +411,7 @@ def generate_systems(
             "requested_planet_count": len(system.planets),
             "planet_count": sum(item["status"] == "completed" for item in planet_results),
             "output": system_dir.relative_to(out).as_posix(),
+            "artifact_files": system_artifacts,
             "planets": planet_results,
         })
 
@@ -434,6 +458,21 @@ def generate_systems(
         "failed_planet_count": failed_planets,
         "configuration_sha256": config_hash,
         "production_review": production_review,
+        "artifact_integrity": {
+            "scheme": "ed25519_signed_sar_generation_manifest",
+            "signing_public_key_sha256": artifact_signing_public_key_sha256,
+            "signed_artifact_port": "generation_manifest",
+            "signed_artifact_capability": "module1.systems.generate@1.0.0",
+            "all_system_output_files_listed": True,
+            "system_output_file_count": sum(
+                len(item["artifact_files"]) for item in results
+            ),
+            "deletion_detection_scope": (
+                "file additions or mutations are detected by comparing system artifact_files "
+                "with the Ed25519-signed generation_manifest; deletion of the signed SAR record "
+                "requires external SAR database backup/replication and is outside local-file verification"
+            ),
+        },
         "module0_schema_versions": {
             "0A": snapshot.s0a.schema_version, "0B": snapshot.s0b.schema_version,
             "0C": snapshot.s0c.schema_version, "0D": snapshot.s0d.schema_version,
