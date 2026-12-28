@@ -48,7 +48,8 @@
     "Calibration-only Earth-reference radiogenic benchmark back-extrapolates six published long-lived BSE isotope powers with separate half-lives; short-lived nuclides and production thermal solver are kept separate",
     "Calibration-only CAI-referenced Al-26 source calculator requires explicit aluminium reservoir mass, initial 26Al/27Al ratio and elapsed time; it remains disconnected from production thermal evolution",
     "End-to-end regression verifies the legacy composite planetary internal_heat_index may respond to moon-derived tides while the planetary thermal-history builder keeps radiogenic fallback and explicit tidal power independent",
-    "SAR permits explicit operator requeue of permanent lineage failures only, records reason and previous error atomically in an append-only audit table, and rejects requeue of non-permanent or applied events"
+    "SAR permits explicit operator requeue of permanent lineage failures only, records reason and previous error atomically in an append-only audit table, and rejects requeue of non-permanent or applied events",
+    "SQLite triggers enforce append-only SAR permanent-failure requeue audit records by rejecting update and delete operations"
   ],
   "known_limitations": [
     "Module 1 system formation is statistical and does not yet use direct N-body or hydrodynamic disk integration",
