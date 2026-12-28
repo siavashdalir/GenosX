@@ -88,3 +88,11 @@ def observe_kepler_dr25(*, inputs: dict[str, Any], context: dict[str, Any]) -> d
         data_release=request.get("data_release", "Q1-Q17 DR25"),
     )
     return {"observation_result": result}
+
+
+def validate_calibration_protocol(*, inputs: dict[str, Any], context: dict[str, Any]) -> dict[str, Any]:
+    """EV-06 preregistration only; does not access raw data or fit parameters."""
+    from .calibration_protocol import validate_calibration_protocol as validate
+
+    result = validate(inputs["protocol_request"]["protocol"])
+    return {"validation_result": result}
