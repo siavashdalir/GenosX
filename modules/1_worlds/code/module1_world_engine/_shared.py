@@ -185,3 +185,16 @@ def _physics(cfg: WorldGenerationConfig) -> dict[str,float]:
         "triaxiality":min(.04,0.001*(mass/M_EARTH)**-0.35),"max_relief_m":20000*max(1e-4,g/9.80665)**-0.35}
 
 __all__ = [name for name in globals() if not name.startswith("__")]
+
+def resolve_external_artifact_path(
+    output_path: str | Path,
+    repository_root: str | Path,
+) -> Path:
+    """Resolve a writable artifact location outside the immutable source tree."""
+    repository = Path(repository_root).expanduser().resolve()
+    destination = Path(output_path).expanduser().resolve()
+    if destination == repository or destination.is_relative_to(repository):
+        raise ValueError(
+            f"Generation output must be outside the GenosX source checkout: {destination}"
+        )
+    return destination
