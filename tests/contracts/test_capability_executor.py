@@ -37,3 +37,12 @@ def test_executor_rejects_invalid_inputs_before_execution(executor):
 def test_executor_rejects_unknown_capabilities(executor):
     with pytest.raises(KeyError):
         executor.execute("module1.not_registered", {})
+
+
+def test_single_system_adapter_cannot_be_called_around_executor_gate():
+    from module1_world_engine.capability_adapters import generate_single_system
+    with pytest.raises(CapabilityExecutionError, match="production-readiness approval"):
+        generate_single_system(
+            inputs={"request": {"root_seed": 1, "system_index": 0, "settings": {}}},
+            context={},
+        )
