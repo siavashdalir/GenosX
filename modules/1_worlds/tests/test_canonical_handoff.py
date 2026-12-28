@@ -16,7 +16,7 @@ def allow_test_runner_without_production_approval(monkeypatch):
     monkeypatch.setattr(
         system_runner,
         "verify_production_readiness_approval",
-        lambda approval: {
+        lambda approval, expected_commit_sha=None: {
             "reviewer": "claude", "decision": "production_ready",
             "reviewed_commit_sha": "a" * 40,
             "review_reference": "test-only runner fixture",
@@ -117,9 +117,9 @@ def _snapshot():
 
 def test_system_runner_blocks_world_generation_when_formation_audit_is_incomplete(tmp_path, monkeypatch):
     monkeypatch.setattr(system_runner, "generate_system_population", lambda **kwargs: [_FakeSystem()])
-    monkeypatch.setattr(system_runner, "audit_system", lambda system: {
+    monkeypatch.setattr(system_runner, "audit_system", lambda system, **kwargs: {
         "system_id": system.system_id, "embryo_mass_ledger_complete": False,
-        "resolution_cap_reported": True,
+        "production_eligible": False, "resolution_cap_reported": True,
     })
     called = []
     monkeypatch.setattr(system_runner, "generate_world", lambda *a, **k: called.append(True))
@@ -145,9 +145,9 @@ class _OnePlanetSystem(_FakeSystem):
 
 def test_system_runner_records_planet_failure_without_false_completed_status(tmp_path, monkeypatch):
     monkeypatch.setattr(system_runner, "generate_system_population", lambda **kwargs: [_OnePlanetSystem()])
-    monkeypatch.setattr(system_runner, "audit_system", lambda system: {
+    monkeypatch.setattr(system_runner, "audit_system", lambda system, **kwargs: {
         "system_id": system.system_id, "embryo_mass_ledger_complete": True,
-        "resolution_cap_reported": False,
+        "production_eligible": True, "resolution_cap_reported": False,
     })
     monkeypatch.setattr(system_runner, "build_planet_config", lambda **kwargs: {})
     monkeypatch.setattr(system_runner, "generate_world", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("synthetic failure")))
@@ -182,7 +182,7 @@ def test_system_runner_records_planet_config_failure(tmp_path, monkeypatch):
 
 def test_system_runner_records_audit_exception_and_blocks_world_generation(tmp_path, monkeypatch):
     monkeypatch.setattr(system_runner, "generate_system_population", lambda **kwargs: [_OnePlanetSystem()])
-    monkeypatch.setattr(system_runner, "audit_system", lambda system: (_ for _ in ()).throw(ValueError("bad ledger")))
+    monkeypatch.setattr(system_runner, "audit_system", lambda system, **kwargs: (_ for _ in ()).throw(ValueError("bad ledger")))
     called = []
     monkeypatch.setattr(system_runner, "generate_world", lambda *a, **k: called.append(True))
     result = system_runner.generate_systems(
