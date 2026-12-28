@@ -36,7 +36,7 @@ The current branch includes a deterministic reduced-order system-population path
 - Module 0 cosmic-abundance values currently supply only a relative elemental/volatile inventory proxy, not a calibrated stellar composition or condensation model.
 - Each surviving planet is passed through the existing strict Module 1 world generator and receives a thermal/impact planetary-history sidecar.
 
-The top-level API is \`module1_world_engine.generate_systems(settings, output_root, module0_data_dir=...)\`. The repository-wide JSON entry point is \`genosx.run_pipeline(settings, config_path=...)\`, with CLI \`genosx generate --config fixtures/generation/default.json\`.
+The top-level API is \`module1_world_engine.generate_systems(settings, output_root, module0_data_dir=...)\`. The repository-wide JSON entry point is \`genosx.run_pipeline(settings, config_path=...)\`, with CLI \`genosx generate --config fixtures/generation/default.json\`. The full-world path is fail-closed: the settings must include a signed production_approval for the exact commit and a matching expected_commit_sha; the trusted public key is provisioned outside the checkout. The ordinary example config has no such approval and therefore cannot run production generation. Outputs and SAR state resolve outside the source checkout by default.
 
 This is a reduced-order population model, not a complete planetary formation simulator. It does not yet solve hydrodynamic disk evolution, pebble drift, runaway gas accretion, direct N-body scattering/ejection, satellite formation or atmospheric escape. The current spatial world bundle is still generated from present-day configuration, and the history sidecar does not yet drive every climate, hydrology, tectonic, atmosphere, volatile and geochemical field through time. These limits must be preserved in user-facing scientific claims.
 
@@ -58,7 +58,9 @@ The engine must model stages rather than assign a generic age:
 
 ## Geological hierarchy
 
-Eons, eras and periods are not generated from a fixed Earth-like count template. The simulator creates a time-ordered event/state record. Candidate boundaries are detected from sustained, significant changes in one or more planetary systems: crust formation/recycling regime, atmosphere/ocean transitions, redox/oxygenation transitions, major glaciations/greenhouse states, supercontinent assembly/breakup, large igneous provinces, impact crises, magnetic-field transitions, volatile loss/delivery and (in later modules) biosphere transitions. Boundary rank depends on magnitude, duration, spatial reach, persistence and cross-system coupling. The resulting hierarchy is a descriptive partition of the planet's actual history.
+Eons, eras and periods must be derived from sustained, significant changes in a time-ordered causal state/event record, not from a fixed Earth-like count template or randomly assigned perturbation labels. Candidate boundary evidence includes crust formation/recycling regime, atmosphere/ocean transitions, redox/oxygenation transitions, major glaciations/greenhouse states, supercontinent assembly/breakup, large igneous provinces, impact crises, magnetic-field transitions and volatile loss/delivery. Boundary rank should depend on magnitude, duration, spatial reach, persistence and cross-system coupling. Module 1 must never imply that organisms or a biosphere were realized; Module 3A owns biology.
+
+**Current output distinction:** the v3 world_geologic_timescale.csv and biome_period_timeseries.csv are a single present-day abiotic EON/ERA/PERIOD envelope, explicitly marked non-causal. Their perturbation-event/effect tables are empty; the former mandatory slot chronology and random assignment of Module 0 perturbations to boundaries have been removed. The separate planetary_evolution.json archive carries the current age-before-present thermal/impact state sequence and evidence-derived geological boundary candidates. It does not yet provide fully coupled time-dependent climate, pressure, hydrology, volatile, tectonic or geochemical state, so it is not yet a complete geological/environmental chronology for life evolution. Do not treat the compatibility envelope as historical simulation.
 
 ## Impact model
 
@@ -79,7 +81,7 @@ Use the same physical contracts across tiers; record the fidelity tier and appro
 - Replace mutual-Hill merger screening with validated dynamical integration for the higher fidelity tier.
 - Add runaway gas accretion, satellite formation, atmospheric escape and composition-dependent condensation/chemistry models.
 - Couple thermal state, atmosphere/volatile inventory, magnetic field, tectonics, climate, hydrology, surface evolution and geochemistry through an event-aware adaptive solver.
-- Make time-dependent environmental states the source of the canonical geological hierarchy and spatial history, rather than retaining the current legacy timescale as the primary consumer-facing history.
+- Extend planetary_evolution.json from its present thermal/impact evidence into coupled, time-dependent climate, pressure, hydrology, volatile cycling, tectonics, magnetic, surface and geochemical states. Derive canonical environmental epochs and spatial history from that validated causal state/event record; the present-day v3 envelope is only a compatibility snapshot.
 - Calibrate system population, impacts, thermal evolution and geological transition detection against observational ensembles with uncertainty propagation.
 - Connect registered Module 2+ adapters to the JSON pipeline and verify each module's input/output contract end-to-end.
 
