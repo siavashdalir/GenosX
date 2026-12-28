@@ -461,3 +461,82 @@ def test_ev02_rejects_unique_ids_orbits_and_merge_spacing_tampering():
     )
     with pytest.raises(ValueError):
         audit_system(replace(system, planets=tuple(planets)))
+
+
+def test_ev02_schema_validates_every_strict_event_variant_and_one_field_tampering():
+    import copy
+    import random
+    import math
+    import jsonschema
+    import pytest
+    from dataclasses import replace
+    from pathlib import Path
+    from module1_world_engine.ensemble_audit import audit_system
+
+    system = generate_planetary_system(root_seed=912, system_index=0, settings=settings())
+    schema_path = (
+        Path(__file__).resolve().parents[3]
+        / "contracts" / "schemas" / "planetary_system_formation.schema.json"
+    )
+    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+    payload = system.to_dict()
+    jsonschema.validate(payload, schema)
+    audit_system(system)
+
+    mutations = []
+
+    def event_variant(event_type, field, transform):
+        def apply():
+            events = copy.deepcopy(system.formation_events)
+            event = next(item for item in events if item["event_type"] == event_type)
+            event[field] = transform(event[field])
+            return replace(system, formation_events=tuple(events))
+        mutations.append((f"{event_type}.{field}", apply))
+
+    event_variant("SOLID_MASS_BUDGET", "annulus_ledger_residual_earth", lambda x: x + 0.25)
+    event_variant("DISK_INITIAL_CONDITIONS", "migration_log_sigma", lambda x: x + 0.25)
+    event_variant("LOCAL_ANNULUS_EMBRYO_GROWTH", "growth_efficiency", lambda x: min(1.0, x + 0.1) if x < 0.9 else x - 0.1)
+    event_variant("REDUCED_ORDER_DISK_MIGRATION", "cluster_id", lambda x: "forged-cluster")
+    event_variant("REDUCED_ORDER_DISK_MIGRATION", "orbital_factor", lambda x: x * 1.25)
+    event_variant("REDUCED_ORDER_DISK_MIGRATION", "model_sigma", lambda x: x + 0.25)
+    event_variant("EMBRYO_MERGER_SCREEN", "input_orbits_au", lambda x: [x[0] * 1.1, x[1]])
+    event_variant("EMBRYO_MERGER_SCREEN", "combined_mass_earth", lambda x: x * 1.1)
+    event_variant("EMBRYO_MERGER_SCREEN", "output_orbit_au", lambda x: x * 1.1)
+    event_variant("ANNULUS_MASS_ACCOUNTING", "annulus_midpoint_au", lambda x: x * 1.1)
+    event_variant("ANNULUS_MASS_ACCOUNTING", "unprocessed_or_unresolved_solids_earth", lambda x: x + 0.1)
+
+    planet_mutations = [
+        ("mass_earth", lambda p: {"mass_earth": p.mass_earth + 0.01}),
+        ("radius_earth", lambda p: {"radius_earth": 1e6}),
+        ("orbital_au", lambda p: {"orbital_au": 1e9}),
+        ("atm_pressure_atm", lambda p: {"atm_pressure_atm": -1.0}),
+        ("core_heat_index", lambda p: {"core_heat_index": math.nan}),
+        ("formation_mass_fraction", lambda p: {"formation_mass_fraction": 7.0}),
+        ("formation_stage", lambda p: {"formation_stage": "UNVALIDATED"}),
+        ("formation_cluster_id", lambda p: {"formation_cluster_id": "unlinked-cluster"}),
+    ]
+    for field, mutation in planet_mutations:
+        def apply(mutation=mutation):
+            planets = list(system.planets)
+            planets[0] = replace(planets[0], **mutation(planets[0]))
+            return replace(system, planets=tuple(planets))
+        mutations.append((f"planet.{field}", apply))
+
+    def mutate_star(field, value):
+        star = dict(system.star)
+        star[field] = value
+        return replace(system, star=star)
+    mutations.extend([
+        ("star.age_myr", lambda: mutate_star("age_myr", -1.0)),
+        ("star.metallicity_dex", lambda: mutate_star("metallicity_dex", 2.0)),
+        ("seed", lambda: replace(system, seed="912")),
+    ])
+
+    random.Random(20261228).shuffle(mutations)
+    for field_name, mutation in mutations:
+        forged = mutation()
+        with pytest.raises(ValueError):
+            audit_system(forged)
+        json_payload = forged.to_dict()
+        with pytest.raises(jsonschema.ValidationError):
+            jsonschema.validate(json_payload, schema)
