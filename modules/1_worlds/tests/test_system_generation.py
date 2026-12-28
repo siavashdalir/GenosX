@@ -949,9 +949,12 @@ def test_many_seed_batches_pass_the_post_merger_spacing_audit():
     for root_seed, count in ((12345, 500), (222, 138), (7, 100)):
         config = settings()
         config["limits"]["max_systems"] = count
-        systems = generate_system_population(
-            count=count, root_seed=root_seed, settings=config
-        )
+        systems = [
+            generate_planetary_system(
+                root_seed=root_seed, system_index=index, settings=config
+            )
+            for index in range(count)
+        ]
         assert len(systems) == count
         failures = []
         for index, system in enumerate(systems):
@@ -963,3 +966,20 @@ def test_many_seed_batches_pass_the_post_merger_spacing_audit():
             f"post-merger spacing audit failed for root seed {root_seed}: "
             f"{failures[:10]}"
         )
+
+
+def test_large_direct_population_generation_requires_signed_approval():
+    import pytest
+    from genosx_core.executor import CapabilityExecutionError
+    from module1_world_engine.system_generation import generate_system_population
+
+    config = settings()
+    config["limits"]["max_systems"] = 51
+    with pytest.raises(CapabilityExecutionError, match="production-readiness approval"):
+        generate_system_population(count=51, root_seed=7, settings=config)
+
+
+def test_population_generation_rejects_invalid_boolean_count():
+    import pytest
+    with pytest.raises(ValueError, match="positive integer"):
+        generate_system_population(count=True, root_seed=7, settings=settings())
