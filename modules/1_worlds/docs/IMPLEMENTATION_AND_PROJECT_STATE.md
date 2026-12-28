@@ -135,9 +135,9 @@ This report is the consolidated status reference for the implementation describe
 
 **Current candidate branch:** `feat/module1-ev03-remediation`
 
-**Current exact branch HEAD at this report update:** `92a0bebf6a646d5aae9fe2d3d630cfe68d8f7df5`
+**Current exact branch HEAD at this report update:** `2203f3e10db00660288c2650beb5ecae14fa88a2`
 
-The current code has not completed a CI run in the available GitHub Actions results. Latest validation workflow #985 (run ID 52305749867) is **queued**, not successful. Earlier workflows #851, #859, #865, #884, #886 and #921 were also queued; none has produced a test result for the current candidate. The current report therefore makes no claim that the latest remediation commits pass the full test suite. The live branch and workflow state must be rechecked before treating this result as current.
+The latest configured validation workflow is #1018 (run ID `52307706909`), triggered against this exact PR head. It is **queued**, not successful; no runner/job result or pass/fail output is available. Earlier queued runs are not evidence of a completed test. The current report therefore makes no claim that the latest remediation commits pass the full test suite.
 
 Earlier workflow runs #466 and #470 tested older commits and are historical evidence only. Their pass counts do not validate the present remediation branch.
 
@@ -148,11 +148,11 @@ The configured workflow is `.github/workflows/module1-ci.yml`; it runs documenta
 | EV | Scope | Current state | What remains |
 |---|---|---|---|
 | EV-01 | Sizing and lightweight sky catalogue | Calculator, strict inputs, spatial/photometric catalogue and a real 138-entry integration test exist. Lightweight catalogue generation is separate from full worlds and the EV-03 50-system cap. | CI validation and a renderer/FOV/limiting-magnitude density check. The 138-entry test has not run in a completed CI job. |
-| EV-02 | Formation audit, ancestry, production security | Audit/ledger work, repeated merger re-screening, full-world public API gates, external output paths, direct population caps and runtime source-integrity checks are committed. | Current CI, fresh independent review of the final exact SHA, deployment trust-root/runtime provisioning and separate owner authorization. Full production remains blocked. |
-| EV-03 | Synthetic population statistics | Statistical summaries, schemas, artifact hashing, audit outcomes and bounded diagnostic entry points exist. | Current CI and reproducible smoke-output verification. No observational calibration claim. |
+| EV-02 | Formation audit, ancestry, production security | Independently reconstructed ledgers, repeated merger re-screening, multi-seed ancestry/spacing regression, signed-review gates on public full-world paths, large direct-population gate, external outputs/SAR, no runtime-configured module imports and committed-source/runtime integrity checks are committed. | Current CI, fresh independent review of the final exact SHA, verified deployment trust-root/immutable runtime and separate owner authorization. Full production remains blocked. |
+| EV-03 | Synthetic population statistics | Statistical summaries, schemas, artifact hashing, audit outcomes, 50-system diagnostic ceiling and output-path containment exist. | Current CI and reproducible smoke-output verification. No observational calibration claim. |
 | EV-04 | Observational data acquisition | Fixed-width importer, opt-in CDS downloader, hash manifest and row/detection-count verification tests exist. | Acquire and verify the real CDS raw tables (93/89/89 rows; 62/36/11 detections), then inspect missing/limit semantics and preserve the source bundle. |
 | EV-05 | Observation operators and survey selection | Two static capabilities exist: Lupus 890 μm optically-thin continuum and a Kepler DR25 per-target pipeline-completeness contour interface. Both have schemas, model-registry entries and tests. Kepler inputs now require model ID and a completeness-input manifest hash; reliability weights require a separate source. | Validate through CI. Acquire the real Lupus source tables and selected per-target DR25 window/one-sigma-depth FITS plus the shared detection-efficiency model. Implement target-specific contour derivation, optical-depth/spatial/beam effects, free-free and line observables, survey-selection operators, false-positive handling and synthetic recovery. |
-| EV-06 | Scientific calibration and uncertainty | Not implemented. | Multi-survey likelihoods, nuisance parameters, hierarchical calibration, identifiability, uncertainty propagation and predeclared holdouts. |
+| EV-06 | Scientific calibration and uncertainty | Preregistered protocol schema and registered validator capability exist; validation explicitly does not fit parameters. | Actual EV-04/EV-05 datasets, likelihood evaluation, hierarchical inference, identifiability, posterior convergence, uncertainty propagation and predictive checks. |
 | EV-07 | Blind predictive validation and release | Not implemented. | Physical formation-mesh convergence, N-body/hydrodynamic benchmarks, blind holdout validation, independent review and exact-revision release certification. |
 
 Other implementation boundaries remain:
@@ -166,10 +166,10 @@ Other implementation boundaries remain:
 - The full EV-02 production generation batch has **not** been run.
 - No signed production-ready attestation has been provisioned or verified for the current candidate SHA.
 - No fresh independent review has approved the current candidate SHA.
-- The current Actions workflow #985 (run ID 52305749867) is queued; no runner/job result or pass/fail output is available.
+- The current Actions workflow #1018 (run ID `52307706909`) for exact HEAD `2203f3e10db00660288c2650beb5ecae14fa88a2` is queued; no runner/job result or pass/fail output is available.
 - A deterministic 138-entry lightweight catalogue integration test has been added but has not run in a completed CI job.
 - The real Lupus CDS tables have not been acquired; downloader tests use mocked source retrieval and synthetic importer fixtures. The actual official DR25 KIC window/one-sigma-depth FITS and shared detection-efficiency product bundle have also not been acquired.
-- EV-05 includes first-order synthetic Lupus continuum and Kepler per-target completeness interfaces, but no complete ALMA/Kepler selection model, spatial/beam/optical-depth model, line operator, false-positive operator, empirical comparison or EV-06 calibration has been completed.
+- EV-05 includes first-order synthetic Lupus continuum and Kepler per-target completeness interfaces, but no complete ALMA/Kepler selection model, spatial/beam/optical-depth model, line operator, false-positive operator or empirical comparison has been completed. EV-06 currently validates preregistration structure only; it has not fitted parameters or produced posteriors.
 - No blind holdout validation, formation-physics convergence proof, N-body or hydrodynamic validation has been completed for EV-07.
 - No default-seed world has been demonstrated to realize the Earth-like target or the latest-state landscape requirement in a production output.
 - No lions, orcas, other animals, novel organisms, ecosystems or evolutionary histories have been generated by Module 1.
@@ -193,8 +193,8 @@ Other implementation boundaries remain:
 At the time of the latest repository comparison:
 - Repository: `siavashdalir/GenosX`
 - Branch: `feat/module1-ev03-remediation`
-- Branch HEAD: `ff65f73501bcb784b6329a30265c85167a689d91`
-- Comparison against `main`: 737 commits ahead and 9 behind; branches diverged.
+- Branch HEAD at this report update: `2203f3e10db00660288c2650beb5ecae14fa88a2`
+- Comparison against `main` at this report update: 814 commits ahead and 9 behind; branches diverged (merge base `c4597a40a3c46de797f6b6d30317b099157f3d48`).
 - Temporary validation PR #3 targets `ci/ev02-validation-base` at `db814edaec61620cd90c7c822ce5d6dfd35e671a`; it is a draft validation PR and must not be merged.
 - The temporary PR base does not imply that the remediation branch is ready to merge into `main`.
 
