@@ -24,6 +24,9 @@ class CapabilityExecutionError(RuntimeError):
     """A registered capability failed during invocation or output validation."""
 
 
+DEFAULT_EV02_APPROVAL_PUBLIC_KEY_FILE = Path("/etc/genosx/ev02-approval.pub")
+
+
 class ProductionReadinessApproval(BaseModel):
     """Cryptographically signed independent review approval for one exact revision."""
     model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
@@ -89,11 +92,9 @@ def load_trusted_approval_public_key(*, repo_root: str | Path | None = None) -> 
     must be a regular, non-symlink file owned by root and not writable by group
     or other users. The default path is /etc/genosx/ev02-approval.pub.
     """
-    configured_path = os.environ.get(
-        "GENOSX_EV02_APPROVAL_PUBLIC_KEY_FILE",
-        "/etc/genosx/ev02-approval.pub",
-    )
-    path = Path(configured_path)
+    # This trust root is pinned in code and provisioned by the system administrator.
+    # Neither request data nor the caller's process environment can select a key.
+    path = DEFAULT_EV02_APPROVAL_PUBLIC_KEY_FILE
     if not path.is_absolute():
         raise CapabilityExecutionError("Trusted EV-02 approval key path must be absolute.")
     repository = (
