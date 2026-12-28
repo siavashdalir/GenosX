@@ -750,6 +750,32 @@ def circular_geometric_transit_probability(
     return min(1.0, ratio)
 
 
+def kepler_dr25_geometric_transit_probability(
+    *,
+    stellar_radius_solar: float,
+    logg_cgs: float,
+    orbital_period_days: float,
+) -> float:
+    """Match NASA KeplerPORTs prob_to_transit for circular orbits.
+
+    The pinned DR25 implementation uses R_star/a (not (R_star + R_planet)/a),
+    with stellar mass inferred from radius and logg. Keep this convention
+    separate from the finite-planet approximation exposed above so occurrence
+    calculations remain comparable to the official DR25 model.
+    """
+    stellar_radius = _positive(stellar_radius_solar, "stellar_radius_solar")
+    logg = _finite_number(logg_cgs, "logg_cgs")
+    period = _positive(orbital_period_days, "orbital_period_days")
+    if not -1.0 <= logg <= 7.0:
+        raise ValueError("logg_cgs is outside the supported stellar range [-1, 7]")
+    stellar_mass = 10.0 ** logg * stellar_radius ** 2 / 10.0 ** 4.437
+    semimajor_axis_au = stellar_mass ** (1.0 / 3.0) * (period / 365.25) ** (2.0 / 3.0)
+    probability = (
+        stellar_radius * 6.9598e8
+    ) / (semimajor_axis_au * 1.49598e11)
+    return min(1.0, probability)
+
+
 def simulate_kepler_dr25_observations(
     planets: Iterable[Mapping[str, Any]],
     *,
@@ -862,10 +888,10 @@ def simulate_kepler_dr25_observations(
                 raise ValueError(
                     f"{planet_id}.candidate_reliability_source must identify the source of its probability"
                 )
-        geometric = circular_geometric_transit_probability(
+        geometric = kepler_dr25_geometric_transit_probability(
             stellar_radius_solar=stellar_radius,
-            planet_radius_earth=planet_radius,
-            semimajor_axis_au=semimajor_axis,
+            logg_cgs=target_parameters["logg_cgs"],
+            orbital_period_days=orbital_period,
         )
         detection_probability = geometric * pipeline_completeness
         detected = rng.random() < detection_probability
