@@ -361,14 +361,14 @@ The EV workstream is an evidence sequence, not seven interchangeable test labels
 **Scope:** compare simulated populations to what a survey could actually observe, not directly to an unfiltered intrinsic population.
 
 **Required evidence:**
-- For disk surveys, derive synthetic continuum/line observables from latent disk properties with explicit dust temperature, opacity, distance, optical depth, gas chemistry/CO depletion and instrumental noise/sensitivity assumptions.
+- For disk surveys, derive synthetic continuum/line observables from latent disk properties with explicit dust temperature, opacity, distance, optical depth, gas chemistry/CO depletion and instrumental noise/sensitivity assumptions. The first implemented continuum kernel uses the optically thin/isothermal relation and explicitly leaves optical-depth, morphology, line-emission and target-selection components open.
 - Apply the survey's target selection, angular-resolution limits, censoring, upper limits and detection criteria. Retain unobserved targets and nondetections distinctly.
 - For mature-planet comparisons, treat Kepler DR25 completeness and reliability as a separate observation operator, including transit geometry and target-specific detection efficiency. Do not use Kepler detection corrections as a substitute for ALMA disk-survey selection.
 - Every comparison labels intrinsic vs detected sample, selection denominator, false-positive/reliability treatment, missingness and uncertainty.
 
 **Exit condition:** a synthetic-recovery test recovers a known input population through each observation operator; censored likelihoods handle upper limits; held-out data are not used to tune the operator.
 
-**Current state:** documented sources and selection rules exist; observation operators and selection-aware comparisons are not implemented.
+**Current state:** a versioned EV-05 Lupus-like 890 μm dust-continuum forward operator now maps latent dust mass to noisy flux, retains not-observed parent targets separately from nondetections, applies a shared 10% calibration draw and per-target Gaussian statistical noise, and emits a hash plus a JSON Schema-validated result. It is intentionally limited to optically thin/isothermal integrated continuum and does not model beam convolution, spatial filtering, free-free contamination, disk inclination/optical-depth structure, gas-line observables or the survey target-selection function. This is an operator foundation, not the complete EV-05 observation model or a fit to real Lupus data. Current CI validation is still pending.
 
 ### EV-06 — scientific parameter calibration and uncertainty quantification
 
