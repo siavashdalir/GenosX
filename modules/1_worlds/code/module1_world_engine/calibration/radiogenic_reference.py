@@ -90,3 +90,87 @@ def earth_reference_long_lived_radiogenic_power(
         isotope_power_w=isotope_powers,
         total_power_w=total_power,
     )
+
+
+AL26_HALF_LIFE_MYR = 0.717
+AL26_REFERENCE_INITIAL_RATIO = 5.25e-5
+AL26_REFERENCE_INITIAL_RATIO_SIGMA = 0.02e-5
+AL26_INITIAL_HEATING_NW_PER_KG_AL = 1.777e4
+
+
+@dataclass(frozen=True, slots=True)
+class Al26ReferenceRadiogenicPower:
+    """Initial short-lived Al-26 heating for an explicitly sized Al reservoir."""
+
+    aluminium_mass_kg: float
+    initial_26al_27al_ratio: float
+    elapsed_myr_after_cai: float
+    specific_power_w_per_kg_al: float
+    power_w: float
+    source_doi: str = SOURCE_DOI
+    uncertainty_scope: str = (
+        "central initial ratio and published specific heating; aluminium-mass "
+        "uncertainty and other composition/partition uncertainties are not propagated"
+    )
+
+
+def al26_reference_radiogenic_power(
+    *,
+    aluminium_mass_kg: float,
+    initial_26al_27al_ratio: float,
+    elapsed_myr_after_cai: float,
+) -> Al26ReferenceRadiogenicPower:
+    """Calculate a bounded Al-26 reference source for a declared Al reservoir.
+
+    The published Table 4 initial specific heating is 1.777e4 nW per kg Al at
+    the reference initial ratio 5.25e-5. Power scales linearly with the supplied
+    initial ratio and aluminium mass, then decays with the 0.717 Myr half-life.
+
+    This is a CAI-referenced source term only. It does not infer aluminium
+    abundance, reservoir partition, accretion history, or whole-planet power.
+    """
+    values = (
+        ("aluminium_mass_kg", aluminium_mass_kg),
+        ("initial_26al_27al_ratio", initial_26al_27al_ratio),
+        ("elapsed_myr_after_cai", elapsed_myr_after_cai),
+    )
+    converted = {}
+    for name, raw in values:
+        if isinstance(raw, bool):
+            raise ValueError(f"{name} must be a finite number")
+        try:
+            value = float(raw)
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"{name} must be a finite number") from exc
+        if not math.isfinite(value):
+            raise ValueError(f"{name} must be a finite number")
+        converted[name] = value
+
+    aluminium_mass = converted["aluminium_mass_kg"]
+    ratio = converted["initial_26al_27al_ratio"]
+    elapsed = converted["elapsed_myr_after_cai"]
+    if aluminium_mass < 0.0:
+        raise ValueError("aluminium_mass_kg cannot be negative")
+    if not 0.0 < ratio <= 1.0:
+        raise ValueError("initial_26al_27al_ratio must be greater than zero and no greater than one")
+    if not 0.0 <= elapsed <= EARTH_REFERENCE_AGE_MYR:
+        raise ValueError(
+            f"elapsed_myr_after_cai must be finite and within 0..{EARTH_REFERENCE_AGE_MYR:g} Myr"
+        )
+
+    reference_specific_power_w_per_kg_al = (
+        AL26_INITIAL_HEATING_NW_PER_KG_AL * 1.0e-9
+    )
+    specific_power = (
+        reference_specific_power_w_per_kg_al
+        * ratio / AL26_REFERENCE_INITIAL_RATIO
+        * math.exp(-math.log(2.0) * elapsed / AL26_HALF_LIFE_MYR)
+    )
+    power = aluminium_mass * specific_power
+    return Al26ReferenceRadiogenicPower(
+        aluminium_mass_kg=aluminium_mass,
+        initial_26al_27al_ratio=ratio,
+        elapsed_myr_after_cai=elapsed,
+        specific_power_w_per_kg_al=specific_power,
+        power_w=power,
+    )
