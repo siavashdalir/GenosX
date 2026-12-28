@@ -1,7 +1,9 @@
+import hashlib
 import json
 import sqlite3
 
 import pytest
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from genosx_core.sar import (
     ArtifactIntegrityError,
@@ -10,8 +12,19 @@ from genosx_core.sar import (
 )
 
 
+ROOT_SIGNING_KEY = Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
+
+
+def _signed_registrar(database):
+    return SQLiteArtifactRegistrar(
+        database,
+        signing_private_key=ROOT_SIGNING_KEY,
+        require_signatures=True,
+    )
+
+
 def test_sar_persists_artifact_and_supports_hash_lookup(tmp_path):
-    registrar = SQLiteArtifactRegistrar(tmp_path / "sar.sqlite3")
+    registrar = _signed_registrar(tmp_path / "sar.sqlite3")
     record = registrar.register(
         request_id="request-1",
         capability_id="module1.test.calculate",
@@ -20,10 +33,12 @@ def test_sar_persists_artifact_and_supports_hash_lookup(tmp_path):
         provenance={"entity_id": "world-1", "root_seed": 41},
     )["result"]
 
-    reopened = SQLiteArtifactRegistrar(tmp_path / "sar.sqlite3")
+    reopened = _signed_registrar(tmp_path / "sar.sqlite3")
     fetched = reopened.get(record["artifact_id"])
     assert fetched["payload"] == {"value": 12, "unit": "kg"}
     assert fetched["persistence"] == "sqlite_persistent_sar"
+    assert fetched["integrity_status"] == "ed25519_signed"
+    assert fetched["integrity_signature"]
     assert reopened.verify(record["artifact_id"])
     assert [item["artifact_id"] for item in reopened.get_by_content_hash(record["content_sha256"])] == [
         record["artifact_id"]
@@ -368,3 +383,68 @@ def test_sar_lineage_audit_counts_outbox_statuses_and_is_read_only(tmp_path):
     assert report["outbox_event_status_counts"]["pending"] == 1
     assert report["outbox_event_status_counts"]["applied"] == 1
     assert before == after
+
+
+def test_sar_signature_detects_coordinated_payload_and_hash_tampering(tmp_path):
+    database = tmp_path / "coordinated-tamper.sqlite3"
+    registrar = _signed_registrar(database)
+    record = registrar.register(
+        request_id="signed-tamper",
+        capability_id="module1.test.calculate",
+        capability_version="1.0.0",
+        outputs={"result": {"value": 12}},
+        provenance={"entity_id": "world-signed"},
+    )["result"]
+    forged_payload = json.dumps(
+        {"value": 99}, sort_keys=True, separators=(",", ":"), allow_nan=False
+    )
+    forged_hash = hashlib.sha256(forged_payload.encode("utf-8")).hexdigest()
+    with sqlite3.connect(database) as db:
+        db.execute(
+            "UPDATE artifacts SET payload_json=?, content_sha256=? WHERE artifact_id=?",
+            (forged_payload, forged_hash, record["artifact_id"]),
+        )
+    # The old scheme compared only two co-editable columns. The signed row binds
+    # payload, digest, artifact identity, capability/version, provenance and time.
+    with pytest.raises(ArtifactIntegrityError, match="Ed25519 signature verification failed"):
+        registrar.verify(record["artifact_id"])
+
+
+def test_sar_rejects_hash_only_records_as_unanchored(tmp_path):
+    database = tmp_path / "unsigned-legacy.sqlite3"
+    registrar = SQLiteArtifactRegistrar(database)
+    record = registrar.register(
+        request_id="unsigned-legacy",
+        capability_id="module1.test.calculate",
+        capability_version="1.0.0",
+        outputs={"result": {"value": 7}},
+        provenance={},
+    )["result"]
+    assert record["integrity_status"] == "content_hash_only_unanchored"
+    with pytest.raises(ArtifactIntegrityError, match="no external Ed25519 signature anchor"):
+        registrar.verify(record["artifact_id"])
+
+
+def test_sar_signed_revision_is_appended_when_latest_legacy_revision_is_unsigned(tmp_path):
+    database = tmp_path / "legacy-upgrade.sqlite3"
+    unsigned = SQLiteArtifactRegistrar(database)
+    first = unsigned.register(
+        request_id="legacy-first",
+        capability_id="module1.test.calculate",
+        capability_version="1.0.0",
+        outputs={"result": {"value": 21}},
+        provenance={"entity_id": "legacy-entity"},
+    )["result"]
+    signed = _signed_registrar(database)
+    second = signed.register(
+        request_id="signed-upgrade",
+        capability_id="module1.test.calculate",
+        capability_version="1.0.0",
+        outputs={"result": {"value": 21}},
+        provenance={"entity_id": "legacy-entity"},
+    )["result"]
+    assert second["revision"] == first["revision"] + 1
+    assert second["artifact_id"] != first["artifact_id"]
+    assert signed.verify(second["artifact_id"])
+    with pytest.raises(ArtifactIntegrityError, match="no external Ed25519 signature anchor"):
+        unsigned.verify(first["artifact_id"])
