@@ -113,57 +113,124 @@ def audit_system(system: Any, *, relative_tolerance: float = 1e-9) -> dict[str, 
     _close(snow_line, 2.7 * math.sqrt(max(luminosity, 1e-8)),
            tolerance, "disk snow line")
 
-    expected_annuli = max(12, min(256, math.ceil(math.log(outer / inner) / resolution)))
+    formation_resolution = _number(
+        disk["formation_resolution_log"], "disk.formation_resolution_log", minimum=1e-12
+    )
+    inventory_step = _number(
+        disk["inventory_quadrature_log_step"], "disk.inventory_quadrature_log_step", minimum=1e-12
+    )
+    if not math.isclose(inventory_step, 0.002, rel_tol=0.0, abs_tol=1e-15):
+        raise ValueError("inventory quadrature step differs from the registered fixed value")
+    log_span = math.log(outer / inner)
+    expected_annuli = max(12, min(256, math.ceil(log_span / resolution)))
+    expected_formation_bins = max(
+        12, min(256, math.ceil(log_span / formation_resolution))
+    )
     recorded_annuli = _integer(disk["annulus_count"], "disk.annulus_count", minimum=1)
+    recorded_formation_bins = _integer(
+        disk["formation_bin_count"], "disk.formation_bin_count", minimum=1
+    )
     if recorded_annuli != expected_annuli:
         raise ValueError("disk annulus_count does not match radial geometry and radial_resolution_log")
-    edges = [
-        inner * math.exp(math.log(outer / inner) * index / expected_annuli)
-        for index in range(expected_annuli + 1)
+    if recorded_formation_bins != expected_formation_bins:
+        raise ValueError("disk formation_bin_count does not match formation_resolution_log")
+
+    micro_count = max(4096, math.ceil(log_span / inventory_step))
+    if micro_count > 20000:
+        raise ValueError("disk radial domain exceeds the bounded inventory quadrature limit")
+    micro_edges = [
+        inner * math.exp(log_span * index / micro_count)
+        for index in range(micro_count + 1)
     ]
-    base_weights = _annulus_weights(edges, exponent, characteristic_radius)
+    base_weights = _annulus_weights(micro_edges, exponent, characteristic_radius)
     enhanced_weights = [
         weight * (snow_enhancement if math.sqrt(lo * hi) >= snow_line else 1.0)
-        for lo, hi, weight in zip(edges[:-1], edges[1:], base_weights)
+        for weight, lo, hi in zip(base_weights, micro_edges[:-1], micro_edges[1:])
     ]
     weight_total = sum(enhanced_weights)
-    weights = [weight / weight_total for weight in enhanced_weights]
-    expected_annulus_masses = [derived_solid_mass * weight for weight in weights]
+    micro_weights = [weight / weight_total for weight in enhanced_weights]
+    micro_masses = [derived_solid_mass * weight for weight in micro_weights]
 
-    expected_rows: list[dict[str, float | str]] = []
-    expected_grown_count = 0
+    def _grid_boundaries(bin_count: int) -> list[int]:
+        return [round(index * micro_count / bin_count) for index in range(bin_count + 1)]
+
+    ledger_boundaries = _grid_boundaries(expected_annuli)
+    formation_boundaries = _grid_boundaries(expected_formation_bins)
+    edges = [micro_edges[index] for index in ledger_boundaries]
+    formation_edges = [micro_edges[index] for index in formation_boundaries]
+
+    micro_embryo_masses = [0.0] * micro_count
+    micro_unaccreted_masses = [0.0] * micro_count
+    micro_unresolved_masses = [0.0] * micro_count
+    expected_embryos: list[dict[str, float | int]] = []
     expected_cap_first_unprocessed: int | None = None
-    for index, source_mass in enumerate(expected_annulus_masses):
-        if expected_cap_first_unprocessed is not None:
-            expected_rows.append({
-                "status": "UNPROCESSED_AFTER_RESOLUTION_CAP",
-                "embryo": 0.0, "unaccreted": 0.0, "unresolved": source_mass,
-            })
-            continue
-        area_au2 = math.pi * (edges[index + 1] ** 2 - edges[index] ** 2)
-        midpoint = math.sqrt(edges[index] * edges[index + 1])
+    for formation_index, (atom_start, atom_stop) in enumerate(
+        zip(formation_boundaries[:-1], formation_boundaries[1:])
+    ):
+        source_mass = sum(micro_masses[atom_start:atom_stop])
+        lo, hi = formation_edges[formation_index:formation_index + 2]
+        midpoint = math.sqrt(lo * hi)
+        area_au2 = math.pi * (hi * hi - lo * lo)
         sigma_solid = source_mass / max(area_au2, 1e-12) * EARTH_PER_AU2_TO_G_CM2
         growth_time = (
             0.10 * (midpoint ** 1.5) / math.sqrt(stellar_mass)
             * math.sqrt(10.0 / max(sigma_solid, 1e-4))
         )
         efficiency = 1.0 - math.exp(-disk_lifetime / max(growth_time, 1e-6))
-        potential_embryo = source_mass * efficiency
-        if potential_embryo < minimum_embryo:
-            expected_rows.append({
-                "status": "BELOW_EMBRYO_THRESHOLD",
-                "embryo": 0.0, "unaccreted": source_mass, "unresolved": 0.0,
-            })
+        embryo_mass = source_mass * efficiency
+        if embryo_mass < minimum_embryo:
+            for atom_index in range(atom_start, atom_stop):
+                micro_unaccreted_masses[atom_index] = micro_masses[atom_index]
             continue
-        expected_grown_count += 1
-        expected_rows.append({
-            "status": "EMBRYO_GROWN",
-            "embryo": potential_embryo,
-            "unaccreted": max(0.0, source_mass - potential_embryo),
-            "unresolved": 0.0,
+        expected_embryos.append({
+            "formation_bin_index": formation_index,
+            "source_mass": source_mass,
+            "embryo_mass": embryo_mass,
+            "unaccreted": source_mass - embryo_mass,
+            "initial_orbit": midpoint,
         })
-        if expected_grown_count >= maximum_embryos and index < expected_annuli - 1:
-            expected_cap_first_unprocessed = index + 1
+        for atom_index in range(atom_start, atom_stop):
+            local_embryo = micro_masses[atom_index] * efficiency
+            micro_embryo_masses[atom_index] = local_embryo
+            micro_unaccreted_masses[atom_index] = micro_masses[atom_index] - local_embryo
+        if len(expected_embryos) >= maximum_embryos and formation_index < expected_formation_bins - 1:
+            expected_cap_first_unprocessed = formation_index + 1
+            for remaining_start, remaining_stop in zip(
+                formation_boundaries[expected_cap_first_unprocessed:-1],
+                formation_boundaries[expected_cap_first_unprocessed + 1:],
+            ):
+                for atom_index in range(remaining_start, remaining_stop):
+                    micro_unresolved_masses[atom_index] = micro_masses[atom_index]
+            break
+
+    expected_rows: list[dict[str, float | str]] = []
+    expected_annulus_masses: list[float] = []
+    for ledger_index, (atom_start, atom_stop) in enumerate(
+        zip(ledger_boundaries[:-1], ledger_boundaries[1:])
+    ):
+        source_mass = sum(micro_masses[atom_start:atom_stop])
+        embryo_mass = sum(micro_embryo_masses[atom_start:atom_stop])
+        unaccreted_mass = sum(micro_unaccreted_masses[atom_start:atom_stop])
+        unresolved_mass = sum(micro_unresolved_masses[atom_start:atom_stop])
+        expected_annulus_masses.append(source_mass)
+        if unresolved_mass > max(1e-12, source_mass * 1e-12):
+            status = (
+                "MIXED_WITH_RESOLUTION_CAP"
+                if embryo_mass > 0.0 or unaccreted_mass > 0.0
+                else "UNPROCESSED_AFTER_RESOLUTION_CAP"
+            )
+        elif embryo_mass > 0.0:
+            status = "EMBRYO_GROWN"
+        else:
+            status = "BELOW_EMBRYO_THRESHOLD"
+        expected_rows.append({
+            "status": status,
+            "embryo": embryo_mass,
+            "unaccreted": unaccreted_mass,
+            "unresolved": unresolved_mass,
+            "source": source_mass,
+            "midpoint": math.sqrt(edges[ledger_index] * edges[ledger_index + 1]),
+        })
 
     events = list(system.formation_events)
     if any(not isinstance(event, dict) for event in events):
