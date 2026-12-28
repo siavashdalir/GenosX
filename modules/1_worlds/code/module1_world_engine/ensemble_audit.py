@@ -330,7 +330,7 @@ def audit_system(system: Any, *, relative_tolerance: float = 1e-9) -> dict[str, 
             if embryo <= 0 or unresolved > max(1e-10, source * tolerance):
                 raise ValueError(f"annulus {index} has invalid EMBRYO_GROWN accounting")
         elif status == "MIXED_WITH_RESOLUTION_CAP":
-            if embryo <= 0 or unresolved <= 0:
+            if (embryo <= 0 and leftover <= 0) or unresolved <= 0:
                 raise ValueError(f"annulus {index} has invalid mixed cap accounting")
             unprocessed_indices.append(index)
         elif status == "BELOW_EMBRYO_THRESHOLD":
