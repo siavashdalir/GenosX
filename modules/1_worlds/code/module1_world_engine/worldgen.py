@@ -120,8 +120,8 @@ def _generate_world_impl(
       "climate":"Grey greenhouse calibrated to a 43.2 K reference-pressure increment plus a bounded dry-adiabatic lower-atmosphere lapse, thermal inertia, capped diurnal excursions and latitude/illumination proxies. Not a GCM or detailed radiative-transfer model.",
       "geochemistry":"0-1 Module 0 abundance scale; omitted IDs are zero in supplied maps. Enrichment multipliers only act on supplied non-zero inventory.",
       "biomes":"Seeded multi-source geodesic region growth ensures connected labels; overlays are independently connected footprints.",
-      "geologic_history":"Bottom-up constrained durations from live slot/archetype intersection; Eons use required structural intervals and never assert organism simulation.",
-      "planet_age_vs_star_age":"The legacy slot hierarchy is age-limited; planetary_evolution.json is the authoritative full-age causal history."}
+      "geologic_history":"The v3 timeline is a single present-day abiotic envelope; causal chronology is separately derived from planetary_evolution.json state and event evidence.",
+      "planet_age_vs_star_age":"planetary_evolution.json is the sole causal age-before-present history; no mandatory Earth-like eons or synthetic perturbation dates are generated."}
     world_state,manifest=_serialize_bundle(stage,cfg,physics,grid,climate,hydro,biomes,surface_map,adjacency,grid['plates'],timescale,pockets,pocket_history,budget,provenance,seeds,assumptions,viability,nudge_history)
     # Output package is atomically promoted; previous output retained as backup until validation succeeds.
     validate_world_output(stage)
