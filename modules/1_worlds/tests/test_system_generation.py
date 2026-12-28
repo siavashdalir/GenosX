@@ -495,6 +495,12 @@ def test_ev02_schema_validates_every_strict_event_variant_and_one_field_tamperin
         mutations.append((f"{event_type}.{field}", apply))
 
     event_variant("SOLID_MASS_BUDGET", "annulus_ledger_residual_earth", lambda x: x + 0.25)
+    event_variant("SOLID_MASS_BUDGET", "event_id", lambda x: "forged-budget-id")
+    event_variant("DISK_INITIAL_CONDITIONS", "event_id", lambda x: "forged-disk-id")
+    event_variant("LOCAL_ANNULUS_EMBRYO_GROWTH", "event_id", lambda x: "forged-embryo-event-id")
+    event_variant("REDUCED_ORDER_DISK_MIGRATION", "event_id", lambda x: "forged-migration-id")
+    event_variant("EMBRYO_MERGER_SCREEN", "event_id", lambda x: "forged-merger-id")
+    event_variant("ANNULUS_MASS_ACCOUNTING", "event_id", lambda x: "forged-ledger-id")
     event_variant("DISK_INITIAL_CONDITIONS", "migration_log_sigma", lambda x: x + 0.25)
     event_variant("LOCAL_ANNULUS_EMBRYO_GROWTH", "growth_efficiency", lambda x: min(1.0, x + 0.1) if x < 0.9 else x - 0.1)
     event_variant("REDUCED_ORDER_DISK_MIGRATION", "cluster_id", lambda x: "forged-cluster")
@@ -507,6 +513,7 @@ def test_ev02_schema_validates_every_strict_event_variant_and_one_field_tamperin
     event_variant("ANNULUS_MASS_ACCOUNTING", "unprocessed_or_unresolved_solids_earth", lambda x: x + 0.1)
 
     planet_mutations = [
+        ("planet_id", lambda p: {"planet_id": "renamed-without-provenance"}),
         ("mass_earth", lambda p: {"mass_earth": p.mass_earth + 0.01}),
         ("radius_earth", lambda p: {"radius_earth": 1e6}),
         ("orbital_au", lambda p: {"orbital_au": 1e9}),
