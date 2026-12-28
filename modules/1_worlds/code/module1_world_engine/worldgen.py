@@ -12,8 +12,25 @@ from .geology import _duration_for_slot, _split_periods, _timescale, _period_tab
 from .pockets import _pockets
 from .serialization import _serialize_bundle
 
-def _generate_world_impl(config: dict[str,Any] | WorldGenerationConfig, output_dir: str | Path, *, snapshot=None, module0_data_dir: str | Path | None=None, module0_archive_path: str | Path | None=None, grid_override: tuple[int,int] | None=None, _nudge_history=None, _nudge_attempt: int=0) -> dict[str,Any]:
-    """Internal world-generation kernel. Production callers must use generate_world."""
+def _generate_world_impl(
+    config: dict[str, Any] | WorldGenerationConfig,
+    output_dir: str | Path,
+    *,
+    production_approval: dict[str, Any] | None = None,
+    expected_commit_sha: str | None = None,
+    snapshot=None,
+    module0_data_dir: str | Path | None = None,
+    module0_archive_path: str | Path | None = None,
+    grid_override: tuple[int, int] | None = None,
+    _nudge_history=None,
+    _nudge_attempt: int = 0,
+) -> dict[str, Any]:
+    """Internal world-generation kernel with its own fail-closed approval check."""
+    from genosx_core.executor import verify_production_readiness_approval
+
+    verify_production_readiness_approval(
+        production_approval, expected_commit_sha
+    )
     if isinstance(config,WorldGenerationConfig): cfg=config
     else:
       raw=dict(config)
@@ -73,7 +90,7 @@ def _generate_world_impl(config: dict[str,Any] | WorldGenerationConfig, output_d
           planet['core_heat_index']=after; raw['planet']=planet; nudge_history.append(record)
           if stage.exists(): shutil.rmtree(stage)
           if tracemalloc.is_tracing(): tracemalloc.stop()
-          return _generate_world_impl(raw,output_dir,snapshot=snapshot,module0_data_dir=module0_data_dir,module0_archive_path=module0_archive_path,grid_override=grid_override,_nudge_history=nudge_history,_nudge_attempt=_nudge_attempt+1)
+          return _generate_world_impl(raw,output_dir,production_approval=production_approval,expected_commit_sha=expected_commit_sha,snapshot=snapshot,module0_data_dir=module0_data_dir,module0_archive_path=module0_archive_path,grid_override=grid_override,_nudge_history=nudge_history,_nudge_attempt=_nudge_attempt+1)
         nudge_history.append(record)
       elif _nudge_attempt<2 and not metrics['stable_solvent']:
         abund=planet.get('element_abundances',{}); solvent_ids=[e.id for e in snapshot.s0a.elements.values() if 'SOLVENT_CANDIDATE' in (set(e.role_flags.split('|')) if isinstance(e.role_flags,str) else set(e.role_flags))]; has_candidate=any(_f(abund.get(eid),0)>.01 for eid in solvent_ids)
@@ -84,7 +101,7 @@ def _generate_world_impl(config: dict[str,Any] | WorldGenerationConfig, output_d
             planet['atm_pressure_atm']=after; raw['planet']=planet; nudge_history.append(record)
             if stage.exists(): shutil.rmtree(stage)
             if tracemalloc.is_tracing(): tracemalloc.stop()
-            return _generate_world_impl(raw,output_dir,snapshot=snapshot,module0_data_dir=module0_data_dir,module0_archive_path=module0_archive_path,grid_override=grid_override,_nudge_history=nudge_history,_nudge_attempt=_nudge_attempt+1)
+            return _generate_world_impl(raw,output_dir,production_approval=production_approval,expected_commit_sha=expected_commit_sha,snapshot=snapshot,module0_data_dir=module0_data_dir,module0_archive_path=module0_archive_path,grid_override=grid_override,_nudge_history=nudge_history,_nudge_attempt=_nudge_attempt+1)
           nudge_history.append(record)
         else:
           nudge_history.append({"status":"BLOCKED","parameter":"none","before":None,"after":None,"cap":None,"reason":"No supplied solvent candidates; require_life cannot invent volatile inventory."})
@@ -127,13 +144,11 @@ def generate_world(
     _nudge_attempt: int = 0,
 ) -> dict[str, Any]:
     """Generate one complete planetary world behind the signed EV-02 gate."""
-    from genosx_core.executor import verify_production_readiness_approval
-
-    verify_production_readiness_approval(
-        production_approval, expected_commit_sha
-    )
     return _generate_world_impl(
-        config, output_dir, snapshot=snapshot,
+        config, output_dir,
+        production_approval=production_approval,
+        expected_commit_sha=expected_commit_sha,
+        snapshot=snapshot,
         module0_data_dir=module0_data_dir,
         module0_archive_path=module0_archive_path,
         grid_override=grid_override,
@@ -436,7 +451,10 @@ def generate_many(
             if grid_override else None,
         )
         results.append(_generate_world_impl(
-            cfg, root / cfg.world_id, snapshot=snapshot,
+            cfg, root / cfg.world_id,
+            production_approval=production_approval,
+            expected_commit_sha=expected_commit_sha,
+            snapshot=snapshot,
             module0_data_dir=module0_data_dir,
             module0_archive_path=module0_archive_path,
         ))
