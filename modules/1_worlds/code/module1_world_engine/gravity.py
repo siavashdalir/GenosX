@@ -229,13 +229,6 @@ def fixed_column_isothermal_profile(
     else:
         gravity, _ = calculate_surface_gravity(mass_kg=mass_kg, radius_m=radius_m)
         gravity_sigma = None
-    for name, sigma, mean in (
-        ("temperature_sigma_k", u.temperature_sigma_k, temperature),
-        ("molar_mass_sigma_kg_mol", u.molar_mass_sigma_kg_mol, molar_mass),
-        ("column_mass_sigma_kg_m2", u.column_mass_sigma_kg_m2, column),
-    ):
-        if not math.isfinite(float(sigma)) or sigma < 0 or sigma > mean:
-            raise ValueError(f"{name} must be finite, non-negative and no greater than its mean")
     scale_height = MOLAR_GAS_CONSTANT_J_MOL_K * temperature / (molar_mass * gravity)
     surface_pressure = column * gravity
     pressure_rows = tuple(
