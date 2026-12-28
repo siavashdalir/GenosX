@@ -140,3 +140,79 @@ def test_sar_lineage_outbox_is_durable_and_sddg_projection_is_replay_safe(tmp_pa
 
     second_replay = graph.reconcile_lineage_outbox(registrar)
     assert second_replay["attempted"] == 0
+
+
+
+def test_sar_outbox_can_target_a_request_beyond_the_global_batch_limit(tmp_path):
+    from genosx_core.sddg import SQLiteScientificDependencyGraph
+
+    database = tmp_path / "targeted-outbox.sqlite3"
+    registrar = SQLiteArtifactRegistrar(database)
+    graph = SQLiteScientificDependencyGraph(database)
+
+    for index in range(105):
+        registrar.register(
+            request_id=f"backlog-{index:03d}",
+            capability_id="module1.test.calculate",
+            capability_version="1.0.0",
+            outputs={"result": {"value": index}},
+            provenance={
+                "entity_id": f"world-{index}",
+                "input_sha256": f"{index:064x}",
+                "capability_id": "module1.test.calculate",
+                "capability_version": "1.0.0",
+                "source_artifact_ids": [],
+                "owner": "module1",
+            },
+        )
+    target = registrar.register(
+        request_id="current-request",
+        capability_id="module1.test.calculate",
+        capability_version="1.0.0",
+        outputs={"result": {"value": 999}},
+        provenance={
+            "entity_id": "world-current",
+            "input_sha256": "f" * 64,
+            "capability_id": "module1.test.calculate",
+            "capability_version": "1.0.0",
+            "source_artifact_ids": [],
+            "owner": "module1",
+        },
+    )
+
+    assert len(registrar.list_lineage_outbox(limit=100)) == 100
+    assert len(registrar.list_lineage_outbox(limit=100, request_id="current-request")) == 1
+    statuses = registrar.lineage_event_statuses("current-request")
+    assert len(statuses) == 1
+    assert statuses[0]["status"] == "pending"
+
+    batch = graph.reconcile_lineage_outbox(registrar, limit=100)
+    assert batch["attempted"] == 100
+    assert registrar.lineage_event_statuses("current-request")[0]["status"] == "pending"
+
+    targeted = graph.reconcile_lineage_outbox(
+        registrar, request_id="current-request"
+    )
+    assert targeted["attempted"] == 1
+    assert len(targeted["applied_event_ids"]) == 1
+    assert registrar.lineage_event_statuses("current-request")[0]["status"] == "applied"
+    assert targeted["lineage_by_request_id"]["current-request"]["artifacts"]["result"]["artifact_id"] == (
+        target["result"]["artifact_id"]
+    )
+
+
+def test_sar_terminal_outbox_status_cannot_be_overwritten_by_late_delivery(tmp_path):
+    registrar = SQLiteArtifactRegistrar(tmp_path / "terminal-outbox.sqlite3")
+    registrar.register(
+        request_id="terminal-request",
+        capability_id="module1.test.calculate",
+        capability_version="1.0.0",
+        outputs={"result": {"value": 1}},
+        provenance={"input_sha256": "a" * 64},
+    )
+    event = registrar.list_lineage_outbox()[0]
+    registrar.mark_lineage_event_failed(event["event_id"], "permanent issue", retryable=False)
+    registrar.mark_lineage_event_applied(event["event_id"])
+    status = registrar.lineage_event_statuses("terminal-request")[0]
+    assert status["status"] == "permanent_failure"
+    assert status["last_error"] == "permanent issue"
