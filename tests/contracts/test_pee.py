@@ -311,3 +311,20 @@ def test_ev02_gate_blocks_full_world_generation_capability_without_approval(engi
     assert "production-readiness approval" in plan.blocked_reason
     with pytest.raises(EnrichmentBlockedError):
         pee.enrich(request)
+
+
+def test_single_system_generation_capability_is_also_blocked_without_approval(engine):
+    pee, _ = engine
+    request = {
+        "request_id": "pee-single-system-production-gate",
+        "capability_id": "module1.system.generate_single",
+        "capability_version": "1.0.0",
+        "inputs": {
+            "request": {"root_seed": 12, "system_index": 0, "settings": {}},
+        },
+    }
+    plan = pee.plan(request)
+    assert plan.execution_allowed is False
+    assert plan.blocked_reason
+    with pytest.raises(EnrichmentBlockedError):
+        pee.enrich(request)
