@@ -25,6 +25,8 @@ from module1_world_engine.calibration.kepler_dr25_assets import (
     download_kepler_dr25_source_assets,
 )
 from module1_world_engine.calibration.kepler_dr25 import (
+    _keplerports_common_period_domain,
+    _load_pinned_keplerports_module,
     build_kepler_dr25_completeness_product,
     simulate_kepler_dr25_observations,
     verify_kepler_dr25_completeness_product,
@@ -64,6 +66,49 @@ def _external_output_root(path: Path) -> Path:
     return output
 
 
+
+
+def _supported_period_grid(
+    data_root: Path,
+    *,
+    target_id: str,
+    target_parameters: dict[str, Any],
+    coordinate_count: int = 101,
+) -> list[float]:
+    """Choose a bounded log grid within the target FITS and NASA duration domains."""
+    if isinstance(coordinate_count, bool) or not isinstance(coordinate_count, int) or not 2 <= coordinate_count <= 500:
+        raise ValueError("coordinate_count must be an integer in [2, 500]")
+    module = _load_pinned_keplerports_module(data_root)
+    lower, upper = _keplerports_common_period_domain(module, data_root, target_id)
+    candidates = np.geomspace(lower, upper, 2001)
+    duration_hours = np.asarray(
+        module.transit_duration_zero(
+            target_parameters["stellar_radius_solar"],
+            target_parameters["logg_cgs"],
+            candidates,
+            0.0,
+        ),
+        dtype=float,
+    ).reshape(-1)
+    if duration_hours.shape != candidates.shape or not np.all(np.isfinite(duration_hours)):
+        raise RuntimeError("Pinned NASA code returned an invalid transit-duration vector")
+    supported = np.flatnonzero(
+        (duration_hours >= 1.5) & (duration_hours <= 14.99)
+    )
+    if supported.size < coordinate_count:
+        raise RuntimeError(
+            "The requested bounded grid cannot be populated inside both the target FITS "
+            "period domain and NASA's searched transit-duration domain."
+        )
+    selected_indices = np.rint(
+        np.linspace(int(supported[0]), int(supported[-1]), coordinate_count)
+    ).astype(int)
+    periods = candidates[selected_indices]
+    if len(np.unique(periods)) != coordinate_count:
+        raise RuntimeError("The selected bounded period grid contains duplicate coordinates")
+    return [float(value) for value in periods]
+
+
 def run(output_dir: Path) -> dict[str, Any]:
     output = _external_output_root(output_dir)
 
@@ -98,7 +143,12 @@ def run(output_dir: Path) -> dict[str, Any]:
         destination_directory=kepler_root,
         timeout_seconds=60.0,
     )
-    periods = np.linspace(20.0, 730.0, 101).tolist()
+    periods = _supported_period_grid(
+        kepler_root,
+        target_id=TARGET_ID,
+        target_parameters=NASA_EXAMPLE_TARGET_PARAMETERS,
+        coordinate_count=101,
+    )
     radii = np.geomspace(0.5, 15.0, 101).tolist()
     product = build_kepler_dr25_completeness_product(
         target_id=TARGET_ID,
