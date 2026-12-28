@@ -8,6 +8,7 @@ import pytest
 
 from module1_world_engine.calibration.kepler_dr25 import (
     circular_geometric_transit_probability,
+    kepler_dr25_geometric_transit_probability,
     compute_kepler_dr25_contour_sha256,
     compute_kepler_dr25_product_manifest_sha256,
     simulate_kepler_dr25_observations,
@@ -119,6 +120,23 @@ def test_circular_geometric_transit_probability_uses_radius_and_orbit_geometry()
     )
     assert close == pytest.approx(2.0 * far)
     assert 0.0 < far < close < 1.0
+
+
+def test_kepler_dr25_geometry_matches_pinned_nasa_prob_to_transit():
+    stellar_radius = 0.798
+    logg = 4.578
+    period = 365.25
+    stellar_mass = 10.0 ** logg * stellar_radius ** 2 / 10.0 ** 4.437
+    semimajor_axis_au = stellar_mass ** (1.0 / 3.0) * (period / 365.25) ** (2.0 / 3.0)
+    expected = (stellar_radius * 6.9598e8) / (semimajor_axis_au * 1.49598e11)
+
+    actual = kepler_dr25_geometric_transit_probability(
+        stellar_radius_solar=stellar_radius,
+        logg_cgs=logg,
+        orbital_period_days=period,
+    )
+    assert actual == pytest.approx(expected)
+    assert 0.0 < actual < 1.0
 
 
 def test_dr25_operator_uses_verified_recovery_contour_and_keeps_reliability_separate(tmp_path):
