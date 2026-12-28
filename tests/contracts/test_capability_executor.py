@@ -85,12 +85,12 @@ def test_runtime_integrity_detects_skip_worktree_source_edits(tmp_path):
     from genosx_core.executor import verify_runtime_code_integrity
 
     relative = "modules/1_worlds/code/module1_world_engine/engine.py"
-    repository = _make_integrity_test_checkout(tmp_path, {relative: "SAFE = True\\n"})
+    repository = _make_integrity_test_checkout(tmp_path, {relative: "SAFE = True\n"})
     subprocess.run(
         ["/usr/bin/git", "-C", str(repository), "update-index", "--skip-worktree", relative],
         check=True,
     )
-    (repository / relative).write_text("SAFE = False\\n", encoding="utf-8")
+    (repository / relative).write_text("SAFE = False\n", encoding="utf-8")
     with pytest.raises(CapabilityExecutionError, match="differs from reviewed HEAD"):
         verify_runtime_code_integrity(
             repository, require_immutable_runtime=False, validate_loaded_packages=False
@@ -104,11 +104,11 @@ def test_runtime_integrity_detects_ignored_python_injection(tmp_path):
     repository = _make_integrity_test_checkout(tmp_path, {tracked: ""})
     exclude = repository / ".git" / "info" / "exclude"
     exclude.write_text(
-        "modules/1_worlds/code/module1_world_engine/sitecustomize.py\\n",
+        "modules/1_worlds/code/module1_world_engine/sitecustomize.py\n",
         encoding="utf-8",
     )
     injected = repository / "modules/1_worlds/code/module1_world_engine/sitecustomize.py"
-    injected.write_text("INJECTED = True\\n", encoding="utf-8")
+    injected.write_text("INJECTED = True\n", encoding="utf-8")
     with pytest.raises(CapabilityExecutionError, match="Untracked Python source"):
         verify_runtime_code_integrity(
             repository, require_immutable_runtime=False, validate_loaded_packages=False
@@ -135,9 +135,9 @@ def test_runtime_integrity_detects_root_level_ignored_python_shadowing(tmp_path)
         tmp_path, {"core/genosx_core/__init__.py": ""}
     )
     exclude = repository / ".git" / "info" / "exclude"
-    exclude.write_text("genosx_core.py\\n", encoding="utf-8")
+    exclude.write_text("genosx_core.py\n", encoding="utf-8")
     injected = repository / "genosx_core.py"
-    injected.write_text("INJECTED = True\\n", encoding="utf-8")
+    injected.write_text("INJECTED = True\n", encoding="utf-8")
     with pytest.raises(CapabilityExecutionError, match="Untracked Python source"):
         verify_runtime_code_integrity(
             repository, require_immutable_runtime=False, validate_loaded_packages=False
