@@ -59,3 +59,20 @@ def summarize_ensemble(*, inputs: dict[str, Any], context: dict[str, Any]) -> di
     request = dict(inputs["ensemble_request"])
     systems = request.pop("systems")
     return {"ensemble_summary": summarize(systems, **request)}
+
+def observe_lupus_continuum(*, inputs: dict[str, Any], context: dict[str, Any]) -> dict[str, Any]:
+    """EV-05 synthetic survey-space realization; no observational data are fitted."""
+    from .calibration.observation_operators import (
+        ContinuumObservationSettings,
+        simulate_lupus_continuum_observations,
+    )
+
+    request = dict(inputs["observation_request"])
+    settings = ContinuumObservationSettings(**request.get("settings", {}))
+    result = simulate_lupus_continuum_observations(
+        request["targets"],
+        seed=request["seed"],
+        settings=settings,
+        calibration_standard_normal=request.get("calibration_standard_normal", 0.0),
+    )
+    return {"observation_result": result}
