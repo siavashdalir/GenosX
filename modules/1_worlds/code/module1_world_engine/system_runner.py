@@ -181,6 +181,10 @@ def generate_systems(
     snapshot: Any | None = None,
     production_approval: dict[str, Any] | None = None,
     artifact_registrar: Any | None = None,
+    artifact_request_id: str | None = None,
+    artifact_capability_id: str | None = None,
+    artifact_capability_version: str | None = None,
+    artifact_provenance: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Generate systems only after verifying signed review for the clean running revision.
 
@@ -206,6 +210,21 @@ def generate_systems(
     if not artifact_registrar.deployment_trust_anchor_verified:
         raise RuntimeError(
             "Full system generation requires the root-provisioned SAR signing key and external public trust anchor."
+        )
+    if (
+        not isinstance(artifact_request_id, str) or not artifact_request_id.strip()
+        or artifact_capability_id != "module1.systems.generate"
+        or artifact_capability_version != "1.0.0"
+        or not isinstance(artifact_provenance, dict)
+        or artifact_provenance.get("request_id") != artifact_request_id
+        or artifact_provenance.get("capability_id") != artifact_capability_id
+        or artifact_provenance.get("capability_version") != artifact_capability_version
+        or not artifact_provenance.get("input_sha256")
+        or artifact_provenance.get("production_review") != production_review
+    ):
+        raise RuntimeError(
+            "Full system generation requires PEE's exact request ID, capability identity "
+            "and precomputed production provenance so the root manifest can be signed before success."
         )
     out = resolve_external_artifact_path(
         output_root, Path(__file__).resolve().parents[4]
@@ -644,6 +663,19 @@ def generate_systems(
     manifest["artifact_integrity"]["inventory_verification"] = (
         verify_generation_artifact_inventory(manifest, out)
     )
+    # Sign the exact manifest and inventory before returning success. PEE will
+    # perform the same idempotent registration after the adapter returns,
+    # reconcile the matching lineage event, and expose the receipt in pipeline_manifest.
+    signed_receipts = artifact_registrar.register(
+        request_id=artifact_request_id,
+        capability_id=artifact_capability_id,
+        capability_version=artifact_capability_version,
+        outputs={"generation_manifest": manifest},
+        provenance=artifact_provenance,
+    )
+    signed_manifest_receipt = signed_receipts["generation_manifest"]
+    if signed_manifest_receipt.get("integrity_status") != "ed25519_signed":
+        raise RuntimeError("Generation manifest was not anchored by the external Ed25519 SAR signature.")
     (out / "generation_manifest.json").write_text(
         json.dumps(manifest, indent=2, allow_nan=False) + "\n",
         encoding="utf-8",
