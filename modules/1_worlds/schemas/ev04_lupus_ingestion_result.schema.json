@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GenosX EV-04 Lupus source ingestion result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["ingestion_result"],
+  "properties": {
+    "ingestion_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "source_manifest", "verification"],
+      "properties": {
+        "status": { "const": "verified" },
+        "source_manifest": {
+          "type": "object",
+          "required": [
+            "manifest_schema_version", "catalog_id", "paper_doi",
+            "retrieved_at_utc", "source_urls", "source_files",
+            "ingestion_policy"
+          ],
+          "properties": {
+            "manifest_schema_version": { "const": "1.0" },
+            "catalog_id": { "const": "J/ApJ/828/46" },
+            "paper_doi": { "const": "10.3847/0004-637X/828/1/46" },
+            "retrieved_at_utc": { "type": "string", "format": "date-time" },
+            "parent_sample_count": { "type": "integer", "minimum": 1 },
+            "observed_target_count": { "type": "integer", "minimum": 1 },
+            "source_urls": {
+              "type": "object",
+              "required": ["ReadMe", "table1.dat", "table2.dat", "table3.dat"],
+              "additionalProperties": { "type": "string", "format": "uri" }
+            },
+            "source_files": {
+              "type": "array",
+              "minItems": 4,
+              "items": {
+                "type": "object",
+                "required": ["path", "size_bytes", "sha256"],
+                "properties": {
+                  "path": { "type": "string" },
+                  "size_bytes": { "type": "integer", "minimum": 1 },
+                  "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+                }
+              }
+            },
+            "ingestion_policy": {
+              "type": "object",
+              "required": [
+                "raw_tables_preserved_without_rewriting",
+                "limit_flags_preserved",
+                "signed_continuum_fluxes_preserved",
+                "unobserved_parent_sample_targets_are_not_nondetections",
+                "dust_and_gas_masses_are_not_treated_as_direct_disk_masses",
+                "model_prior_fitting_performed"
+              ],
+              "properties": {
+                "raw_tables_preserved_without_rewriting": { "const": true },
+                "limit_flags_preserved": { "const": true },
+                "signed_continuum_fluxes_preserved": { "const": true },
+                "unobserved_parent_sample_targets_are_not_nondetections": { "const": true },
+                "dust_and_gas_masses_are_not_treated_as_direct_disk_masses": { "const": true },
+                "model_prior_fitting_performed": { "const": false }
+              }
+            }
+          },
+          "additionalProperties": true
+        },
+        "verification": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status", "catalog_id", "paper_doi", "parent_sample_count",
+            "observed_target_count", "source_table_row_counts",
+            "detection_counts", "source_table_sha256"
+          ],
+          "properties": {
+            "status": { "const": "verified" },
+            "catalog_id": { "const": "J/ApJ/828/46" },
+            "paper_doi": { "const": "10.3847/0004-637X/828/1/46" },
+            "parent_sample_count": { "type": "integer", "minimum": 1 },
+            "observed_target_count": { "type": "integer", "minimum": 1 },
+            "source_table_row_counts": {
+              "type": "object",
+              "additionalProperties": { "type": "integer", "minimum": 0 }
+            },
+            "detection_counts": {
+              "type": "object",
+              "additionalProperties": { "type": "integer", "minimum": 0 }
+            },
+            "source_table_sha256": {
+              "type": "object",
+              "additionalProperties": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+            }
+          }
+        }
+      }
+    }
+  }
+}
