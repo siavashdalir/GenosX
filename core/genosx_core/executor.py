@@ -294,23 +294,25 @@ def verify_runtime_code_integrity(
                                 f"Namespace package {name} has an unprotected search path: {resolved_location}"
                             )
 
-    executable_path = Path(sys.executable).expanduser().resolve(strict=True)
-    try:
-        executable_metadata = executable_path.stat()
-        if (
-            not stat.S_ISREG(executable_metadata.st_mode)
-            or executable_metadata.st_uid != 0
-            or executable_metadata.st_mode & 0o022
-            or os.access(executable_path, os.W_OK)
-        ):
+    executable_digest: str | None = None
+    if require_immutable_runtime:
+        executable_path = Path(sys.executable).expanduser().resolve(strict=True)
+        try:
+            executable_metadata = executable_path.stat()
+            if (
+                not stat.S_ISREG(executable_metadata.st_mode)
+                or executable_metadata.st_uid != 0
+                or executable_metadata.st_mode & 0o022
+                or os.access(executable_path, os.W_OK)
+            ):
+                raise CapabilityExecutionError(
+                    f"Production Python executable must be root-owned and immutable: {executable_path}"
+                )
+            executable_digest = hashlib.sha256(executable_path.read_bytes()).hexdigest()
+        except OSError as exc:
             raise CapabilityExecutionError(
-                f"Production Python executable must be root-owned and immutable: {executable_path}"
-            )
-        executable_digest = hashlib.sha256(executable_path.read_bytes()).hexdigest()
-    except OSError as exc:
-        raise CapabilityExecutionError(
-            f"Cannot verify production Python executable {executable_path}: {exc}"
-        ) from exc
+                f"Cannot verify production Python executable {executable_path}: {exc}"
+            ) from exc
 
     git_executable = Path("/usr/bin/git")
     if not git_executable.is_file() or not os.access(git_executable, os.X_OK):
