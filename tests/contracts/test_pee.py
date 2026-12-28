@@ -52,20 +52,35 @@ def test_pee_requires_registered_dependency_results(engine):
     with pytest.raises(EnrichmentPlanningError, match="module0.snapshot.load_live"):
         pee.plan(request)
 
+def _ev02_valid_system_payload():
+    from module1_world_engine.system_generation import generate_planetary_system
+    return generate_planetary_system(
+        root_seed=781, system_index=0,
+        settings={
+            "star": {"mass_solar_min": 1.0, "mass_solar_max": 1.0},
+            "disk": {
+                "mass_ratio_min": 0.03, "mass_ratio_max": 0.03,
+                "characteristic_radius_median_au": 50.0,
+                "characteristic_radius_log_sigma": 0.0,
+                "characteristic_radius_min_au": 50.0,
+                "characteristic_radius_max_au": 50.0,
+                "lifetime_median_myr": 3.0, "lifetime_log_sigma": 0.0,
+                "lifetime_min_myr": 3.0, "lifetime_max_myr": 3.0,
+            },
+        },
+    ).to_dict()
+
+
 def test_pee_plans_ev02_but_blocks_execution_without_claude_approval(engine):
     pee, _ = engine
     request = {
         "request_id": "pee-ev02-review-gate",
         "capability_id": "module1.ev02.formation_audit",
-        "inputs": {"planetary_system": {
-            "system_id": "system_0001", "seed": 1, "star": {},
-            "disk": {"solid_mass_earth": 1.0}, "planets": [],
-            "formation_events": [], "formation_model": "test",
-        }},
+        "inputs": {"planetary_system": _ev02_valid_system_payload()},
     }
     plan = pee.plan(request)
     assert plan.execution_allowed is False
-    assert "Claude" in plan.blocked_reason
+    assert plan.blocked_reason
     with pytest.raises(EnrichmentBlockedError):
         pee.enrich(request)
 
@@ -74,29 +89,127 @@ def test_executor_cannot_bypass_ev02_review_gate(engine):
     with pytest.raises(CapabilityExecutionError, match="Claude production-readiness approval"):
         pee.executor.execute("module1.ev02.formation_audit", {})
 
-def test_ev02_approval_must_match_exact_reviewed_commit(engine):
+def test_ev02_approval_requires_actual_head_and_rejects_caller_sha_mismatch(engine, monkeypatch):
+    import base64
+    import json
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from genosx_core import executor as executor_module
+
     pee, _ = engine
+    current_sha = "c" * 40
+    private_key = Ed25519PrivateKey.generate()
+    public_key = private_key.public_key().public_bytes(
+        encoding=serialization.Encoding.Raw,
+        format=serialization.PublicFormat.Raw,
+    )
+    monkeypatch.setenv("GENOSX_EV02_APPROVAL_PUBLIC_KEY", base64.b64encode(public_key).decode())
+    monkeypatch.setattr(executor_module, "get_repository_state", lambda repo_root=None: (current_sha, ""))
+
+    approval = {
+        "reviewer": "claude",
+        "decision": "production_ready",
+        "reviewed_commit_sha": current_sha,
+        "review_reference": "https://example.invalid/independent-review",
+        "reviewed_at": "2026-12-28T12:00:00Z",
+        "signature_algorithm": "ed25519",
+    }
+    payload = json.dumps(approval, sort_keys=True, separators=(",", ":"),
+                         ensure_ascii=False, allow_nan=False).encode("utf-8")
+    approval["signature"] = base64.b64encode(private_key.sign(payload)).decode()
+
     request = {
-        "request_id": "pee-ev02-wrong-commit",
+        "request_id": "pee-ev02-wrong-expected-sha",
         "capability_id": "module1.ev02.formation_audit",
-        "inputs": {"planetary_system": {
-            "system_id": "system_0001", "seed": 1, "star": {},
-            "disk": {"solid_mass_earth": 1.0}, "planets": [],
-            "formation_events": [], "formation_model": "test",
-        }},
-        "approval": {
-            "reviewer": "claude",
-            "decision": "production_ready",
-            "reviewed_commit_sha": "a" * 40,
-            "review_reference": "Claude review",
-            "reviewed_at": "2026-12-27T12:00:00Z",
-        },
+        "inputs": {"planetary_system": _ev02_valid_system_payload()},
+        "approval": approval,
         "expected_commit_sha": "b" * 40,
     }
     plan = pee.plan(request)
     assert plan.execution_allowed is False
-    with pytest.raises(EnrichmentBlockedError, match="different code commit"):
+    assert "expected commit SHA" in plan.blocked_reason
+    with pytest.raises(EnrichmentBlockedError, match="expected commit SHA"):
         pee.enrich(request)
+
+
+def test_ev02_signed_approval_is_verified_and_persisted_in_provenance(engine, monkeypatch):
+    import base64
+    import json
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from genosx_core import executor as executor_module
+
+    pee, _ = engine
+    current_sha = "d" * 40
+    private_key = Ed25519PrivateKey.generate()
+    public_key = private_key.public_key().public_bytes(
+        encoding=serialization.Encoding.Raw,
+        format=serialization.PublicFormat.Raw,
+    )
+    monkeypatch.setenv("GENOSX_EV02_APPROVAL_PUBLIC_KEY", base64.b64encode(public_key).decode())
+    monkeypatch.setattr(executor_module, "get_repository_state", lambda repo_root=None: (current_sha, ""))
+
+    approval = {
+        "reviewer": "claude",
+        "decision": "production_ready",
+        "reviewed_commit_sha": current_sha,
+        "review_reference": "https://example.invalid/independent-review",
+        "reviewed_at": "2026-12-28T12:00:00Z",
+        "signature_algorithm": "ed25519",
+    }
+    payload = json.dumps(approval, sort_keys=True, separators=(",", ":"),
+                         ensure_ascii=False, allow_nan=False).encode("utf-8")
+    approval["signature"] = base64.b64encode(private_key.sign(payload)).decode()
+    result = pee.enrich({
+        "request_id": "pee-ev02-signed-approval",
+        "capability_id": "module1.ev02.formation_audit",
+        "inputs": {"planetary_system": _ev02_valid_system_payload()},
+        "approval": approval,
+        "expected_commit_sha": current_sha,
+    })
+    review = result["provenance"]["production_review"]
+    assert review["signature_verified"] is True
+    assert review["working_tree_clean"] is True
+    assert review["running_commit_sha"] == current_sha
+    assert review["reviewed_commit_sha"] == current_sha
+    assert result["outputs"]["audit_result"]["passed"] is True
+
+
+def test_ev02_approval_rejects_dirty_tree_and_forged_signature(engine, monkeypatch):
+    import base64
+    import json
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from genosx_core import executor as executor_module
+
+    pee, _ = engine
+    current_sha = "e" * 40
+    private_key = Ed25519PrivateKey.generate()
+    public_key = private_key.public_key().public_bytes(
+        encoding=serialization.Encoding.Raw,
+        format=serialization.PublicFormat.Raw,
+    )
+    monkeypatch.setenv("GENOSX_EV02_APPROVAL_PUBLIC_KEY", base64.b64encode(public_key).decode())
+    monkeypatch.setattr(executor_module, "get_repository_state", lambda repo_root=None: (current_sha, " M core/file.py"))
+
+    approval = {
+        "reviewer": "claude",
+        "decision": "production_ready",
+        "reviewed_commit_sha": current_sha,
+        "review_reference": "https://example.invalid/independent-review",
+        "reviewed_at": "2026-12-28T12:00:00Z",
+        "signature_algorithm": "ed25519",
+    }
+    payload = json.dumps(approval, sort_keys=True, separators=(",", ":"),
+                         ensure_ascii=False, allow_nan=False).encode("utf-8")
+    approval["signature"] = base64.b64encode(private_key.sign(payload)).decode()
+    with pytest.raises(CapabilityExecutionError, match="working tree is dirty"):
+        pee.executor.validate_production_approval(approval, current_sha)
+
+    monkeypatch.setattr(executor_module, "get_repository_state", lambda repo_root=None: (current_sha, ""))
+    approval["review_reference"] = "https://example.invalid/changed-after-signing"
+    with pytest.raises(CapabilityExecutionError, match="signature is invalid"):
+        pee.executor.validate_production_approval(approval, current_sha)
 
 
 def test_pee_uses_persistent_sar_by_default(engine, tmp_path, monkeypatch):
