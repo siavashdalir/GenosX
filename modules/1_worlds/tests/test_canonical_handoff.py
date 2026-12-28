@@ -37,7 +37,7 @@ def allow_test_runner_without_production_approval(monkeypatch, tmp_path):
         },
     )
     registrar = _TestDeploymentSAR(
-        tmp_path / "test-runner-sar.sqlite3",
+        tmp_path.parent / f"{tmp_path.name}-test-runner-sar.sqlite3",
         signing_private_key=Ed25519PrivateKey.from_private_bytes(bytes(range(32))),
         require_signatures=True,
     )
