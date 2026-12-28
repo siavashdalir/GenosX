@@ -135,3 +135,45 @@ def test_pee_persists_a_small_ev01_result_through_sar(engine, tmp_path, monkeypa
     assert persistent_pee.dependency_graph.get_node(lineage["node_id"])["artifact_id"] == receipt["artifact_id"]
     assert persistent_pee.dependency_graph.upstream(lineage["node_id"])[0]["node_id"] == result["lineage"]["input_node_id"]
     assert persistent_pee.artifact_registrar.list_lineage_outbox() == []
+
+
+
+def test_pee_targets_its_lineage_event_when_global_outbox_batch_is_full(tmp_path, monkeypatch):
+    registry = CapabilityRegistry.load(ROOT / "contracts" / "registry.json")
+    database = tmp_path / "pee-backlog.sqlite3"
+    monkeypatch.setenv("GENOSX_SAR_PATH", str(database))
+    persistent_pee = ProgressiveEnrichmentEngine(registry)
+
+    for index in range(105):
+        persistent_pee.artifact_registrar.register(
+            request_id=f"backlog-{index:03d}",
+            capability_id="module1.test.calculate",
+            capability_version="1.0.0",
+            outputs={"result": {"value": index}},
+            provenance={
+                "entity_id": f"backlog-world-{index}",
+                "input_sha256": f"{index:064x}",
+                "source_artifact_ids": [],
+                "owner": "module1",
+                "capability_id": "module1.test.calculate",
+                "capability_version": "1.0.0",
+            },
+        )
+
+    result = persistent_pee.enrich({
+        "request_id": "pee-current-behind-backlog",
+        "capability_id": "module1.ev01.catalogue_sizing",
+        "capability_version": "1.0.0",
+        "inputs": {"sizing_request": {"canonical_life_enabled_systems": 6}},
+        "context": {"root_seed": 19},
+    })
+
+    statuses = persistent_pee.artifact_registrar.lineage_event_statuses(
+        "pee-current-behind-backlog"
+    )
+    assert statuses
+    assert all(item["status"] == "applied" for item in statuses)
+    assert result["status"] == "completed"
+    assert result["lineage"]["artifacts"]["sizing_result"]["artifact_id"] == (
+        result["artifacts"]["sizing_result"]["artifact_id"]
+    )
