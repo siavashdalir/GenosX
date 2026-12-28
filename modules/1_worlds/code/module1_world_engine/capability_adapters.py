@@ -84,6 +84,7 @@ def observe_kepler_dr25(*, inputs: dict[str, Any], context: dict[str, Any]) -> d
     request = dict(inputs["observation_request"])
     result = simulate_kepler_dr25_observations(
         request["planets"],
+        completeness_products=request["completeness_products"],
         seed=request["seed"],
         data_release=request.get("data_release", "Q1-Q17 DR25"),
     )
