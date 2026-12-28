@@ -16,6 +16,7 @@ from typing import Any, Iterable, Mapping
 
 
 GENERATOR_VERSION = "ev03-ensemble-statistics-1.0"
+MAX_BOUNDED_ENSEMBLE_PREVIEW_SYSTEMS = 50
 
 
 def _as_dict(system: Any) -> dict[str, Any]:
@@ -507,12 +508,17 @@ def run_ensemble_experiment(
     output_dir: str | Path, bootstrap_replicates: int = 500,
     bootstrap_seed: int | None = None,
 ) -> dict[str, Any]:
-    """Run the EV-03 generator and summarize it; callers choose the ensemble size."""
+    """Run bounded EV-03 diagnostics; this command is not a production batch."""
     from .system_generation import generate_system_population
     from .ensemble_audit import audit_system
 
     if not isinstance(count, int) or isinstance(count, bool) or count < 1:
         raise ValueError("EV-03 count must be a positive integer")
+    if count > MAX_BOUNDED_ENSEMBLE_PREVIEW_SYSTEMS:
+        raise ValueError(
+            f"EV-03 CLI/diagnostic runs are limited to {MAX_BOUNDED_ENSEMBLE_PREVIEW_SYSTEMS} systems; "
+            "larger populations require the signed production system runner."
+        )
     limits = formation_settings.get("limits", {})
     maximum = limits.get("max_systems")
     if maximum is not None and count > int(maximum):
@@ -581,6 +587,8 @@ def run_ensemble_experiment(
     )
     summary["status"] = status
     manifest = write_ensemble_artifacts(summary, output_dir)
+    manifest["execution_profile"] = "bounded_diagnostic_preview"
+    manifest["production_generation"] = False
     manifest["requested_system_count"] = count
     manifest["generated_system_count"] = len(systems)
     manifest["failed_generation_count"] = 0
