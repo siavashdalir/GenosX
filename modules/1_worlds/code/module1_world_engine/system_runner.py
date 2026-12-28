@@ -8,7 +8,7 @@ from typing import Any
 
 from module0_registry import Module0Registry
 from genosx_core.executor import verify_production_readiness_approval
-from ._shared import _hash_file, WorldGenerationConfig
+from ._shared import _hash_file, WorldGenerationConfig, resolve_external_artifact_path
 from .ensemble_audit import audit_system
 from .life_enabled_handoff import validate_canonical_system_map
 from .planet_config_builder import build_planet_config
@@ -54,6 +54,9 @@ def generate_systems(
     relative to the generation root so the result can be moved as one package.
     """
     production_review = verify_production_readiness_approval(production_approval)
+    out = resolve_external_artifact_path(
+        output_root, Path(__file__).resolve().parents[4]
+    )
     if settings.get("world_template"):
         raise ValueError(
             "Population generation does not accept world_template. "
@@ -151,7 +154,6 @@ def generate_systems(
     earth_target = earth_selection.get("selected") or {}
     earth_target_pair = (earth_target.get("system_id"), earth_target.get("planet_id"))
 
-    out = Path(output_root).expanduser().resolve()
     out.mkdir(parents=True, exist_ok=True)
     results: list[dict[str, Any]] = []
 
