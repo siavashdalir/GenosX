@@ -343,37 +343,44 @@ def generate_planetary_system(
     merged: list[dict[str, Any]] = []
     merger_count = 0
     for cluster in pairs:
-        if merged:
-            previous = merged[-1]
-            previous_orbit, previous_mass = previous["orbit"], previous["mass"]
-            orbit, mass = cluster["orbit"], cluster["mass"]
-            mutual_hill = (
-                (previous_mass + mass) / (3.0 * mstar * SOLAR_TO_EARTH_MASS)
-            ) ** (1.0 / 3.0) * (previous_orbit + orbit) / 2.0
-            if orbit - previous_orbit < 8.0 * mutual_hill:
-                combined_mass = previous_mass + mass
-                combined_orbit = (
-                    previous_orbit * previous_mass + orbit * mass
-                ) / combined_mass
-                merger_count += 1
-                child_id = f"{sid}_cluster_{merger_count:03d}"
-                events.append({
-                    "event_id": f"{sid}_merger_{merger_count:03d}",
-                    "event_type": "EMBRYO_MERGER_SCREEN",
-                    "parent_cluster_ids": [previous["cluster_id"], cluster["cluster_id"]],
-                    "output_cluster_id": child_id,
-                    "input_orbits_au": [previous_orbit, orbit],
-                    "output_orbit_au": combined_orbit,
-                    "combined_mass_earth": combined_mass,
-                })
-                merged[-1] = {
-                    "cluster_id": child_id,
-                    "orbit": combined_orbit,
-                    "mass": combined_mass,
-                    "embryo_ids": tuple(sorted(previous["embryo_ids"] + cluster["embryo_ids"])),
-                }
-                continue
+        # Push the next migrated cluster, then repeatedly coalesce the last two
+        # until the entire surviving prefix again satisfies the spacing rule.
+        # A mass-weighted child can move inward far enough to violate the gap to
+        # the *previous* neighbour, so one-pass pair screening is insufficient.
         merged.append(cluster)
+        while len(merged) >= 2:
+            left, right = merged[-2], merged[-1]
+            left_orbit, left_mass = left["orbit"], left["mass"]
+            right_orbit, right_mass = right["orbit"], right["mass"]
+            mutual_hill = (
+                (left_mass + right_mass) / (3.0 * mstar * SOLAR_TO_EARTH_MASS)
+            ) ** (1.0 / 3.0) * (left_orbit + right_orbit) / 2.0
+            if right_orbit - left_orbit >= 8.0 * mutual_hill:
+                break
+
+            combined_mass = left_mass + right_mass
+            combined_orbit = (
+                left_orbit * left_mass + right_orbit * right_mass
+            ) / combined_mass
+            merger_count += 1
+            child_id = f"{sid}_cluster_{merger_count:03d}"
+            events.append({
+                "event_id": f"{sid}_merger_{merger_count:03d}",
+                "event_type": "EMBRYO_MERGER_SCREEN",
+                "parent_cluster_ids": [left["cluster_id"], right["cluster_id"]],
+                "output_cluster_id": child_id,
+                "input_orbits_au": [left_orbit, right_orbit],
+                "output_orbit_au": combined_orbit,
+                "combined_mass_earth": combined_mass,
+            })
+            merged.pop()
+            merged.pop()
+            merged.append({
+                "cluster_id": child_id,
+                "orbit": combined_orbit,
+                "mass": combined_mass,
+                "embryo_ids": tuple(sorted(left["embryo_ids"] + right["embryo_ids"])),
+            })
 
     planets: list[PlanetSeed] = []
     for index, cluster in enumerate(merged):
