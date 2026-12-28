@@ -169,6 +169,7 @@ def test_resolution_sensitivity_is_reproducible_and_reports_convergence_deltas()
 
 def test_ev02_replays_merger_ancestry_and_rejects_mass_rearrangements():
     from dataclasses import replace
+    import math
     import pytest
     from module1_world_engine.ensemble_audit import audit_system
 
@@ -187,14 +188,40 @@ def test_ev02_replays_merger_ancestry_and_rejects_mass_rearrangements():
 
     planets = list(system.planets)
     delta = min(planets[0].mass_earth, planets[1].mass_earth) / 10.0
-    planets[0] = replace(
-        planets[0], mass_earth=planets[0].mass_earth + delta,
-        formation_mass_fraction=min(1.0, (planets[0].mass_earth + delta) / system.disk["solid_mass_earth"]),
-    )
-    planets[1] = replace(
-        planets[1], mass_earth=planets[1].mass_earth - delta,
-        formation_mass_fraction=min(1.0, (planets[1].mass_earth - delta) / system.disk["solid_mass_earth"]),
-    )
+    for planet_index, sign in ((0, 1.0), (1, -1.0)):
+        planet = planets[planet_index]
+        forged_mass = planet.mass_earth + sign * delta
+        forged_radius = max(0.05, forged_mass ** planet.radius_mass_exponent)
+        forged_pressure = max(
+            1e-6,
+            min(
+                1000.0,
+                planet.atmosphere_pressure_factor * (forged_mass ** 0.25)
+                / max(
+                    0.5,
+                    math.sqrt(system.star["luminosity_solar"])
+                    * planet.orbital_au ** 0.25,
+                ),
+            ),
+        )
+        forged_heat = max(
+            0.05,
+            min(
+                2.0,
+                0.25 + 0.30 * math.log1p(forged_mass)
+                + planet.core_heat_random_component,
+            ),
+        )
+        planets[planet_index] = replace(
+            planet,
+            mass_earth=forged_mass,
+            radius_earth=forged_radius,
+            atm_pressure_atm=forged_pressure,
+            core_heat_index=forged_heat,
+            formation_mass_fraction=min(
+                1.0, forged_mass / system.disk["solid_mass_earth"]
+            ),
+        )
     with pytest.raises(ValueError, match="ancestry mass"):
         audit_system(replace(system, planets=tuple(planets)))
 
@@ -626,7 +653,20 @@ def test_ev02_rejects_post_migration_planet_spacing_below_eight_mutual_hill():
     assert left.orbital_au < target_orbit < right.orbital_au
 
     planets = list(system.planets)
-    planets[index + 1] = replace(right, orbital_au=target_orbit)
+    target_pressure = max(
+        1e-6,
+        min(
+            1000.0,
+            right.atmosphere_pressure_factor * (right.mass_earth ** 0.25)
+            / max(
+                0.5,
+                math.sqrt(system.star["luminosity_solar"]) * target_orbit ** 0.25,
+            ),
+        ),
+    )
+    planets[index + 1] = replace(
+        right, orbital_au=target_orbit, atm_pressure_atm=target_pressure
+    )
     events = [dict(event) for event in system.formation_events]
     migration = next(
         event for event in events
