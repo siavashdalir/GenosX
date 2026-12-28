@@ -1,5 +1,6 @@
 from pathlib import Path
 import pytest
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from genosx_core import (
     CapabilityExecutionError,
     CapabilityRegistry,
@@ -228,7 +229,14 @@ def test_pee_persists_a_small_ev01_result_through_sar(engine, tmp_path, monkeypa
     pee, _ = engine
     database = tmp_path / "ev01-sar.sqlite3"
     monkeypatch.setenv("GENOSX_SAR_PATH", str(database))
-    persistent_pee = ProgressiveEnrichmentEngine(pee.registry)
+    registrar = SQLiteArtifactRegistrar(
+        database,
+        signing_private_key=Ed25519PrivateKey.from_private_bytes(bytes(range(32))),
+        require_signatures=True,
+    )
+    persistent_pee = ProgressiveEnrichmentEngine(
+        pee.registry, artifact_registrar=registrar
+    )
 
     result = persistent_pee.enrich({
         "request_id": "pee-ev01-persistent-sar",
