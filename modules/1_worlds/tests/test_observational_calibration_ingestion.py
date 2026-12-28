@@ -81,7 +81,8 @@ def test_lupus_2016_import_preserves_parent_sample_limits_and_signed_flux(tmp_pa
     assert by_name["Sz 67"].continuum is None
     assert by_name["Sz 65"].observed_by_alma is True
     assert by_name["Sz 65"].continuum["continuum_flux_890um_mjy"] == pytest.approx(-0.60)
-    assert by_name["Sz 65"].continuum["reported_dust_mass_earth"] == pytest.approx(-0.240)
+    assert by_name["Sz 65"].continuum["reported_dust_mass_mars"] == pytest.approx(-0.240)
+    assert by_name["Sz 65"].continuum["reported_dust_mass_statistical_uncertainty_mars"] == pytest.approx(0.040)
     assert by_name["Sz 65"].gas["fc18o_limit_flag"] == "<"
     assert by_name["Sz 65"].gas["gas_mass_limit_flag"] == "<"
     assert by_name["Sz 65"].gas["reported_gas_mass_lower_jupiter"] == pytest.approx(0.0)
