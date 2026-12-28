@@ -447,3 +447,22 @@ def test_system_runner_resamples_world_seed_until_earth_and_landscape_requiremen
     assert manifest["world_generation_biases"]["earth_analogue"]["realization_status"] == "passed"
     assert len(planet["landscape_attempt_history"]) == 2
     assert planet["selected_world_seed"] == world_seeds[1]
+
+
+def test_system_runner_rejects_in_checkout_output_before_population(tmp_path, monkeypatch):
+    repository = Path(__file__).resolve().parents[3]
+    called = []
+    monkeypatch.setattr(
+        system_runner, "generate_system_population",
+        lambda **kwargs: called.append(kwargs) or [],
+    )
+    output = repository / "outputs" / "blocked-runner"
+    with pytest.raises(ValueError, match="outside the GenosX source checkout"):
+        system_runner.generate_systems(
+            {"seed": 3, "systems": 1, "formation": {}},
+            output,
+            module0_data_dir=tmp_path,
+            snapshot=_snapshot(),
+        )
+    assert called == []
+    assert not output.exists()
