@@ -251,6 +251,81 @@ class SQLiteArtifactRegistrar:
             ).fetchall()
         return [dict(row) for row in rows]
 
+    def audit_lineage_outbox(self) -> dict[str, Any]:
+        """Read-only audit of artifact revisions that carry an input fingerprint.
+
+        The audit scope is intentionally limited to artifacts with a persisted
+        provenance.input_sha256. Artifacts outside that scope are counted but are
+        not assumed to require PEE/SDDG outbox lineage.
+        """
+        with closing(self._connect()) as db, db:
+            artifact_rows = db.execute(
+                """SELECT artifact_id, provenance_json
+                   FROM artifacts ORDER BY artifact_id"""
+            ).fetchall()
+            event_rows = db.execute(
+                """SELECT event_id, request_id, status
+                   FROM sar_lineage_outbox ORDER BY event_id"""
+            ).fetchall()
+
+        candidate_artifact_ids: list[str] = []
+        missing_request_id_artifact_ids: list[str] = []
+        request_to_artifacts: dict[str, list[str]] = {}
+        for row in artifact_rows:
+            provenance = json.loads(row["provenance_json"])
+            if not provenance.get("input_sha256"):
+                continue
+            artifact_id = row["artifact_id"]
+            candidate_artifact_ids.append(artifact_id)
+            request_id = provenance.get("request_id")
+            if not isinstance(request_id, str) or not request_id.strip():
+                missing_request_id_artifact_ids.append(artifact_id)
+                continue
+            request_to_artifacts.setdefault(request_id, []).append(artifact_id)
+
+        events_by_request: dict[str, list[dict[str, str]]] = {}
+        status_counts = {
+            "pending": 0,
+            "retryable": 0,
+            "applied": 0,
+            "permanent_failure": 0,
+        }
+        for row in event_rows:
+            status = row["status"]
+            status_counts[status] = status_counts.get(status, 0) + 1
+            events_by_request.setdefault(row["request_id"], []).append({
+                "event_id": row["event_id"],
+                "status": status,
+            })
+
+        missing_request_ids = sorted(
+            request_id for request_id in request_to_artifacts
+            if request_id not in events_by_request
+        )
+        missing_artifact_ids = sorted(
+            missing_request_id_artifact_ids
+            + [
+                artifact_id
+                for request_id in missing_request_ids
+                for artifact_id in request_to_artifacts[request_id]
+            ]
+        )
+        return {
+            "audit_scope": "artifact revisions whose persisted provenance has input_sha256",
+            "artifact_revision_count": len(artifact_rows),
+            "candidate_artifact_revision_count": len(candidate_artifact_ids),
+            "excluded_without_input_fingerprint_count": (
+                len(artifact_rows) - len(candidate_artifact_ids)
+            ),
+            "candidate_request_count": len(request_to_artifacts),
+            "outbox_event_count": len(event_rows),
+            "outbox_event_status_counts": status_counts,
+            "missing_request_ids": missing_request_ids,
+            "missing_request_id_artifact_ids": sorted(missing_request_id_artifact_ids),
+            "missing_artifact_ids": missing_artifact_ids,
+            "complete_within_scope": not missing_artifact_ids,
+        }
+
     def requeue_lineage_event(self, event_id: str, reason: str) -> dict[str, Any]:
         """Manually requeue a permanent failure, recording operator intent atomically.
 
