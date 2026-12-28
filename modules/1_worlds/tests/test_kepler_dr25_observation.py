@@ -486,6 +486,31 @@ def test_selective_kepler_pdm_script_parser_extracts_exact_target_files_only():
         )
 
 
+def test_kepler_source_redirects_must_remain_https_and_on_the_same_host():
+    from urllib.request import Request
+    from module1_world_engine.calibration.kepler_dr25_assets import (
+        _HTTPSOnlySameHostRedirectHandler,
+        KeplerDR25AcquisitionError,
+    )
+
+    handler = _HTTPSOnlySameHostRedirectHandler()
+    request = Request("https://exoplanetarchive.ipac.caltech.edu/source/file")
+    with pytest.raises(KeplerDR25AcquisitionError, match="redirect changed"):
+        handler.redirect_request(
+            request, None, 302, "Found", {},
+            "http://exoplanetarchive.ipac.caltech.edu/source/file",
+        )
+    with pytest.raises(KeplerDR25AcquisitionError, match="redirect changed"):
+        handler.redirect_request(
+            request, None, 302, "Found", {},
+            "https://attacker.invalid/source/file",
+        )
+    assert handler.redirect_request(
+        request, None, 302, "Found", {},
+        "https://exoplanetarchive.ipac.caltech.edu/new/file",
+    ).full_url == "https://exoplanetarchive.ipac.caltech.edu/new/file"
+
+
 def test_kepler_asset_git_blob_hash_matches_git_object_format():
     from module1_world_engine.calibration.kepler_dr25_assets import _git_blob_sha
 
