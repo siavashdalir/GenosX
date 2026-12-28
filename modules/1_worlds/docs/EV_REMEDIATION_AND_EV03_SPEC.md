@@ -1,9 +1,11 @@
 # Module 1 remediation and EV-03 specification
 
-**Status:** implementation specification; no production batch authorized
-**Review basis:** Claude's independent static review, 2026-12-27
-**Implementation base:** `feat/module1-ensemble-validation` at `124e50ea5ec95893ab82ebfdc9638d131ffce2eb`
+**Status:** active remediation; production batch not authorized
+**Review basis:** independent review of `db814edaec61620cd90c7c822ce5d6dfd35e671a` returned **NOT APPROVED** on 2026-12-28, identifying B1–B6 plus C2/H1/H3 follow-ups
+**Original implementation base:** `feat/module1-ensemble-validation` at `124e50ea5ec95893ab82ebfdc9638d131ffce2eb`
 **Working branch:** `feat/module1-ev03-remediation`
+**Current candidate (at this update):** `f51a6a4c3743f45ae166c4de52b83f200098abca`
+**Validation:** GitHub Actions is pending for this exact candidate; no pass/fail result is available
 
 ## 1. Scope and non-goals
 
@@ -183,16 +185,18 @@ This smoke command is a bounded software-validation example only. It is not the 
 
 ## 6. Completion gates
 
-- **R1 — Core remediation:** C1/C2/C3/H1/H2/H3/H4/H5 and M1/M2/M5 corrected with tests.
-- **R2 — EV-02 trustworthiness:** C4/C5/C6/C7/H6/H7 corrected; tests pass; production generation remains unrun.
-- **R3 — Independent world-generation and reference-data separation:** H8 corrected and tested; population generation works without historical-world mappings; optional reference fixtures remain isolated; Earth-analogue selection and latest-state landscape assessment are recorded and tested.
-- **R3a — Sky and artifact contracts:** H9/M6 corrected and tested; spatial/photometric sky records use a distinct identifier namespace and safe relative artifact references.
-- **R4 — EV-03 implementation:** reproducible ensemble summarizer, schemas, tests, diagnostics and documentation complete.
-- **R5 — Validation:** focused tests and configured CI pass; failures and limitations documented. No merge or production generation implied.
+- **R1 — Core remediation:** C1–C3, H2/H3/H4/H5 and the abiotic-life boundary have code changes and regression coverage. H1 is only partially resolved: fabricated slot chronology and random perturbation dates have been removed, but the causal archive still lacks coupled time-evolving climate, pressure, hydrology, redox, tectonics and volatile state.
+- **R2 — EV-02 trustworthiness:** merger spacing, output isolation, direct-entry gates, source/runtime verification and deterministic replay have been implemented in the branch. **B6 remains open:** physical formation outcomes do not converge across the currently tested formation mesh. Production remains blocked until the numerical model is addressed, exact-SHA CI passes, a fresh independent review approves, and the deployment trust root/runtime is provisioned.
+- **R3 — Independent world-generation and reference-data separation:** H8 is implemented; the six historical worlds remain optional references, while default population generation does not require historical IDs or host mappings. Earth-analogue selection and the latest-state landscape gate remain separately recorded.
+- **R3a — Sky and artifact contracts:** H9/M6 implementation and tests exist; renderer/FOV density validation remains open.
+- **R4 — EV-03 implementation:** reproducible synthetic population summarization, schemas, audit diagnostics and bounded entry points exist. It remains synthetic-only and depends on the replay audit.
+- **R5 — Validation:** **not complete** until CI passes on the exact candidate, adversarial tests pass, and a fresh independent review approves. No merge or production generation is implied.
 
 ## 7. Explicit remaining scientific limitations
 
 The current formation model remains reduced order. Mutual-Hill merger screening is not N-body integration. Gas giant formation, hydrodynamic disk evolution, pebble accretion, atmospheric escape, satellite formation, long-term orbital stability, calibrated condensation chemistry and stellar atmosphere spectra remain outside the current model unless separately implemented and validated. EV-03 distributions cannot establish agreement with nature without EV-04/EV-05 reference data and selection-function treatment.
+
+The fresh EV-02 review's B6 experiment remains decisive evidence against physical convergence at the current formation mesh. For 100 systems at root seed 7, the reported runs produced 1,295 / 1,429 / 1,218 / 798 planets and total surviving masses of 247.1 / 226.8 / 196.7 / 156.3 Earth masses at formation resolutions 0.28 / 0.14 / 0.07 / 0.035 respectively. The 0.14 default is therefore not a converged physical result. The bounded EV-07 sensitivity capability is a diagnostic, not a convergence certificate; the production model must remain blocked until the growth/formation discretization is redesigned or scientifically bounded against an independent benchmark.
 
 
 ### EV-03 reliability hardening
@@ -322,7 +326,9 @@ The EV workstream is an evidence sequence, not seven interchangeable test labels
 
 **Exit condition:** all targeted regression and adversarial gate tests pass on the exact candidate SHA; configured CI passes; a fresh independent review returns APPROVED for that SHA; deployment trust material/runtime is provisioned and verified. The full production batch still requires the owner's separate explicit authorization.
 
-**Current state:** the remediation branch now repeats adjacent mutual-Hill screening after every mass-weighted merger until the surviving prefix satisfies the spacing rule; deterministic multi-seed audit coverage exercises 738 systems. Signed-review gates cover the root pipeline, system runner, public single- and multi-world APIs, registered direct adapters and direct population requests above the 50-system diagnostic ceiling. EV-03 diagnostics and EV-01 lightweight sky catalogues are separately bounded; the 138-entry sky catalogue remains a non-world, non-production path. Repository output/SAR paths are externalized, runtime-configured Python module executors are rejected, and production approval checks committed Python source bytes against the Git tree, rejects hidden/untracked import sources and requires an immutable isolated runtime. These changes are committed but the current CI run is still queued, no fresh independent review has approved the current SHA, and deployment trust material/runtime have not been provisioned. Do not run full production generation.
+**Current state:** the remediation branch repeats adjacent mutual-Hill screening after every mass-weighted merger until the surviving prefix satisfies the spacing rule; the regression exercises the three reported seed/count batches (738 systems total). Output and SAR paths are externalized; runtime-configured Python module executors are rejected; public full-world APIs, runner, root pipeline, CLI and registered direct adapters require signed approval; preview/statistics/sky routes are bounded and explicitly non-production. The production verifier checks tracked Python source bytes against Git blobs, detects hidden/untracked Python import sources and requires an isolated, read-only runtime with protected import roots and interpreter identity. The audit separately regenerates each system from caller-held root seed, system index and formation settings; an internally consistent record without replay is explicitly `unverified`, not `passed`. The v3 world timeline is now one non-causal present-day abiotic envelope with no fabricated perturbation dates or forced biosphere eons; `planetary_evolution.json` remains the separate age-before-present thermal/impact archive.
+
+**Important unresolved evidence:** B6 physical formation-mesh non-convergence is still open and blocks EV-02 production. The current exact candidate is `f51a6a4c3743f45ae166c4de52b83f200098abca`; GitHub Actions run `52315681080` is pending and no CI result has been observed. A fresh independent reviewer has not approved this candidate, and the external trusted public key/immutable deployment runtime have not been provisioned. Do not run full production generation.
 
 ### EV-03 — reproducible synthetic population diagnostics
 
@@ -398,7 +404,7 @@ The EV workstream is an evidence sequence, not seven interchangeable test labels
 
 **Exit condition:** blind validation passes its declared metrics (or the model is explicitly limited/rejected), all critical scientific limitations are documented, production security and artifact provenance are verified, and an independent release decision approves the exact revision.
 
-**Current state:** a bounded deterministic `analyze_formation_mesh_sensitivity` diagnostic and registered `module1.ev07.formation_mesh_sensitivity@1.0.0` analyzer now vary the physical embryo-formation mesh while holding the reporting/accounting grid fixed. It reports zero-planet fraction, system-weighted multiplicity, total surviving planet mass, planet-mass/orbital quantiles, empirical KS distances, per-system audit/cap status and declared diagnostic tolerances. The output is schema-validated and always sets `scientific_convergence_certified: false`. This is a software sensitivity diagnostic only: the finest mesh is not ground truth, and no direct N-body/hydrodynamic benchmark, external blind holdout, multi-survey calibration or scientific release review has been completed.
+**Current state:** a bounded deterministic `analyze_formation_mesh_sensitivity` diagnostic and registered `module1.ev07.formation_mesh_sensitivity@1.0.0` analyzer vary the physical embryo-formation mesh while holding the reporting/accounting grid fixed. It reports zero-planet fraction, system-weighted multiplicity, total surviving planet mass, planet-mass/orbital quantiles, empirical KS distances, per-system audit/replay/cap status and declared diagnostic tolerances. The output is explicitly `scientific_convergence_certified: false`. The independent B6 results show substantial mesh sensitivity (including the non-monotonic planet-count response and falling total surviving mass); no numerical tolerance has been established that these runs satisfy. The finest mesh is not ground truth. A physical redesign, independent N-body/hydrodynamic benchmark, external blind holdout, multi-survey calibration and scientific release review remain open.
 
 ### Global sequencing and stop rules
 
