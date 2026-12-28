@@ -43,7 +43,8 @@
     "SCPE coupled-solver planning verifies state-variable units/dimensions, source-node type/unit and same-entity ownership for initial and boundary conditions; mismatches are unsupported rather than planned",
     "PEE verifies its own SAR lineage-outbox event is applied before reporting completion and performs targeted reconciliation when a bounded global batch leaves the current request pending",
     "SAR exposes request-scoped lineage event status, supports targeted outbox retrieval, and prevents terminal event states from being overwritten by late acknowledgements",
-    "Lupus fixed-width importer preserves MDust/e_MDust in the CDS catalogue's documented Martian-mass unit Mgeo and names outputs accordingly"
+    "Lupus fixed-width importer preserves MDust/e_MDust in the CDS catalogue's documented Martian-mass unit Mgeo and names outputs accordingly",
+    "Thermal two-reservoir integrator reports an interval energy quadrature residual using exact exponential radiogenic input and endpoint-trapezoidal surface cooling, with timestep-convergence tests against an independent RK4 reference"
   ],
   "known_limitations": [
     "Module 1 system formation is statistical and does not yet use direct N-body or hydrodynamic disk integration",
@@ -65,10 +66,12 @@
     "Gravity/hydrostatic first-order uncertainty omits cross-pair covariance and requires explicit input-independence declaration when those covariance terms are not supplied; unknown uncertainty is reported as unavailable/partial rather than zero",
     "SCPE exact unit matching does not perform unit conversions; contracts and SDDG metadata must use identical declared units before a coupled solver can be planned",
     "SAR/SDDG graph projection and outbox acknowledgement still use separate transactions; at-least-once replay remains the crash-recovery mechanism, and no background retry worker or full legacy-artifact audit exists",
-    "The provisional 93/89/89 Lupus CSV extraction was audited for exact joins but omits key measurement uncertainties; original table2.dat/table3.dat are still required before an uncertainty-aware likelihood or empirical calibration"
+    "The provisional 93/89/89 Lupus CSV extraction was audited for exact joins but omits key measurement uncertainties; original table2.dat/table3.dat are still required before an uncertainty-aware likelihood or empirical calibration",
+    "Thermal energy quadrature residual is a numerical integration diagnostic, not physical energy-budget validation; whole-Earth radiogenic power and convecting-mantle heat-flow references have different system boundaries that the current single-reservoir source/sink formulation does not yet separate"
   ],
   "next_priorities": [
     "Ingest the original CDS/VizieR J/ApJ/828/46 table1.dat, table2.dat and table3.dat; verify file hashes, 93/89/89 row counts, joins, signed fluxes and published detection totals before fitting any formation prior",
+    "Reconcile thermal source and sink system boundaries (whole-Earth vs convecting mantle vs crust); add independently sourced isotope-specific abundances and reservoir partitioning before fitting radiogenic decay or cooling parameters",
     "Add domain-specific coupled-solver definitions only after governing models, state variables, initial/boundary conditions, convergence criteria and conservation checks are scientifically justified",
     "Complete SAR/SDDG reconciliation with a legacy-artifact audit, operational retry policy and shared-SQLite atomic projection/acknowledgement or an equally strong recovery proof",
     "Extend gravity propagation to explicitly scoped altitude-dependent gravity and broader covariance/ensemble uncertainty only when the required physical inputs and validity domains are declared",
