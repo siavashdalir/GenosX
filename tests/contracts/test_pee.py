@@ -328,3 +328,48 @@ def test_single_system_generation_capability_is_also_blocked_without_approval(en
     assert plan.blocked_reason
     with pytest.raises(EnrichmentBlockedError):
         pee.enrich(request)
+
+
+def test_trusted_approval_key_requires_root_owned_non_writable_file(tmp_path, monkeypatch):
+    import base64
+    import os
+    import stat
+    from types import SimpleNamespace
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from genosx_core import executor as executor_module
+
+    private_key = Ed25519PrivateKey.generate()
+    public_key = private_key.public_key().public_bytes_raw()
+    key_file = tmp_path / "ev02-approval.pub"
+    key_file.write_text(base64.b64encode(public_key).decode("ascii"), encoding="ascii")
+    key_file.chmod(0o644)
+    monkeypatch.setenv("GENOSX_EV02_APPROVAL_PUBLIC_KEY_FILE", str(key_file))
+    # A caller-supplied raw-key value must be ignored.
+    monkeypatch.setenv(
+        "GENOSX_EV02_APPROVAL_PUBLIC_KEY",
+        base64.b64encode(Ed25519PrivateKey.generate().public_key().public_bytes_raw()).decode("ascii"),
+    )
+    real_fstat = os.fstat
+    monkeypatch.setattr(
+        executor_module.os,
+        "fstat",
+        lambda fd: SimpleNamespace(st_mode=stat.S_IFREG | 0o644, st_uid=0),
+    )
+    assert executor_module.load_trusted_approval_public_key() == public_key
+
+    monkeypatch.setattr(
+        executor_module.os,
+        "fstat",
+        lambda fd: SimpleNamespace(st_mode=stat.S_IFREG | 0o664, st_uid=0),
+    )
+    with pytest.raises(CapabilityExecutionError, match="not be group/world writable"):
+        executor_module.load_trusted_approval_public_key()
+
+    monkeypatch.setattr(
+        executor_module.os,
+        "fstat",
+        lambda fd: SimpleNamespace(st_mode=stat.S_IFREG | 0o644, st_uid=os.geteuid() + 1),
+    )
+    with pytest.raises(CapabilityExecutionError, match="owned by root"):
+        executor_module.load_trusted_approval_public_key()
+    monkeypatch.setattr(executor_module.os, "fstat", real_fstat)
