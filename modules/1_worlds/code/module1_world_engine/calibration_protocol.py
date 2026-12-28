@@ -10,6 +10,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Mapping
 import json
+import math
 
 import jsonschema
 
@@ -69,7 +70,7 @@ def validate_calibration_protocol(
         raise CalibrationProtocolError(
             "protocol_frozen_at must be no later than blind_holdout_frozen_at"
         )
-    if holdout_frozen > calibration_started:
+    if holdout_frozen >= calibration_started:
         raise CalibrationProtocolError(
             "blind holdout must be frozen before calibration begins"
         )
@@ -188,7 +189,7 @@ def validate_calibration_protocol(
         "truncated_normal": {"mean", "sigma", "lower", "upper"},
     }
 
-    def _validate_prior(row: Mapping[str, Any], *, label: str, distribution_key: str) -> None:
+    def _validate_prior(row: Mapping[str, Any], *, label: str) -> None:
         distribution = row["distribution"]
         parameters = row["parameters"]
         expected = prior_parameter_names[distribution]
@@ -196,8 +197,12 @@ def validate_calibration_protocol(
             raise CalibrationProtocolError(
                 f"{label} prior parameters for {distribution} must be exactly {sorted(expected)}"
             )
-        if any(not isinstance(value, (int, float)) or isinstance(value, bool) for value in parameters.values()):
-            raise CalibrationProtocolError(f"{label} prior parameters must be numeric")
+        if any(
+            not isinstance(value, (int, float)) or isinstance(value, bool)
+            or not math.isfinite(float(value))
+            for value in parameters.values()
+        ):
+            raise CalibrationProtocolError(f"{label} prior parameters must be finite numbers")
         if distribution == "uniform":
             if not parameters["lower"] < parameters["upper"]:
                 raise CalibrationProtocolError(f"{label} uniform prior requires lower < upper")
@@ -224,13 +229,13 @@ def validate_calibration_protocol(
     if len(parameter_paths) != len(set(parameter_paths)):
         raise CalibrationProtocolError("model_parameter_path values must be unique")
     for row in payload["parameter_priors"]:
-        _validate_prior(row, label=row["parameter_id"], distribution_key="distribution")
+        _validate_prior(row, label=row["parameter_id"])
 
     nuisance_ids = [row["nuisance_id"] for row in payload["nuisance_priors"]]
     if len(nuisance_ids) != len(set(nuisance_ids)):
         raise CalibrationProtocolError("nuisance prior IDs must be unique")
     for row in payload["nuisance_priors"]:
-        _validate_prior(row, label=row["nuisance_id"], distribution_key="distribution")
+        _validate_prior(row, label=row["nuisance_id"])
 
     predictive_roles = set()
     predictive_ids = []
