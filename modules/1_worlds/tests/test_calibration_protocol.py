@@ -246,7 +246,7 @@ def test_ev06_rejects_nonfinite_predictive_bounds_and_convergence_thresholds():
         validate_calibration_protocol(protocol)
 
     protocol = valid_protocol()
-    protocol["calibration_algorithm"]["maximum_rhat"] = float("inf")
+    protocol["calibration_algorithm"]["maximum_rhat"] = float("nan")
     with pytest.raises(CalibrationProtocolError, match="maximum_rhat must be finite"):
         validate_calibration_protocol(protocol)
 
