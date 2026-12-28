@@ -59,6 +59,9 @@ class SQLiteArtifactRegistrar:
             raise ValueError("SQLiteArtifactRegistrar requires a persistent filesystem path")
         self.database_path = str(Path(raw_path).expanduser())
         self.require_signatures = bool(require_signatures)
+        self._signing_private_key_from_deployment = signing_private_key is None
+        self._trusted_public_key_from_deployment = trusted_public_key is None
+        self._deployment_trust_anchor_verified = False
         self._signing_private_key = self._coerce_private_key(signing_private_key)
         self._trusted_public_key = self._coerce_public_key(trusted_public_key)
         if self._signing_private_key is not None:
@@ -152,7 +155,16 @@ class SQLiteArtifactRegistrar:
             raise ArtifactIntegrityError(
                 "Deployment SAR private signing key does not match the external public trust anchor."
             )
+        self._deployment_trust_anchor_verified = bool(
+            self._signing_private_key_from_deployment
+            and self._trusted_public_key_from_deployment
+        )
         return hashlib.sha256(self._raw_public_key(self._trusted_public_key)).hexdigest()
+
+    @property
+    def deployment_trust_anchor_verified(self) -> bool:
+        """True only when both key halves were loaded from fixed root-owned paths."""
+        return self._deployment_trust_anchor_verified
 
     @staticmethod
     def _signed_record_payload(
