@@ -584,6 +584,26 @@ The 21.2 TW aggregate source is numerically within the whole-Earth 19.9 ± 3.0 T
 No thermal parameter is calibrated by this comparison. Keep the SFMR model pending until reservoir definitions and source partitioning are explicit, isotope-specific abundances/partitioning or defensible aggregate priors are supplied, the world-history input path is tested, and a joint multi-observable/held-out assessment is completed.
 
 
+#### 13.2.2 Earth-reference long-lived isotope benchmark
+
+A calibration-only reference function is provided at module1_world_engine.calibration.radiogenic_reference:earth_reference_long_lived_radiogenic_power. It evaluates each isotope independently using P_i(t) = P_i(now) × 2^(t/t_half,i), where t is age before present. It uses the central present-day BSE powers and half-lives in McDonough, Sramek & Wipperfurth (2020), Table 3:
+
+| Isotope | Half-life (Ga) | Present BSE power (TW) |
+|---|---:|---:|
+| U-238 | 4.4683 | 7.619 |
+| U-235 | 0.70348 | 0.327 |
+| Th-232 | 14.1 | 7.979 |
+| K-40 | 1.262 | 3.830 |
+| Rb-87 | 49.61 | 0.0277 |
+| Sm-147 | 106.3 | 0.0756 |
+| **Total** | — | **19.8583** |
+
+The present-day total rounds to the paper's 19.9 ± 3.0 TW estimate. Applying the six individual decay constants back to 4.567 Ga gives approximately 102.05 TW for these long-lived nuclides alone. This is a calculation from the paper's Table 3 central values and half-lives, not a separately observed or fitted measurement. The paper's bulk-silicate-Earth abundance model has material uncertainty (including correlated K, Th and U abundances); the helper does not propagate those uncertainties.
+
+This long-lived-only calculation is not the complete early-Earth heating history. McDonough et al. also tabulate short-lived systems, including ²⁶Al with a 0.717 Myr half-life and initial ²⁶Al/²⁷Al of (5.25 ± 0.02) × 10⁻⁵. Its early heating depends on the initial isotope ratio and the amount of aluminium in the relevant reservoir; it is deliberately not folded into the six-isotope function. Nor does the helper infer crust/mantle partitioning or a planetary composition. It is therefore a reference curve for checking the model's source-history shape—not a production prior and not a direct parameter-fitting target.
+
+For context, the current reduced-order thermal history supplies 60 TW at the beginning of its run for a 1-Earth-mass body and decays that aggregate with one 3,000 Myr half-life. Its present-endpoint output is about 21.21 TW. These numbers cannot be judged against the BSE reference as a direct apples-to-apples residual until the code's reservoir and system boundary is defined (whole BSE versus mantle reservoir, crustal contribution, and core heat budget). The substantial difference in the back-extrapolated long-lived reference also shows why one aggregate half-life should not be mistaken for isotope-resolved early heating. The SFMR thermal model remains pending.
+
 #### 13.2.2 Thermal benchmark order
 
 - **Energy-budget closure:** independently reconcile surface heat loss, radiogenic production, core-to-mantle heat flow, secular cooling and any included tidal power. Earth provides a useful benchmark, but published radiogenic and core heat-flow estimates have substantial uncertainty and must be represented as ranges/distributions rather than a single exact target.
