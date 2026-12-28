@@ -750,7 +750,9 @@
         "stale_mark",
         "scientific_review"
       ],
-      "capability_ids": []
+      "capability_ids": [
+        "module1.ev05.lupus_continuum_observation"
+      ]
     }
   ]
 }
