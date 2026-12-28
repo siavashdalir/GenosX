@@ -360,7 +360,7 @@ def test_executor_runs_ev04_lupus_ingestion_capability_with_verified_manifest(ex
             "table1.dat": 93, "table2.dat": 89, "table3.dat": 89,
         },
         "detection_counts": {
-            "continuum": 62, "13CO": 36, "C18O": 11,
+            "continuum_3sigma": 62, "f13co": 36, "c18o": 11,
         },
         "source_table_sha256": {
             "table1.dat": digest, "table2.dat": digest, "table3.dat": digest,
@@ -391,6 +391,6 @@ def test_executor_runs_ev04_lupus_ingestion_capability_with_verified_manifest(ex
     assert ingestion["verification"]["parent_sample_count"] == 93
     assert ingestion["verification"]["observed_target_count"] == 89
     assert ingestion["verification"]["detection_counts"] == {
-        "continuum": 62, "13CO": 36, "C18O": 11,
+        "continuum_3sigma": 62, "f13co": 36, "c18o": 11,
     }
     assert calls == [(str(destination), 12.0)]
