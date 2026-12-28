@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import random
 from pathlib import Path
 from typing import Any
 
@@ -30,6 +31,10 @@ from module1_world_engine.calibration.kepler_dr25 import (
     build_kepler_dr25_completeness_product,
     simulate_kepler_dr25_observations,
     verify_kepler_dr25_completeness_product,
+)
+from module1_world_engine.calibration.observation_operators import (
+    ContinuumObservationSettings,
+    simulate_lupus_continuum_observations,
 )
 
 
@@ -135,8 +140,36 @@ def run(output_dir: Path) -> dict[str, Any]:
     }
     _write_json(output / "ev04" / "verification.json", ev04)
 
-    # EV-05: acquire one KIC only, run the pinned NASA contour function on a
-    # bounded 101x101 grid, then pass a 30-planet synthetic set through it.
+    # Run the Lupus continuum operator against real sample membership, target
+    # distances and RMS values, with explicitly synthetic latent dust masses.
+    latent_rng = random.Random(20261228)
+    lupus_operator_targets = []
+    for target in lupus_catalog.targets:
+        row = {
+            "target_id": target.source_name,
+            "observed_by_alma": target.observed_by_alma,
+        }
+        if target.observed_by_alma:
+            row["distance_pc"] = float(target.stellar["distance_pc"])
+            row["rms_mjy_per_beam"] = float(
+                target.continuum["image_rms_mjy_per_beam"]
+            )
+            row["dust_mass_earth"] = math.exp(
+                latent_rng.gauss(math.log(10.0), 0.8)
+            )
+        lupus_operator_targets.append(row)
+    lupus_observation = simulate_lupus_continuum_observations(
+        lupus_operator_targets,
+        seed=20261228,
+        settings=ContinuumObservationSettings(),
+        calibration_standard_normal=0.0,
+    )
+    lupus_observation_path = (
+        output / "ev05" / "lupus_continuum_synthetic_observation.json"
+    )
+    _write_json(lupus_observation_path, lupus_observation)
+
+    # EV-05 Kepler branch: acquire one KIC only, run a bounded NASA contour.
     kepler_root = output / "ev05" / f"kic_{TARGET_ID}_source"
     acquisition = download_kepler_dr25_source_assets(
         target_id=TARGET_ID,
@@ -212,6 +245,12 @@ def run(output_dir: Path) -> dict[str, Any]:
         "synthetic_period_samples_days": synthetic_periods,
         "synthetic_planet_count": observation["planet_count"],
         "synthetic_detected_candidate_count": observation["detected_candidate_count"],
+        "lupus_operator_parent_target_count": lupus_observation["sample_accounting"]["parent_target_count"],
+        "lupus_operator_observed_target_count": lupus_observation["sample_accounting"]["observed_target_count"],
+        "lupus_operator_not_observed_target_count": lupus_observation["sample_accounting"]["not_observed_target_count"],
+        "lupus_operator_detected_target_count": lupus_observation["sample_accounting"]["detected_target_count"],
+        "lupus_operator_sha256": lupus_observation["observation_sha256"],
+        "lupus_operator_observation_path": str(lupus_observation_path),
         "product_path": str(product_path),
         "observation_path": str(observation_path),
     }
