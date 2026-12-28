@@ -166,14 +166,6 @@ def verify_production_readiness_approval(
     except (ValidationError, ValueError, TypeError) as exc:
         raise CapabilityExecutionError(f"Invalid production-readiness approval: {exc}") from exc
 
-    public_key_bytes = load_trusted_approval_public_key()
-    try:
-        public_key = Ed25519PublicKey.from_public_bytes(public_key_bytes)
-    except ValueError as exc:
-        raise CapabilityExecutionError(
-            "Trusted EV-02 approval public key is invalid."
-        ) from exc
-
     running_sha, worktree_changes = get_repository_state(repo_root)
     if worktree_changes:
         raise CapabilityExecutionError(
@@ -183,6 +175,14 @@ def verify_production_readiness_approval(
         raise CapabilityExecutionError(
             "Review approval commit does not match the actual running GenosX HEAD."
         )
+
+    public_key_bytes = load_trusted_approval_public_key()
+    try:
+        public_key = Ed25519PublicKey.from_public_bytes(public_key_bytes)
+    except ValueError as exc:
+        raise CapabilityExecutionError(
+            "Trusted EV-02 approval public key is invalid."
+        ) from exc
     if expected_commit_sha is not None:
         if not re.fullmatch(r"[0-9a-f]{40}", expected_commit_sha):
             raise CapabilityExecutionError("expected_commit_sha must be a full 40-character commit SHA.")
