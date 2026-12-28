@@ -95,7 +95,7 @@ def test_sar_rejects_unknown_ids_and_non_json_payloads(tmp_path):
 
 def test_sar_detects_payload_tampering(tmp_path):
     path = tmp_path / "sar.sqlite3"
-    registrar = SQLiteArtifactRegistrar(path)
+    registrar = _signed_registrar(path)
     record = registrar.register(
         request_id="request-1",
         capability_id="module1.test.calculate",
