@@ -147,6 +147,9 @@ def test_repository_root_discovery_uses_config_ancestors_and_not_fixed_depth(tmp
     from genosx_core.pee import InMemoryArtifactRegistrar
 
     class TestArtifactRegistrar(InMemoryArtifactRegistrar):
+        deployment_trust_anchor_verified = True
+        require_signatures = True
+
         def ensure_signing_ready(self):
             return "test-only ephemeral registrar; not production SAR"
 
