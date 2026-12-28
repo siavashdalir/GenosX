@@ -67,7 +67,10 @@
         "max_embryos",
         "annulus_count",
         "embryo_count",
-        "surviving_planet_count"
+        "surviving_planet_count",
+        "formation_resolution_log",
+        "inventory_quadrature_log_step",
+        "formation_bin_count"
       ],
       "properties": {
         "initial_mass_solar": {
@@ -142,6 +145,19 @@
         "surviving_planet_count": {
           "type": "integer",
           "minimum": 0
+        },
+        "formation_resolution_log": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "inventory_quadrature_log_step": {
+          "type": "number",
+          "const": 0.002
+        },
+        "formation_bin_count": {
+          "type": "integer",
+          "minimum": 12,
+          "maximum": 256
         }
       }
     },
