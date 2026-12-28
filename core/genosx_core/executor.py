@@ -58,24 +58,48 @@ def canonical_approval_payload(approval: ProductionReadinessApproval | dict[str,
 
 
 def get_repository_state(repo_root: str | Path | None = None) -> tuple[str, str]:
-    """Read the actual checked-out HEAD and tracked/untracked worktree changes."""
-    root = Path(repo_root).resolve() if repo_root is not None else Path(__file__).resolve().parents[2]
+    """Read HEAD and worktree state from the checkout containing this code.
+
+    A caller-supplied path is only an assertion: it must resolve to the source
+    checkout containing this module. Git repository redirection environment
+    variables are removed so the caller cannot point Git at another repository.
+    """
+    runtime_repository = Path(__file__).resolve().parents[2]
+    if repo_root is not None:
+        requested_repository = Path(repo_root).expanduser().resolve()
+        if requested_repository != runtime_repository:
+            raise CapabilityExecutionError(
+                "Requested repository root does not match the checkout containing the executing GenosX code."
+            )
+    repository = runtime_repository
+    git_executable = Path("/usr/bin/git")
+    if not git_executable.is_file() or not os.access(git_executable, os.X_OK):
+        raise CapabilityExecutionError("Trusted Git executable /usr/bin/git is unavailable.")
+    git_env = {
+        key: value for key, value in os.environ.items()
+        if not key.startswith("GIT_")
+    }
     try:
         top = subprocess.run(
-            ["git", "rev-parse", "--show-toplevel"], cwd=root,
-            text=True, capture_output=True, check=False,
+            [str(git_executable), "rev-parse", "--show-toplevel"], cwd=repository,
+            env=git_env, text=True, capture_output=True, check=False,
         )
         if top.returncode != 0:
             raise CapabilityExecutionError("Cannot determine the running GenosX repository root.")
-        repository = Path(top.stdout.strip()).resolve()
+        actual_repository = Path(top.stdout.strip()).resolve()
+        if actual_repository != runtime_repository:
+            raise CapabilityExecutionError(
+                "Git repository root differs from the checkout containing the executing GenosX code."
+            )
         head = subprocess.run(
-            ["git", "rev-parse", "HEAD"], cwd=repository,
-            text=True, capture_output=True, check=False,
+            [str(git_executable), "rev-parse", "HEAD"], cwd=actual_repository,
+            env=git_env, text=True, capture_output=True, check=False,
         )
         if head.returncode != 0 or not re.fullmatch(r"[0-9a-f]{40}", head.stdout.strip()):
             raise CapabilityExecutionError("Cannot determine the running GenosX commit SHA.")
         status = subprocess.run(
-            ["git", "status", "--porcelain=v1", "--untracked-files=all"], cwd=repository,
+            [str(git_executable), "status", "--porcelain=v1", "--untracked-files=all"],
+            cwd=actual_repository, env=git_env,
             text=True, capture_output=True, check=False,
         )
         if status.returncode != 0:
@@ -86,11 +110,11 @@ def get_repository_state(repo_root: str | Path | None = None) -> tuple[str, str]
 
 
 def load_trusted_approval_public_key(*, repo_root: str | Path | None = None) -> bytes:
-    """Load the deployment-pinned Ed25519 key from a root-owned file.
+    """Load the one deployment-pinned Ed25519 key from its fixed root-owned path.
 
-    The caller may select a path, but cannot substitute a key: the selected file
-    must be a regular, non-symlink file owned by root and not writable by group
-    or other users. The default path is /etc/genosx/ev02-approval.pub.
+    The key file and all parent directories must be root-owned and not writable
+    by group or other users. The path is fixed in DEFAULT_EV02_APPROVAL_PUBLIC_KEY_FILE;
+    neither request data nor process environment can select a different trust root.
     """
     # This trust root is pinned in code and provisioned by the system administrator.
     # Neither request data nor the caller's process environment can select a key.
