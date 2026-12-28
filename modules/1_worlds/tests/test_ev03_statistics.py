@@ -507,3 +507,26 @@ def test_sky_catalogue_rejects_non_integer_and_over_limit_counts():
         build_sky_catalogue(
             count=138, root_seed=7, formation_settings={"limits": {"max_systems": 100}},
         )
+
+
+def test_ev03_rejects_output_inside_checkout_before_generation(monkeypatch):
+    from pathlib import Path
+    from module1_world_engine import ensemble_statistics
+
+    repository = Path(__file__).resolve().parents[3]
+    called = []
+    monkeypatch.setattr(
+        ensemble_statistics,
+        "generate_system_population",
+        lambda **kwargs: called.append(kwargs),
+        raising=False,
+    )
+    with pytest.raises(ValueError, match="outside the GenosX source checkout"):
+        ensemble_statistics.run_ensemble_experiment(
+            count=3,
+            root_seed=11,
+            formation_settings={"limits": {"max_systems": 10}},
+            output_dir=repository / "outputs" / "unsafe-ev03",
+            bootstrap_replicates=5,
+        )
+    assert called == []
