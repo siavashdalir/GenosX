@@ -12,8 +12,8 @@ from .geology import _duration_for_slot, _split_periods, _timescale, _period_tab
 from .pockets import _pockets
 from .serialization import _serialize_bundle
 
-def generate_world(config: dict[str,Any] | WorldGenerationConfig, output_dir: str | Path, *, snapshot=None, module0_data_dir: str | Path | None=None, module0_archive_path: str | Path | None=None, grid_override: tuple[int,int] | None=None, _nudge_history=None, _nudge_attempt: int=0) -> dict[str,Any]:
-    """Generate a complete v3 world. Production bootstrap is always strict and live."""
+def _generate_world_impl(config: dict[str,Any] | WorldGenerationConfig, output_dir: str | Path, *, snapshot=None, module0_data_dir: str | Path | None=None, module0_archive_path: str | Path | None=None, grid_override: tuple[int,int] | None=None, _nudge_history=None, _nudge_attempt: int=0) -> dict[str,Any]:
+    """Internal world-generation kernel. Production callers must use generate_world."""
     if isinstance(config,WorldGenerationConfig): cfg=config
     else:
       raw=dict(config)
@@ -111,6 +111,35 @@ def generate_world(config: dict[str,Any] | WorldGenerationConfig, output_dir: st
     _promote_staged_output(stage, out)
     return {"world_state":world_state,"manifest":manifest,"output_dir":str(out.resolve()),"runtime_seconds":elapsed,
       "biome_count":len(world_state['biomes']),"world_viability":world_state['world_viability']}
+
+
+def generate_world(
+    config: dict[str, Any] | WorldGenerationConfig,
+    output_dir: str | Path,
+    *,
+    production_approval: dict[str, Any] | None = None,
+    expected_commit_sha: str | None = None,
+    snapshot=None,
+    module0_data_dir: str | Path | None = None,
+    module0_archive_path: str | Path | None = None,
+    grid_override: tuple[int, int] | None = None,
+    _nudge_history=None,
+    _nudge_attempt: int = 0,
+) -> dict[str, Any]:
+    """Generate one complete planetary world behind the signed EV-02 gate."""
+    from genosx_core.executor import verify_production_readiness_approval
+
+    verify_production_readiness_approval(
+        production_approval, expected_commit_sha
+    )
+    return _generate_world_impl(
+        config, output_dir, snapshot=snapshot,
+        module0_data_dir=module0_data_dir,
+        module0_archive_path=module0_archive_path,
+        grid_override=grid_override,
+        _nudge_history=_nudge_history,
+        _nudge_attempt=_nudge_attempt,
+    )
 
 
 def _promote_staged_output(stage: str | Path, output: str | Path) -> None:
@@ -377,14 +406,40 @@ def validate_world_output(path: str | Path) -> dict[str,Any]:
       'pocket_count':len(pocket_rows),'current_period_id':current_id
     }
 
-def generate_many(configs: Iterable[dict[str,Any]], output_root: str | Path, *, module0_data_dir: str | Path, module0_archive_path: str | Path | None=None, grid_override: tuple[int,int] | None=None) -> list[dict[str,Any]]:
+def generate_many(
+    configs: Iterable[dict[str,Any]],
+    output_root: str | Path,
+    *,
+    module0_data_dir: str | Path,
+    module0_archive_path: str | Path | None = None,
+    grid_override: tuple[int,int] | None = None,
+    production_approval: dict[str, Any] | None = None,
+    expected_commit_sha: str | None = None,
+) -> list[dict[str,Any]]:
+    """Generate multiple complete worlds only with exact signed EV-02 approval."""
+    from genosx_core.executor import verify_production_readiness_approval
     from module0_registry import Module0Registry
-    snapshot=Module0Registry.require_live_snapshot(module0_data_dir)
-    results=[]; root=Path(output_root); root.mkdir(parents=True,exist_ok=True)
-    # Each world has independent deterministic streams; generation order cannot affect world content.
+
+    verify_production_readiness_approval(
+        production_approval, expected_commit_sha
+    )
+    snapshot = Module0Registry.require_live_snapshot(module0_data_dir)
+    results = []
+    root = Path(output_root)
+    root.mkdir(parents=True, exist_ok=True)
+    # The approval is verified before output creation; the internal kernel is
+    # called only after this boundary so no world can bypass the public gate.
     for raw in configs:
-      cfg=WorldGenerationConfig.from_dict(raw, {"grid_rows":grid_override[0],"grid_cols":grid_override[1]} if grid_override else None)
-      results.append(generate_world(cfg,root/cfg.world_id,snapshot=snapshot,module0_data_dir=module0_data_dir,module0_archive_path=module0_archive_path))
+        cfg = WorldGenerationConfig.from_dict(
+            raw,
+            {"grid_rows": grid_override[0], "grid_cols": grid_override[1]}
+            if grid_override else None,
+        )
+        results.append(_generate_world_impl(
+            cfg, root / cfg.world_id, snapshot=snapshot,
+            module0_data_dir=module0_data_dir,
+            module0_archive_path=module0_archive_path,
+        ))
     return results
 
 
