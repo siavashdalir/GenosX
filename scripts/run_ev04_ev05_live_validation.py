@@ -136,7 +136,7 @@ def run(output_dir: Path) -> dict[str, Any]:
         "source_table_row_counts": lupus_verification["source_table_row_counts"],
         "detection_counts": lupus_verification["detection_counts"],
         "source_file_count": len(lupus_manifest["source_files"]),
-        "source_manifest_path": str(lupus_root / "source_manifest.json"),
+        "source_manifest_path": (lupus_root / "source_manifest.json").relative_to(output).as_posix(),
     }
     _write_json(output / "ev04" / "verification.json", ev04)
 
@@ -251,9 +251,9 @@ def run(output_dir: Path) -> dict[str, Any]:
         "lupus_operator_detected_target_count": lupus_observation["sample_accounting"]["detected_target_count"],
         "lupus_operator_sha256": lupus_observation["observation_sha256"],
         "lupus_operator_latent_mass_source": "synthetic_lognormal_smoke_test_not_empirical_fit",
-        "lupus_operator_observation_path": str(lupus_observation_path),
-        "product_path": str(product_path),
-        "observation_path": str(observation_path),
+        "lupus_operator_observation_path": lupus_observation_path.relative_to(output).as_posix(),
+        "product_path": product_path.relative_to(output).as_posix(),
+        "observation_path": observation_path.relative_to(output).as_posix(),
     }
     _write_json(output / "ev05" / "verification.json", ev05)
 
@@ -262,7 +262,7 @@ def run(output_dir: Path) -> dict[str, Any]:
         "suite": "bounded_live_survey_reference_validation",
         "production_generation": False,
         "full_population_generation": False,
-        "output_root": str(output),
+        "output_root": ".",
         "ev04": ev04,
         "ev05": ev05,
         "limitations": [
