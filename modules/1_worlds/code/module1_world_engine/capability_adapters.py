@@ -14,6 +14,10 @@ def generate_systems(*, inputs: dict[str, Any], context: dict[str, Any]) -> dict
         snapshot=inputs["module0_snapshot"],
         production_approval=context.get("production_approval"),
         artifact_registrar=context.get("_pee_artifact_registrar"),
+        artifact_request_id=context.get("_pee_request_id"),
+        artifact_capability_id=context.get("_pee_capability_id"),
+        artifact_capability_version=context.get("_pee_capability_version"),
+        artifact_provenance=context.get("_pee_artifact_provenance"),
     )
     return {"generation_manifest": manifest}
 
