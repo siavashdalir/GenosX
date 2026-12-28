@@ -632,3 +632,40 @@ def test_ev02_rejects_post_migration_planet_spacing_below_eight_mutual_hill():
     forged = replace(system, planets=tuple(planets), formation_events=tuple(events))
     with pytest.raises(ValueError, match="8-mutual-Hill spacing invariant"):
         audit_system(forged)
+
+
+def test_ev02_audit_result_schema_forbids_contradictory_pass_flags():
+    import json
+    import pytest
+    import jsonschema
+    from pathlib import Path
+    from module1_world_engine.ensemble_audit import audit_system
+
+    schema_path = (
+        Path(__file__).resolve().parents[3]
+        / "contracts" / "schemas" / "ev02_audit_result.schema.json"
+    )
+    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+    complete_system = generate_planetary_system(
+        root_seed=912, system_index=0, settings=settings()
+    )
+    complete = audit_system(complete_system)
+    jsonschema.validate(complete, schema)
+
+    contradictory = dict(complete, status="passed", passed=False)
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate(contradictory, schema)
+
+    capped_settings = settings()
+    capped_settings["disk"]["max_embryos"] = 1
+    capped_system = generate_planetary_system(
+        root_seed=781, system_index=0, settings=capped_settings
+    )
+    incomplete = audit_system(capped_system)
+    assert incomplete["status"] == "incomplete"
+    assert incomplete["passed"] is False
+    jsonschema.validate(incomplete, schema)
+
+    forged_pass = dict(incomplete, status="passed", passed=True)
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate(forged_pass, schema)
