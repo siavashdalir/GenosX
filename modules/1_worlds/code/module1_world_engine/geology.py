@@ -77,13 +77,14 @@ def _timescale(cfg, physics, biomes, snapshot, streams, viable_world):
 
     redox_score = float(np.clip(redox_score, 0.0, 1.0))
     catalytic_score = float(np.clip(catalytic_score, 0.0, 1.0))
+    thresholds = snapshot.s0b.timescale.abiotic_to_biotic_gate
     gate = bool(
         viable_world and stable and energy
-        and redox_score >= 0.0 and catalytic_score >= 0.0
+        and redox_score >= float(thresholds["minimum_redox_transition_score"])
+        and catalytic_score >= float(thresholds["minimum_catalytic_network_score"])
     )
-    # Environmental eligibility is deliberately not a claim of biology. The
-    # thresholded environmental gate is computed elsewhere in the current
-    # Module 0 contract; this summary preserves the explicit component scores.
+    # Environmental eligibility is a conditional abiotic potential only; it
+    # is not a claim that abiogenesis or life occurred.
     age = float(cfg.planet_age_myr)
     if not np.isfinite(age) or age <= 0.0:
         raise ValueError("planet_age_myr must be finite and positive")
@@ -119,7 +120,6 @@ def _timescale(cfg, physics, biomes, snapshot, streams, viable_world):
         "boundary_event_id": "",
         "global_temp_mean_K": mean_surface_temp,
         "solvent_level_m": mean_solvent_depth,
-        "chronology_role": "present_day_environmental_envelope_not_a_causal_epoch",
     }
     eon_id = f"{envelope_id}_eon"
     era_id = f"{envelope_id}_era"
