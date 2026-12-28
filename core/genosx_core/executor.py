@@ -8,6 +8,7 @@ import json
 import os
 import re
 import subprocess
+import stat
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Literal
@@ -81,17 +82,71 @@ def get_repository_state(repo_root: str | Path | None = None) -> tuple[str, str]
         raise CapabilityExecutionError(f"Cannot inspect the running GenosX checkout: {exc}") from exc
 
 
+def load_trusted_approval_public_key() -> bytes:
+    """Load the deployment-pinned Ed25519 key from a root-owned file.
+
+    The caller may select a path, but cannot substitute a key: the selected file
+    must be a regular, non-symlink file owned by root and not writable by group
+    or other users. The default path is /etc/genosx/ev02-approval.pub.
+    """
+    configured_path = os.environ.get(
+        "GENOSX_EV02_APPROVAL_PUBLIC_KEY_FILE",
+        "/etc/genosx/ev02-approval.pub",
+    )
+    path = Path(configured_path)
+    if not path.is_absolute():
+        raise CapabilityExecutionError("Trusted EV-02 approval key path must be absolute.")
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+    try:
+        descriptor = os.open(path, flags)
+        with os.fdopen(descriptor, "rb") as stream:
+            metadata = os.fstat(stream.fileno())
+            if not stat.S_ISREG(metadata.st_mode):
+                raise CapabilityExecutionError(
+                    "Trusted EV-02 approval key must be a regular file."
+                )
+            if metadata.st_uid != 0:
+                raise CapabilityExecutionError(
+                    "Trusted EV-02 approval key file must be owned by root."
+                )
+            if metadata.st_mode & 0o022:
+                raise CapabilityExecutionError(
+                    "Trusted EV-02 approval key file must not be group/world writable."
+                )
+            encoded = stream.read(4097)
+            if len(encoded) > 4096:
+                raise CapabilityExecutionError(
+                    "Trusted EV-02 approval key file is unexpectedly large."
+                )
+    except CapabilityExecutionError:
+        raise
+    except OSError as exc:
+        raise CapabilityExecutionError(
+            f"Cannot read deployment-trusted EV-02 approval key file: {exc}"
+        ) from exc
+    try:
+        key_bytes = base64.b64decode(encoded.strip(), validate=True)
+        if len(key_bytes) != 32:
+            raise ValueError("key must decode to exactly 32 bytes")
+    except (ValueError, TypeError) as exc:
+        raise CapabilityExecutionError(
+            f"Trusted EV-02 approval key file contains invalid base64 key data: {exc}"
+        ) from exc
+    return key_bytes
+
+
 def verify_production_readiness_approval(
     approval: ProductionReadinessApproval | dict[str, Any] | None,
     expected_commit_sha: str | None = None,
     *,
     repo_root: str | Path | None = None,
 ) -> dict[str, Any]:
-    """Verify reviewer signature, clean checkout and approval against the actual HEAD.
+    """Verify a signed review, clean checkout and actual HEAD against a root-owned trust anchor.
 
-    GENOSX_EV02_APPROVAL_PUBLIC_KEY must be an out-of-band, deployment-protected
-    base64 encoding of the raw 32-byte Ed25519 public key. The corresponding
-    private key must never be available to the application or its caller.
+    The public key comes from a root-owned, non-group/world-writable file outside
+    the repository (default /etc/genosx/ev02-approval.pub). Only the private key
+    holder can produce an approval signature; application callers cannot replace
+    the trust anchor through request data or an environment-supplied key value.
     """
     if approval is None:
         raise CapabilityExecutionError(
@@ -111,15 +166,12 @@ def verify_production_readiness_approval(
     except (ValidationError, ValueError, TypeError) as exc:
         raise CapabilityExecutionError(f"Invalid production-readiness approval: {exc}") from exc
 
-    public_key_value = os.environ.get("GENOSX_EV02_APPROVAL_PUBLIC_KEY", "")
+    public_key_bytes = load_trusted_approval_public_key()
     try:
-        public_key_bytes = base64.b64decode(public_key_value, validate=True)
-        if len(public_key_bytes) != 32:
-            raise ValueError("trusted Ed25519 public key must decode to exactly 32 bytes")
         public_key = Ed25519PublicKey.from_public_bytes(public_key_bytes)
-    except (ValueError, TypeError) as exc:
+    except ValueError as exc:
         raise CapabilityExecutionError(
-            "Trusted EV-02 approval public key is not configured correctly in the protected runtime environment."
+            "Trusted EV-02 approval public key is invalid."
         ) from exc
 
     running_sha, worktree_changes = get_repository_state(repo_root)
