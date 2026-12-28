@@ -465,6 +465,7 @@ def test_ev02_rejects_unique_ids_orbits_and_merge_spacing_tampering():
 
 def test_ev02_schema_validates_every_strict_event_variant_and_one_field_tampering():
     import copy
+    import json
     import random
     import math
     import jsonschema
