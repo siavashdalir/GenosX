@@ -398,7 +398,7 @@ The EV workstream is an evidence sequence, not seven interchangeable test labels
 
 **Exit condition:** blind validation passes its declared metrics (or the model is explicitly limited/rejected), all critical scientific limitations are documented, production security and artifact provenance are verified, and an independent release decision approves the exact revision.
 
-**Current state:** not implemented. The present ledger-grid invariance test does not certify formation-physics convergence; N-body/hydrodynamic validation, multi-survey calibration and blind holdout validation remain open.
+**Current state:** a bounded deterministic `analyze_formation_mesh_sensitivity` diagnostic and registered `module1.ev07.formation_mesh_sensitivity@1.0.0` analyzer now vary the physical embryo-formation mesh while holding the reporting/accounting grid fixed. It reports zero-planet fraction, system-weighted multiplicity, total surviving planet mass, planet-mass/orbital quantiles, empirical KS distances, per-system audit/cap status and declared diagnostic tolerances. The output is schema-validated and always sets `scientific_convergence_certified: false`. This is a software sensitivity diagnostic only: the finest mesh is not ground truth, and no direct N-body/hydrodynamic benchmark, external blind holdout, multi-survey calibration or scientific release review has been completed.
 
 ### Global sequencing and stop rules
 
