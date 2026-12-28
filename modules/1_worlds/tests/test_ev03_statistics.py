@@ -458,11 +458,52 @@ def test_ev03_diagnostic_generation_is_strictly_bounded(tmp_path):
     assert not output.exists()
 
 
-def test_sky_catalogue_is_strictly_bounded():
+def test_sky_catalogue_supports_more_than_preview_ceiling_without_full_worlds(monkeypatch):
+    from types import SimpleNamespace
+    from module1_world_engine import sky_catalogue
+
+    calls = []
+    class Planet:
+        planet_id = "p1"
+        mass_earth = 1.0
+        radius_earth = 1.0
+        orbital_au = 1.0
+
+    class System:
+        def __init__(self, index):
+            self.system_id = f"system_{index + 1:04d}"
+            self.seed = index + 100
+            self.star = {"mass_solar": 1.0, "luminosity_solar": 1.0}
+            self.disk = {
+                "initial_mass_solar": 0.03, "solid_mass_earth": 10.0,
+                "metallicity_dex": 0.0, "lifetime_myr": 3.0,
+                "characteristic_radius_au": 50.0, "snow_line_au": 2.7,
+                "snow_line_solid_enhancement": 2.0,
+            }
+            self.planets = (Planet(),)
+
+    def fake_generate(*, root_seed, system_index, settings):
+        calls.append(system_index)
+        return System(system_index)
+
+    monkeypatch.setattr(sky_catalogue, "generate_planetary_system", fake_generate)
+    result = sky_catalogue.build_sky_catalogue(
+        count=138, root_seed=7, formation_settings={"limits": {"max_systems": 200}},
+    )
+    assert len(calls) == 138
+    assert result["system_count"] == 138
+    assert result["full_world_generation_count"] == 0
+    assert result["production_generation"] is False
+    assert all(row["full_world_generated"] is False for row in result["systems"])
+
+
+def test_sky_catalogue_rejects_non_integer_and_over_limit_counts():
     from module1_world_engine.sky_catalogue import build_sky_catalogue
 
-    with pytest.raises(ValueError, match="bounded diagnostic preview"):
+    for count in (True, 0, -1, 1.5):
+        with pytest.raises(ValueError, match="positive integer"):
+            build_sky_catalogue(count=count, root_seed=7, formation_settings={})
+    with pytest.raises(ValueError, match="exceeds configured maximum"):
         build_sky_catalogue(
-            count=51, root_seed=7,
-            formation_settings={"limits": {"max_systems": 100}},
+            count=138, root_seed=7, formation_settings={"limits": {"max_systems": 100}},
         )
