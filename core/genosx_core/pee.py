@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 from dataclasses import asdict, is_dataclass
+from pathlib import Path
 from typing import Any, Protocol
 from pydantic import BaseModel, ConfigDict, Field
 from .executor import CapabilityExecutionError, CapabilityExecutor
@@ -93,6 +94,29 @@ class InMemoryArtifactRegistrar:
             registered[port_name] = record
         return registered
 
+def _default_sar_database_path() -> Path:
+    """Use persistent per-user state outside the immutable GenosX checkout."""
+    repository_root = Path(__file__).resolve().parents[2]
+    configured = os.environ.get("GENOSX_SAR_PATH")
+    if configured:
+        candidate = Path(configured).expanduser()
+        if not candidate.is_absolute():
+            raise ValueError("GENOSX_SAR_PATH must be an absolute path outside the source checkout")
+    else:
+        state_home = Path(
+            os.environ.get("XDG_STATE_HOME") or (Path.home() / ".local" / "state")
+        ).expanduser()
+        if not state_home.is_absolute():
+            raise ValueError("XDG_STATE_HOME must be an absolute path")
+        candidate = state_home / "genosx" / "sar.sqlite3"
+    resolved = candidate.resolve()
+    if resolved == repository_root or repository_root in resolved.parents:
+        raise ValueError(
+            f"SAR database must be outside the GenosX source checkout: {resolved}"
+        )
+    return resolved
+
+
 class ProgressiveEnrichmentEngine:
     """Generic PEE orchestration; scientific semantics stay in module adapters."""
     def __init__(self, registry: CapabilityRegistry, executor: CapabilityExecutor | None = None,
@@ -101,7 +125,7 @@ class ProgressiveEnrichmentEngine:
         self.registry = registry
         self.executor = executor or CapabilityExecutor(registry)
         self.artifact_registrar = artifact_registrar or SQLiteArtifactRegistrar(
-            os.environ.get("GENOSX_SAR_PATH", ".genosx/sar.sqlite3")
+            _default_sar_database_path()
         )
         self.dependency_graph = dependency_graph
         if self.dependency_graph is None and hasattr(self.artifact_registrar, "database_path"):
