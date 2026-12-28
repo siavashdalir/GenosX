@@ -80,12 +80,23 @@ def generate_systems(
         if "canonical_system_map" in settings else None
     )
     snapshot = snapshot or Module0Registry.require_live_snapshot(module0_data_dir)
+    formation_settings = settings.get("formation", {})
     systems = generate_system_population(
         count=count, root_seed=root_seed,
-        settings=settings.get("formation", {}),
+        settings=formation_settings,
         production_approval=production_approval,
         expected_commit_sha=settings.get("expected_commit_sha"),
     )
+    # These replay inputs remain separate from each mutable PlanetarySystem
+    # record. The same values came from the generation request, not its output.
+    trusted_audit_contexts = {
+        str(system.system_id): {
+            "root_seed": root_seed,
+            "system_index": index,
+            "formation_settings": formation_settings,
+        }
+        for index, system in enumerate(systems)
+    }
     if canonical_map is not None:
         _validate_canonical_map_targets(canonical_map, systems)
 
@@ -128,6 +139,11 @@ def generate_systems(
             candidate_selection = select_earth_analogue([candidate_system], earth_policy)
             if candidate_selection.get("selected"):
                 systems[target_index] = candidate_system
+                trusted_audit_contexts[str(candidate_system.system_id)] = {
+                    "root_seed": target_root_seed,
+                    "system_index": target_index,
+                    "formation_settings": formation_settings,
+                }
                 earth_selection = select_earth_analogue(systems, earth_policy)
                 earth_selection["targeted_system_resampling"] = {
                     "used": True,
@@ -161,19 +177,26 @@ def generate_systems(
         system_dir = out / system.system_id
         system_dir.mkdir(parents=True, exist_ok=True)
         try:
-            audit = audit_system(system)
-            audit["status"] = "passed" if audit["embryo_mass_ledger_complete"] else "incomplete"
+            audit = audit_system(
+                system,
+                trusted_generation_context=trusted_audit_contexts.get(str(system.system_id)),
+            )
+            audit["status"] = (
+                "passed" if audit["embryo_mass_ledger_complete"] and audit["production_eligible"]
+                else "incomplete"
+            )
         except Exception as exc:
             audit = {
                 "system_id": system.system_id,
                 "status": "failed",
                 "embryo_mass_ledger_complete": False,
+                "production_eligible": False,
                 "resolution_cap_reported": False,
                 "error_type": type(exc).__name__,
                 "error": str(exc),
             }
         planet_results: list[dict[str, Any]] = []
-        if not audit["embryo_mass_ledger_complete"]:
+        if not audit["embryo_mass_ledger_complete"] or not audit.get("production_eligible", False):
             system_status = "failed_formation_audit"
         else:
             for planet in system.planets:
