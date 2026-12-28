@@ -21,7 +21,9 @@
     "annulus_ledger_complete",
     "embryo_mass_ledger_complete",
     "resolution_cap_reported",
-    "limitations"
+    "limitations",
+    "production_eligible",
+    "deterministic_replay"
   ],
   "properties": {
     "system_id": {
@@ -87,6 +89,51 @@
     },
     "passed": {
       "type": "boolean"
+    },
+    "production_eligible": {
+      "type": "boolean"
+    },
+    "deterministic_replay": {
+      "type": "object",
+      "required": [
+        "status",
+        "production_eligible"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "verified",
+            "not_verified"
+          ]
+        },
+        "production_eligible": {
+          "type": "boolean"
+        },
+        "root_seed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "system_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "formation_settings_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "regenerated_system_id": {
+          "type": "string"
+        },
+        "canonical_system_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
     }
   },
   "additionalProperties": false,
@@ -97,6 +144,9 @@
           "const": "passed"
         },
         "passed": {
+          "const": true
+        },
+        "production_eligible": {
           "const": true
         },
         "embryo_mass_ledger_complete": {
@@ -111,15 +161,27 @@
         "limitations": {
           "type": "array",
           "maxItems": 0
+        },
+        "deterministic_replay": {
+          "properties": {
+            "status": {
+              "const": "verified"
+            },
+            "production_eligible": {
+              "const": true
+            }
+          }
         }
       },
       "required": [
         "status",
         "passed",
+        "production_eligible",
         "embryo_mass_ledger_complete",
         "annulus_ledger_complete",
         "resolution_cap_reported",
-        "limitations"
+        "limitations",
+        "deterministic_replay"
       ]
     },
     {
@@ -128,6 +190,9 @@
           "const": "incomplete"
         },
         "passed": {
+          "const": false
+        },
+        "production_eligible": {
           "const": false
         },
         "embryo_mass_ledger_complete": {
@@ -139,14 +204,65 @@
         "limitations": {
           "type": "array",
           "minItems": 1
+        },
+        "deterministic_replay": {
+          "properties": {
+            "production_eligible": {
+              "const": false
+            }
+          }
         }
       },
       "required": [
         "status",
         "passed",
+        "production_eligible",
         "embryo_mass_ledger_complete",
         "resolution_cap_reported",
-        "limitations"
+        "limitations",
+        "deterministic_replay"
+      ]
+    },
+    {
+      "properties": {
+        "status": {
+          "const": "unverified"
+        },
+        "passed": {
+          "const": false
+        },
+        "production_eligible": {
+          "const": false
+        },
+        "embryo_mass_ledger_complete": {
+          "const": true
+        },
+        "resolution_cap_reported": {
+          "const": false
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 1
+        },
+        "deterministic_replay": {
+          "properties": {
+            "status": {
+              "const": "not_verified"
+            },
+            "production_eligible": {
+              "const": false
+            }
+          }
+        }
+      },
+      "required": [
+        "status",
+        "passed",
+        "production_eligible",
+        "embryo_mass_ledger_complete",
+        "resolution_cap_reported",
+        "limitations",
+        "deterministic_replay"
       ]
     }
   ]
