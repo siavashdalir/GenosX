@@ -69,7 +69,9 @@
     "The ledger-grid independence proof compares full planet records and formation-event fingerprints exactly across 50 systems, in addition to 1% total-mass and exact count tolerances",
     "The EV-02 audit output schema requires coherent combinations of passed/status/ledger-completeness/cap flags and explicit limitations for incomplete results",
     "Planetary radius, atmosphere-pressure and core-heat proxy inputs are persisted in PlanetSeed and independently recomputed by EV-02 audit",
-    "EV-02 single-field mutation tests include in-range edits to radius, pressure and core-heat outputs and their recorded proxy parameters"
+    "EV-02 single-field mutation tests include in-range edits to radius, pressure and core-heat outputs and their recorded proxy parameters",
+    "EV-02 protected signing trust chain validates root ownership and non-group/world-writable permissions for the public key file and every ancestor directory, then opens only the canonical resolved path",
+    "EV-02 orbital-invariant regressions reconcile planet pressure and migration events before proving rejection of duplicate orbits, sub-eight-Hill spacing and out-of-disk orbital positions"
   ],
   "known_limitations": [
     "Module 1 system formation is statistical and does not yet use direct N-body or hydrodynamic disk integration",
@@ -98,7 +100,7 @@
     "Permanent SAR outbox failures require an operator to correct the cause and explicitly requeue the event; there is no automatic remediation, background retry worker or automatic backoff policy",
     "SAR's read-only lineage audit covers artifact revisions with provenance.input_sha256 only; it does not infer missing provenance for older artifacts without fingerprints, automatically reconstruct missing outbox events or detect arbitrary SDDG graph corruption",
     "EV-02 remains NOT APPROVED after the 2026-12-28 independent review; production generation is fail-closed until a new reviewer approval is signed for the exact clean repository HEAD",
-    "The Ed25519 production gate requires a root-owned, non-group/world-writable public-key file outside the repository (default /etc/genosx/ev02-approval.pub) and independent custody of its corresponding private signing key; an application caller cannot substitute a key through request data or a raw-key environment variable",
+    "The Ed25519 production gate requires a root-owned, non-group/world-writable public-key file outside the repository (default /etc/genosx/ev02-approval.pub), with every parent directory to filesystem root similarly protected, and independent custody of its corresponding private signing key; an application caller cannot substitute a key through request data or a raw-key environment variable",
     "EV-02 ledger-grid independence is tested at radial ledger spacings 0.28, 0.14, 0.07 and 0.035 with a 1% total-planet-mass tolerance and exact planet-count tolerance; this does not certify physical convergence of formation_resolution_log, the analytic growth law or the reduced-order migration/merger model"
   ],
   "next_priorities": [
