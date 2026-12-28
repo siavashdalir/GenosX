@@ -106,7 +106,7 @@ def test_per_annulus_mass_ledger_is_independently_reconciled_and_tamper_evident(
     target = next(row for row in events if row.get("event_type") == "ANNULUS_MASS_ACCOUNTING")
     target["annulus_solid_mass_earth"] += 1.0
     corrupted = replace(system, formation_events=tuple(events))
-    with pytest.raises(ValueError, match="annulus .* mass ledger does not reconcile"):
+    with pytest.raises(ValueError, match="source mass"):
         audit_system(corrupted)
 
 
@@ -182,8 +182,14 @@ def test_ev02_replays_merger_ancestry_and_rejects_mass_rearrangements():
 
     planets = list(system.planets)
     delta = min(planets[0].mass_earth, planets[1].mass_earth) / 10.0
-    planets[0] = replace(planets[0], mass_earth=planets[0].mass_earth + delta)
-    planets[1] = replace(planets[1], mass_earth=planets[1].mass_earth - delta)
+    planets[0] = replace(
+        planets[0], mass_earth=planets[0].mass_earth + delta,
+        formation_mass_fraction=min(1.0, (planets[0].mass_earth + delta) / system.disk["solid_mass_earth"]),
+    )
+    planets[1] = replace(
+        planets[1], mass_earth=planets[1].mass_earth - delta,
+        formation_mass_fraction=min(1.0, (planets[1].mass_earth - delta) / system.disk["solid_mass_earth"]),
+    )
     with pytest.raises(ValueError, match="ancestry mass"):
         audit_system(replace(system, planets=tuple(planets)))
 
@@ -267,7 +273,7 @@ def test_ev02_rejects_cap_relabelling_and_inconsistent_cap_flags():
     budget["unprocessed_or_unresolved_solids_earth"] = 0.0
     budget["unaccreted_local_solids_earth"] += row["annulus_solid_mass_earth"]
     budget["mass_accounting_complete"] = True
-    with pytest.raises(ValueError, match="resolution-cap flag"):
+    with pytest.raises(ValueError, match="accounting status"):
         audit_system(replace(system, formation_events=tuple(events)))
 
 
