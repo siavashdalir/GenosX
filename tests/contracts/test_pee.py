@@ -343,11 +343,16 @@ def test_trusted_approval_key_requires_root_owned_non_writable_file(tmp_path, mo
     key_file = tmp_path / "ev02-approval.pub"
     key_file.write_text(base64.b64encode(public_key).decode("ascii"), encoding="ascii")
     key_file.chmod(0o644)
-    monkeypatch.setenv("GENOSX_EV02_APPROVAL_PUBLIC_KEY_FILE", str(key_file))
+    monkeypatch.setattr(executor_module, "DEFAULT_EV02_APPROVAL_PUBLIC_KEY_FILE", key_file)
     # A caller-supplied raw-key value must be ignored.
     monkeypatch.setenv(
         "GENOSX_EV02_APPROVAL_PUBLIC_KEY",
         base64.b64encode(Ed25519PrivateKey.generate().public_key().public_bytes_raw()).decode("ascii"),
+    )
+    # Caller environment values cannot select or replace the deployment trust root.
+    monkeypatch.setenv(
+        "GENOSX_EV02_APPROVAL_PUBLIC_KEY_FILE",
+        str(tmp_path / "attacker-controlled-key.pub"),
     )
     real_fstat = os.fstat
     def fake_stat_result(mode, uid):
@@ -394,7 +399,7 @@ def test_trusted_approval_key_requires_root_owned_non_writable_file(tmp_path, mo
     repository_key.write_text(
         base64.b64encode(public_key).decode("ascii"), encoding="ascii"
     )
-    monkeypatch.setenv("GENOSX_EV02_APPROVAL_PUBLIC_KEY_FILE", str(repository_key))
+    monkeypatch.setattr(executor_module, "DEFAULT_EV02_APPROVAL_PUBLIC_KEY_FILE", repository_key)
     monkeypatch.setattr(
         executor_module.Path,
         "stat",
