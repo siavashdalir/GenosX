@@ -616,6 +616,7 @@ def test_ev02_schema_validates_every_strict_event_variant_and_one_field_tamperin
 
 def test_ev02_rejects_post_migration_planet_spacing_below_eight_mutual_hill():
     from dataclasses import replace
+    import math
     import pytest
     from module1_world_engine.ensemble_audit import audit_system
 
@@ -715,3 +716,62 @@ def test_ev02_audit_result_schema_forbids_contradictory_pass_flags():
     forged_pass = dict(incomplete, status="passed", passed=True)
     with pytest.raises(jsonschema.ValidationError):
         jsonschema.validate(forged_pass, schema)
+
+
+def test_ev02_rejects_duplicate_orbit_after_reconciling_migration_and_pressure():
+    from dataclasses import replace
+    import math
+    import pytest
+    from module1_world_engine.ensemble_audit import audit_system
+
+    system = generate_planetary_system(root_seed=912, system_index=0, settings=settings())
+    merger_events = [
+        event for event in system.formation_events
+        if event.get("event_type") == "EMBRYO_MERGER_SCREEN"
+    ]
+    consumed = {
+        parent_id for event in merger_events
+        for parent_id in event["parent_cluster_ids"]
+    }
+    embryo_ids = {
+        event["embryo_id"] for event in system.formation_events
+        if event.get("event_type") == "LOCAL_ANNULUS_EMBRYO_GROWTH"
+    }
+    direct_terminal_ids = embryo_ids - consumed
+    pair = next(
+        (
+            (index, system.planets[index], system.planets[index + 1])
+            for index in range(len(system.planets) - 1)
+            if system.planets[index].formation_cluster_id in direct_terminal_ids
+            and system.planets[index + 1].formation_cluster_id in direct_terminal_ids
+        ),
+        None,
+    )
+    assert pair is not None
+    index, left, right = pair
+    duplicate_orbit = left.orbital_au
+    pressure = max(
+        1e-6,
+        min(
+            1000.0,
+            right.atmosphere_pressure_factor * (right.mass_earth ** 0.25)
+            / max(
+                0.5,
+                math.sqrt(system.star["luminosity_solar"]) * duplicate_orbit ** 0.25,
+            ),
+        ),
+    )
+    planets = list(system.planets)
+    planets[index + 1] = replace(
+        right, orbital_au=duplicate_orbit, atm_pressure_atm=pressure
+    )
+    events = [dict(event) for event in system.formation_events]
+    migration = next(
+        event for event in events
+        if event.get("event_type") == "REDUCED_ORDER_DISK_MIGRATION"
+        and event.get("embryo_id") == right.formation_cluster_id
+    )
+    migration["final_orbit_au"] = duplicate_orbit
+    migration["orbital_factor"] = duplicate_orbit / migration["initial_orbit_au"]
+    with pytest.raises(ValueError, match="strictly increasing"):
+        audit_system(replace(system, planets=tuple(planets), formation_events=tuple(events)))
