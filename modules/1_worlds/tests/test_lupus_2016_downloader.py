@@ -68,7 +68,7 @@ def test_lupus_downloader_records_raw_source_hashes_and_is_idempotent(tmp_path, 
 
 def test_lupus_downloader_rejects_source_table_tampering(tmp_path, monkeypatch):
     monkeypatch.setattr(fetch_lupus_2016, "_download_file", _mock_download)
-    monkeypatch.setattr(fetch_lupus_2016, "load_lupus_2016", lambda root: _catalog())
+    monkeypatch.setattr(fetch_lupus_2016, "load_lupus_2016", lambda root: _catalog(root))
     destination = tmp_path / "lupus-2016"
     fetch_lupus_2016.download_lupus_2016_catalog(destination)
     (destination / "table2.dat").write_text("changed\\n", encoding="utf-8")
@@ -79,7 +79,7 @@ def test_lupus_downloader_rejects_source_table_tampering(tmp_path, monkeypatch):
 
 def test_lupus_downloader_never_overwrites_an_unmanaged_directory(tmp_path, monkeypatch):
     monkeypatch.setattr(fetch_lupus_2016, "_download_file", _mock_download)
-    monkeypatch.setattr(fetch_lupus_2016, "load_lupus_2016", lambda root: _catalog())
+    monkeypatch.setattr(fetch_lupus_2016, "load_lupus_2016", lambda root: _catalog(root))
     destination = tmp_path / "existing"
     destination.mkdir()
     (destination / "operator.txt").write_text("preserve", encoding="utf-8")
