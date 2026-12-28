@@ -170,7 +170,11 @@ def run(output_dir: Path) -> dict[str, Any]:
         / 10.0 ** 4.437
     )
     synthetic_planets = []
-    for period in (20.0, 40.0, 80.0, 160.0, 320.0, 640.0):
+    period_indices = np.rint(
+        np.linspace(0, len(periods) - 1, 6)
+    ).astype(int)
+    synthetic_periods = [periods[int(index)] for index in period_indices]
+    for period in synthetic_periods:
         semimajor_axis = (
             stellar_mass ** (1.0 / 3.0)
             * (period / 365.25) ** (2.0 / 3.0)
@@ -204,6 +208,8 @@ def run(output_dir: Path) -> dict[str, Any]:
         "product_manifest_sha256": product_verification["product_manifest_sha256"],
         "contour_sha256": product_verification["contour_sha256"],
         "contour_grid_shape": [len(radii), len(periods)],
+        "period_domain_days": [periods[0], periods[-1]],
+        "synthetic_period_samples_days": synthetic_periods,
         "synthetic_planet_count": observation["planet_count"],
         "synthetic_detected_candidate_count": observation["detected_candidate_count"],
         "product_path": str(product_path),
