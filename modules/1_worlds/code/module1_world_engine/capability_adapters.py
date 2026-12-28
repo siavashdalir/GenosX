@@ -76,3 +76,15 @@ def observe_lupus_continuum(*, inputs: dict[str, Any], context: dict[str, Any]) 
         calibration_standard_normal=request.get("calibration_standard_normal", 0.0),
     )
     return {"observation_result": result}
+
+def observe_kepler_dr25(*, inputs: dict[str, Any], context: dict[str, Any]) -> dict[str, Any]:
+    """EV-05 Kepler DR25 recovery operator with separate candidate reliability."""
+    from .calibration.kepler_dr25 import simulate_kepler_dr25_observations
+
+    request = dict(inputs["observation_request"])
+    result = simulate_kepler_dr25_observations(
+        request["planets"],
+        seed=request["seed"],
+        data_release=request.get("data_release", "Q1-Q17 DR25"),
+    )
+    return {"observation_result": result}
