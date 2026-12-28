@@ -29,6 +29,7 @@ class PlanetSeed:
     core_heat_index: float
     formation_mass_fraction: float
     formation_stage: str
+    formation_cluster_id: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -185,7 +186,7 @@ def generate_planetary_system(
 
     events: list[dict[str, Any]] = []
     annulus_ledger: list[dict[str, Any]] = []
-    embryos: list[tuple[float, float]] = []
+    embryos: list[tuple[str, float, float]] = []
     resolution_cap_reached = False
     migration_sigma = float(population_cfg.get("migration_log_sigma", 0.08))
     if migration_sigma < 0:
@@ -228,10 +229,12 @@ def generate_planetary_system(
             "unprocessed_or_unresolved_solids_earth": 0.0,
             "accounting_status": "EMBRYO_GROWN",
         })
-        embryos.append((mid, embryo_mass))
+        embryo_id = f"{sid}_embryo_{len(embryos) + 1:03d}"
+        embryos.append((embryo_id, mid, embryo_mass))
         events.append({
-            "event_id": f"{sid}_embryo_{len(embryos):03d}",
+            "event_id": f"{embryo_id}_growth",
             "event_type": "LOCAL_ANNULUS_EMBRYO_GROWTH",
+            "embryo_id": embryo_id,
             "annulus_index": index,
             "annulus_solid_mass_earth": annulus_mass,
             "embryo_mass_earth": embryo_mass,
@@ -265,16 +268,22 @@ def generate_planetary_system(
 
     # Migration strength increases with time spent in the gas disk. Each embryo has
     # its own deterministic draw from this system's seeded random stream.
-    migrated: list[tuple[float, float]] = []
-    for index, (orbit, mass) in enumerate(embryos):
+    migrated: list[dict[str, Any]] = []
+    for index, (embryo_id, orbit, mass) in enumerate(embryos):
         sigma = migration_sigma * math.sqrt(max(0.1, disk_lifetime / 3.0))
         factor = math.exp(rng.gauss(0.0, sigma))
         migrated_orbit = _clip(orbit * factor, inner, outer)
-        migrated.append((migrated_orbit, mass))
+        migrated.append({
+            "cluster_id": embryo_id,
+            "orbit": migrated_orbit,
+            "mass": mass,
+            "embryo_ids": (embryo_id,),
+        })
         events.append({
             "event_id": f"{sid}_migration_{index + 1:03d}",
             "event_type": "REDUCED_ORDER_DISK_MIGRATION",
-            "embryo_index": index,
+            "embryo_id": embryo_id,
+            "cluster_id": embryo_id,
             "initial_orbit_au": orbit,
             "final_orbit_au": migrated_orbit,
             "orbital_factor": factor,
@@ -283,11 +292,14 @@ def generate_planetary_system(
 
     # Conservative adjacent mutual-Hill screening. This merges close neighbours;
     # it does not claim to solve scattering, ejection or long-term N-body stability.
-    pairs = sorted(migrated, key=lambda item: item[0])
-    merged: list[tuple[float, float]] = []
-    for orbit, mass in pairs:
+    pairs = sorted(migrated, key=lambda item: item["orbit"])
+    merged: list[dict[str, Any]] = []
+    merger_count = 0
+    for cluster in pairs:
         if merged:
-            previous_orbit, previous_mass = merged[-1]
+            previous = merged[-1]
+            previous_orbit, previous_mass = previous["orbit"], previous["mass"]
+            orbit, mass = cluster["orbit"], cluster["mass"]
             mutual_hill = (
                 (previous_mass + mass) / (3.0 * mstar * SOLAR_TO_EARTH_MASS)
             ) ** (1.0 / 3.0) * (previous_orbit + orbit) / 2.0
@@ -296,19 +308,29 @@ def generate_planetary_system(
                 combined_orbit = (
                     previous_orbit * previous_mass + orbit * mass
                 ) / combined_mass
-                merged[-1] = (combined_orbit, combined_mass)
+                merger_count += 1
+                child_id = f"{sid}_cluster_{merger_count:03d}"
                 events.append({
-                    "event_id": f"{sid}_merger_{len(events) + 1:03d}",
+                    "event_id": f"{sid}_merger_{merger_count:03d}",
                     "event_type": "EMBRYO_MERGER_SCREEN",
+                    "parent_cluster_ids": [previous["cluster_id"], cluster["cluster_id"]],
+                    "output_cluster_id": child_id,
                     "input_orbits_au": [previous_orbit, orbit],
                     "output_orbit_au": combined_orbit,
                     "combined_mass_earth": combined_mass,
                 })
+                merged[-1] = {
+                    "cluster_id": child_id,
+                    "orbit": combined_orbit,
+                    "mass": combined_mass,
+                    "embryo_ids": tuple(sorted(previous["embryo_ids"] + cluster["embryo_ids"])),
+                }
                 continue
-        merged.append((orbit, mass))
+        merged.append(cluster)
 
     planets: list[PlanetSeed] = []
-    for index, (orbit, mass) in enumerate(merged):
+    for index, cluster in enumerate(merged):
+        orbit, mass = cluster["orbit"], cluster["mass"]
         if mass < minimum_embryo:
             continue
         rocky_fraction = max(0.25, min(1.0, rng.betavariate(5.0, 2.0)))
@@ -333,6 +355,7 @@ def generate_planetary_system(
             core_heat_index=heat,
             formation_mass_fraction=min(1.0, mass / max(solid_mass, 1e-12)),
             formation_stage="POST_DISK_GROWTH_AND_HILL_MERGER_SCREEN",
+            formation_cluster_id=cluster["cluster_id"],
         ))
 
     events.extend(annulus_ledger)
@@ -372,6 +395,10 @@ def generate_planetary_system(
         "characteristic_radius_au": characteristic_radius,
         "snow_line_au": snow_line,
         "snow_line_solid_enhancement": snow_line_enhancement,
+        "inner_edge_au": inner,
+        "outer_edge_au": outer,
+        "surface_density_exponent": exponent,
+        "radial_resolution_log": resolution,
         "embryo_count": len(embryos),
         "surviving_planet_count": len(planets),
     })
@@ -397,9 +424,10 @@ def generate_planetary_system(
             "surface_density_exponent": exponent,
             "snow_line_au": snow_line,
             "snow_line_solid_enhancement": snow_line_enhancement,
-            "annulus_count": float(annulus_count),
-            "embryo_count": float(len(embryos)),
-            "surviving_planet_count": float(len(planets)),
+            "radial_resolution_log": resolution,
+            "annulus_count": annulus_count,
+            "embryo_count": len(embryos),
+            "surviving_planet_count": len(planets),
         },
         planets=tuple(planets),
         formation_events=tuple(events),
