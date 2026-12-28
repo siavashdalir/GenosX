@@ -24,9 +24,12 @@ class PlanetSeed:
     planet_id: str
     mass_earth: float
     radius_earth: float
+    radius_mass_exponent: float
     orbital_au: float
     atm_pressure_atm: float
+    atmosphere_pressure_factor: float
     core_heat_index: float
+    core_heat_random_component: float
     formation_mass_fraction: float
     formation_stage: str
     formation_cluster_id: str = ""
@@ -378,25 +381,32 @@ def generate_planetary_system(
         if mass < minimum_embryo:
             continue
         rocky_fraction = max(0.25, min(1.0, rng.betavariate(5.0, 2.0)))
-        radius = max(0.05, mass ** (0.27 if rocky_fraction > 0.65 else 0.30))
+        radius_mass_exponent = 0.27 if rocky_fraction > 0.65 else 0.30
+        radius = max(0.05, mass ** radius_mass_exponent)
         # These are explicitly provisional atmosphere/interior proxies, not a
-        # coupled volatile-retention or thermal-evolution solution.
+        # coupled volatile-retention or thermal-evolution solution. Persist the
+        # random factors so the independent EV-02 audit can recompute outputs.
+        pressure_factor = rng.lognormvariate(-0.4, 1.1)
         pressure = _clip(
-            rng.lognormvariate(-0.4, 1.1) * (mass ** 0.25)
+            pressure_factor * (mass ** 0.25)
             / max(0.5, math.sqrt(luminosity) * orbit ** 0.25),
             1e-6, 1000.0,
         )
+        core_heat_component = rng.lognormvariate(-1.2, 0.45)
         heat = _clip(
-            0.25 + 0.30 * math.log1p(mass) + rng.lognormvariate(-1.2, 0.45),
+            0.25 + 0.30 * math.log1p(mass) + core_heat_component,
             0.05, 2.0,
         )
         planets.append(PlanetSeed(
             planet_id=f"{sid}_planet_{len(planets) + 1:02d}",
             mass_earth=mass,
             radius_earth=radius,
+            radius_mass_exponent=radius_mass_exponent,
             orbital_au=orbit,
             atm_pressure_atm=pressure,
+            atmosphere_pressure_factor=pressure_factor,
             core_heat_index=heat,
+            core_heat_random_component=core_heat_component,
             formation_mass_fraction=min(1.0, mass / max(solid_mass, 1e-12)),
             formation_stage="POST_DISK_GROWTH_AND_HILL_MERGER_SCREEN",
             formation_cluster_id=cluster["cluster_id"],
