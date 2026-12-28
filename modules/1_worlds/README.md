@@ -90,6 +90,23 @@ python genosx.py preview-systems \
 
 The preview lists generated stars, disks and emergent planets. It does not bootstrap Module 0, generate planetary worlds, apply world-level climate profiles, create histories or write environmental handoffs. It is a diagnostic of the formation population, not a production run and not a canonical mapping exercise.
 
+## EV-04 observational data acquisition
+
+The Lupus 2016 importer is offline and does not download data. The opt-in acquisition command downloads the official CDS/VizieR ReadMe and fixed-width tables, validates table-row and detection-count invariants, hashes each raw source file, and stores the immutable raw dataset outside this repository:
+
+```bash
+python -m module1_world_engine.calibration.fetch_lupus_2016 \
+  --output ~/.local/share/genosx/reference-data/lupus_2016
+```
+
+The directory must not already contain unmanaged content. Re-running the command against an existing verified dataset checks its recorded hashes and returns the existing manifest; it does not overwrite source files. The downloader is not a calibration fit. The real CDS tables still need to be acquired and inspected before EV-04 can be marked complete.
+
+## EV-05 synthetic Lupus continuum observation operator
+
+A contract-registered synthetic operator is available as `module1.ev05.lupus_continuum_observation@1.0.0`. It uses the optically thin/isothermal 890 μm continuum relation with explicit temperature, opacity and distance; adds a shared absolute-calibration draw and independent per-target statistical noise; and preserves detections, nondetections and parent-sample targets that were not observed separately.
+
+Its result contract is `schemas/lupus_continuum_observation.schema.json`. The model is explicitly a first-order synthetic observation kernel. It does not yet model optical-depth structure, beam convolution/spatial filtering, free-free contributions, detailed line observables, or the actual survey target-selection process. It does not consume the real Lupus catalog or perform calibration.
+
 ## Current scientific and 3D limitations
 
 The current formation model is reduced order: mutual-Hill merger screening is not N-body integration, and gas-giant formation, hydrodynamic disk evolution, pebble accretion, atmospheric escape, satellite formation, long-term orbital stability, calibrated chemistry and stellar atmosphere spectra remain incomplete or outside the model unless explicitly implemented and validated.
