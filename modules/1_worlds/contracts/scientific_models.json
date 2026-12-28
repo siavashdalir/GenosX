@@ -150,7 +150,8 @@
         "Adjacent-body interactions use mutual-Hill merger screening rather than direct N-body integration.",
         "Disk priors and population distributions require calibration against observed exoplanet populations.",
         "Planet radius is assigned by a provisional mass-power-law proxy conditioned on a stochastic rocky_fraction; it is not a composition-resolved interior equation of state.",
-        "Atmospheric surface pressure is a stochastic provisional proxy and is not derived from volatile inventory, atmospheric escape, condensation, outgassing or climate evolution."
+        "Atmospheric surface pressure is a stochastic provisional proxy and is not derived from volatile inventory, atmospheric escape, condensation, outgassing or climate evolution.",
+        "Stellar mass is sampled uniformly within configured bounds (0.65–1.35 solar masses in the current default profile); this is not a Galactic initial-mass-function or star-formation-history prior and must be conditioned on survey host-star selection for observational comparison."
       ],
       "validity_domain": {
         "stellar_mass_solar": "positive configured interval",
