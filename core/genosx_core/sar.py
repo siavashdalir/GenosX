@@ -110,6 +110,20 @@ class SQLiteArtifactRegistrar:
                 "CREATE INDEX IF NOT EXISTS idx_sar_outbox_requeue_event "
                 "ON sar_lineage_outbox_requeue_audit(event_id, audit_id)"
             )
+            db.execute("""
+                CREATE TRIGGER IF NOT EXISTS trg_sar_requeue_audit_no_update
+                BEFORE UPDATE ON sar_lineage_outbox_requeue_audit
+                BEGIN
+                    SELECT RAISE(ABORT, 'SAR lineage requeue audit is append-only');
+                END
+            """)
+            db.execute("""
+                CREATE TRIGGER IF NOT EXISTS trg_sar_requeue_audit_no_delete
+                BEFORE DELETE ON sar_lineage_outbox_requeue_audit
+                BEGIN
+                    SELECT RAISE(ABORT, 'SAR lineage requeue audit is append-only');
+                END
+            """)
 
     @staticmethod
     def _row_to_record(row: sqlite3.Row, *, include_payload: bool = False) -> dict[str, Any]:
