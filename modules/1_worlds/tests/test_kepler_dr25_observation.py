@@ -487,6 +487,28 @@ wget https://exoplanetarchive.ipac.caltech.edu/data/DR25/kplr003429335_dr25_wind
         )
 
 
+def test_kepler_asset_git_blob_hash_matches_git_object_format():
+    from module1_world_engine.calibration.kepler_dr25_assets import _git_blob_sha
+
+    assert _git_blob_sha(b"test") == "30d74d258442c7c65512eafab474568dd706c430"
+
+
+def test_kepler_pdm_parser_rejects_insecure_http_asset_urls():
+    from module1_world_engine.calibration.kepler_dr25_assets import (
+        _select_target_pdm_urls,
+        KeplerDR25AcquisitionError,
+    )
+
+    script = (
+        "wget http://exoplanetarchive.ipac.caltech.edu/data/DR25/"
+        "kplr003429335_dr25_window.fits\\n"
+        "wget http://exoplanetarchive.ipac.caltech.edu/data/DR25/"
+        "kplr003429335_dr25_onesigdepth.fits\\n"
+    )
+    with pytest.raises(KeplerDR25AcquisitionError, match="exactly one URL"):
+        _select_target_pdm_urls(script, "3429335")
+
+
 def test_selective_kepler_asset_acquisition_downloads_only_one_target_and_pinned_assets(
     tmp_path, monkeypatch,
 ):
