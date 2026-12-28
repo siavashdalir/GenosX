@@ -6,14 +6,14 @@
   "required": [
     "schema_version", "operator_id", "operator_version", "data_release",
     "root_seed", "planet_count", "detected_candidate_count",
-    "undetected_planet_count", "completeness_semantics", "reliability_semantics", "targets_and_planets",
-    "assumptions", "unmodeled_selection_effects", "not_calibration",
-    "observation_sha256"
+    "undetected_planet_count", "completeness_semantics", "reliability_semantics",
+    "completeness_products", "targets_and_planets", "assumptions",
+    "unmodeled_selection_effects", "not_calibration", "observation_sha256"
   ],
   "properties": {
-    "schema_version": { "const": "1.0" },
+    "schema_version": { "const": "2.0" },
     "operator_id": { "const": "kepler_q1_q17_dr25_transit" },
-    "operator_version": { "const": "1.0.0" },
+    "operator_version": { "const": "2.0.0" },
     "data_release": { "const": "Q1-Q17 DR25" },
     "root_seed": { "type": "integer" },
     "planet_count": { "type": "integer", "minimum": 0 },
@@ -21,6 +21,24 @@
     "undetected_planet_count": { "type": "integer", "minimum": 0 },
     "completeness_semantics": { "type": "string" },
     "reliability_semantics": { "type": "string" },
+    "completeness_products": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "product_id", "target_id", "product_manifest_sha256",
+          "contour_sha256", "completeness_model_id"
+        ],
+        "properties": {
+          "product_id": { "type": "string", "minLength": 1 },
+          "target_id": { "type": "string", "pattern": "^[0-9]{1,9}$" },
+          "product_manifest_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "contour_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "completeness_model_id": { "const": "NASA-KeplerPORTs-KSCI-19111-001" }
+        }
+      }
+    },
     "targets_and_planets": {
       "type": "array",
       "items": {
@@ -29,10 +47,10 @@
         "required": [
           "target_id", "planet_id", "stellar_radius_solar",
           "planet_radius_earth", "semimajor_axis_au", "orbital_period_days",
-          "dr25_pipeline_completeness_probability",
-          "completeness_model_id", "completeness_input_manifest_sha256",
-          "geometric_transit_probability", "detection_probability",
-          "detected", "candidate_reliability_probability",
+          "dr25_pipeline_completeness_probability", "completeness_model_id",
+          "completeness_product_id", "completeness_input_manifest_sha256",
+          "completeness_contour_sha256", "geometric_transit_probability",
+          "detection_probability", "detected", "candidate_reliability_probability",
           "candidate_reliability_source", "reliability_weighted_candidate_count"
         ],
         "properties": {
@@ -43,8 +61,10 @@
           "semimajor_axis_au": { "type": "number", "exclusiveMinimum": 0 },
           "orbital_period_days": { "type": "number", "exclusiveMinimum": 0 },
           "dr25_pipeline_completeness_probability": { "type": "number", "minimum": 0, "maximum": 1 },
-          "completeness_model_id": { "type": "string", "minLength": 1 },
+          "completeness_model_id": { "const": "NASA-KeplerPORTs-KSCI-19111-001" },
+          "completeness_product_id": { "type": "string", "minLength": 1 },
           "completeness_input_manifest_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "completeness_contour_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
           "geometric_transit_probability": { "type": "number", "minimum": 0, "maximum": 1 },
           "detection_probability": { "type": "number", "minimum": 0, "maximum": 1 },
           "detected": { "type": "boolean" },
