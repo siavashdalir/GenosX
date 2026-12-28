@@ -79,11 +79,16 @@ def _download_to_file(
             raise KeplerDR25AcquisitionError(
                 f"HTTP {status} while retrieving {url}"
             )
+        requested = urlsplit(url)
+        if requested.scheme != "https" or requested.hostname is None:
+            raise KeplerDR25AcquisitionError(
+                f"Kepler DR25 source URL must use HTTPS: {url}"
+            )
         final_url = response.geturl()
         final = urlsplit(final_url)
-        if final.scheme != "https":
+        if final.scheme != "https" or final.hostname != requested.hostname:
             raise KeplerDR25AcquisitionError(
-                f"Kepler DR25 source download did not remain on HTTPS: {final_url}"
+                f"Kepler DR25 source download changed scheme or host: {final_url}"
             )
         content_length = response.headers.get("Content-Length")
         if content_length and int(content_length) > max_bytes:
@@ -125,7 +130,7 @@ def _select_target_pdm_urls(script: str, target_id: str) -> dict[str, str]:
     for token in re.findall(r"https?://[^\s\"'<>]+", script):
         candidate = token.rstrip("),;]")
         parsed = urlsplit(candidate)
-        if parsed.hostname != ARCHIVE_HOST or parsed.scheme not in {"http", "https"}:
+        if parsed.hostname != ARCHIVE_HOST or parsed.scheme != "https":
             continue
         filename = unquote(Path(parsed.path).name)
         if filename in matches:
