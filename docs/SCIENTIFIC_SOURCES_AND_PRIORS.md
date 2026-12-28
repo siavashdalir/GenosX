@@ -61,7 +61,10 @@ These are starting references, not a complete literature review. Do not use a nu
 
 ## Planetary interior and thermal evolution
 - Breuer et al. (2021), *Interiors of Earth-Like Planets and Satellites of the Solar System*, Surveys in Geophysics. DOI: 10.1007/s10712-021-09677-x. Review of interior structure, heat transport, melting/volcanism, magnetic-field generation and the diversity of planetary interiors.
-- Patočka, Šrámek & Tosi (2020), *Minimum heat flow from the core and thermal evolution of the Earth*, Physics of the Earth and Planetary Interiors. DOI: 10.1016/j.pepi.2020.106457. Shows the importance of core heat flow and non-monotonic thermal histories in Earth evolution models.
+- Patočka, V., Šrámek, O. & Tosi, N. (2020), *Minimum heat flow from the core and thermal evolution of the Earth*, Physics of the Earth and Planetary Interiors 305, 106457. DOI: 10.1016/j.pepi.2020.106457. Reports preferred convecting-mantle heat flow of 38 TW (35–41 TW), present-day mantle potential temperature of 1680 K, convecting-mantle radiogenic heating of 11 TW (9–17 TW), and a preferred present Urey ratio of 0.29 (0.12–0.49).
+- McDonough, W.F., Šrámek, O. & Wipperfurth, S.A. (2020), *Radiogenic Power and Geoneutrino Luminosity of the Earth and Other Terrestrial Bodies Through Time*, Geochemistry, Geophysics, Geosystems 21, e2019GC008865. DOI: 10.1029/2019GC008865. Estimates present-day whole-Earth radiogenic power at 19.9 ± 3.0 TW from U-238, U-235, Th-232, K-40, Rb-87 and Sm-147; follows isotope-specific power through 4.57 Ga and identifies a dominant early contribution from Al-26.
+- *Thermal history of Earth's mantle: Implications for Earth system evolution and lessons from recent studies* (2026), Earth and Planetary Science Letters 683, 119958. DOI: 10.1016/j.epsl.2026.119958. Reviews joint consistency of petrological mantle-potential-temperature estimates, whole-Earth energy balance and geological observations; its abstract highlights a present Urey ratio near 0.25 from the preferred petrological synthesis.
+
 - The existing National Academies (2023), *Origins, Worlds, and Life*, Chapter 10 and the existing Earth thermal-evolution review remain useful entry points; consult the original work and its cited datasets before adopting numerical priors.
 
 
@@ -75,7 +78,9 @@ These are starting references, not a complete literature review. Do not use a nu
 - Zeng et al. (2016), *Mass-Radius Relation for Rocky Planets Based on PREM*, ApJ 819, 127. DOI: 10.3847/0004-637X/819/2/127. Composition-dependent interior models for rocky-planet mass-radius comparisons.
 
 ## Thermal-model calibration and energy-budget validation
-- Dye (2012), *Geoneutrinos and the radioactive power of the Earth*, Reviews of Geophysics 50. DOI: 10.1029/2012RG000400. Reviews uncertainty in Earth's radiogenic power, total surface heat loss and core-to-mantle heat flow.
+
+These constraints have different system boundaries and must not be pooled into one target. Whole-Earth radiogenic power, radiogenic heating in the convecting mantle, convecting-mantle heat loss, core heat flow and total surface heat loss are distinct quantities. Use their reported ranges and definitions in any calibration likelihood.
+- Dye, S.T. (2012), *Geoneutrinos and the radioactive power of the Earth*, Reviews of Geophysics 50, RG3007. DOI: 10.1029/2012RG000400. Summarizes a 43–49 TW whole-Earth surface heat-loss range and substantial uncertainty in separating radiogenic from primordial heat.
 - Patočka, Šrámek & Tosi (2020), *Minimum heat flow from the core and thermal evolution of the Earth*, Physics of the Earth and Planetary Interiors 305, 106457. DOI: 10.1016/j.pepi.2020.106457. Demonstrates the importance of core heat flow and non-monotonic preferred mantle-temperature/core-heat-flow histories.
 - Driscoll & Bercovici (2014), *A Model for the Thermal and Magnetic Evolution of Terrestrial Planets*, Physics of the Earth and Planetary Interiors 236, 36–51. DOI: 10.1016/j.pepi.2014.08.004. Coupled parameterized thermal/magnetic evolution framework; use as a model-structure benchmark, not an unexamined parameter source.
 - McDonough & Watanabe (2023), *Neutrino Geoscience: Review, Survey, Future Prospects*, AGU Geophysical Monograph. DOI: 10.1002/9781119526919.ch1. Reviews uncertainty in terrestrial radiogenic heating estimates and geoneutrino constraints.
