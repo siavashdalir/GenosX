@@ -57,7 +57,9 @@ def test_lupus_importer_preserves_signed_flux_limits_and_source_provenance(tmp_p
     assert catalog.observed_target_count == 1
     assert target.observed_by_alma is True
     assert target.continuum["continuum_flux_890um_mjy"] == pytest.approx(-0.60)
-    assert target.continuum["reported_dust_mass_earth"] == pytest.approx(-0.2400)
+    assert target.continuum["reported_dust_mass_mars"] == pytest.approx(-0.2400)
+    assert target.continuum["reported_dust_mass_statistical_uncertainty_mars"] == pytest.approx(0.1234)
+    assert "reported_dust_mass_earth" not in target.continuum
     assert target.gas["f13co_limit_flag"] is None
     assert target.gas["fc18o_limit_flag"] == "<"
     assert target.gas["gas_mass_limit_flag"] == "<"
@@ -116,3 +118,13 @@ def test_lupus_importer_distinguishes_unobserved_parent_sample_targets(tmp_path)
     assert unobserved.observed_by_alma is False
     assert unobserved.continuum is None
     assert unobserved.gas is None
+
+
+
+def test_lupus_dust_mass_is_preserved_in_catalogue_martian_mass_units(tmp_path):
+    _write_tables(tmp_path)
+    target = load_lupus_2016(tmp_path).targets[0]
+
+    assert target.continuum["reported_dust_mass_mars"] == pytest.approx(-0.2400)
+    assert target.continuum["reported_dust_mass_statistical_uncertainty_mars"] == pytest.approx(0.1234)
+    assert target.continuum["reported_dust_mass_mars"] < 0.0
