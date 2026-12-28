@@ -56,7 +56,7 @@ class KeplerDR25AcquisitionError(RuntimeError):
 
 def _git_blob_sha(payload: bytes) -> str:
     return hashlib.sha1(
-        b"blob " + str(len(payload)).encode("ascii") + b"\\0" + payload
+        b"blob " + str(len(payload)).encode("ascii") + b"\0" + payload
     ).hexdigest()
 
 
@@ -122,8 +122,8 @@ def _select_target_pdm_urls(script: str, target_id: str) -> dict[str, str]:
         f"{prefix}_dr25_onesigdepth.fits",
     }
     matches: dict[str, list[str]] = {name: [] for name in wanted}
-    for token in re.findall(r"https?://[^\\s\\\"'<>]+", script):
-        candidate = token.rstrip("),;]\\\\")
+    for token in re.findall(r"https?://[^\s\"'<>]+", script):
+        candidate = token.rstrip("),;]")
         parsed = urlsplit(candidate)
         if parsed.hostname != ARCHIVE_HOST or parsed.scheme not in {"http", "https"}:
             continue
@@ -285,7 +285,7 @@ def download_kepler_dr25_source_assets(
             "scope": "one target KIC plus three shared model assets and pinned KeplerPORTs.py; no bulk-script execution",
         }
         (stage / "source_manifest.json").write_text(
-            json.dumps(manifest, indent=2, sort_keys=True, allow_nan=False) + "\\n",
+            json.dumps(manifest, indent=2, sort_keys=True, allow_nan=False) + "\n",
             encoding="utf-8",
         )
         stage.rename(destination)

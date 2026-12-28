@@ -481,7 +481,8 @@ def test_selective_kepler_pdm_script_parser_extracts_exact_target_files_only():
 
     with pytest.raises(KeplerDR25AcquisitionError, match="exactly one URL"):
         _select_target_pdm_urls(
-            script + "\\nwget https://exoplanetarchive.ipac.caltech.edu/data/DR25/kplr003429335_dr25_window.fits",
+            script + "
+wget https://exoplanetarchive.ipac.caltech.edu/data/DR25/kplr003429335_dr25_window.fits",
             "3429335",
         )
 
@@ -495,9 +496,11 @@ def test_selective_kepler_asset_acquisition_downloads_only_one_target_and_pinned
     target = "3429335"
     bulk_script = (
         "wget https://exoplanetarchive.ipac.caltech.edu/data/DR25/"
-        f"kplr{int(target):09d}_dr25_window.fits\\n"
+        f"kplr{int(target):09d}_dr25_window.fits
+"
         "wget https://exoplanetarchive.ipac.caltech.edu/data/DR25/"
-        f"kplr{int(target):09d}_dr25_onesigdepth.fits\\n"
+        f"kplr{int(target):09d}_dr25_onesigdepth.fits
+"
     )
     payloads = {
         "wget_PDM.bat": bulk_script.encode(),
