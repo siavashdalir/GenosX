@@ -80,6 +80,8 @@ def generate_systems(
     systems = generate_system_population(
         count=count, root_seed=root_seed,
         settings=settings.get("formation", {}),
+        production_approval=production_approval,
+        expected_commit_sha=settings.get("expected_commit_sha"),
     )
     if canonical_map is not None:
         _validate_canonical_map_targets(canonical_map, systems)
