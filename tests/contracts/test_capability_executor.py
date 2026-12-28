@@ -126,3 +126,19 @@ def test_runtime_integrity_rejects_genosx_package_loaded_from_foreign_path(monke
     repository = Path(__file__).resolve().parents[2]
     with pytest.raises(CapabilityExecutionError, match="imported from outside"):
         verify_runtime_code_integrity(repository, require_immutable_runtime=False)
+
+
+def test_runtime_integrity_detects_root_level_ignored_python_shadowing(tmp_path):
+    from genosx_core.executor import verify_runtime_code_integrity
+
+    repository = _make_integrity_test_checkout(
+        tmp_path, {"core/genosx_core/__init__.py": ""}
+    )
+    exclude = repository / ".git" / "info" / "exclude"
+    exclude.write_text("genosx_core.py\\n", encoding="utf-8")
+    injected = repository / "genosx_core.py"
+    injected.write_text("INJECTED = True\\n", encoding="utf-8")
+    with pytest.raises(CapabilityExecutionError, match="Untracked Python source"):
+        verify_runtime_code_integrity(
+            repository, require_immutable_runtime=False, validate_loaded_packages=False
+        )
