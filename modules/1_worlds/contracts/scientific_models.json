@@ -515,6 +515,68 @@
       "capability_ids": [
         "module1.systems.generate"
       ]
+    },
+    {
+      "model_id": "module1.calibration.earth_reference_long_lived_radiogenic_power",
+      "version": "1.0.0",
+      "name": "Earth-reference long-lived isotope radiogenic power",
+      "domain": "planetary_thermal_calibration",
+      "kind": "empirical_model",
+      "description": "Calibration-only back-extrapolation of published present-day bulk-silicate-Earth long-lived isotope powers using their individual half-lives.",
+      "inputs": [
+        {
+          "name": "age_myr_before_present",
+          "type": "number",
+          "unit": "Myr"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "isotope_power_w",
+          "type": "mapping[str,float]",
+          "unit": "W"
+        },
+        {
+          "name": "total_power_w",
+          "type": "number",
+          "unit": "W"
+        }
+      ],
+      "units": {
+        "age": "Myr",
+        "power": "W"
+      },
+      "governing_description": "For each long-lived isotope i, P_i(t) = P_i(now) * exp(ln(2) * t / t_half,i), using the central reference BSE isotope powers and half-lives tabulated by McDonough, Sramek & Wipperfurth (2020).",
+      "assumptions": [
+        "The reference inventory is the published bulk-silicate-Earth composition and central present-day isotope powers, not an arbitrary planetary composition.",
+        "Only U-238, U-235, Th-232, K-40, Rb-87 and Sm-147 are included.",
+        "Short-lived radionuclides, especially Al-26, are intentionally excluded.",
+        "The source's abundance uncertainties and correlations among K, Th and U are not propagated by this central-value benchmark.",
+        "No separate core inventory, crust/mantle partition or evolving planetary mass is modeled.",
+        "The function is calibration-only and is not called by production generation or the two-reservoir thermal solver."
+      ],
+      "validity_domain": {
+        "age_myr_before_present": "finite and between 0 and 4567 Myr"
+      },
+      "uncertainty_method": "Central reference values only; no abundance covariance or isotope-power uncertainty propagation.",
+      "references": [
+        "https://doi.org/10.1029/2019GC008865",
+        "https://agupubs.onlinelibrary.wiley.com/doi/full/10.1029/2019GC008865",
+        "docs/SCIENTIFIC_SOURCES_AND_PRIORS.md"
+      ],
+      "capability_ids": [],
+      "implementation_ref": "module1_world_engine.calibration.radiogenic_reference:earth_reference_long_lived_radiogenic_power",
+      "validation_tests": [
+        "modules/1_worlds/tests/test_radiogenic_reference.py::test_earth_reference_long_lived_power_reproduces_present_day_bse_table",
+        "modules/1_worlds/tests/test_radiogenic_reference.py::test_earth_reference_long_lived_power_back_extrapolates_isotopes_independently",
+        "modules/1_worlds/tests/test_radiogenic_reference.py::test_earth_reference_long_lived_power_rejects_invalid_age"
+      ],
+      "validation_status": "pending",
+      "executable_authority": false,
+      "propagation_actions": [
+        "scientific_review"
+      ],
+      "implementation_blob_sha": "4b93158c351150f6318068fdcf63c73526949b20"
     }
   ]
 }
