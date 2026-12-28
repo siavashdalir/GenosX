@@ -1110,6 +1110,7 @@ def test_ev02_trusted_replay_rejects_coordinated_system_tampering():
 
     root_seed = 912
     formation_settings = settings()
+    formation_settings["disk"]["max_embryos"] = 512
     original = generate_planetary_system(
         root_seed=root_seed, system_index=0, settings=formation_settings
     )
@@ -1188,9 +1189,11 @@ def test_ev02_trusted_replay_rejects_coordinated_system_tampering():
 
     other_mesh_settings = settings()
     other_mesh_settings["disk"]["formation_resolution_log"] = 0.035
+    other_mesh_settings["disk"]["max_embryos"] = 512
     other_mesh = generate_planetary_system(
         root_seed=root_seed, system_index=0, settings=other_mesh_settings
     )
+    assert other_mesh.to_dict() != original.to_dict()
     attacks.append(("formation mesh", other_mesh))
 
     other_seed_system = generate_planetary_system(
