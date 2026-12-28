@@ -47,7 +47,8 @@
     "Thermal two-reservoir integrator reports an interval energy quadrature residual using exact exponential radiogenic input and endpoint-trapezoidal surface cooling, with timestep-convergence tests against an independent RK4 reference",
     "Calibration-only Earth-reference radiogenic benchmark back-extrapolates six published long-lived BSE isotope powers with separate half-lives; short-lived nuclides and production thermal solver are kept separate",
     "Calibration-only CAI-referenced Al-26 source calculator requires explicit aluminium reservoir mass, initial 26Al/27Al ratio and elapsed time; it remains disconnected from production thermal evolution",
-    "End-to-end regression verifies the legacy composite planetary internal_heat_index may respond to moon-derived tides while the planetary thermal-history builder keeps radiogenic fallback and explicit tidal power independent"
+    "End-to-end regression verifies the legacy composite planetary internal_heat_index may respond to moon-derived tides while the planetary thermal-history builder keeps radiogenic fallback and explicit tidal power independent",
+    "SAR permits explicit operator requeue of permanent lineage failures only, records reason and previous error atomically in an append-only audit table, and rejects requeue of non-permanent or applied events"
   ],
   "known_limitations": [
     "Module 1 system formation is statistical and does not yet use direct N-body or hydrodynamic disk integration",
@@ -74,7 +75,8 @@
     "The default formation stellar-mass sampler is uniform over 0.65–1.35 solar masses, not a Galactic initial-mass-function prior; the provisional Lupus selected-disk sample has 69/93 reported masses with median 0.24 solar masses (IQR 0.16–0.46), so it requires survey-conditioned host-star selection before comparison and cannot directly recalibrate the production prior",
     "Earth-reference isotope benchmark uses central BSE isotope powers only and does not propagate abundance uncertainty/covariance, model short-lived radionuclides such as Al-26, separate crust/mantle reservoirs or represent arbitrary planetary compositions",
     "CAI-referenced Al-26 helper does not infer planetary aluminium abundance, reservoir partition, accretion history or whole-planet power and does not propagate isotope-ratio or aluminium-mass uncertainty",
-    "planetary._physics still exposes a legacy composite internal_heat_index containing core and tidal terms for non-thermal consumers; those consumers must not interpret it as a radiogenic inventory without separate physical semantics"
+    "planetary._physics still exposes a legacy composite internal_heat_index containing core and tidal terms for non-thermal consumers; those consumers must not interpret it as a radiogenic inventory without separate physical semantics",
+    "Permanent SAR outbox failures require an operator to correct the cause and explicitly requeue the event; there is no automatic remediation, background retry worker or automatic backoff policy"
   ],
   "next_priorities": [
     "Ingest the original CDS/VizieR J/ApJ/828/46 table1.dat, table2.dat and table3.dat; verify file hashes, 93/89/89 row counts, joins, signed fluxes and published detection totals before fitting any formation prior",
