@@ -14,7 +14,7 @@ on:
 
 jobs:
   module1-tests:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, general-build]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
