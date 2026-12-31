@@ -1,6 +1,20 @@
 """Offline observational-calibration data importers."""
+
 from .lupus_2016 import Lupus2016Catalog, Lupus2016Target, load_lupus_2016
-from .observation_operators import (\n    ContinuumObservationSettings,\n    LUPUS_2016_CONTINUUM_OPERATOR,\n    LUPUS_2016_CONTINUUM_OPERATOR_VERSION,\n    planck_spectral_radiance_w_m2_hz_sr,\n    predict_optically_thin_dust_flux_mjy,\n    simulate_lupus_continuum_observations,\n)\nfrom .radiogenic_reference import (
+from .fetch_lupus_2016 import (
+    LupusDatasetIntegrityError,
+    download_lupus_2016_catalog,
+    verify_lupus_2016_dataset,
+)
+from .observation_operators import (
+    ContinuumObservationSettings,
+    LUPUS_2016_CONTINUUM_OPERATOR,
+    LUPUS_2016_CONTINUUM_OPERATOR_VERSION,
+    planck_spectral_radiance_w_m2_hz_sr,
+    predict_optically_thin_dust_flux_mjy,
+    simulate_lupus_continuum_observations,
+)
+from .radiogenic_reference import (
     EARTH_REFERENCE_AGE_MYR,
     EarthReferenceRadiogenicPower,
     Al26ReferenceRadiogenicPower,
@@ -11,7 +25,16 @@ from .observation_operators import (\n    ContinuumObservationSettings,\n    LUP
 __all__ = [
     "Lupus2016Catalog",
     "Lupus2016Target",
-    "load_lupus_2016",\n    "ContinuumObservationSettings",\n    "LUPUS_2016_CONTINUUM_OPERATOR",\n    "LUPUS_2016_CONTINUUM_OPERATOR_VERSION",\n    "planck_spectral_radiance_w_m2_hz_sr",\n    "predict_optically_thin_dust_flux_mjy",\n    "simulate_lupus_continuum_observations",\n    "LupusDatasetIntegrityError",\n    "download_lupus_2016_catalog",\n    "verify_lupus_2016_dataset",
+    "load_lupus_2016",
+    "LupusDatasetIntegrityError",
+    "download_lupus_2016_catalog",
+    "verify_lupus_2016_dataset",
+    "ContinuumObservationSettings",
+    "LUPUS_2016_CONTINUUM_OPERATOR",
+    "LUPUS_2016_CONTINUUM_OPERATOR_VERSION",
+    "planck_spectral_radiance_w_m2_hz_sr",
+    "predict_optically_thin_dust_flux_mjy",
+    "simulate_lupus_continuum_observations",
     "EARTH_REFERENCE_AGE_MYR",
     "EarthReferenceRadiogenicPower",
     "Al26ReferenceRadiogenicPower",
