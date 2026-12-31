@@ -231,6 +231,15 @@ def generate_systems(
     out = resolve_external_artifact_path(
         output_root, Path(__file__).resolve().parents[4]
     )
+    # Reject an existing non-empty destination before any formation generation
+    # or conditional resampling can consume resources or create side effects.
+    if out.exists():
+        if not out.is_dir():
+            raise ValueError(f"Generation output root is not a directory: {out}")
+        if any(out.iterdir()):
+            raise FileExistsError(
+                f"Generation output root must be new or empty; refusing to mix or overwrite prior artifacts: {out}"
+            )
     if settings.get("world_template"):
         raise ValueError(
             "Population generation does not accept world_template. "
@@ -344,14 +353,7 @@ def generate_systems(
     earth_target = earth_selection.get("selected") or {}
     earth_target_pair = (earth_target.get("system_id"), earth_target.get("planet_id"))
 
-    if out.exists():
-        if not out.is_dir():
-            raise ValueError(f"Generation output root is not a directory: {out}")
-        if any(out.iterdir()):
-            raise FileExistsError(
-                f"Generation output root must be new or empty; refusing to mix or overwrite prior artifacts: {out}"
-            )
-    else:
+    if not out.exists():
         out.mkdir(parents=True, exist_ok=False)
     results: list[dict[str, Any]] = []
 
