@@ -588,9 +588,15 @@ def verify_runtime_code_integrity(
 
     if validate_loaded_packages:
         project_packages = ("genosx_core", "module0_registry", "module1_world_engine")
-        for name, module in tuple(sys.modules.items()):
-            if not any(name == package or name.startswith(package + ".") for package in project_packages):
-                continue
+        loaded_project_modules = [
+            (name, module)
+            for name, module in tuple(sys.modules.items())
+            if any(name == package or name.startswith(package + ".") for package in project_packages)
+        ]
+        # Check source origins before bytecode-cache policy so an injected
+        # foreign package is reported directly rather than being masked by an
+        # unrelated already-loaded module's checkout cache.
+        for name, module in loaded_project_modules:
             module_file = getattr(module, "__file__", None)
             if not module_file:
                 raise CapabilityExecutionError(
@@ -601,6 +607,7 @@ def verify_runtime_code_integrity(
                 raise CapabilityExecutionError(
                     f"GenosX package {name} was imported from outside the reviewed checkout: {resolved_module}"
                 )
+        for name, module in loaded_project_modules:
             cached_file = getattr(module, "__cached__", None)
             if cached_file:
                 resolved_cache = Path(cached_file).expanduser().resolve()
