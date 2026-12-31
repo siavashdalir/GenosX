@@ -110,7 +110,7 @@ class ScientificModelDefinition(BaseModel):
     version: str = Field(pattern=r"^\d+\.\d+\.\d+$")
     name: str = Field(min_length=1)
     domain: str = Field(min_length=1)
-    kind: Literal["formula", "empirical_model", "numerical_model", "population_model", "solver"]
+    kind: Literal["formula", "empirical_model", "numerical_model", "population_model", "observation_operator", "solver"]
     description: str = Field(min_length=1)
     inputs: tuple[dict[str, Any], ...] = ()
     outputs: tuple[dict[str, Any], ...] = ()
