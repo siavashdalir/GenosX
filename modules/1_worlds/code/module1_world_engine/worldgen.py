@@ -2,6 +2,7 @@
 from __future__ import annotations
 import hashlib
 from ._shared import *
+from ._shared import resolve_external_artifact_path
 from .planetary import _physics
 from .surface_grid import _grid, _cell_neighbors
 from .climate import _climate
