@@ -3,6 +3,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 from typing import Literal
+from urllib.parse import unquote, urlsplit
+from referencing import Registry, Resource
+from referencing.exceptions import NoSuchResource
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 from jsonschema import Draft202012Validator
 class RegistryLoadError(ValueError): pass
@@ -107,6 +110,31 @@ class CapabilityRegistry:
         if cap.status!="active": raise LookupError(f"Capability is {cap.status}")
         return row
     def implementation_target(self,capability_id,version=None): return tuple(self.resolve(capability_id,version)[2].implementation.split(":",1))
+    def _payload_schema_validator(self, schema_path):
+        schema_path = Path(schema_path).resolve()
+        if not schema_path.is_relative_to(self.root.resolve()):
+            raise RegistryLoadError(f"Schema path escapes repository root: {schema_path}")
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        schema.setdefault("$id", schema_path.as_uri())
+        repository_root = self.root.resolve()
+
+        def retrieve(uri):
+            parsed = urlsplit(uri)
+            if parsed.scheme != "file" or parsed.netloc not in {"", "localhost"}:
+                raise NoSuchResource(ref=uri)
+            target = Path(unquote(parsed.path)).resolve()
+            if not target.is_relative_to(repository_root) or not target.is_file():
+                raise NoSuchResource(ref=uri)
+            try:
+                contents = json.loads(target.read_text(encoding="utf-8"))
+            except (OSError, ValueError) as exc:
+                raise NoSuchResource(ref=uri) from exc
+            contents.setdefault("$id", target.as_uri())
+            return Resource.from_contents(contents)
+
+        registry = Registry(retrieve=retrieve)
+        return Draft202012Validator(schema, registry=registry)
+
     def validate_payload(self,capability_id,direction,payload,version=None):
         if direction not in {"inputs","outputs"} or not isinstance(payload,dict): raise PayloadValidationError("Invalid direction or payload")
         row=self.resolve(capability_id,version); ports={p.name:p for p in getattr(row[2],direction)}
@@ -115,6 +143,12 @@ class CapabilityRegistry:
         for name,value in payload.items():
             port=ports.get(name)
             if not port or port.contract.kind!="json_schema": continue
-            schema=json.loads((row[3].parent/port.contract.ref.split("#",1)[0]).read_text())
-            errors += [f"{name}: {e.message}" for e in Draft202012Validator(schema).iter_errors(value)]
+            schema_path = (row[3].parent / port.contract.ref.split("#",1)[0]).resolve()
+            try:
+                validator = self._payload_schema_validator(schema_path)
+                errors += [f"{name}: {e.message}" for e in validator.iter_errors(value)]
+            except (OSError, ValueError, RegistryLoadError) as exc:
+                raise PayloadValidationError(
+                    f"{capability_id}: unable to load schema for {name}: {exc}"
+                ) from exc
         if errors: raise PayloadValidationError(f"{capability_id}: "+"; ".join(errors))
