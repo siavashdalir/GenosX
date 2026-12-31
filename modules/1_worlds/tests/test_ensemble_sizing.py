@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from pathlib import Path
+import sys
+
 import pytest
 
 from module1_world_engine.ensemble_sizing import calculate_system_requirements
@@ -62,3 +65,19 @@ def test_sizing_rejects_boolean_and_non_integer_bounds():
         calculate_system_requirements(6, visible_systems_per_sky_field=True)
     with pytest.raises(ValueError, match="maximum_total_systems must be an integer"):
         calculate_system_requirements(6, maximum_total_systems=144.0)
+
+
+
+def test_sizing_cli_rejects_output_inside_source_checkout(monkeypatch):
+    from module1_world_engine import ensemble_sizing
+
+    repository = Path(__file__).resolve().parents[3]
+    output = repository / "outputs" / "blocked-sizing-result.json"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["genosx-ensemble-sizing", "--output", str(output)],
+    )
+    with pytest.raises(ValueError, match="outside the GenosX source checkout"):
+        ensemble_sizing.main()
+    assert not output.exists()
