@@ -27,6 +27,11 @@ def test_pipeline_bootstraps_and_dispatches_module1_through_registry(tmp_path, m
             assert capability_id == "module0.snapshot.load_live"
             return {"snapshot": snapshot}
 
+    class FakeArtifactRegistrar:
+        def __init__(self, database_path, *, require_signatures=False):
+            self.database_path = database_path
+            self.require_signatures = require_signatures
+
     class FakePEE:
         def __init__(self, registry, executor=None, artifact_registrar=None):
             pass
@@ -48,6 +53,7 @@ def test_pipeline_bootstraps_and_dispatches_module1_through_registry(tmp_path, m
 
     monkeypatch.setattr(pipeline, "CapabilityRegistry", FakeRegistry)
     monkeypatch.setattr(pipeline, "CapabilityExecutor", FakeExecutor)
+    monkeypatch.setattr(pipeline, "SQLiteArtifactRegistrar", FakeArtifactRegistrar)
     monkeypatch.setattr(pipeline, "ProgressiveEnrichmentEngine", FakePEE)
     monkeypatch.setattr(
         pipeline, "verify_production_readiness_approval",
