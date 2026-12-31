@@ -13,6 +13,22 @@ from genosx_core import (
 
 ROOT = Path(__file__).resolve().parents[2]
 
+
+def _mock_runtime_integrity_for_approval_unit_test(monkeypatch, executor_module):
+    # Signature/HEAD tests isolate approval semantics. Runtime isolation is
+    # covered separately by the runtime-integrity tests.
+    monkeypatch.setattr(
+        executor_module,
+        "verify_runtime_code_integrity",
+        lambda repo_root=None: {
+            "source_manifest_sha256": "f" * 64,
+            "loaded_project_packages_bound_to_checkout": True,
+            "immutable_runtime_required": True,
+            "isolated_python_verified": True,
+        },
+    )
+
+
 @pytest.fixture
 def engine():
     registry = CapabilityRegistry.load(ROOT / "contracts" / "registry.json")
@@ -106,6 +122,7 @@ def test_ev02_approval_requires_actual_head_and_rejects_caller_sha_mismatch(engi
     )
     monkeypatch.setattr(executor_module, "load_trusted_approval_public_key", lambda **kwargs: public_key)
     monkeypatch.setattr(executor_module, "get_repository_state", lambda repo_root=None: (current_sha, ""))
+    _mock_runtime_integrity_for_approval_unit_test(monkeypatch, executor_module)
 
     approval = {
         "reviewer": "claude",
@@ -149,6 +166,7 @@ def test_ev02_signed_approval_is_verified_and_persisted_in_provenance(engine, mo
     )
     monkeypatch.setattr(executor_module, "load_trusted_approval_public_key", lambda **kwargs: public_key)
     monkeypatch.setattr(executor_module, "get_repository_state", lambda repo_root=None: (current_sha, ""))
+    _mock_runtime_integrity_for_approval_unit_test(monkeypatch, executor_module)
 
     approval = {
         "reviewer": "claude",
@@ -192,6 +210,7 @@ def test_ev02_approval_rejects_dirty_tree_and_forged_signature(engine, monkeypat
     )
     monkeypatch.setattr(executor_module, "load_trusted_approval_public_key", lambda **kwargs: public_key)
     monkeypatch.setattr(executor_module, "get_repository_state", lambda repo_root=None: (current_sha, " M core/file.py"))
+    _mock_runtime_integrity_for_approval_unit_test(monkeypatch, executor_module)
 
     approval = {
         "reviewer": "claude",
@@ -208,6 +227,7 @@ def test_ev02_approval_rejects_dirty_tree_and_forged_signature(engine, monkeypat
         pee.executor.validate_production_approval(approval, current_sha)
 
     monkeypatch.setattr(executor_module, "get_repository_state", lambda repo_root=None: (current_sha, ""))
+    _mock_runtime_integrity_for_approval_unit_test(monkeypatch, executor_module)
     approval["review_reference"] = "https://example.invalid/changed-after-signing"
     with pytest.raises(CapabilityExecutionError, match="signature is invalid"):
         pee.executor.validate_production_approval(approval, current_sha)
