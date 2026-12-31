@@ -14,6 +14,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+from .pipeline import resolve_external_output_path
+
 
 @dataclass(frozen=True)
 class SizingResult:
@@ -130,8 +132,11 @@ def main() -> None:
     ).to_dict()
     payload = json.dumps(result, indent=2, allow_nan=False) + "\n"
     if args.output:
-        args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(payload, encoding="utf-8")
+        destination = resolve_external_output_path(
+            Path(__file__).resolve().parents[4], args.output
+        )
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_text(payload, encoding="utf-8")
     else:
         print(payload, end="")
 
