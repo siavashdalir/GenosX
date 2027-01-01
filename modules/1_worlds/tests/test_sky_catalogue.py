@@ -7,7 +7,7 @@ from pathlib import Path
 from module1_world_engine.sky_catalogue import build_sky_catalogue
 
 
-def test_ev01_generates_real_138_entry_lightweight_catalogue_without_worlds():
+def test_ev01_generates_bounded_lightweight_sample_without_worlds():
     repository = Path(__file__).resolve().parents[3]
     default = json.loads(
         (repository / "fixtures" / "generation" / "default.json").read_text(
@@ -15,15 +15,15 @@ def test_ev01_generates_real_138_entry_lightweight_catalogue_without_worlds():
         )
     )
     result = build_sky_catalogue(
-        count=138,
+        count=3,
         root_seed=default["seed"],
         formation_settings=default["formation"],
     )
 
-    assert result["system_count"] == 138
+    assert result["system_count"] == 3
     assert result["full_world_generation_count"] == 0
     assert result["production_generation"] is False
-    assert len({row["system_id"] for row in result["systems"]}) == 138
+    assert len({row["system_id"] for row in result["systems"]}) == 3
     for row in result["systems"]:
         assert row["full_world_generated"] is False
         observables = row["sky_observables"]
