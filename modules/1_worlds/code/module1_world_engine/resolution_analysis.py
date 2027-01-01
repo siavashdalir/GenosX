@@ -318,6 +318,7 @@ def analyze_formation_mesh_sensitivity(
                 "surviving_planet_mass_earth": system_mass,
                 "formation_bin_count": formation_bin_count,
                 "requested_formation_resolution_log": resolution,
+                "formation_log_radial_span": log_span,
                 "effective_formation_resolution_log": effective_resolution,
                 "formation_mesh_resolution_cap_reached": mesh_cap_reached,
                 "embryo_count": int(system.disk["embryo_count"]),
