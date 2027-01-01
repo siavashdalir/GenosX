@@ -76,7 +76,12 @@
     "EV-02 trusted Ed25519 public-key location is code-pinned to /etc/genosx/ev02-approval.pub; request data and environment variables cannot select an alternate trust root",
     "EV-02 randomized one-field mutation probes cover every field in complete and capped event, ledger and planet records",
     "Production approval verification pins /etc/genosx/ev02-approval.pub in code and ignores caller-controlled key-path and raw-key environment variables",
-    "Repository identity validation derives the root from the executing executor module, rejects caller-selected alternate checkouts, strips GIT_* redirection variables and disables system/global Git config plus fsmonitor/untracked-cache during status verification"
+    "Repository identity validation derives the root from the executing executor module, rejects caller-selected alternate checkouts, strips GIT_* redirection variables and disables system/global Git config plus fsmonitor/untracked-cache during status verification",
+    "World-output validation distinguishes the single present-day abiotic envelope from legacy bounded Eon/Era/Period duration rules and validates age coverage, hierarchy, current-node flags and abiotic markers",
+    "EV-02 audit-result schema exposes the explicit unverified state declared by its oneOf contract",
+    "SFMR propagation-action vocabulary recognizes the declared recalculate_observables action",
+    "EV-07 physical formation-mesh diagnostics count unverified audits separately from failed audits, with matching schema and regression coverage",
+    "EV diagnostic CI workflow creates bounded EV-01, EV-02, EV-03 and EV-07 sample outputs and attempts selective EV-04 source acquisition, with a package-level hash manifest"
   ],
   "known_limitations": [
     "Module 1 system formation is statistical and does not yet use direct N-body or hydrodynamic disk integration",
@@ -106,7 +111,11 @@
     "SAR's read-only lineage audit covers artifact revisions with provenance.input_sha256 only; it does not infer missing provenance for older artifacts without fingerprints, automatically reconstruct missing outbox events or detect arbitrary SDDG graph corruption",
     "EV-02 remains NOT APPROVED after the 2026-12-28 independent review; production generation is fail-closed until a new reviewer approval is signed for the exact clean repository HEAD",
     "The Ed25519 production gate requires the code-pinned root-owned, non-group/world-writable public-key file outside the repository (/etc/genosx/ev02-approval.pub), with every parent directory to filesystem root similarly protected, and independent custody of its corresponding private signing key; request data and process environment cannot select or substitute the trust root",
-    "EV-02 ledger-grid independence is tested at radial ledger spacings 0.28, 0.14, 0.07 and 0.035 with a 1% total-planet-mass tolerance and exact planet-count tolerance; this does not certify physical convergence of formation_resolution_log, the analytic growth law or the reduced-order migration/merger model"
+    "EV-02 ledger-grid independence is tested at radial ledger spacings 0.28, 0.14, 0.07 and 0.035 with a 1% total-planet-mass tolerance and exact planet-count tolerance; this does not certify physical convergence of formation_resolution_log, the analytic growth law or the reduced-order migration/merger model",
+    "The remediation test suite and bounded product-artifact job have not yet been verified on the final exact branch HEAD; generated outputs must be inspected before acceptance",
+    "EV-01 remediation validation is limited to a three-entry lightweight sky sample; the full 138-entry catalogue and actual renderer-density acceptance remain open",
+    "EV-05 real Kepler DR25 validation remains target-specific; no target was selected for this remediation, and real target assets/contour recovery are not verified",
+    "EV-07 physical formation-mesh sensitivity remains a diagnostic only; scientific_convergence_certified is false and independent physical benchmarks and blind validation remain outstanding"
   ],
   "next_priorities": [
     "Complete EV-02 remediation validation and obtain a fresh independent Claude production-readiness review for the exact new commit; keep the production gate closed until that review is genuinely approved and its signed approval is provisioned outside the repository",
@@ -125,7 +134,8 @@
     "Derive canonical geological hierarchy and time-dependent spatial outputs from the coupled state/event history",
     "Connect Module 2+ adapters to the JSON pipeline and validate every cross-module contract",
     "Generate ensemble outputs and calibrate system-population, impact and thermal distributions",
-    "Run Module 0, Module 1 and downstream compatibility suites"
+    "Run Module 0, Module 1 and downstream compatibility suites",
+    "Verify the final exact-SHA Module 1 CI run and inspect the uploaded bounded EV diagnostic package, source manifests and hashes before updating readiness claims"
   ],
   "rag_system": {
     "entrypoint": "docs/PROJECT_RAG_GUIDE.md",
