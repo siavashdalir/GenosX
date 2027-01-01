@@ -1,11 +1,12 @@
 # Module 1 remediation and follow-on engineering work
 
-**Status:** active remediation; production batch not authorized
+**Status:** integrated into main for independent sandbox review; production batch not authorized
+**Integration commit:** `9d60d889f548ddbf70add69c8eb9ba42b187f376` (two-parent merge; feature head `41182f4ba5262a3ce392f141128a6002fb6db936`)
 **Review basis:** the prior review of `db814edaec61620cd90c7c822ce5d6dfd35e671a` returned **NOT APPROVED** with B1–B6 plus C2/H1/H3 follow-ups. The independent review of candidate `d9947d76e8bd349c21a31fec5499b5d50670e4ef` also returned **NOT APPROVED** on 2026-12-31.
 **Original implementation base:** `feat/module1-ensemble-validation` at `124e50ea5ec95893ab82ebfdc9638d131ffce2eb`
-**Working branch:** `feat/module1-ev03-remediation`
-**Current candidate:** the live HEAD of `feat/module1-ev03-remediation`; resolve and record the exact SHA immediately before review. The latest inspected code candidate contains targeted remediations for the 2026-12-31 review findings; it has not yet been independently reviewed.
-**Validation:** the earlier historical sandbox review assessed EV-01 and EV-02 only, using archived source snapshots for `feat/module1-ensemble-validation` at `124e50ea5ec95893ab82ebfdc9638d131ffce2eb`; it was not a checkout of this working branch. A later exact-commit sandbox report inspected selected documents and source for this branch at `1df9224262bad4eeafd02d8fbb69e81ddec8751e`, and gave a **Review blocked / incomplete** verdict because it could not clone the repository (sandbox DNS failure); it ran no tests or runtime checks. The master plan defines both 15 engineering domains and an explicit EV-01 through EV-07 workstream. Those seven workstreams are the authoritative EV sequence for this project. The exact-commit report gave only preliminary source-informed classifications; it did not verify runtime behavior or certify any EV complete. EV-03 through EV-07 remain unverified until each receives its own implementation evidence and independent review. Historical review coverage must never be confused with current-branch verification. Subsequent source changes on this branch include additional unassessed engineering work; their new/updated tests have not been executed in a local sandbox in this work session. Actual renderer integration, official Lupus/Kepler data acquisition, empirical calibration and physical formation convergence remain unverified; no scientific or production readiness is claimed.
+**Historical working branch:** `feat/module1-ev03-remediation`
+**Current review candidate:** `main` at integration commit `9d60d889f548ddbf70add69c8eb9ba42b187f376`; subsequent documentation-only commits may advance main. Review the exact main SHA recorded in the sandbox handout. The latest inspected code candidate contains targeted remediations for the 2026-12-31 review findings; it has not yet been independently reviewed.
+**Validation:** the earlier historical sandbox review assessed EV-01 and EV-02 only, using archived source snapshots for `feat/module1-ensemble-validation` at `124e50ea5ec95893ab82ebfdc9638d131ffce2eb`; it was not a checkout of this working branch. A later exact-commit sandbox report inspected selected documents and source for this branch at `1df9224262bad4eeafd02d8fbb69e81ddec8751e`, and gave a **Review blocked / incomplete** verdict because it could not clone the repository (sandbox DNS failure); it ran no tests or runtime checks. The master plan defines both 15 engineering domains and an explicit EV-01 through EV-07 workstream. Those seven workstreams are the authoritative EV sequence for this project. The exact-commit report gave only preliminary source-informed classifications; it did not verify runtime behavior or certify any EV complete. EV-03 through EV-07 remain unverified until each receives its own implementation evidence and independent review. Historical review coverage must never be confused with current-branch verification. The integrated main tree includes the subsequent source changes from the development branch; their new/updated tests have not been executed in a local sandbox in this work session. Actual renderer integration, official Lupus/Kepler data acquisition, empirical calibration and physical formation convergence remain unverified; no scientific or production readiness is claimed.
 
 ## 1. Scope and non-goals
 
@@ -23,7 +24,7 @@ Not allowed in this work:
 - regenerate the six historical Module 0/v0 reference worlds;
 - overwrite or reinterpret those six reference worlds as Module 1 outputs;
 - claim observational calibration without EV-04/EV-05 data and bias treatment;
-- merge into `main` or the active v3.1.0 release without separate authorization.
+- treat integration into `main` as production approval, release certification or permission to run the full EV-02 production batch.
 
 The six historical Module 0/v0 worlds are optional reference datasets. Their existence is not a failed Module 1 regeneration, and they are not production targets, canonical identities or required scenarios. Their data may be used explicitly in isolated tests and scientific comparisons; ordinary generation never imports or reconstructs them.
 
@@ -200,7 +201,7 @@ This smoke command is a bounded software-validation example only. It is not the 
 - **R3 — Independent world-generation and reference-data separation:** H8 is implemented; the six historical worlds remain optional references, while default population generation does not require historical IDs or host mappings. Earth-analogue selection and the latest-state landscape gate remain separately recorded.
 - **R3a — Sky and artifact contracts:** H9/M6 implementation and tests exist. A standalone FOV/limiting-magnitude query and finite-sample angular density report have now been added to EV-01; actual game-renderer integration and visual-density acceptance remain open.
 - **R4 — EV-03 implementation:** reproducible synthetic population summarization, schemas, audit diagnostics and bounded entry points exist. It remains synthetic-only and depends on the replay audit.
-- **R5 — Validation:** **not complete** until focused and adversarial tests pass in the local review environment and a fresh independent review approves the exact candidate. No merge or production generation is implied.
+- **R5 — Validation:** **not complete** until focused and adversarial tests pass in the local review environment and a fresh independent review approves the exact candidate. The code is integrated into `main` for sandbox review only; no production generation or release approval is implied.
 
 ## 7. Explicit remaining scientific limitations
 
@@ -429,7 +430,7 @@ The EV workstream is an evidence sequence, not seven interchangeable test labels
 
 ## Latest exact-commit sandbox review status
 
-The sandbox review dated 2027-01-01 confirmed that the remote branch and PR #3 both resolved to `1df9224262bad4eeafd02d8fbb69e81ddec8751e`, but the sandbox could not obtain a Git checkout because DNS resolution for `github.com` failed. It inspected selected documents and source through read-only GitHub API access. It did not run dependency installation, tests, compilation, schema validation, the EV-03 smoke command, live source acquisition, or runtime security probes. No production generation was run. Its verdict was **Review blocked / incomplete**; this is not a pass or approval of the candidate.
+The earlier sandbox review dated 2027-01-01 confirmed that the remote branch and PR #3 both resolved to `1df9224262bad4eeafd02d8fbb69e81ddec8751e`, but that sandbox could not obtain a Git checkout because DNS resolution for `github.com` failed. The later integration merge into main is recorded separately in `modules/1_worlds/docs/LOCAL_VALIDATION.md` and the repository-level sandbox handout. It inspected selected documents and source through read-only GitHub API access. It did not run dependency installation, tests, compilation, schema validation, the EV-03 smoke command, live source acquisition, or runtime security probes. No production generation was run. Its verdict was **Review blocked / incomplete**; this is not a pass or approval of the candidate.
 
 That review assessed the seven EV workstreams at a preliminary documentation/source level and all 15 engineering domains, but it did not verify runtime behavior. It identified critical open blockers in physical formation-mesh convergence, coupled environmental history and active downstream Module 2/3A implementation. The report is an evidence record for what was inspected and what was not run; it must not be upgraded to a successful validation result.
 
