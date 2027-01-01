@@ -206,13 +206,6 @@
           "type": "array",
           "minItems": 1
         },
-        "deterministic_replay": {
-          "properties": {
-            "production_eligible": {
-              "const": false
-            }
-          }
-        }
       },
       "required": [
         "status",
