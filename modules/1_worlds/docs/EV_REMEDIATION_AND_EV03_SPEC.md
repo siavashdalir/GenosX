@@ -353,7 +353,7 @@ The EV workstream is an evidence sequence, not seven interchangeable test labels
 
 **Exit condition:** exact-schema and mutation tests pass; deterministic smoke outputs reproduce byte-for-byte; CI passes; the 50-system ceiling and failure reporting are verified. No observational agreement claim is made.
 
-**Current state:** implementation, versioned schemas, audit-status distinctions, artifact verification and bounded diagnostic entry points exist. The 50-system diagnostic ceiling is separate from the 138-entry EV-01 lightweight catalogue, and EV-03 artifacts resolve outside the source checkout. Regression tests cover a multi-seed formation-audit batch and output-path containment. The current full CI run remains queued; no checked-in smoke result has been reviewed as an observational or production result.
+**Current state:** implementation, versioned schemas, audit-status distinctions, artifact verification and bounded diagnostic entry points exist. The 50-system diagnostic ceiling is separate from the 138-entry EV-01 lightweight catalogue, and EV-03 artifacts resolve outside the source checkout. A new input-hardening change rejects boolean/negative seeds, malformed system limits, non-object settings, non-finite configuration values and invalid bootstrap seeds before invoking the generator; it also hashes canonical finite JSON settings. Regression tests have been added for these cases. These changes have not been executed in a sandbox. EV-03 remains synthetic-only and no smoke result is treated as observational calibration or production evidence.
 
 ### EV-04 — observational source acquisition and provenance
 
