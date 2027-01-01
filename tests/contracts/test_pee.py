@@ -69,11 +69,11 @@ def test_pee_requires_registered_dependency_results(engine):
     with pytest.raises(EnrichmentPlanningError, match="module0.snapshot.load_live"):
         pee.plan(request)
 
-def _ev02_valid_system_payload():
-    from module1_world_engine.system_generation import generate_planetary_system
-    return generate_planetary_system(
-        root_seed=781, system_index=0,
-        settings={
+def _ev02_valid_generation_context():
+    return {
+        "root_seed": 781,
+        "system_index": 0,
+        "formation_settings": {
             "star": {"mass_solar_min": 1.0, "mass_solar_max": 1.0},
             "disk": {
                 "mass_ratio_min": 0.03, "mass_ratio_max": 0.03,
@@ -85,6 +85,16 @@ def _ev02_valid_system_payload():
                 "lifetime_min_myr": 3.0, "lifetime_max_myr": 3.0,
             },
         },
+    }
+
+
+def _ev02_valid_system_payload():
+    from module1_world_engine.system_generation import generate_planetary_system
+    context = _ev02_valid_generation_context()
+    return generate_planetary_system(
+        root_seed=context["root_seed"],
+        system_index=context["system_index"],
+        settings=context["formation_settings"],
     ).to_dict()
 
 
@@ -140,6 +150,7 @@ def test_ev02_approval_requires_actual_head_and_rejects_caller_sha_mismatch(engi
         "request_id": "pee-ev02-wrong-expected-sha",
         "capability_id": "module1.ev02.formation_audit",
         "inputs": {"planetary_system": _ev02_valid_system_payload()},
+        "context": {"trusted_generation_context": _ev02_valid_generation_context()},
         "approval": approval,
         "expected_commit_sha": "b" * 40,
     }
