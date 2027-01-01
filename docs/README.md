@@ -4,6 +4,7 @@ Start with [Project RAG Guide](PROJECT_RAG_GUIDE.md). It defines how to retrieve
 
 ## Core documents
 - [Master handout](GENOSX_HANDOUT.md) — project purpose, module boundaries and generation workflow.
+- [Main integration sandbox review handout](reviews/GENOSX_MAIN_INTEGRATION_SANDBOX_REVIEW.md) — exact main merge baseline, clone/verification steps, safe test sequence, EV-01–EV-07 review scope and release boundaries.
 - [Planetary evolution master plan](PLANETARY_EVOLUTION_MASTER_PLAN.md) — scientific target architecture, implemented scope and remaining acceptance gates.
 - [Scientific dependency, formula registry and progressive enrichment architecture](SCIENTIFIC_DEPENDENCY_AND_ENRICHMENT_ARCHITECTURE.md) — SDDG, SFMR, SAR, SCPE, solver framework and PEE target architecture; explicitly distinguishes specification from implementation.
 - [Generation module guidelines](GENERATION_MODULE_GUIDELINES.md) — cross-module requirements for scientific ownership, formulas/models, dependency declarations, runtime lineage, change propagation, enrichment and tests.
