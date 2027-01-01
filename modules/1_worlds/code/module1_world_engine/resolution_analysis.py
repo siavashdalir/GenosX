@@ -195,7 +195,7 @@ def analyze_formation_mesh_sensitivity(
     root_seed: int,
     count: int,
     settings: dict[str, Any],
-    formation_resolution_log_values: Iterable[float] = (0.28, 0.14, 0.07),
+    formation_resolution_log_values: Iterable[float] = (0.28, 0.14, 0.07, 0.035, 0.0175),
     relative_total_mass_tolerance: float = 0.10,
     multiplicity_tv_tolerance: float = 0.10,
     distribution_ks_tolerance: float = 0.20,
