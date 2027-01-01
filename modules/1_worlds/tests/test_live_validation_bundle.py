@@ -93,6 +93,14 @@ def test_live_validation_bundle_detects_unmanifested_extra_files(tmp_path, monke
         live.verify_bundle_manifest(root)
 
 
+def test_live_validation_bundle_detects_missing_files(tmp_path, monkeypatch):
+    root, _ = _manifest(tmp_path, monkeypatch)
+    (root / "ev04" / "source.dat").unlink()
+
+    with pytest.raises(FileNotFoundError):
+        live.verify_bundle_manifest(root)
+
+
 def test_live_validation_bundle_rejects_path_traversal_even_with_valid_manifest_hash(
     tmp_path, monkeypatch,
 ):
