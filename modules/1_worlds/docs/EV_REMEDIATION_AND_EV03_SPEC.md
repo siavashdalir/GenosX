@@ -1,15 +1,15 @@
-# Module 1 remediation and EV-03 specification
+# Module 1 remediation and follow-on engineering work
 
 **Status:** active remediation; production batch not authorized
 **Review basis:** the prior review of `db814edaec61620cd90c7c822ce5d6dfd35e671a` returned **NOT APPROVED** with B1–B6 plus C2/H1/H3 follow-ups. The independent review of candidate `d9947d76e8bd349c21a31fec5499b5d50670e4ef` also returned **NOT APPROVED** on 2026-12-31.
 **Original implementation base:** `feat/module1-ensemble-validation` at `124e50ea5ec95893ab82ebfdc9638d131ffce2eb`
 **Working branch:** `feat/module1-ev03-remediation`
 **Current candidate:** the live HEAD of `feat/module1-ev03-remediation`; resolve and record the exact SHA immediately before review. The latest inspected code candidate contains targeted remediations for the 2026-12-31 review findings; it has not yet been independently reviewed.
-**Validation:** this candidate is being advanced through direct source changes and bounded reviewable fixtures; GitHub Actions/CI is not being used as the acceptance path. The current source changes span EV-01 field-of-view selection, EV-02/EV-07 audit isolation and formation-mesh ceiling reporting, EV-03 strict input validation, EV-04 downloader transport/source integrity, and EV-05 versioned integrated-noise modelling and synthetic recovery tests. Regression tests and schemas were updated alongside the code. None of these new or updated tests has been executed in a local sandbox in this work session. Actual renderer integration, official Lupus/Kepler data acquisition, empirical calibration and physical formation convergence remain unverified; no scientific or production readiness is claimed.
+**Validation:** the supplied sandbox review assessed EV-01 and EV-02 only, using archived source snapshots for `feat/module1-ensemble-validation` at `124e50ea5ec95893ab82ebfdc9638d131ffce2eb`; it was not a checkout of the live branch. This working branch, `feat/module1-ev03-remediation`, is a separate candidate and has not been covered by that review. The master plan defines 15 engineering domains but no complete numbered EV register. Accordingly, EV-01 and EV-02 are the only EV labels treated as established in this review record. Any EV-03 through EV-07 labels elsewhere in this historical working document are provisional work-package labels, not authoritative EV identifiers, and must not be used to claim an EV is complete or reviewed. Subsequent source changes on this branch include additional unassessed engineering work; their new/updated tests have not been executed in a local sandbox in this work session. Actual renderer integration, official Lupus/Kepler data acquisition, empirical calibration and physical formation convergence remain unverified; no scientific or production readiness is claimed.
 
 ## 1. Scope and non-goals
 
-This work converts the independent review into reproducible defects, acceptance criteria, implementation changes and tests, then implements EV-03 as a reproducible population-statistics layer.
+This work tracks the verified EV-01 and EV-02 review findings and records additional engineering work separately. The master plan's 15 engineering domains must not be interpreted as a numbered EV register. The provisional EV-03 population-statistics section below is a historical proposal in this working document, not a confirmed EV assignment or an assessed/completed EV.
 
 Allowed:
 - inspect and change Module 1 and EV extension source, tests, schemas, fixtures, validation runners and canonical documentation;
@@ -303,7 +303,7 @@ profiles, write planetary histories or create environmental handoffs. It is a
 formation diagnostic, not a canonical mapping exercise, not the EV-02
 production batch and not observational calibration.
 
-## 8. EV-01 through EV-07 completion contracts
+## 8. Follow-on work-package notes (provisional labels; not an authoritative EV register)
 
 The EV workstream is an evidence sequence, not seven interchangeable test labels. Completion of a software milestone does not imply empirical calibration, production-world success or scientific validation.
 
