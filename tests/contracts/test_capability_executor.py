@@ -202,6 +202,7 @@ def _valid_kepler_dr25_product(tmp_path):
     from module1_world_engine.calibration.kepler_dr25 import (
         compute_kepler_dr25_contour_sha256,
         compute_kepler_dr25_product_manifest_sha256,
+        KEPLERPORTS_SCRIPT_BLOB_SHA,
     )
 
     target_id = "3429335"
@@ -271,6 +272,7 @@ def _valid_kepler_dr25_product(tmp_path):
             "scipy_version": "1.13.1",
             "astropy_version": "6.1.0",
             "h5py_version": "3.11.0",
+            "software_source_blob_sha": KEPLERPORTS_SCRIPT_BLOB_SHA,
             "generated_at_utc": "2026-12-28T13:00:00Z",
         },
         "contour": contour,
