@@ -543,3 +543,41 @@ def test_ev03_rejects_output_inside_checkout_before_generation(monkeypatch):
             bootstrap_replicates=5,
         )
     assert called == []
+
+
+def test_ev03_rejects_coerced_seed_limits_and_nonfinite_settings_before_generation(
+    monkeypatch, tmp_path
+):
+    from module1_world_engine import system_generation
+    from module1_world_engine.ensemble_statistics import run_ensemble_experiment
+
+    called = []
+    monkeypatch.setattr(
+        system_generation,
+        "generate_system_population",
+        lambda **kwargs: called.append(kwargs),
+    )
+    base = {
+        "count": 2,
+        "root_seed": 7,
+        "formation_settings": {"limits": {"max_systems": 5}},
+        "output_dir": tmp_path / "ev03",
+        "bootstrap_replicates": 5,
+    }
+    invalid_cases = [
+        ({**base, "root_seed": True}, "root_seed must be a non-negative integer"),
+        ({**base, "formation_settings": []}, "formation_settings must be an object"),
+        (
+            {**base, "formation_settings": {"limits": {"max_systems": True}}},
+            "max_systems must be a positive integer",
+        ),
+        (
+            {**base, "formation_settings": {"disk": {"mass_ratio_min": float("nan")}}},
+            "finite JSON data",
+        ),
+        ({**base, "bootstrap_seed": True}, "bootstrap_seed must be a non-negative integer"),
+    ]
+    for arguments, message in invalid_cases:
+        with pytest.raises(ValueError, match=message):
+            run_ensemble_experiment(**arguments)
+    assert called == []
