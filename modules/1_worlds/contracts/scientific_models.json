@@ -88,7 +88,7 @@
         "docs/SCIENTIFIC_DEPENDENCY_AND_ENRICHMENT_ARCHITECTURE.md"
       ],
       "implementation_ref": "module1_world_engine.gravity:fixed_column_isothermal_profile",
-      "implementation_blob_sha": "1d393215ae098ef3c5dcc812c50d07be0307585d",
+      "implementation_blob_sha": "57050cede3cf051ceb4e6e153fbbbfe3fe56b0c9",
       "validation_tests": [
         "modules/1_worlds/tests/test_gravity.py::test_fixed_column_hydrostatic_profile_responds_to_gravity_consistently",
         "modules/1_worlds/tests/test_gravity.py::test_fixed_column_profile_uncertainty_is_finite_and_deterministic",
