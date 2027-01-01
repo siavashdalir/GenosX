@@ -47,7 +47,7 @@ The active source tree now includes isolated, versioned calibration utilities fo
 - evaluating an Earth-reference long-lived radiogenic-heating benchmark;
 - calculating surface gravity with explicit uncertainty handling and fixed-column isothermal hydrostatic profiles.
 
-These utilities are opt-in scientific tooling. They do not run during ordinary world generation, do not alter canonical world outputs, and do not constitute an empirical calibration or production-readiness claim. Source-data downloads must be explicitly requested and are stored outside the repository checkout. The Kepler builder requires the optional dependencies in `.[kepler-dr25]`; JSON Schema validation is provided by the base project dependency.
+These utilities are opt-in scientific tooling. They do not run during ordinary world generation, do not alter canonical world outputs, and do not constitute an empirical calibration or production-readiness claim. Source-data downloads must be explicitly requested and are stored outside the repository checkout. The Kepler builder requires the optional dependencies in `.[kepler-dr25]`; JSON Schema validation is provided by the base project dependency. The Lupus request contract is under `contracts/schemas/`.
 
 Focused tests live beside the Module 1 tests. They have been ported but have not yet been executed in this environment; see the validation record before relying on them.
 
