@@ -258,3 +258,30 @@ def test_integrated_noise_beam_count_must_be_at_least_one():
             }],
             seed=1,
         )
+
+
+def test_lupus_request_schema_accepts_and_bounds_effective_noise_beams():
+    import json
+    from pathlib import Path
+    import jsonschema
+
+    schema_path = (
+        Path(__file__).resolve().parents[3]
+        / "contracts" / "schemas" / "ev05_lupus_continuum_request.schema.json"
+    )
+    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+    request = {
+        "seed": 5,
+        "targets": [{
+            "target_id": "resolved",
+            "observed_by_alma": True,
+            "dust_mass_earth": 1.0,
+            "distance_pc": 150.0,
+            "rms_mjy_per_beam": 0.1,
+            "effective_noise_beam_count": 4.0,
+        }],
+    }
+    jsonschema.validate(request, schema)
+    request["targets"][0]["effective_noise_beam_count"] = 0.5
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate(request, schema)
