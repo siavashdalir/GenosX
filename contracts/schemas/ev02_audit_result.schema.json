@@ -205,7 +205,7 @@
         "limitations": {
           "type": "array",
           "minItems": 1
-        },
+        }
       },
       "required": [
         "status",
