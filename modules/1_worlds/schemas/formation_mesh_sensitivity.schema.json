@@ -302,6 +302,7 @@
                 "audit_status",
                 "formation_bin_count",
                 "requested_formation_resolution_log",
+                "formation_log_radial_span",
                 "effective_formation_resolution_log",
                 "formation_mesh_resolution_cap_reached",
                 "embryo_count"
@@ -338,6 +339,10 @@
                   "minimum": 1
                 },
                 "requested_formation_resolution_log": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "formation_log_radial_span": {
                   "type": "number",
                   "exclusiveMinimum": 0
                 },
