@@ -454,6 +454,7 @@ def run(output_dir: Path) -> dict[str, Any]:
             "This runner does not generate full planetary worlds or a production population.",
         ],
     }
+    summary["bundle_manifest_path"] = "bundle_manifest.json"
     _write_json(output / "ev_live_validation_summary.json", summary)
     bundle_manifest = build_bundle_manifest(
         output,
@@ -462,20 +463,7 @@ def run(output_dir: Path) -> dict[str, Any]:
         completed_at_utc=datetime.now(timezone.utc).isoformat(),
     )
     _write_json(output / "bundle_manifest.json", bundle_manifest)
-    bundle_verification = verify_bundle_manifest(output)
-    summary["bundle_provenance"] = {
-        key: value for key, value in bundle_verification.items()
-        if key != "manifest_sha256"
-    }
-    _write_json(output / "ev_live_validation_summary.json", summary)
-    # The final manifest hashes the final summary and every immutable source/result file.
-    bundle_manifest = build_bundle_manifest(
-        output,
-        source_commit_sha=source_commit_sha,
-        working_tree_clean=working_tree_clean,
-        completed_at_utc=bundle_manifest["completed_at_utc"],
-    )
-    _write_json(output / "bundle_manifest.json", bundle_manifest)
+    # A successful job requires post-write verification of every listed file.
     verify_bundle_manifest(output)
     return summary
 
