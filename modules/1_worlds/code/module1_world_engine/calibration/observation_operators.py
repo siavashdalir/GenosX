@@ -181,6 +181,7 @@ def simulate_lupus_continuum_observations(
                 "calibrated_flux_mjy": None,
                 "measured_flux_mjy": None,
                 "statistical_noise_sigma_mjy": None,
+                "effective_noise_beam_count": None,
                 "detection_threshold_mjy": None,
                 "detection_status": "not_observed",
                 "upper_limit_mjy": None,
@@ -191,6 +192,15 @@ def simulate_lupus_continuum_observations(
         rms = _finite_positive(
             target.get("rms_mjy_per_beam"), f"{target_id}.rms_mjy_per_beam"
         )
+        noise_beam_count = _finite_positive(
+            target.get("effective_noise_beam_count", 1.0),
+            f"{target_id}.effective_noise_beam_count",
+        )
+        if noise_beam_count < 1.0:
+            raise ValueError(
+                f"{target_id}.effective_noise_beam_count must be at least one"
+            )
+        integrated_noise_sigma = rms * math.sqrt(noise_beam_count)
         dust_mass = _finite_positive(
             target.get("dust_mass_earth"), f"{target_id}.dust_mass_earth",
             allow_zero=True,
@@ -201,9 +211,9 @@ def simulate_lupus_continuum_observations(
             settings=cfg,
         )
         calibrated = predicted * calibration_factor
-        noise = rng.gauss(0.0, rms)
+        noise = rng.gauss(0.0, integrated_noise_sigma)
         measured = calibrated + noise
-        threshold = cfg.detection_sigma * rms
+        threshold = cfg.detection_sigma * integrated_noise_sigma
         detected = measured > threshold
         rows.append({
             "target_id": target_id,
@@ -213,7 +223,8 @@ def simulate_lupus_continuum_observations(
             "predicted_flux_mjy": predicted,
             "calibrated_flux_mjy": calibrated,
             "measured_flux_mjy": measured,
-            "statistical_noise_sigma_mjy": rms,
+            "statistical_noise_sigma_mjy": integrated_noise_sigma,
+            "effective_noise_beam_count": noise_beam_count,
             "detection_threshold_mjy": threshold,
             "detection_status": "detected" if detected else "not_detected",
             "upper_limit_mjy": None if detected else threshold,
@@ -252,7 +263,8 @@ def simulate_lupus_continuum_observations(
             "Dust opacity is per gram of dust; no gas-to-dust conversion is applied.",
             "Dust temperature and opacity are fixed nuisance parameters for this realization.",
             "One absolute calibration factor is shared by the survey realization.",
-            "Independent Gaussian statistical noise is applied per observed target.",
+            "Integrated-flux statistical noise scales as per-beam rms times the square root of the supplied effective independent beam count.",
+            "Correlated image noise and beam-count estimation are not modeled; effective_noise_beam_count must be supplied from the imaging/measurement pipeline for resolved-source realism.",
             "A target outside the observed subset is not a nondetection and is retained as not_observed.",
         ],
         "unmodeled_selection_effects": [
