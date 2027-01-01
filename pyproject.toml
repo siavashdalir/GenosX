@@ -10,10 +10,18 @@ readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
   "pydantic>=2.7",
+  "jsonschema>=4.22",
 ]
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
+kepler-dr25 = [
+  "numpy>=1.26",
+  "scipy>=1.11",
+  "matplotlib>=3.8",
+  "astropy>=5.3",
+  "h5py>=3.9",
+]
 gemini = [
   "google-genai>=1.0",
   "google-api-python-client>=2.120",
@@ -26,17 +34,19 @@ gemini = [
 genosx-module3b = "module3b:main"
 
 [tool.setuptools]
-packages = ["module0_registry"]
+packages = ["module0_registry", "module1_world_engine"]
 py-modules = ["module3b"]
 
 [tool.setuptools.package-dir]
 module0_registry = "modules/0_registry/code/module0_registry"
+module1_world_engine = "modules/1_worlds/code/module1_world_engine"
 "" = "modules/3b_lore/code"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = [
   "modules/0_registry/code",
+  "modules/1_worlds/code",
   "modules/3b_lore/code",
   "archive/v0/1_worlds/code",
   "archive/v0/2_chemistry/code",
