@@ -79,7 +79,7 @@ def test_live_validation_bundle_manifest_binds_all_files_and_source_revision(tmp
 
 def test_live_validation_bundle_detects_source_or_result_tampering(tmp_path, monkeypatch):
     root, _ = _manifest(tmp_path, monkeypatch)
-    (root / "ev04" / "source.dat").write_bytes(b"changed source")
+    (root / "ev04" / "source.dat").write_bytes(b"Immutable source bytes")
 
     with pytest.raises(ValueError, match="SHA-256 mismatch"):
         live.verify_bundle_manifest(root)
