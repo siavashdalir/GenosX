@@ -5,7 +5,7 @@
 **Original implementation base:** `feat/module1-ensemble-validation` at `124e50ea5ec95893ab82ebfdc9638d131ffce2eb`
 **Working branch:** `feat/module1-ev03-remediation`
 **Current candidate:** the live HEAD of `feat/module1-ev03-remediation`; resolve and record the exact SHA immediately before review. The latest inspected code candidate contains targeted remediations for the 2026-12-31 review findings; it has not yet been independently reviewed.
-**Validation:** no completed successful CI run has been verified for current live branch candidate. The review of `d9947d76e8bd349c21a31fec5499b5d50670e4ef` found a compile-blocking syntax error and additional focused test failures. Targeted fixes have since been committed, but they remain untested in this environment. The latest candidate also moves non-empty output-root rejection ahead of population generation, isolates signature-unit tests from deployment runtime isolation, prioritizes loaded-package source-origin checks, fixes the pipeline integration test's signer fixture, and adds the EV-01 sizing CLI output-path guard. Always inspect Actions and the exact head SHA before review; earlier cancelled, queued, pending or stale-SHA runs are not evidence of a pass.
+**Validation:** the last fully inspected CI baseline was commit `65d99843adaff504447be7ff9d17306cfb3c79e9`, with 21 failed tests, 16 setup errors and 395 passed. That result is historical and is not the status of the current candidate. Subsequent commits repair the age-limited present-day abiotic timeline validator, EV-02 `unverified` audit schema, SFMR observation propagation action vocabulary, Kepler pinned-source test provenance, Lupus downloader test assumptions, PEE test-only signer setup, EV-07 audit-status accounting and the EV-01 test's bounded sample size. The CI workflow now includes a bounded diagnostic artifact job that runs only after the complete software test job succeeds. The current candidate has not yet been independently reviewed; resolve the live branch HEAD and inspect its exact-SHA test and diagnostic-artifact results before making a readiness decision. Earlier cancelled, queued, pending or stale-SHA runs are not evidence of a pass.
 
 ## 1. Scope and non-goals
 
@@ -26,6 +26,14 @@ Not allowed in this work:
 - merge into `main` or the active v3.1.0 release without separate authorization.
 
 The six historical Module 0/v0 worlds are optional reference datasets. Their existence is not a failed Module 1 regeneration, and they are not production targets, canonical identities or required scenarios. Their data may be used explicitly in isolated tests and scientific comparisons; ordinary generation never imports or reconstructs them.
+
+## Current remediation changes and bounded outputs
+
+The current remediation distinguishes the present-day abiotic envelope from the legacy bounded-timescale representation. When `timescale_summary.legacy_structural_timeline_role` identifies the present-day envelope, the output validator requires exactly one Eon, one Era and one Period; validates the parent chain, exact age-to-present coverage, current-node flags and non-biotic markers; and does not apply the legacy 80–700 Myr Era / 20–300 Myr Period bounds to that envelope. Legacy timelines retain their existing duration and parent-sum checks.
+
+The EV-02 audit schema includes `unverified` in its status vocabulary because the schema's own unverified branch explicitly defines that state. SFMR recognizes `recalculate_observables` as a declared propagation action. EV-07 physical-mesh diagnostics preserve `unverified` separately from `failed`, with a distinct aggregate count and schema value. Regression tests cover these semantics.
+
+The CI diagnostic package is deliberately bounded: EV-01 three lightweight sky entries; EV-02 one unverified audit sample without trusted replay; EV-03 three synthetic systems with fixed bootstrap settings; EV-04 a selective attempt to acquire the official Lupus CDS source bundle; EV-07 four systems at three formation-mesh settings. EV-05 records the missing target-specific Kepler asset requirement; EV-06 remains uncalibrated. The package is diagnostic-only, writes outside the checkout, hashes its files and must record `production_generation=false` and `scientific_convergence_certified=false`. The 138-entry EV-01 catalogue, final world generation and EV-02 production batch are not run by this remediation.
 
 ## 2. Finding register and acceptance criteria
 
