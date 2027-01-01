@@ -150,14 +150,30 @@ def test_ev02_approval_requires_actual_head_and_rejects_caller_sha_mismatch(engi
         pee.enrich(request)
 
 
-def test_ev02_signed_approval_is_verified_and_persisted_in_provenance(engine, monkeypatch):
+def test_ev02_signed_approval_is_verified_and_persisted_in_provenance(engine, monkeypatch, tmp_path):
     import base64
     import json
     from cryptography.hazmat.primitives import serialization
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
     from genosx_core import executor as executor_module
 
-    pee, _ = engine
+    base_pee, _ = engine
+    sar_key = Ed25519PrivateKey.generate()
+    registrar = SQLiteArtifactRegistrar(
+        tmp_path / "ev02-test-sar.sqlite3",
+        signing_private_key=sar_key,
+        trusted_public_key=sar_key.public_key(),
+        require_signatures=True,
+    )
+    # This isolated test simulates a root-provisioned deployment trust anchor;
+    # production still requires the registrar to load it from fixed root paths.
+    ensure_signing_ready = registrar.ensure_signing_ready
+    def ensure_test_signer():
+        fingerprint = ensure_signing_ready()
+        registrar._deployment_trust_anchor_verified = True
+        return fingerprint
+    monkeypatch.setattr(registrar, "ensure_signing_ready", ensure_test_signer)
+    pee = ProgressiveEnrichmentEngine(base_pee.registry, artifact_registrar=registrar)
     current_sha = "d" * 40
     private_key = Ed25519PrivateKey.generate()
     public_key = private_key.public_key().public_bytes(
