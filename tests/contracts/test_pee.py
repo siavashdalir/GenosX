@@ -210,6 +210,7 @@ def test_ev02_signed_approval_is_verified_and_persisted_in_provenance(engine, mo
         "request_id": "pee-ev02-signed-approval",
         "capability_id": "module1.ev02.formation_audit",
         "inputs": {"planetary_system": _ev02_valid_system_payload()},
+        "context": {"trusted_generation_context": _ev02_valid_generation_context()},
         "approval": approval,
         "expected_commit_sha": current_sha,
     })
