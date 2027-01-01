@@ -243,6 +243,9 @@
               "scipy_version",
               "astropy_version",
               "h5py_version",
+              "software_source_blob_sha",
+              "period_domain_days",
+              "transit_duration_hours_range",
               "generated_at_utc"
             ],
             "properties": {
@@ -267,6 +270,21 @@
               "h5py_version": {
                 "type": "string",
                 "minLength": 1
+              },
+              "software_source_blob_sha": {
+                "const": "8d8352fdb94471c58a6b36c6cc1061475bfbb633"
+              },
+              "period_domain_days": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {"type": "number", "exclusiveMinimum": 0}
+              },
+              "transit_duration_hours_range": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {"type": "number", "exclusiveMinimum": 0}
               },
               "generated_at_utc": {
                 "type": "string",
