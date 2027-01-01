@@ -266,6 +266,7 @@ def analyze_formation_mesh_sensitivity(
         audit_passed = 0
         audit_incomplete = 0
         audit_failed = 0
+        audit_unverified = 0
         capped_count = 0
         total_planet_mass = 0.0
 
@@ -294,7 +295,7 @@ def analyze_formation_mesh_sensitivity(
                     audit_incomplete += 1
                     audit_status = "incomplete"
                 else:
-                    audit_failed += 1
+                    audit_unverified += 1
                     audit_status = "unverified"
                 if audit.get("resolution_cap_reported"):
                     capped_count += 1
@@ -337,6 +338,7 @@ def analyze_formation_mesh_sensitivity(
             "audit_passed_system_count": audit_passed,
             "audit_incomplete_system_count": audit_incomplete,
             "audit_failed_system_count": audit_failed,
+            "audit_unverified_system_count": audit_unverified,
             "resolution_capped_system_count": capped_count,
             "systems": records,
         }
