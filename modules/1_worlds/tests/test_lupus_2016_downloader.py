@@ -95,7 +95,9 @@ def test_lupus_downloader_rejects_source_table_tampering(tmp_path, monkeypatch):
     monkeypatch.setattr(fetch_lupus_2016, "load_lupus_2016", lambda root: _catalog(root))
     destination = tmp_path / "lupus-2016"
     fetch_lupus_2016.download_lupus_2016_catalog(destination)
-    (destination / "table2.dat").write_text("changed\\n", encoding="utf-8")
+    target = destination / "table2.dat"
+    original = target.read_bytes()
+    target.write_bytes(bytes([original[0] ^ 1]) + original[1:])
 
     with pytest.raises(fetch_lupus_2016.LupusDatasetIntegrityError, match="SHA-256 mismatch"):
         fetch_lupus_2016.verify_lupus_2016_dataset(destination)
@@ -153,7 +155,10 @@ def test_lupus_downloader_falls_back_to_one_documented_mirror_for_all_files(tmp_
     assert set(manifest["source_urls"].values()) == {
         f"{mirror}/{name}" for name in fetch_lupus_2016.SOURCE_FILES
     }
-    assert len(calls) == 2 * len(fetch_lupus_2016.SOURCE_FILES)
+    assert calls == [
+        f"{primary}/ReadMe",
+        *[f"{mirror}/{name}" for name in fetch_lupus_2016.SOURCE_FILES],
+    ]
     assert fetch_lupus_2016.verify_lupus_2016_dataset(destination)["status"] == "verified"
 
 
