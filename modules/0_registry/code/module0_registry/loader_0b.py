@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import json
 import threading
 from pathlib import Path
 from types import MappingProxyType
@@ -158,7 +159,26 @@ class Module0Registry0B:
                 self._data_dir / "geologic_timescale_and_perturbations.json"
             )
 
+            priors_path = self._data_dir / "planetary_science_priors.json"
+            with priors_path.open("r", encoding="utf-8") as fh:
+                planetary_priors = json.load(fh)
+            if planetary_priors.get("schema_version") != "0B.PLANETARY.1.0":
+                raise ValueError("Unsupported planetary_science_priors.json schema_version")
+            source_ids = {item.get("id") for item in planetary_priors.get("sources", [])}
+            if not source_ids:
+                raise ValueError("Planetary science priors must declare source records")
+            for section in ("formation_timeline", "earth_neo_impact_intervals", "thermal_evolution_constraints", "geological_boundary_drivers"):
+                if section not in planetary_priors:
+                    raise ValueError(f"Planetary science priors missing required section: {section}")
+            # Deep-freeze nested maps/lists before publishing the immutable snapshot.
+            def freeze(value):
+                if isinstance(value, dict):
+                    return MappingProxyType({k: freeze(v) for k, v in value.items()})
+                if isinstance(value, list):
+                    return tuple(freeze(v) for v in value)
+                return value
             staged = RegistrySnapshot0B(
+                planetary_priors=freeze(planetary_priors),
                 timescale=timescale,
                 perturbations=perturbations,
                 states=MappingProxyType(parsed),

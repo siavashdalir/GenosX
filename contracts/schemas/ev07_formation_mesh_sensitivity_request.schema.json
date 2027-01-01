@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GenosX EV-07 formation-mesh sensitivity request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["root_seed", "count", "settings"],
+  "properties": {
+    "root_seed": { "type": "integer" },
+    "count": { "type": "integer", "minimum": 2, "maximum": 50 },
+    "settings": {
+      "type": "object",
+      "required": ["limits", "disk"],
+      "properties": {
+        "limits": {
+          "type": "object",
+          "required": ["max_systems"],
+          "properties": {
+            "max_systems": { "type": "integer", "minimum": 2 }
+          }
+        },
+        "disk": {
+          "type": "object",
+          "required": ["radial_resolution_log"],
+          "properties": {
+            "radial_resolution_log": { "type": "number", "exclusiveMinimum": 0 },
+            "formation_resolution_log": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        }
+      }
+    },
+    "formation_resolution_log_values": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": { "type": "number", "exclusiveMinimum": 0 }
+    },
+    "relative_total_mass_tolerance": {
+      "type": "number", "minimum": 0, "maximum": 1
+    },
+    "multiplicity_tv_tolerance": {
+      "type": "number", "minimum": 0, "maximum": 1
+    },
+    "distribution_ks_tolerance": {
+      "type": "number", "minimum": 0, "maximum": 1
+    }
+  }
+}

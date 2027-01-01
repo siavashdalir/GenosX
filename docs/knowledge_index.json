@@ -1,0 +1,182 @@
+{
+  "schema_version": "1.1",
+  "project": "GenosX",
+  "purpose": "Repository-grounded retrieval of current scientific, architectural, implementation, prompt and project-state knowledge.",
+  "retrieval_order": [
+    "docs/PROJECT_RAG_GUIDE.md",
+    "docs/GENOSX_HANDOUT.md",
+    "fixtures/project_state.json",
+    "docs/PLANETARY_EVOLUTION_MASTER_PLAN.md",
+    "docs/SCIENTIFIC_DEPENDENCY_AND_ENRICHMENT_ARCHITECTURE.md",
+    "docs/MACHINE_READABLE_CONTRACTS_AND_REGISTRIES.md",
+    "docs/GENERATION_MODULE_GUIDELINES.md",
+    "docs/JSON_PIPELINE_AND_MODULE_CONTRACT.md",
+    "docs/SCIENTIFIC_SOURCES_AND_PRIORS.md",
+    "docs/PROMPT_ENGINEERING_PLAYBOOK.md"
+  ],
+  "authoritative_sources": [
+    "module source code",
+    "module manifests",
+    "versioned contracts and schemas",
+    "automated tests",
+    "scientific source records",
+    "generated-output manifests",
+    "root machine-readable contract and capability registry"
+  ],
+  "layers": {
+    "orientation": [
+      "docs/GENOSX_HANDOUT.md",
+      "docs/PROJECT_RAG_GUIDE.md"
+    ],
+    "architecture": [
+      "docs/PLANETARY_EVOLUTION_MASTER_PLAN.md",
+      "docs/decisions/",
+      "docs/SCIENTIFIC_DEPENDENCY_AND_ENRICHMENT_ARCHITECTURE.md",
+      "docs/GENERATION_MODULE_GUIDELINES.md",
+      "docs/JSON_PIPELINE_AND_MODULE_CONTRACT.md",
+      "docs/MACHINE_READABLE_CONTRACTS_AND_REGISTRIES.md",
+      "contracts/registry.json",
+      "core/genosx_core/"
+    ],
+    "science": [
+      "docs/SCIENTIFIC_SOURCES_AND_PRIORS.md",
+      "modules/0_registry/data/0b/planetary_science_priors.json"
+    ],
+    "implementation_review": [
+      "docs/MODULE1_CANDIDATE_IMPLEMENTATION_REVIEW.md",
+      "modules/1_worlds/code/module1_world_engine/",
+      "modules/1_worlds/code/module1_world_engine/system_generation.py",
+      "modules/1_worlds/code/module1_world_engine/planetary_history.py",
+      "modules/1_worlds/code/module1_world_engine/system_runner.py",
+      "modules/1_worlds/code/module1_world_engine/pipeline.py",
+      "modules/1_worlds/docs/GENERATION_AND_ENRICHMENT_GUIDELINES.md",
+      "core/genosx_core/registry.py",
+      "contracts/",
+      "modules/0_registry/contracts/",
+      "modules/1_worlds/contracts/",
+      "tests/contracts/",
+      "core/genosx_core/executor.py",
+      "core/genosx_core/pee.py",
+      "modules/0_registry/code/module0_registry/capability_adapters.py",
+      "modules/1_worlds/code/module1_world_engine/capability_adapters.py",
+      "tests/contracts/test_pee.py",
+      "tests/contracts/test_capability_executor.py",
+      "tests/contracts/test_pipeline_registry_integration.py",
+      "core/genosx_core/sar.py",
+      "tests/contracts/test_sar.py",
+      "core/genosx_core/sddg.py",
+      "tests/contracts/test_sddg.py",
+      "core/genosx_core/sfmr.py",
+      "core/genosx_core/scpe.py",
+      "modules/1_worlds/contracts/scientific_models.json",
+      "tests/contracts/test_sfmr.py",
+      "tests/contracts/test_scpe.py",
+      "modules/1_worlds/code/module1_world_engine/gravity.py",
+      "modules/1_worlds/tests/test_gravity.py"
+    ],
+    "prompts": [
+      "docs/PROMPT_ENGINEERING_PLAYBOOK.md",
+      "docs/prompts/"
+    ],
+    "current_state": [
+      "fixtures/project_state.json"
+    ],
+    "fixtures": [
+      "fixtures/README.md",
+      "fixtures/scenarios/"
+    ],
+    "outputs": [
+      "outputs/"
+    ]
+  },
+  "routing": [
+    {
+      "intent": "understand_project",
+      "read": [
+        "docs/GENOSX_HANDOUT.md",
+        "fixtures/project_state.json"
+      ]
+    },
+    {
+      "intent": "create_prompt",
+      "read": [
+        "docs/PROMPT_ENGINEERING_PLAYBOOK.md",
+        "docs/GENOSX_HANDOUT.md",
+        "fixtures/project_state.json",
+        "relevant ADRs",
+        "relevant contracts, source and tests"
+      ]
+    },
+    {
+      "intent": "change_science",
+      "read": [
+        "docs/SCIENTIFIC_SOURCES_AND_PRIORS.md",
+        "original scientific sources",
+        "modules/0_registry/data/",
+        "relevant tests"
+      ]
+    },
+    {
+      "intent": "change_module",
+      "read": [
+        "module.mf",
+        "module README",
+        "contracts",
+        "source",
+        "tests",
+        "relevant ADRs"
+      ]
+    },
+    {
+      "intent": "generate_simulation",
+      "read": [
+        "fixtures/project_state.json",
+        "generation config",
+        "Module 0 snapshot",
+        "Module 1 API",
+        "relevant domain documentation"
+      ]
+    },
+    {
+      "intent": "publish_outputs",
+      "read": [
+        "docs/PROJECT_RAG_GUIDE.md",
+        "output manifest requirements",
+        "Box policy"
+      ]
+    },
+    {
+      "intent": "resume_work",
+      "read": [
+        "fixtures/project_state.json",
+        "current source/docs",
+        "open PRs and latest CI"
+      ]
+    },
+    {
+      "intent": "change_generation_architecture_or_add_scientific_capability",
+      "read": [
+        "docs/SCIENTIFIC_DEPENDENCY_AND_ENRICHMENT_ARCHITECTURE.md",
+        "docs/GENERATION_MODULE_GUIDELINES.md",
+        "owning module generation/enrichment guide",
+        "docs/MACHINE_READABLE_CONTRACTS_AND_REGISTRIES.md",
+        "contracts/registry.json",
+        "core/genosx_core/registry.py",
+        "module manifest, schemas/contracts, source and tests",
+        "docs/SCIENTIFIC_SOURCES_AND_PRIORS.md",
+        "core/genosx_core/executor.py",
+        "core/genosx_core/pee.py",
+        "modules/1_worlds/code/module1_world_engine/capability_adapters.py"
+      ]
+    }
+  ],
+  "maintenance": {
+    "documentation_style": "revise_existing_sections_in_place",
+    "append_change_logs": false,
+    "per_generation_documentation_records": false,
+    "output_provenance": "manifest_beside_generated_artifacts",
+    "update_project_state": "only_when_current_capabilities_blockers_or_priorities_change",
+    "update_index": "when_paths_or_retrieval_routes_change",
+    "same_branch_as_code": true
+  }
+}

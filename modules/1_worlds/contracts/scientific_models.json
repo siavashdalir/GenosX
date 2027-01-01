@@ -1,0 +1,906 @@
+{
+  "schema_version": "1.0",
+  "models": [
+    {
+      "model_id": "module1.atmosphere.fixed_column_isothermal_hydrostatic",
+      "version": "1.0.0",
+      "name": "Fixed-column isothermal hydrostatic atmosphere",
+      "domain": "planetary_atmosphere",
+      "kind": "formula",
+      "description": "Ideal-gas isothermal hydrostatic pressure profile for a declared fixed atmospheric column mass.",
+      "inputs": [
+        {
+          "name": "surface_gravity_m_s2",
+          "type": "number",
+          "unit": "m/s2"
+        },
+        {
+          "name": "temperature_k",
+          "type": "number",
+          "unit": "K"
+        },
+        {
+          "name": "mean_molar_mass_kg_mol",
+          "type": "number",
+          "unit": "kg/mol"
+        },
+        {
+          "name": "atmospheric_column_mass_kg_m2",
+          "type": "number",
+          "unit": "kg/m2"
+        },
+        {
+          "name": "altitudes_m",
+          "type": "array",
+          "unit": "m"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "scale_height_m",
+          "type": "number",
+          "unit": "m"
+        },
+        {
+          "name": "surface_pressure_pa",
+          "type": "number",
+          "unit": "Pa"
+        },
+        {
+          "name": "pressure_by_altitude_pa",
+          "type": "array",
+          "unit": "Pa"
+        },
+        {
+          "name": "surface_pressure_sigma_pa",
+          "type": "number",
+          "unit": "Pa"
+        },
+        {
+          "name": "pressure_sigma_by_altitude_pa",
+          "type": "array",
+          "unit": "Pa"
+        }
+      ],
+      "units": {
+        "scale_height": "m",
+        "surface_pressure": "Pa",
+        "pressure_profile": "Pa"
+      },
+      "equation": "H = R T / (mu g); P(0) = Sigma g; P(z) = P(0) exp(-z/H)",
+      "assumptions": [
+        "Ideal gas",
+        "Isothermal atmosphere",
+        "Constant mean molar mass",
+        "Fixed atmospheric column mass",
+        "Plane-parallel hydrostatic approximation over the modeled altitude range"
+      ],
+      "validity_domain": {
+        "temperature_k": "finite positive",
+        "mean_molar_mass_kg_mol": "finite positive",
+        "atmospheric_column_mass_kg_m2": "finite positive",
+        "altitude_m": "finite non-negative"
+      },
+      "uncertainty_method": "First-order altitude-specific pressure uncertainty. Every input standard uncertainty must be supplied and independence must be explicitly declared for unspecified covariance terms; otherwise derived sigma values are withheld. Declared mass-radius and temperature-molar-mass covariance pairs are included; cross-pair covariance is omitted under the declared independence assumption.",
+      "references": [
+        "https://courses.ems.psu.edu/meteo300/node/7",
+        "https://ntrs.nasa.gov/api/citations/19650024643/downloads/19650024643.pdf",
+        "docs/SCIENTIFIC_DEPENDENCY_AND_ENRICHMENT_ARCHITECTURE.md"
+      ],
+      "implementation_ref": "module1_world_engine.gravity:fixed_column_isothermal_profile",
+      "implementation_blob_sha": "57050cede3cf051ceb4e6e153fbbbfe3fe56b0c9",
+      "validation_tests": [
+        "modules/1_worlds/tests/test_gravity.py::test_fixed_column_hydrostatic_profile_responds_to_gravity_consistently",
+        "modules/1_worlds/tests/test_gravity.py::test_fixed_column_profile_uncertainty_is_finite_and_deterministic",
+        "modules/1_worlds/tests/test_gravity.py::test_gravity_reports_missing_inputs_without_defaulting_them",
+        "modules/1_worlds/tests/test_gravity.py::test_hydrostatic_profile_propagates_correlated_uncertainty_by_altitude"
+      ],
+      "validation_status": "pending",
+      "executable_authority": false,
+      "propagation_actions": [
+        "derived_field_recomputation",
+        "stale_mark",
+        "scientific_review"
+      ],
+      "capability_ids": [
+        "module1.atmosphere.hydrostatic"
+      ]
+    },
+    {
+      "model_id": "module1.formation.reduced_order_disk_growth",
+      "version": "2.0.0",
+      "name": "Reduced-order stellar disk growth and planet population synthesis",
+      "domain": "planetary_system_formation",
+      "kind": "population_model",
+      "description": "Deterministic seeded reduced-order model for stellar and disk properties, annular solid growth, migration and mutual-Hill merger screening, producing an emergent surviving planet population.",
+      "inputs": [
+        {
+          "name": "root_seed",
+          "type": "integer",
+          "unit": "1"
+        },
+        {
+          "name": "system_index",
+          "type": "integer",
+          "unit": "1"
+        },
+        {
+          "name": "settings",
+          "type": "object",
+          "unit": "not_applicable"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "planetary_system",
+          "type": "PlanetarySystem",
+          "unit": "not_applicable"
+        }
+      ],
+      "units": {
+        "stellar_mass": "solar_mass",
+        "disk_mass": "earth_mass",
+        "orbital_distance": "AU",
+        "planet_mass": "earth_mass"
+      },
+      "governing_description": "Seeded reduced-order disk population synthesis. Planet count emerges from disk mass, growth, migration and merger screening; annuli are numerical resolution elements rather than predetermined planets.",
+      "assumptions": [
+        "Main-sequence stellar mass-luminosity scaling is used; evolved-star luminosity evolution is not modeled.",
+        "Disk growth and migration are reduced-order statistical approximations, not hydrodynamic integration.",
+        "Adjacent-body interactions use mutual-Hill merger screening rather than direct N-body integration.",
+        "Disk priors and population distributions require calibration against observed exoplanet populations.",
+        "Planet radius is assigned by a provisional mass-power-law proxy conditioned on a stochastic rocky_fraction; it is not a composition-resolved interior equation of state.",
+        "Atmospheric surface pressure is a stochastic provisional proxy and is not derived from volatile inventory, atmospheric escape, condensation, outgassing or climate evolution.",
+        "Stellar mass is sampled uniformly within configured bounds (0.65–1.35 solar masses in the current default profile); this is not a Galactic initial-mass-function or star-formation-history prior and must be conditioned on survey host-star selection for observational comparison."
+      ],
+      "validity_domain": {
+        "stellar_mass_solar": "positive configured interval",
+        "disk_mass_ratio": "positive configured interval",
+        "population_count": "emergent; no fixed planet-count bounds"
+      },
+      "parameters": {
+        "default_mass_luminosity_exponent": 3.5
+      },
+      "uncertainty_method": "Deterministic per root seed and system index; population uncertainty is explored by ensemble seed/configuration sampling.",
+      "references": [
+        "modules/1_worlds/code/module1_world_engine/system_generation.py",
+        "docs/SCIENTIFIC_DEPENDENCY_AND_ENRICHMENT_ARCHITECTURE.md"
+      ],
+      "implementation_ref": "module1_world_engine.system_generation:generate_planetary_system",
+      "implementation_blob_sha": "777de07e37c50947ad2f3340e0912bc306990256",
+      "validation_tests": [
+        "modules/1_worlds/tests/test_system_generation.py::test_system_population_is_deterministic_and_has_emergent_counts",
+        "modules/1_worlds/tests/test_system_generation.py::test_formation_mass_ledger_accounts_for_embryos_unaccreted_solids_and_mergers",
+        "modules/1_worlds/tests/test_system_generation.py::test_per_annulus_mass_ledger_is_independently_reconciled_and_tamper_evident",
+        "modules/1_worlds/tests/test_system_generation.py::test_resolution_sensitivity_is_reproducible_and_reports_convergence_deltas"
+      ],
+      "validation_status": "pending",
+      "executable_authority": false,
+      "propagation_actions": [
+        "simulation_rerun",
+        "stale_mark",
+        "scientific_review"
+      ],
+      "capability_ids": [
+        "module1.systems.generate"
+      ]
+    },
+    {
+      "model_id": "module1.gravity.newtonian_spherical_surface_gravity",
+      "version": "1.0.0",
+      "name": "Newtonian spherical surface gravity",
+      "domain": "planetary_physics",
+      "kind": "formula",
+      "description": "Surface gravitational acceleration for a spherical, non-rotating body.",
+      "inputs": [
+        {
+          "name": "mass_kg",
+          "type": "number",
+          "unit": "kg"
+        },
+        {
+          "name": "radius_m",
+          "type": "number",
+          "unit": "m"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "surface_gravity_m_s2",
+          "type": "number",
+          "unit": "m/s2"
+        }
+      ],
+      "units": {
+        "mass": "kg",
+        "radius": "m",
+        "surface_gravity": "m/s2"
+      },
+      "equation": "g = G M / R^2",
+      "assumptions": [
+        "Spherical body",
+        "Non-rotating reference frame",
+        "Surface radius represents the evaluation radius"
+      ],
+      "validity_domain": {
+        "mass_kg": "finite positive",
+        "radius_m": "finite positive"
+      },
+      "uncertainty_method": "First-order propagation; standard uncertainties are unknown unless explicitly supplied. Missing standard uncertainties yield no sigma. If both are supplied, covariance must be declared or input independence explicitly assumed.",
+      "references": [
+        "https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=958143",
+        "docs/SCIENTIFIC_DEPENDENCY_AND_ENRICHMENT_ARCHITECTURE.md"
+      ],
+      "implementation_ref": "module1_world_engine.gravity:calculate_surface_gravity",
+      "implementation_blob_sha": "1d393215ae098ef3c5dcc812c50d07be0307585d",
+      "validation_tests": [
+        "modules/1_worlds/tests/test_gravity.py::test_surface_gravity_matches_earth_reference_and_inverse_square_scaling",
+        "modules/1_worlds/tests/test_gravity.py::test_gravity_uncertainty_uses_mass_and_twice_radius_sensitivity",
+        "modules/1_worlds/tests/test_gravity.py::test_gravity_reports_missing_inputs_without_defaulting_them",
+        "modules/1_worlds/tests/test_gravity.py::test_gravity_uncertainty_accounts_for_declared_mass_radius_covariance"
+      ],
+      "validation_status": "pending",
+      "executable_authority": false,
+      "propagation_actions": [
+        "direct_recalculation",
+        "stale_mark",
+        "scientific_review"
+      ],
+      "capability_ids": [
+        "module1.gravity.calculate"
+      ]
+    },
+    {
+      "model_id": "module1.thermal.two_reservoir_heat_budget",
+      "version": "1.0.0",
+      "name": "Reduced-order two-reservoir planetary thermal evolution",
+      "domain": "planetary_thermal_evolution",
+      "kind": "numerical_model",
+      "description": "Explicit time integration of mantle/core sensible heat, radiogenic and tidal input, core-mantle exchange and surface convective loss.",
+      "inputs": [
+        {
+          "name": "mass_kg",
+          "type": "number",
+          "unit": "kg"
+        },
+        {
+          "name": "radius_m",
+          "type": "number",
+          "unit": "m"
+        },
+        {
+          "name": "core_radius_fraction",
+          "type": "number",
+          "unit": "1"
+        },
+        {
+          "name": "age_myr",
+          "type": "number",
+          "unit": "Myr"
+        },
+        {
+          "name": "initial_mantle_temperature_K",
+          "type": "number",
+          "unit": "K"
+        },
+        {
+          "name": "initial_core_temperature_K",
+          "type": "number",
+          "unit": "K"
+        },
+        {
+          "name": "radiogenic_power_w",
+          "type": "number",
+          "unit": "W"
+        },
+        {
+          "name": "radiogenic_half_life_myr",
+          "type": "number",
+          "unit": "Myr"
+        },
+        {
+          "name": "tidal_power_w",
+          "type": "number",
+          "unit": "W"
+        },
+        {
+          "name": "step_myr",
+          "type": "number",
+          "unit": "Myr"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "thermal_states",
+          "type": "list[ThermalState]",
+          "unit": "mixed declared SI units"
+        }
+      ],
+      "units": {
+        "mass": "kg",
+        "radius": "m",
+        "age": "Myr",
+        "temperature": "K",
+        "power": "W",
+        "heat_flux": "W/m2"
+      },
+      "governing_description": "Two-reservoir heat-budget integration with exponential radiogenic decay, constant configured tidal heating, signed core-mantle conductive exchange and a calibrated surface heat-flux cooling law.",
+      "assumptions": [
+        "Earth-reference engineering priors are used for heat capacities and surface cooling.",
+        "The model is reduced-order and is not a mantle-convection calculation.",
+        "Tidal power is held constant over the integration.",
+        "Melt fraction and dynamo outputs are proxies, not full tectonic or magnetosphere solvers.",
+        "Core-mantle exchange is applied over a configured core-mantle boundary area using core_radius_fraction; the default is an Earth-like structural prior, not a universal planetary value."
+      ],
+      "validity_domain": {
+        "mass_kg": "positive",
+        "radius_m": "positive",
+        "age_myr": "non-negative",
+        "step_myr": "positive",
+        "temperature_K": "integration constrained to 100..8000 K"
+      },
+      "parameters": {
+        "mantle_mass_fraction": 0.67,
+        "radiogenic_half_life_myr": 3000,
+        "reference_surface_heat_flux_w_m2": 0.08,
+        "core_radius_fraction_default": 0.55,
+        "core_mantle_conductance_w_m2_k_default": 0.000001
+      },
+      "uncertainty_method": "Deterministic for fixed inputs; uncertainty requires external parameter and prior sampling.",
+      "references": [
+        "modules/1_worlds/code/module1_world_engine/thermal_evolution.py",
+        "docs/SCIENTIFIC_DEPENDENCY_AND_ENRICHMENT_ARCHITECTURE.md"
+      ],
+      "implementation_ref": "module1_world_engine.thermal_evolution:evolve_thermal_history",
+      "implementation_blob_sha": "b4616baa1f5126720cf054d1db28c435db64f416",
+      "validation_tests": [
+        "modules/1_worlds/tests/test_planetary_evolution.py::test_thermal_history_is_deterministic_and_finite",
+        "modules/1_worlds/tests/test_physical_remediation.py::test_earth_reference_thermal_history_cools_and_matches_heat_flow_envelope",
+        "modules/1_worlds/tests/test_physical_remediation.py::test_thermal_integration_converges_under_step_halving",
+        "modules/1_worlds/tests/test_physical_remediation.py::test_core_mantle_exchange_uses_declared_boundary_area_and_allows_reverse_flow"
+      ],
+      "validation_status": "pending",
+      "executable_authority": false,
+      "propagation_actions": [
+        "simulation_rerun",
+        "stale_mark",
+        "scientific_review"
+      ],
+      "capability_ids": [
+        "module1.systems.generate"
+      ]
+    },
+    {
+      "model_id": "module1.thermal.two_reservoir_heat_budget",
+      "version": "1.1.0",
+      "name": "Reduced-order two-reservoir planetary thermal evolution",
+      "domain": "planetary_thermal_evolution",
+      "kind": "numerical_model",
+      "description": "Explicit time integration of mantle/core sensible heat, radiogenic and tidal input, core-mantle exchange and surface convective loss.",
+      "inputs": [
+        {
+          "name": "mass_kg",
+          "type": "number",
+          "unit": "kg"
+        },
+        {
+          "name": "radius_m",
+          "type": "number",
+          "unit": "m"
+        },
+        {
+          "name": "core_radius_fraction",
+          "type": "number",
+          "unit": "1"
+        },
+        {
+          "name": "age_myr",
+          "type": "number",
+          "unit": "Myr"
+        },
+        {
+          "name": "initial_mantle_temperature_K",
+          "type": "number",
+          "unit": "K"
+        },
+        {
+          "name": "initial_core_temperature_K",
+          "type": "number",
+          "unit": "K"
+        },
+        {
+          "name": "radiogenic_power_w",
+          "type": "number",
+          "unit": "W"
+        },
+        {
+          "name": "radiogenic_half_life_myr",
+          "type": "number",
+          "unit": "Myr"
+        },
+        {
+          "name": "tidal_power_w",
+          "type": "number",
+          "unit": "W"
+        },
+        {
+          "name": "step_myr",
+          "type": "number",
+          "unit": "Myr"
+        },
+        {
+          "name": "mantle_mass_fraction",
+          "type": "number",
+          "unit": "1"
+        },
+        {
+          "name": "reference_surface_heat_flux_w_m2",
+          "type": "number",
+          "unit": "W/m2"
+        },
+        {
+          "name": "core_mantle_conductance_w_m2_k",
+          "type": "number",
+          "unit": "W/m2/K"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "thermal_states",
+          "type": "list[ThermalState]",
+          "unit": "mixed declared SI units"
+        }
+      ],
+      "units": {
+        "mass": "kg",
+        "radius": "m",
+        "age": "Myr",
+        "temperature": "K",
+        "power": "W",
+        "heat_flux": "W/m2"
+      },
+      "governing_description": "Two-reservoir heat-budget integration with exponential radiogenic decay, constant configured tidal heating, signed core-mantle conductive exchange and a calibrated surface heat-flux cooling law.",
+      "assumptions": [
+        "Earth-reference engineering priors are used for heat capacities and surface cooling.",
+        "The model is reduced-order and is not a mantle-convection calculation.",
+        "Tidal power is held constant over the integration.",
+        "Melt fraction and dynamo outputs are proxies, not full tectonic or magnetosphere solvers.",
+        "Core-mantle exchange is applied over a configured core-mantle boundary area using core_radius_fraction; the default is an Earth-like structural prior, not a universal planetary value.",
+        "The history adapter keeps radiogenic power and tidal dissipation independent; tidal power is not used to scale radiogenic power.",
+        "Unless explicitly overridden, radiogenic power uses a provisional mass-scaled aggregate prior of 6e13 W per Earth mass and a single 3000 Myr half-life; this is not isotope-resolved heating.",
+        "Unless explicitly overridden, tidal power is a constant moon-derived proxy and is not an orbital/dissipation evolution calculation.",
+        "Thermal inputs and their source classifications are recorded in the planetary history artifact.",
+        "The reported energy_budget_residual_w is an interval-average numerical quadrature residual: radiogenic input is integrated exactly for its exponential decay and surface cooling is estimated with endpoint trapezoidal quadrature; it is not a physical validation metric."
+      ],
+      "validity_domain": {
+        "mass_kg": "positive",
+        "radius_m": "positive",
+        "age_myr": "non-negative",
+        "step_myr": "positive",
+        "temperature_K": "integration constrained to 100..8000 K"
+      },
+      "parameters": {
+        "mantle_mass_fraction": 0.67,
+        "radiogenic_half_life_myr": 3000,
+        "reference_surface_heat_flux_w_m2": 0.08,
+        "core_radius_fraction_default": 0.55,
+        "core_mantle_conductance_w_m2_k_default": 0.000001
+      },
+      "uncertainty_method": "Deterministic for fixed inputs; uncertainty requires external parameter and prior sampling.",
+      "references": [
+        "modules/1_worlds/code/module1_world_engine/thermal_evolution.py",
+        "docs/SCIENTIFIC_DEPENDENCY_AND_ENRICHMENT_ARCHITECTURE.md",
+        "modules/1_worlds/code/module1_world_engine/planetary_history.py",
+        "modules/1_worlds/code/module1_world_engine/planetary.py"
+      ],
+      "implementation_ref": "module1_world_engine.thermal_evolution:evolve_thermal_history",
+      "implementation_blob_sha": "a6b52570ceb14b884daed3210e42a60262baa0fd",
+      "validation_tests": [
+        "modules/1_worlds/tests/test_planetary_evolution.py::test_thermal_history_is_deterministic_and_finite",
+        "modules/1_worlds/tests/test_physical_remediation.py::test_earth_reference_thermal_history_cools_and_matches_heat_flow_envelope",
+        "modules/1_worlds/tests/test_physical_remediation.py::test_thermal_integration_converges_under_step_halving",
+        "modules/1_worlds/tests/test_physical_remediation.py::test_core_mantle_exchange_uses_declared_boundary_area_and_allows_reverse_flow",
+        "modules/1_worlds/tests/test_planetary_evolution.py::test_history_keeps_radiogenic_and_tidal_heat_sources_independent",
+        "modules/1_worlds/tests/test_planetary_evolution.py::test_history_accepts_explicit_thermal_source_overrides",
+        "modules/1_worlds/tests/test_physical_remediation.py::test_explicit_thermal_integrator_converges_to_independent_rk4_reference",
+        "modules/1_worlds/tests/test_physical_remediation.py::test_thermal_energy_audit_is_independent_and_converges_under_step_halving"
+      ],
+      "validation_status": "pending",
+      "executable_authority": false,
+      "propagation_actions": [
+        "simulation_rerun",
+        "stale_mark",
+        "scientific_review"
+      ],
+      "capability_ids": [
+        "module1.systems.generate"
+      ]
+    },
+    {
+      "model_id": "module1.calibration.earth_reference_long_lived_radiogenic_power",
+      "version": "1.0.0",
+      "name": "Earth-reference long-lived isotope radiogenic power",
+      "domain": "planetary_thermal_calibration",
+      "kind": "empirical_model",
+      "description": "Calibration-only back-extrapolation of published present-day bulk-silicate-Earth long-lived isotope powers using their individual half-lives.",
+      "inputs": [
+        {
+          "name": "age_myr_before_present",
+          "type": "number",
+          "unit": "Myr"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "isotope_power_w",
+          "type": "mapping[str,float]",
+          "unit": "W"
+        },
+        {
+          "name": "total_power_w",
+          "type": "number",
+          "unit": "W"
+        }
+      ],
+      "units": {
+        "age": "Myr",
+        "power": "W"
+      },
+      "governing_description": "For each long-lived isotope i, P_i(t) = P_i(now) * exp(ln(2) * t / t_half,i), using the central reference BSE isotope powers and half-lives tabulated by McDonough, Sramek & Wipperfurth (2020).",
+      "assumptions": [
+        "The reference inventory is the published bulk-silicate-Earth composition and central present-day isotope powers, not an arbitrary planetary composition.",
+        "Only U-238, U-235, Th-232, K-40, Rb-87 and Sm-147 are included.",
+        "Short-lived radionuclides, especially Al-26, are intentionally excluded.",
+        "The source's abundance uncertainties and correlations among K, Th and U are not propagated by this central-value benchmark.",
+        "No separate core inventory, crust/mantle partition or evolving planetary mass is modeled.",
+        "The function is calibration-only and is not called by production generation or the two-reservoir thermal solver."
+      ],
+      "validity_domain": {
+        "age_myr_before_present": "finite and between 0 and 4567 Myr"
+      },
+      "uncertainty_method": "Central reference values only; no abundance covariance or isotope-power uncertainty propagation.",
+      "references": [
+        "https://doi.org/10.1029/2019GC008865",
+        "https://agupubs.onlinelibrary.wiley.com/doi/full/10.1029/2019GC008865",
+        "docs/SCIENTIFIC_SOURCES_AND_PRIORS.md"
+      ],
+      "capability_ids": [],
+      "implementation_ref": "module1_world_engine.calibration.radiogenic_reference:earth_reference_long_lived_radiogenic_power",
+      "validation_tests": [
+        "modules/1_worlds/tests/test_radiogenic_reference.py::test_earth_reference_long_lived_power_reproduces_present_day_bse_table",
+        "modules/1_worlds/tests/test_radiogenic_reference.py::test_earth_reference_long_lived_power_back_extrapolates_isotopes_independently",
+        "modules/1_worlds/tests/test_radiogenic_reference.py::test_earth_reference_long_lived_power_rejects_invalid_age"
+      ],
+      "validation_status": "pending",
+      "executable_authority": false,
+      "propagation_actions": [
+        "scientific_review"
+      ],
+      "implementation_blob_sha": "301ebc53655ab31054477e99bdc3d03d65388f1b"
+    },
+    {
+      "model_id": "module1.calibration.al26_reference_radiogenic_power",
+      "version": "1.0.0",
+      "name": "CAI-referenced Al-26 initial heating",
+      "domain": "planetary_thermal_calibration",
+      "kind": "empirical_model",
+      "description": "A calibration-only short-lived radionuclide source term using the published initial Al-26 specific heating and an explicitly supplied aluminium reservoir mass and initial isotope ratio.",
+      "inputs": [
+        {
+          "name": "aluminium_mass_kg",
+          "type": "number",
+          "unit": "kg"
+        },
+        {
+          "name": "initial_26al_27al_ratio",
+          "type": "number",
+          "unit": "1"
+        },
+        {
+          "name": "elapsed_myr_after_cai",
+          "type": "number",
+          "unit": "Myr"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "specific_power_w_per_kg_al",
+          "type": "number",
+          "unit": "W/kg"
+        },
+        {
+          "name": "power_w",
+          "type": "number",
+          "unit": "W"
+        }
+      ],
+      "units": {
+        "aluminium_mass": "kg",
+        "initial_isotope_ratio": "1",
+        "elapsed_time": "Myr",
+        "power": "W"
+      },
+      "governing_description": "The Table 4 initial Al-26 heating coefficient (1.777e4 nW/kg Al at initial 26Al/27Al = 5.25e-5) is scaled linearly by the supplied ratio and aluminium reservoir mass, then decays as exp(-ln(2)*elapsed_myr/0.717 Myr).",
+      "assumptions": [
+        "The aluminium reservoir mass and initial 26Al/27Al ratio are explicit caller-supplied inputs.",
+        "The reference coefficient and central ratio are from the published CAI-time short-lived radionuclide table.",
+        "The function calculates a CAI-referenced source term only; it does not infer aluminium abundance, core/mantle partition, accretion history or whole-planet heat.",
+        "The initial ratio uncertainty and aluminium-mass uncertainty are not propagated.",
+        "This is calibration-only and is not connected to production planetary thermal evolution."
+      ],
+      "validity_domain": {
+        "aluminium_mass_kg": "finite non-negative",
+        "initial_26al_27al_ratio": "finite and within (0,1]",
+        "elapsed_myr_after_cai": "finite and within 0..4567 Myr"
+      },
+      "uncertainty_method": "Central published heating coefficient and explicit caller inputs; source ratio and reservoir-mass uncertainty are not propagated.",
+      "references": [
+        "https://doi.org/10.1029/2019GC008865",
+        "https://agupubs.onlinelibrary.wiley.com/doi/full/10.1029/2019GC008865",
+        "docs/SCIENTIFIC_SOURCES_AND_PRIORS.md"
+      ],
+      "capability_ids": [],
+      "implementation_ref": "module1_world_engine.calibration.radiogenic_reference:al26_reference_radiogenic_power",
+      "validation_tests": [
+        "modules/1_worlds/tests/test_radiogenic_reference.py::test_al26_reference_power_uses_explicit_aluminium_mass_ratio_and_cai_age",
+        "modules/1_worlds/tests/test_radiogenic_reference.py::test_al26_reference_power_rejects_invalid_inputs"
+      ],
+      "validation_status": "pending",
+      "executable_authority": false,
+      "propagation_actions": [
+        "scientific_review"
+      ],
+      "implementation_blob_sha": "301ebc53655ab31054477e99bdc3d03d65388f1b"
+    },
+    {
+      "model_id": "module1.observation.lupus_2016_890um_continuum",
+      "version": "1.1.0",
+      "name": "Lupus-like 890 micron continuum observation operator",
+      "domain": "protoplanetary_disk_observation",
+      "kind": "observation_operator",
+      "description": "Forward maps latent synthetic dust mass to integrated 890 micron continuum flux for an observed-target sample, adding per-target Gaussian integrated-flux noise scaled by the square root of an optional effective independent-beam count and one shared survey absolute-calibration draw. It retains unobserved parent targets separately from nondetections.",
+      "inputs": [
+        {
+          "name": "dust_mass_earth",
+          "type": "number",
+          "unit": "Earth masses of dust"
+        },
+        {
+          "name": "distance_pc",
+          "type": "number",
+          "unit": "pc"
+        },
+        {
+          "name": "rms_mjy_per_beam",
+          "type": "number",
+          "unit": "mJy/beam"
+        },
+        {
+          "name": "observed_by_alma",
+          "type": "boolean",
+          "unit": "1"
+        },
+        {
+          "name": "effective_noise_beam_count",
+          "type": "number (optional; default 1)",
+          "unit": "independent synthesized beams contributing to integrated-flux uncertainty"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "predicted_flux_mjy",
+          "type": "number|null",
+          "unit": "mJy"
+        },
+        {
+          "name": "measured_flux_mjy",
+          "type": "number|null",
+          "unit": "mJy"
+        },
+        {
+          "name": "detection_status",
+          "type": "string",
+          "unit": "1"
+        },
+        {
+          "name": "upper_limit_mjy",
+          "type": "number|null",
+          "unit": "mJy"
+        },
+        {
+          "name": "effective_noise_beam_count",
+          "type": "number|null",
+          "unit": "independent synthesized beams"
+        }
+      ],
+      "units": {
+        "frequency": "Hz",
+        "dust_mass": "kg or Earth masses",
+        "opacity": "cm2/g of dust",
+        "flux": "mJy",
+        "distance": "pc",
+        "temperature": "K"
+      },
+      "governing_description": "For optically thin isothermal dust, F_nu = kappa_nu B_nu(T_dust) M_dust / d^2. kappa_nu is per gram of dust. A single shared absolute-calibration factor is applied to the survey realization and independent Gaussian noise is added per observed target; detection is measured_flux > 3*rms by default.",
+      "assumptions": [
+        "Dust continuum is optically thin and isothermal.",
+        "The default 890 micron opacity is 3.37 cm2/g of dust and default dust temperature is 20 K, consistent with the commonly used Lupus conversion.",
+        "The model input is latent dust mass only; it does not multiply by gas-to-dust ratio or reinterpret total disk mass.",
+        "One calibration draw is shared across a survey realization; integrated statistical noise is independent per observed target and scales with the square root of the effective independent beam count.",
+        "Targets outside the observed ALMA subset are explicitly not_observed, not nondetections."
+      ],
+      "validity_domain": {
+        "dust_mass_earth": "finite non-negative",
+        "distance_pc": "finite positive",
+        "rms_mjy_per_beam": "finite positive",
+        "effective_noise_beam_count": "finite and >= 1; defaults to 1",
+        "dust_temperature_K": "finite positive",
+        "opacity_cm2_per_g": "finite positive",
+        "calibration_factor": "positive"
+      },
+      "uncertainty_method": "Explicit deterministic seed for independent Gaussian target noise; one caller-specified standard-normal shared absolute-calibration draw (default fraction 0.10). Full measurement covariance and target-specific imaging systematics are not yet modeled.",
+      "references": [
+        "https://doi.org/10.3847/0004-637X/828/1/46",
+        "https://www.aanda.org/articles/aa/pdf/2017/10/aa30890-17.pdf",
+        "https://iopscience.iop.org/article/10.3847/1538-4357/abb9af",
+        "docs/SCIENTIFIC_SOURCES_AND_PRIORS.md"
+      ],
+      "implementation_ref": "module1_world_engine.calibration.observation_operators:simulate_lupus_continuum_observations",
+      "implementation_blob_sha": "e1e12c53fd1ed63bea66c3ad64af0021ea22b179",
+      "validation_tests": [
+        "modules/1_worlds/tests/test_lupus_observation_operator.py::test_optically_thin_flux_scales_linearly_with_dust_mass_and_opacity",
+        "modules/1_worlds/tests/test_lupus_observation_operator.py::test_optically_thin_flux_obeys_inverse_square_distance",
+        "modules/1_worlds/tests/test_lupus_observation_operator.py::test_forward_operator_is_seed_deterministic_and_retains_censoring",
+        "modules/1_worlds/tests/test_lupus_observation_operator.py::test_shared_absolute_calibration_changes_targets_coherently",
+        "modules/1_worlds/tests/test_lupus_observation_operator.py::test_forward_observation_result_validates_versioned_schema",
+        "modules/1_worlds/tests/test_lupus_observation_operator.py::test_lupus_forward_operator_recovers_declared_gaussian_detection_probability",
+        "modules/1_worlds/tests/test_lupus_observation_operator.py::test_integrated_flux_noise_scales_with_effective_independent_beam_count",
+        "modules/1_worlds/tests/test_lupus_observation_operator.py::test_integrated_noise_beam_count_must_be_at_least_one",
+        "modules/1_worlds/tests/test_lupus_observation_operator.py::test_lupus_request_schema_accepts_and_bounds_effective_noise_beams"
+      ],
+      "validation_status": "pending",
+      "executable_authority": false,
+      "propagation_actions": [
+        "recalculate_observables",
+        "stale_mark",
+        "scientific_review"
+      ],
+      "capability_ids": [
+        "module1.ev05.lupus_continuum_observation"
+      ]
+    },
+    {
+      "model_id": "module1.observation.kepler_q1_q17_dr25_transit",
+      "version": "1.0.0",
+      "name": "Kepler Q1-Q17 DR25 transit observation operator",
+      "domain": "exoplanet_survey_observation",
+      "kind": "observation_operator",
+      "description": "Combines circular-orbit geometric transit probability with a provenance-tracked, externally computed per-target DR25 pipeline-completeness contour. Candidate reliability is an independently sourced weight and is never included in detection probability.",
+      "inputs": [
+        {
+          "name": "stellar_radius_solar",
+          "type": "number",
+          "unit": "solar radii"
+        },
+        {
+          "name": "planet_radius_earth",
+          "type": "number",
+          "unit": "Earth radii"
+        },
+        {
+          "name": "semimajor_axis_au",
+          "type": "number",
+          "unit": "AU"
+        },
+        {
+          "name": "orbital_period_days",
+          "type": "number",
+          "unit": "days"
+        },
+        {
+          "name": "dr25_pipeline_completeness_probability",
+          "type": "number",
+          "unit": "probability"
+        },
+        {
+          "name": "completeness_model_id",
+          "type": "string",
+          "unit": "1"
+        },
+        {
+          "name": "completeness_input_manifest_sha256",
+          "type": "string",
+          "unit": "SHA-256"
+        },
+        {
+          "name": "candidate_reliability_probability",
+          "type": "number|null",
+          "unit": "probability"
+        },
+        {
+          "name": "candidate_reliability_source",
+          "type": "string|null",
+          "unit": "1"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "geometric_transit_probability",
+          "type": "number",
+          "unit": "probability"
+        },
+        {
+          "name": "detection_probability",
+          "type": "number",
+          "unit": "probability"
+        },
+        {
+          "name": "detected",
+          "type": "boolean",
+          "unit": "1"
+        },
+        {
+          "name": "candidate_reliability_probability",
+          "type": "number|null",
+          "unit": "probability"
+        },
+        {
+          "name": "candidate_reliability_source",
+          "type": "string|null",
+          "unit": "1"
+        }
+      ],
+      "units": {
+        "stellar_radius": "solar radii",
+        "planet_radius": "Earth radii",
+        "semimajor_axis": "AU",
+        "probability": "1"
+      },
+      "governing_description": "NASA KeplerPORTs computes a per-target pipeline-completeness contour from (i) the target's window function, (ii) its one-sigma depth function, and (iii) the DR25 pipeline detection-efficiency model. This supplied per-target contour excludes geometric transit probability. The operator calculates p_detect = p_transit * p_pipeline_completeness, where for isotropic inclinations and circular orbits p_transit = min(1,(R_star+R_planet)/a). Any candidate-reliability probability is separately sourced and is not included in p_detect.",
+      "assumptions": [
+        "Only the explicitly versioned Q1-Q17 DR25 products and corresponding SOC 9.3 detection model are accepted.",
+        "The supplied DR25 pipeline-completeness contour is produced externally for the target, planet radius and orbital period using the official window-function FITS, one-sigma-depth FITS and pipeline detection-efficiency model.",
+        "The completeness input SHA-256 is a digest of the source/product manifest used to derive the supplied contour.",
+        "The supplied pipeline-completeness contour excludes geometric transit probability; geometric probability is applied separately.",
+        "Circular orbits and isotropic orientations are assumed for the geometric transit approximation.",
+        "Any candidate-reliability probability is an independently sourced value whose source is recorded. It is not derived or modified by this operator and does not change the detection draw."
+      ],
+      "validity_domain": {
+        "stellar_radius_solar": "finite positive",
+        "planet_radius_earth": "finite positive",
+        "semimajor_axis_au": "finite positive",
+        "orbital_period_days": "finite positive",
+        "dr25_pipeline_completeness_probability": "finite in [0,1]",
+        "completeness_model_id": "non-empty versioned algorithm identifier",
+        "completeness_input_manifest_sha256": "64 lowercase hexadecimal characters",
+        "candidate_reliability_probability": "optional; finite in [0,1]",
+        "candidate_reliability_source": "required when candidate_reliability_probability is supplied"
+      },
+      "uncertainty_method": "Seeded Bernoulli detection draw using the product of the circular-orbit geometric transit probability and externally supplied per-target DR25 pipeline completeness. Completeness-product construction uncertainty and external candidate-reliability uncertainty are not propagated internally.",
+      "references": [
+        "https://exoplanetarchive.ipac.caltech.edu/docs/Kepler_completeness_reliability.html",
+        "https://exoplanetarchive.ipac.caltech.edu/docs/KSCI-19101-002.pdf",
+        "https://exoplanetarchive.ipac.caltech.edu/docs/KSCI-19111-002.pdf",
+        "https://github.com/nasa/KeplerPORTs"
+      ],
+      "implementation_ref": "module1_world_engine.calibration.kepler_dr25:simulate_kepler_dr25_observations",
+      "implementation_blob_sha": "68bf76d8baff0511ac5743a86ef1786d635fd482",
+      "validation_tests": [
+        "modules/1_worlds/tests/test_kepler_dr25_observation.py::test_circular_geometric_transit_probability_uses_radius_and_orbit_geometry",
+        "modules/1_worlds/tests/test_kepler_dr25_observation.py::test_dr25_operator_uses_recovery_probability_and_keeps_reliability_separate",
+        "modules/1_worlds/tests/test_kepler_dr25_observation.py::test_dr25_operator_is_deterministic_and_rejects_invalid_inputs",
+        "modules/1_worlds/tests/test_kepler_dr25_observation.py::test_dr25_operator_result_validates_versioned_schema"
+      ],
+      "validation_status": "pending",
+      "executable_authority": false,
+      "propagation_actions": [
+        "recalculate_observables",
+        "stale_mark",
+        "scientific_review"
+      ],
+      "capability_ids": [
+        "module1.ev05.kepler_dr25_transit_observation"
+      ]
+    }
+  ]
+}

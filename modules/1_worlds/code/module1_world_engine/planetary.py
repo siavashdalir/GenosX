@@ -27,6 +27,7 @@ def _physics(cfg: WorldGenerationConfig) -> dict[str,float]:
     solar_cycle=max(.01,_f(cyc.get('orbital_period_hours',p.get('orbital_period_hours',rot)),rot)) if tidally_locked else rot
     magneto=max(0.0,min(3.0,core*(mass/M_EARTH)**0.6*(24/rot)**0.35))
     internal=max(0.0,core*(mass/M_EARTH)**0.65 + 0.8*tide)
+    geothermal_vent_density=max(0.0,min(5.0,_f(cyc.get('geothermal_vent_density'),0.4)))
     age=cfg.host_star_age_myr
     # Surface gravity in Earth-g and legacy escape factor.
     return {"gravity_g":g/9.80665,"escape_velocity_factor":escape/math.sqrt(2*G*M_EARTH/R_EARTH),
@@ -35,7 +36,7 @@ def _physics(cfg: WorldGenerationConfig) -> dict[str,float]:
         "equilibrium_temp_greenhouse_K":teq+greenhouse,"greenhouse_delta_K":greenhouse,"axial_tilt_deg":_f(p.get('axial_tilt_deg'),23.4),
         "rotation_hours":rot,"solar_cycle_hours":solar_cycle,"tidally_locked":tidally_locked,"moon_count":moon_count,"orbital_au":au/1.495978707e11,"mass_kg":mass,"radius_m":radius,
         "luminosity_solar":lum/SOLAR_LUMINOSITY,"host_star_age_myr":age,"tidal_heating_index":tide,
-        "internal_heat_index":internal,"oblateness":min(.08,0.00335*(rot/24)**-2*(1/max(.05,g/9.80665))),
+        "core_heat_index":core,"internal_heat_index":internal,"geothermal_vent_density":geothermal_vent_density,"planet_age_myr":cfg.planet_age_myr,"oblateness":min(.08,0.00335*(rot/24)**-2*(1/max(.05,g/9.80665))),
         "triaxiality":min(.04,0.001*(mass/M_EARTH)**-0.35),"max_relief_m":20000*max(1e-4,g/9.80665)**-0.35}
 
 __all__ = [name for name in globals() if name.startswith("_") and not name.startswith("__")]

@@ -1,0 +1,347 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GenosX Module 1 abiotic environmental-history handoff",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "handoff_type",
+    "planet_id",
+    "planet_age_myr",
+    "time_convention",
+    "latest_world_state",
+    "full_planetary_history",
+    "planet_fundamentals",
+    "geological_epochs",
+    "transition_boundaries",
+    "evolution_inputs",
+    "environment_field_quality",
+    "provenance",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.1"
+    },
+    "handoff_type": {
+      "const": "module1_to_module3a_environment"
+    },
+    "planet_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "planet_age_myr": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "time_convention": {
+      "type": "string",
+      "minLength": 1
+    },
+    "full_planetary_history": {
+      "type": "object",
+      "required": [
+        "artifact",
+        "artifact_role",
+        "default_downstream_input",
+        "schema_version",
+        "model"
+      ],
+      "properties": {
+        "artifact": {
+          "const": "planetary_evolution.json"
+        },
+        "artifact_role": {
+          "type": "string"
+        },
+        "default_downstream_input": {
+          "const": false
+        },
+        "schema_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "planet_fundamentals": {
+      "type": "object",
+      "required": [
+        "mass_earth",
+        "radius_earth",
+        "gravity_g",
+        "orbital_au",
+        "stellar_mass_solar",
+        "stellar_luminosity_solar"
+      ],
+      "properties": {
+        "mass_earth": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "radius_earth": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "gravity_g": {
+          "type": "number",
+          "minimum": 0
+        },
+        "orbital_au": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "stellar_mass_solar": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "stellar_luminosity_solar": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "geological_epochs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "epoch_id",
+          "older_bound_age_myr",
+          "younger_bound_age_myr",
+          "duration_myr",
+          "environment_regime",
+          "impact_event_count",
+          "impact_energy_total_j",
+          "impact_multiplicity_total",
+          "impact_event_ids"
+        ],
+        "properties": {
+          "epoch_id": {
+            "type": "string"
+          },
+          "older_bound_age_myr": {
+            "type": "number",
+            "minimum": 0
+          },
+          "younger_bound_age_myr": {
+            "type": "number",
+            "minimum": 0
+          },
+          "duration_myr": {
+            "type": "number",
+            "minimum": 0
+          },
+          "boundary_after": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "environment_regime": {
+            "type": "object"
+          },
+          "impact_event_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "impact_energy_total_j": {
+            "type": "number",
+            "minimum": 0
+          },
+          "impact_multiplicity_total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "impact_event_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "transition_boundaries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "age_myr",
+          "rank",
+          "rank_order",
+          "transition_score",
+          "contributing_event_ids",
+          "state_changes"
+        ],
+        "properties": {
+          "age_myr": {
+            "type": "number",
+            "minimum": 0
+          },
+          "rank": {
+            "enum": [
+              "PERIOD",
+              "ERA",
+              "EON"
+            ]
+          },
+          "rank_order": {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3
+            ]
+          },
+          "transition_score": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "contributing_event_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "state_changes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "evolution_inputs": {
+      "type": "object",
+      "required": [
+        "environmental_time_series_available",
+        "abiogenesis_status",
+        "life_presence",
+        "life_evolution_is_downstream",
+        "recommended_downstream_use"
+      ],
+      "properties": {
+        "environmental_time_series_available": {
+          "type": "boolean"
+        },
+        "abiogenesis_status": {
+          "const": "not_determined_by_module1"
+        },
+        "life_presence": {
+          "const": "not_asserted"
+        },
+        "life_evolution_is_downstream": {
+          "const": true
+        },
+        "recommended_downstream_use": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "environment_field_quality": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "required": [
+        "root_subseed",
+        "module0_schema_versions",
+        "source_history_model"
+      ],
+      "properties": {
+        "root_subseed": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "module0_schema_versions": {
+          "type": "object"
+        },
+        "source_history_model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "latest_world_state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact",
+        "artifact_role",
+        "schema_version",
+        "final_iteration_landscape_assessment",
+        "spatial_artifacts",
+        "world_profile",
+        "earth_analogue_environment_assessment"
+      ],
+      "properties": {
+        "artifact": {
+          "const": "world_state.json"
+        },
+        "artifact_role": {
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "3.2"
+        },
+        "final_iteration_landscape_assessment": {
+          "type": "object"
+        },
+        "spatial_artifacts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "artifact",
+              "role"
+            ],
+            "properties": {
+              "artifact": {
+                "type": "string",
+                "minLength": 1
+              },
+              "role": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "world_profile": {
+          "type": "string",
+          "minLength": 1
+        },
+        "earth_analogue_environment_assessment": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}

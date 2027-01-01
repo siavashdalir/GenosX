@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GenosX Module 1 to Module 2 static world input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "contract_type",
+    "world_id",
+    "life_presence",
+    "world_viability_semantics",
+    "artifact_refs",
+    "module1_provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "contract_type": {
+      "const": "module1_to_module2_static_world"
+    },
+    "world_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "life_presence": {
+      "const": "NOT_ASSERTED"
+    },
+    "world_viability_semantics": {
+      "const": "environmental_eligibility_only"
+    },
+    "artifact_refs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "world_state",
+        "biomes_summary",
+        "biome_adjacency",
+        "unique_pockets",
+        "world_geography_grid",
+        "grid_manifest",
+        "module1_manifest"
+      ],
+      "properties": {
+        "world_state": {
+          "const": "world_state.json"
+        },
+        "biomes_summary": {
+          "const": "biomes_summary.csv"
+        },
+        "biome_adjacency": {
+          "const": "biome_adjacency.csv"
+        },
+        "unique_pockets": {
+          "const": "unique_pockets.csv"
+        },
+        "world_geography_grid": {
+          "const": "world_geography_grid.npz"
+        },
+        "grid_manifest": {
+          "const": "grid_manifest.json"
+        },
+        "module1_manifest": {
+          "const": "module1_manifest.json"
+        }
+      }
+    },
+    "module1_provenance": {
+      "type": "object",
+      "required": [
+        "release",
+        "module0"
+      ],
+      "properties": {
+        "release": {
+          "type": "string"
+        },
+        "module0": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}

@@ -3,10 +3,10 @@ name: Registry
 status: active
 release: V3 current implementation
 purpose: Load and validate the immutable scientific registry used by downstream modules.
-components: 0A elements and polymers; 0B matter states; 0C physical and exotic primitives; 0D ecology, stats and progression; 0E morphology; 0F tailoring.
-inputs: data/0a through data/0f; contracts/module0_contract.json
-outputs: Strict, cross-validated Module0Snapshot exposed by code/module0_registry.
+components: 0A elements and polymers; 0B matter states, geological perturbations and sourced planetary science priors; 0C physical and exotic primitives; 0D ecology, stats and progression; 0E morphology; 0F tailoring.
+inputs: data/0a through data/0f; data/0b/planetary_science_priors.json; contracts/module0_contract.json; contracts/module_contract.json
+outputs: Strict, cross-validated Module0Snapshot exposed by code/module0_registry; registered as module0.snapshot.load_live.
 downstream: 1_worlds, 2_chemistry, 3a_evolution use the public registry/evaluator API through their own adapters.
 tests: tests/0_registry
-validation: pytest -q tests/0_registry
+validation: pytest -q tests/0_registry; pytest -q tests/contracts
 notes: Candidate reports, model comparison reports and obsolete handoff documents were deliberately retired. The current code, data, contract and tests are the source of truth.

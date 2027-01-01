@@ -254,3 +254,60 @@ def test_history_accepts_explicit_thermal_source_overrides(tmp_path):
     assert inputs["radiogenic_power_source"] == "config.thermal.radiogenic_power_w"
     assert inputs["tidal_power_source"] == "config.thermal.tidal_power_w"
     assert inputs["core_radius_fraction"] == pytest.approx(0.60)
+
+
+
+def test_actual_physics_builder_does_not_double_count_tidal_heat_in_radiogenic_source(tmp_path):
+    from types import SimpleNamespace
+
+    from module1_world_engine._shared import WorldGenerationConfig
+    from module1_world_engine.planetary import _physics
+    from module1_world_engine.planetary_history import build_planetary_history
+
+    snapshot = SimpleNamespace(
+        s0a=SimpleNamespace(schema_version="0A.3.0"),
+        s0b=SimpleNamespace(schema_version="0B.3.0", planetary_priors={}),
+        s0c=SimpleNamespace(schema_version="0C.3.0"),
+        s0d=SimpleNamespace(schema_version="0D.1.0"),
+        s0e=SimpleNamespace(schema_version="0E.3.0"),
+        s0f=SimpleNamespace(schema_version="0F.1.0"),
+    )
+    base = {
+        "star": {"mass_solar": 1.0, "luminosity_solar": 1.0, "uv_radiation": 1.0},
+        "planet": {
+            "mass_earth": 1.0, "radius_earth": 1.0, "orbital_au": 1.0,
+            "atm_pressure_atm": 1.0, "core_heat_index": 1.0,
+        },
+        "moons": [],
+    }
+    with_moon = {
+        **base,
+        "moons": [{"mass_ratio": 0.01, "orbital_distance_earth_moon": 1.0}],
+    }
+    no_tide_physics = _physics(WorldGenerationConfig.from_dict(base))
+    tide_physics = _physics(WorldGenerationConfig.from_dict(with_moon))
+
+    assert tide_physics["internal_heat_index"] > no_tide_physics["internal_heat_index"]
+    assert tide_physics["tidal_heating_index"] > no_tide_physics["tidal_heating_index"]
+
+    def build(physics, filename):
+        return build_planetary_history(
+            config={"planet_age_myr": 0.0, "planet": {}},
+            physics=physics,
+            snapshot=snapshot,
+            seed=31,
+            output_path=tmp_path / filename,
+        )
+
+    no_tide = build(no_tide_physics, "no_tide_history.json")
+    with_tide = build(tide_physics, "with_tide_history.json")
+    no_tide_inputs = no_tide["thermal_model_inputs"]
+    with_tide_inputs = with_tide["thermal_model_inputs"]
+
+    assert no_tide_inputs["radiogenic_power_w"] == pytest.approx(6.0e13)
+    assert with_tide_inputs["radiogenic_power_w"] == pytest.approx(6.0e13)
+    assert no_tide_inputs["tidal_power_w"] == pytest.approx(0.0)
+    assert with_tide_inputs["tidal_power_w"] == pytest.approx(2.0e10)
+    assert no_tide["thermal_states"][0]["radiogenic_power_w"] == pytest.approx(
+        with_tide["thermal_states"][0]["radiogenic_power_w"]
+    )

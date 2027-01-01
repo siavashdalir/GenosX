@@ -162,6 +162,9 @@ class RegistrySnapshot0B:
     perturbations: Mapping[str, PerturbationDescriptor] = field(
         default_factory=lambda: MappingProxyType({})
     )
+    planetary_priors: Mapping[str, Any] = field(
+        default_factory=lambda: MappingProxyType({})
+    )
     schema_version: str = "0B.3.0"
 
     @property

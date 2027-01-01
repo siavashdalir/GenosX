@@ -41,8 +41,14 @@ def _climate(cfg, physics, grid):
     day=tmean+diurnal*(1-.20*shadow)+season*.25
     night=np.maximum(2.7,tmean-diurnal-season*.25)
     # Low pressure has weak radiative thermal retention; high pressure moderates swings.
-    uv=float(_f(star.get('uv_radiation'),1.0)); flare=float(_f(star.get('flare_activity'),.1))
-    radflux=np.clip(uv*(1+flare)*(1-physics['magnetosphere_strength']/(1+physics['magnetosphere_strength']))*np.exp(-np.maximum(pressure-1,0)*.08),0,10)
+    uv=float(_f(star.get('uv_radiation'),1.0))
+    uv_reference_au=max(.01,float(_f(star.get('uv_radiation_reference_au'),1.0)))
+    orbital_au=max(.01,float(_f(p.get('orbital_au'),1.0)))
+    # uv_radiation is defined at uv_radiation_reference_au; dilute once by
+    # inverse-square orbital distance before atmospheric/magnetosphere shielding.
+    uv_at_planet=uv*(uv_reference_au/orbital_au)**2
+    flare=float(_f(star.get('flare_activity'),.1))
+    radflux=np.clip(uv_at_planet*(1+flare)*(1-physics['magnetosphere_strength']/(1+physics['magnetosphere_strength']))*np.exp(-np.maximum(pressure-1,0)*.08),0,10)
     uvshield=np.clip(1-np.exp(-pressure*.8)-0.45*shadow-0.18*physics['magnetosphere_strength'],0,0.99)
     wind=np.clip((1-atmosphere_inertia)*(1+physics['rotation_hours']**-0.5)*1.2,0,2)
     moisture=np.clip(atmosphere_inertia*(1-shadow)*np.exp(-np.abs(np.gradient(grid['elevation_m'])[0])/5000),0,1)

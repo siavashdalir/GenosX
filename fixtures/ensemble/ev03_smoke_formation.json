@@ -1,0 +1,25 @@
+{
+  "limits": {
+    "max_systems": 5
+  },
+  "star": {
+    "mass_solar_min": 0.9,
+    "mass_solar_max": 1.1
+  },
+  "disk": {
+    "mass_ratio_min": 0.03,
+    "mass_ratio_max": 0.03,
+    "dust_to_gas_ratio": 0.01,
+    "characteristic_radius_median_au": 50,
+    "characteristic_radius_log_sigma": 0,
+    "characteristic_radius_min_au": 50,
+    "characteristic_radius_max_au": 50,
+    "lifetime_median_myr": 3,
+    "lifetime_log_sigma": 0,
+    "lifetime_min_myr": 3,
+    "lifetime_max_myr": 3
+  },
+  "population": {
+    "migration_log_sigma": 0.08
+  }
+}

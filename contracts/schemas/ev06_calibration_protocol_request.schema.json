@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GenosX EV-06 calibration protocol validation request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["protocol"],
+  "properties": {
+    "protocol": {
+      "$ref": "../../modules/1_worlds/schemas/ev06_calibration_protocol.schema.json"
+    }
+  }
+}

@@ -1,0 +1,49 @@
+name: EV-04/05 live survey reference validation
+# Runs only on an explicit marker commit or manual dispatch; outputs remain bounded.
+
+on:
+  push:
+    branches:
+      - feat/module1-ev03-remediation
+    paths:
+      - 'scripts/run_ev04_ev05_live_validation.py'
+      - '.github/workflows/ev-live-survey-validation.yml'
+      - 'modules/1_worlds/code/module1_world_engine/calibration/**'
+      - 'modules/1_worlds/tests/test_lupus_2016_downloader.py'
+      - 'modules/1_worlds/tests/test_kepler_dr25_observation.py'
+  workflow_dispatch:
+
+concurrency:
+  group: ev-live-survey-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  live-survey-reference:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-ev-live-validation]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned-compatible scientific runtime
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "numpy<2" scipy matplotlib astropy h5py jsonschema pydantic cryptography
+      - name: Acquire and validate live EV-04/05 reference data
+        env:
+          PYTHONPATH: core:modules/0_registry/code:modules/1_worlds/code
+          MPLBACKEND: Agg
+        run: python scripts/run_ev04_ev05_live_validation.py --output-dir "$RUNNER_TEMP/genosx-ev-live"
+      - name: Publish bounded validation evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: genosx-ev04-ev05-live-reference
+          path: ${{ runner.temp }}/genosx-ev-live
+          if-no-files-found: warn
+          retention-days: 14

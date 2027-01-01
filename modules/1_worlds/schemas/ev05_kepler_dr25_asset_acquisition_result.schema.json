@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GenosX EV-05 selective Kepler DR25 source acquisition result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "status", "target_id", "data_root", "manifest_path", "asset_count",
+    "total_asset_bytes", "bulk_script_executed"
+  ],
+  "properties": {
+    "status": { "const": "verified_source_assets_acquired" },
+    "target_id": { "type": "string", "pattern": "^[0-9]{1,9}$" },
+    "data_root": { "type": "string", "minLength": 1 },
+    "manifest_path": { "type": "string", "minLength": 1 },
+    "asset_count": { "const": 6 },
+    "total_asset_bytes": { "type": "integer", "minimum": 1 },
+    "bulk_script_executed": { "const": false }
+  }
+}

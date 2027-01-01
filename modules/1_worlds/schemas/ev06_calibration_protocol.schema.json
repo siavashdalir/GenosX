@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GenosX EV-06 preregistered calibration protocol",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "protocol_id", "model_id", "model_version",
+    "calibration_owner", "blind_holdout_custodian", "split", "datasets",
+    "likelihoods", "parameter_priors", "nuisance_priors",
+    "calibration_algorithm", "posterior_predictive_checks"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "protocol_id": { "type": "string", "minLength": 1 },
+    "model_id": { "type": "string", "minLength": 1 },
+    "model_version": { "type": "string", "minLength": 1 },
+    "calibration_owner": { "type": "string", "minLength": 1 },
+    "blind_holdout_custodian": { "type": "string", "minLength": 1 },
+    "split": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "independence_unit", "protocol_frozen_at",
+        "blind_holdout_frozen_at", "calibration_started_at",
+        "blind_holdout_manifest_sha256"
+      ],
+      "properties": {
+        "independence_unit": {
+          "enum": ["target", "region", "survey", "cohort"]
+        },
+        "protocol_frozen_at": { "type": "string", "format": "date-time" },
+        "blind_holdout_frozen_at": { "type": "string", "format": "date-time" },
+        "calibration_started_at": { "type": "string", "format": "date-time" },
+        "blind_holdout_manifest_sha256": {
+          "type": "string", "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "datasets": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "dataset_id", "survey_id", "release", "role",
+          "source_manifest_sha256", "target_count",
+          "observation_operator_id", "observation_operator_version",
+          "selection_operator_id", "selection_operator_version",
+          "independent_group_sha256"
+        ],
+        "properties": {
+          "dataset_id": { "type": "string", "minLength": 1 },
+          "survey_id": { "type": "string", "minLength": 1 },
+          "release": { "type": "string", "minLength": 1 },
+          "role": { "enum": ["fit", "validation", "blind_holdout"] },
+          "source_manifest_sha256": {
+            "type": "string", "pattern": "^[a-f0-9]{64}$"
+          },
+          "target_count": { "type": "integer", "minimum": 1 },
+          "observation_operator_id": { "type": "string", "minLength": 1 },
+          "observation_operator_version": { "type": "string", "minLength": 1 },
+          "selection_operator_id": { "type": "string", "minLength": 1 },
+          "selection_operator_version": { "type": "string", "minLength": 1 },
+          "independent_group_sha256": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+          },
+          "measurement_covariance_sha256": {
+            "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      }
+    },
+    "likelihoods": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "likelihood_id", "dataset_id", "family",
+          "censoring_model", "observation_operator_id",
+          "observation_operator_version", "selection_operator_id",
+          "selection_operator_version"
+        ],
+        "properties": {
+          "likelihood_id": { "type": "string", "minLength": 1 },
+          "dataset_id": { "type": "string", "minLength": 1 },
+          "family": {
+            "enum": [
+              "normal", "lognormal", "student_t", "poisson",
+              "binomial", "beta_binomial", "custom_versioned"
+            ]
+          },
+          "censoring_model": {
+            "enum": ["none", "upper_limit", "left_censored", "interval_censored"]
+          },
+          "observation_operator_id": { "type": "string", "minLength": 1 },
+          "observation_operator_version": { "type": "string", "minLength": 1 },
+          "selection_operator_id": { "type": "string", "minLength": 1 },
+          "selection_operator_version": { "type": "string", "minLength": 1 },
+          "covariance_sha256": {
+            "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"
+          },
+          "implementation_reference": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "parameter_priors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "parameter_id", "model_parameter_path", "unit",
+          "distribution", "parameters"
+        ],
+        "properties": {
+          "parameter_id": { "type": "string", "minLength": 1 },
+          "model_parameter_path": { "type": "string", "minLength": 1 },
+          "unit": { "type": "string", "minLength": 1 },
+          "distribution": {
+            "enum": ["uniform", "normal", "lognormal", "beta", "gamma", "truncated_normal"]
+          },
+          "parameters": {
+            "type": "object", "minProperties": 1,
+            "additionalProperties": { "type": "number" }
+          }
+        }
+      }
+    },
+    "nuisance_priors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "nuisance_id", "survey_id", "parameter_name",
+          "unit", "distribution", "parameters"
+        ],
+        "properties": {
+          "nuisance_id": { "type": "string", "minLength": 1 },
+          "survey_id": { "type": "string", "minLength": 1 },
+          "parameter_name": { "type": "string", "minLength": 1 },
+          "unit": { "type": "string", "minLength": 1 },
+          "distribution": {
+            "enum": ["uniform", "normal", "lognormal", "beta", "gamma", "truncated_normal"]
+          },
+          "parameters": {
+            "type": "object", "minProperties": 1,
+            "additionalProperties": { "type": "number" }
+          }
+        }
+      }
+    },
+    "calibration_algorithm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name", "version", "seed", "chains", "warmup_iterations",
+        "sampling_iterations", "maximum_rhat", "minimum_effective_sample_size"
+      ],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "version": { "type": "string", "minLength": 1 },
+        "seed": { "type": "integer" },
+        "chains": { "type": "integer", "minimum": 2 },
+        "warmup_iterations": { "type": "integer", "minimum": 1 },
+        "sampling_iterations": { "type": "integer", "minimum": 1 },
+        "maximum_rhat": { "type": "number", "minimum": 1, "maximum": 1.2 },
+        "minimum_effective_sample_size": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "posterior_predictive_checks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "metric_id", "dataset_role", "statistic",
+          "acceptance_lower", "acceptance_upper", "unit"
+        ],
+        "properties": {
+          "metric_id": { "type": "string", "minLength": 1 },
+          "dataset_role": { "enum": ["fit", "validation", "blind_holdout"] },
+          "statistic": { "type": "string", "minLength": 1 },
+          "acceptance_lower": { "type": "number" },
+          "acceptance_upper": { "type": "number" },
+          "unit": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } }
+  }
+}

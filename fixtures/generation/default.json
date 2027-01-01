@@ -1,0 +1,92 @@
+{
+  "seed": 12345,
+  "systems": 6,
+  "server_id": "genosx",
+  "canonical_mode": false,
+  "module0_data_dir": "modules/0_registry/data",
+  "output_dir": "outputs",
+  "modules": [
+    "1"
+  ],
+  "formation": {
+    "limits": {
+      "max_systems": 1000
+    },
+    "star": {
+      "mass_solar_min": 0.65,
+      "mass_solar_max": 1.35,
+      "age_myr_min": 1000,
+      "age_myr_max": 10000,
+      "mass_luminosity_exponent": 3.5
+    },
+    "disk": {
+      "mass_ratio_min": 0.005,
+      "mass_ratio_max": 0.1,
+      "dust_to_gas_ratio": 0.01,
+      "metallicity_mean_dex": 0,
+      "metallicity_sigma_dex": 0.2,
+      "characteristic_radius_median_au": 50,
+      "characteristic_radius_log_sigma": 0.45,
+      "characteristic_radius_min_au": 10,
+      "characteristic_radius_max_au": 200,
+      "lifetime_median_myr": 3,
+      "lifetime_log_sigma": 0.45,
+      "lifetime_min_myr": 0.3,
+      "lifetime_max_myr": 15,
+      "inner_edge_au": 0.03,
+      "surface_density_exponent": 1,
+      "radial_resolution_log": 0.14,
+      "minimum_embryo_mass_earth": 0.03,
+      "max_embryos": 192
+    },
+    "population": {
+      "migration_log_sigma": 0.08
+    }
+  },
+  "world_generation_biases": {
+    "earth_analogue": {
+      "enabled": true,
+      "required": true,
+      "limits": {
+        "stellar_mass_solar": [
+          0.9,
+          1.1
+        ],
+        "incident_flux_earth": [
+          0.85,
+          1.15
+        ],
+        "planet_mass_earth": [
+          0.75,
+          1.25
+        ],
+        "planet_radius_earth": [
+          0.85,
+          1.15
+        ],
+        "surface_pressure_atm": [
+          0.7,
+          1.3
+        ]
+      },
+      "max_target_attempts": 128,
+      "target_system_index": 0,
+      "environment_limits": {
+        "surface_water_coverage_fraction": [
+          0.45,
+          0.85
+        ],
+        "global_surface_mean_temperature_K": [
+          250,
+          315
+        ]
+      }
+    },
+    "final_iteration_landscapes": {
+      "enabled": true,
+      "require_beautiful_and_terrifying_for_environmentally_eligible_worlds": true,
+      "scope": "latest_generated_world_state_only",
+      "max_attempts": 8
+    }
+  }
+}

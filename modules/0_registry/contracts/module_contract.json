@@ -1,0 +1,61 @@
+{
+  "contract_version": "1.0",
+  "module_id": "0_registry",
+  "name": "Module 0 Registry",
+  "version": "3.0.0",
+  "status": "active",
+  "description": "Foundational immutable scientific reference registry; detailed 0A-0F semantics remain in module0_contract.json.",
+  "owns": [
+    "0A-0F reference data",
+    "Module0Snapshot",
+    "cross-registry integrity validation"
+  ],
+  "dependencies": [],
+  "source_contracts": [
+    {
+      "ref": "module0_contract.json",
+      "kind": "domain_contract"
+    }
+  ],
+  "capabilities": [
+    {
+      "capability_id": "module0.snapshot.load_live",
+      "version": "1.0.0",
+      "kind": "validator",
+      "owner": "0_registry",
+      "status": "active",
+      "description": "Load a warning-free immutable Module 0 snapshot from live data.",
+      "inputs": [
+        {
+          "name": "data_root",
+          "description": "Filesystem root containing 0A-0F data.",
+          "required": true,
+          "contract": {
+            "ref": "../../../contracts/schemas/module0_data_root.schema.json",
+            "kind": "json_schema"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "snapshot",
+          "description": "Live immutable Module0Snapshot.",
+          "required": true,
+          "contract": {
+            "ref": "module0_contract.json#/snapshot_contract",
+            "kind": "domain_contract"
+          }
+        }
+      ],
+      "implementation": "module0_registry.capability_adapters:load_live_snapshot",
+      "deterministic": true,
+      "validation": [
+        "Strict loader requires ready_immutable, no fallback and zero cross-reference warnings."
+      ],
+      "tags": [
+        "module0",
+        "bootstrap"
+      ]
+    }
+  ]
+}

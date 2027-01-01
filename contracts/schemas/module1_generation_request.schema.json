@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Module 1 generation request",
+  "type": "object",
+  "required": [
+    "seed",
+    "systems",
+    "formation"
+  ],
+  "properties": {
+    "seed": {
+      "type": "integer"
+    },
+    "systems": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "formation": {
+      "type": "object"
+    },
+    "output_dir": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EV-03 ensemble request",
+  "type": "object",
+  "required": [
+    "systems",
+    "root_seed",
+    "configuration_sha256"
+  ],
+  "properties": {
+    "systems": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "root_seed": {
+      "type": "integer"
+    },
+    "configuration_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "bootstrap_seed": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "bootstrap_replicates": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "histogram_bins": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "audit_results": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "additionalProperties": false
+}

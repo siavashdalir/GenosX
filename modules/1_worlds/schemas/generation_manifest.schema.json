@@ -1,0 +1,248 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Module 1 generation manifest",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "root_seed",
+    "system_count",
+    "completed_system_count",
+    "total_planet_count",
+    "requested_planet_count",
+    "failed_system_count",
+    "failed_planet_count",
+    "configuration_sha256",
+    "module0_schema_versions",
+    "formation_model",
+    "planet_count_semantics",
+    "systems",
+    "status",
+    "production_review",
+    "artifact_integrity"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.2"
+    },
+    "root_seed": {
+      "type": "integer"
+    },
+    "system_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "completed_system_count": {
+      "type": "integer"
+    },
+    "total_planet_count": {
+      "type": "integer"
+    },
+    "requested_planet_count": {
+      "type": "integer"
+    },
+    "failed_system_count": {
+      "type": "integer"
+    },
+    "failed_planet_count": {
+      "type": "integer"
+    },
+    "configuration_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "module0_schema_versions": {
+      "type": "object"
+    },
+    "formation_model": {
+      "type": "string"
+    },
+    "planet_count_semantics": {
+      "type": "string"
+    },
+    "systems": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "system_id",
+          "status",
+          "artifact_files"
+        ],
+        "properties": {
+          "system_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "completed",
+              "completed_with_errors",
+              "failed",
+              "failed_formation_audit"
+            ]
+          },
+          "artifact_files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "path",
+                "size_bytes",
+                "sha256"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
+                },
+                "size_bytes": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "status": {
+      "enum": [
+        "completed",
+        "completed_with_errors"
+      ]
+    },
+    "production_review": {
+      "type": "object",
+      "required": [
+        "reviewer",
+        "decision",
+        "reviewed_commit_sha",
+        "review_reference",
+        "reviewed_at",
+        "signature_algorithm",
+        "signature",
+        "public_key_sha256",
+        "running_commit_sha",
+        "working_tree_clean",
+        "signature_verified"
+      ],
+      "properties": {
+        "reviewer": {
+          "const": "claude"
+        },
+        "decision": {
+          "const": "production_ready"
+        },
+        "reviewed_commit_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "review_reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reviewed_at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "signature_algorithm": {
+          "const": "ed25519"
+        },
+        "signature": {
+          "type": "string",
+          "minLength": 80
+        },
+        "public_key_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "running_commit_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "working_tree_clean": {
+          "const": true
+        },
+        "signature_verified": {
+          "const": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "artifact_integrity": {
+      "type": "object",
+      "required": [
+        "scheme",
+        "signing_public_key_sha256",
+        "signed_artifact_port",
+        "signed_artifact_capability",
+        "all_system_output_files_listed",
+        "system_output_file_count",
+        "deletion_detection_scope",
+        "inventory_verification"
+      ],
+      "properties": {
+        "scheme": {
+          "const": "ed25519_signed_sar_generation_manifest"
+        },
+        "signing_public_key_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "signed_artifact_port": {
+          "const": "generation_manifest"
+        },
+        "signed_artifact_capability": {
+          "const": "module1.systems.generate@1.0.0"
+        },
+        "all_system_output_files_listed": {
+          "const": true
+        },
+        "system_output_file_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "deletion_detection_scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "inventory_verification": {
+          "type": "object",
+          "required": [
+            "status",
+            "verified_file_count",
+            "system_count",
+            "inventory_root"
+          ],
+          "properties": {
+            "status": {
+              "const": "verified"
+            },
+            "verified_file_count": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "system_count": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "inventory_root": {
+              "const": "."
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": true
+}

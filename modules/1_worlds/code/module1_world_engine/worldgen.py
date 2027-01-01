@@ -1,6 +1,8 @@
 """Top-level Module 1 build orchestration and bundle validation."""
 from __future__ import annotations
+import hashlib
 from ._shared import *
+from ._shared import resolve_external_artifact_path
 from .planetary import _physics
 from .surface_grid import _grid, _cell_neighbors
 from .climate import _climate
@@ -11,8 +13,28 @@ from .geology import _duration_for_slot, _split_periods, _timescale, _period_tab
 from .pockets import _pockets
 from .serialization import _serialize_bundle
 
-def generate_world(config: dict[str,Any] | WorldGenerationConfig, output_dir: str | Path, *, snapshot=None, module0_data_dir: str | Path | None=None, module0_archive_path: str | Path | None=None, grid_override: tuple[int,int] | None=None, _nudge_history=None, _nudge_attempt: int=0) -> dict[str,Any]:
-    """Generate a complete v3 world. Production bootstrap is always strict and live."""
+def _generate_world_impl(
+    config: dict[str, Any] | WorldGenerationConfig,
+    output_dir: str | Path,
+    *,
+    production_approval: dict[str, Any] | None = None,
+    expected_commit_sha: str | None = None,
+    snapshot=None,
+    module0_data_dir: str | Path | None = None,
+    module0_archive_path: str | Path | None = None,
+    grid_override: tuple[int, int] | None = None,
+    _nudge_history=None,
+    _nudge_attempt: int = 0,
+) -> dict[str, Any]:
+    """Internal world-generation kernel with its own fail-closed approval check."""
+    from genosx_core.executor import verify_production_readiness_approval
+
+    verify_production_readiness_approval(
+        production_approval, expected_commit_sha
+    )
+    output_dir = resolve_external_artifact_path(
+        output_dir, Path(__file__).resolve().parents[4]
+    )
     if isinstance(config,WorldGenerationConfig): cfg=config
     else:
       raw=dict(config)
@@ -33,7 +55,8 @@ def generate_world(config: dict[str,Any] | WorldGenerationConfig, output_dir: st
     provenance=_provenance(snapshot,Path(module0_data_dir or "<in-memory>"),Path(module0_archive_path) if module0_archive_path else None)
     physics=_physics(cfg); grid=_grid(cfg,physics,streams)
     # Heat flow is spatially variable from core state, plate boundaries and latitude.
-    geo_base=physics['internal_heat_index']; grid['geothermal_flux_map']=np.clip(geo_base*(.35+.55*(grid['boundary_type_map']>0)+.15*np.cos(np.radians(grid['lat_deg']))),0,2).astype(np.float32)
+    geo_base=physics['internal_heat_index']; grid['geothermal_flux_map']=np.clip(geo_base*(.35+.55*(grid['boundary_type_map']>0)+.15*np.cos(np.radians(grid['lat_deg'])))
+      + .2*physics['geothermal_vent_density'],0,2).astype(np.float32)
     climate=_climate(cfg,physics,grid)
     hydro=_hydrology(cfg,physics,grid,climate,snapshot,streams)
     # _hydrology resolves the hydrostatic map once the solvent column is known.
@@ -71,7 +94,7 @@ def generate_world(config: dict[str,Any] | WorldGenerationConfig, output_dir: st
           planet['core_heat_index']=after; raw['planet']=planet; nudge_history.append(record)
           if stage.exists(): shutil.rmtree(stage)
           if tracemalloc.is_tracing(): tracemalloc.stop()
-          return generate_world(raw,output_dir,snapshot=snapshot,module0_data_dir=module0_data_dir,module0_archive_path=module0_archive_path,grid_override=grid_override,_nudge_history=nudge_history,_nudge_attempt=_nudge_attempt+1)
+          return _generate_world_impl(raw,output_dir,production_approval=production_approval,expected_commit_sha=expected_commit_sha,snapshot=snapshot,module0_data_dir=module0_data_dir,module0_archive_path=module0_archive_path,grid_override=grid_override,_nudge_history=nudge_history,_nudge_attempt=_nudge_attempt+1)
         nudge_history.append(record)
       elif _nudge_attempt<2 and not metrics['stable_solvent']:
         abund=planet.get('element_abundances',{}); solvent_ids=[e.id for e in snapshot.s0a.elements.values() if 'SOLVENT_CANDIDATE' in (set(e.role_flags.split('|')) if isinstance(e.role_flags,str) else set(e.role_flags))]; has_candidate=any(_f(abund.get(eid),0)>.01 for eid in solvent_ids)
@@ -82,7 +105,7 @@ def generate_world(config: dict[str,Any] | WorldGenerationConfig, output_dir: st
             planet['atm_pressure_atm']=after; raw['planet']=planet; nudge_history.append(record)
             if stage.exists(): shutil.rmtree(stage)
             if tracemalloc.is_tracing(): tracemalloc.stop()
-            return generate_world(raw,output_dir,snapshot=snapshot,module0_data_dir=module0_data_dir,module0_archive_path=module0_archive_path,grid_override=grid_override,_nudge_history=nudge_history,_nudge_attempt=_nudge_attempt+1)
+            return _generate_world_impl(raw,output_dir,production_approval=production_approval,expected_commit_sha=expected_commit_sha,snapshot=snapshot,module0_data_dir=module0_data_dir,module0_archive_path=module0_archive_path,grid_override=grid_override,_nudge_history=nudge_history,_nudge_attempt=_nudge_attempt+1)
           nudge_history.append(record)
         else:
           nudge_history.append({"status":"BLOCKED","parameter":"none","before":None,"after":None,"cap":None,"reason":"No supplied solvent candidates; require_life cannot invent volatile inventory."})
@@ -98,23 +121,77 @@ def generate_world(config: dict[str,Any] | WorldGenerationConfig, output_dir: st
       "climate":"Grey greenhouse calibrated to a 43.2 K reference-pressure increment plus a bounded dry-adiabatic lower-atmosphere lapse, thermal inertia, capped diurnal excursions and latitude/illumination proxies. Not a GCM or detailed radiative-transfer model.",
       "geochemistry":"0-1 Module 0 abundance scale; omitted IDs are zero in supplied maps. Enrichment multipliers only act on supplied non-zero inventory.",
       "biomes":"Seeded multi-source geodesic region growth ensures connected labels; overlays are independently connected footprints.",
-      "geologic_history":"Bottom-up constrained durations from live slot/archetype intersection; Eons use required structural intervals and never assert organism simulation.",
-      "planet_age_vs_star_age":"Total timeline constrained not to exceed configured/assumed host-star age."}
+      "geologic_history":"The v3 timeline is a single present-day abiotic envelope; causal chronology is separately derived from planetary_evolution.json state and event evidence.",
+      "planet_age_vs_star_age":"planetary_evolution.json is the sole causal age-before-present history; no mandatory Earth-like eons or synthetic perturbation dates are generated."}
     world_state,manifest=_serialize_bundle(stage,cfg,physics,grid,climate,hydro,biomes,surface_map,adjacency,grid['plates'],timescale,pockets,pocket_history,budget,provenance,seeds,assumptions,viability,nudge_history)
     # Output package is atomically promoted; previous output retained as backup until validation succeeds.
     validate_world_output(stage)
     elapsed=time.perf_counter()-started; _,peak=tracemalloc.get_traced_memory(); tracemalloc.stop()
     manifest['performance']={"runtime_seconds":elapsed,"peak_traced_memory_bytes":peak,"grid_cells":cfg.grid_rows*cfg.grid_cols}
     _atomic_json(stage/"module1_manifest.json",manifest)
-    if out.exists():
-      backup=out.with_name(out.name+".previous")
-      if backup.exists(): shutil.rmtree(backup)
-      out.rename(backup)
-      stage.rename(out)
-      shutil.rmtree(backup)
-    else: stage.rename(out)
+    _promote_staged_output(stage, out)
     return {"world_state":world_state,"manifest":manifest,"output_dir":str(out.resolve()),"runtime_seconds":elapsed,
       "biome_count":len(world_state['biomes']),"world_viability":world_state['world_viability']}
+
+
+def generate_world(
+    config: dict[str, Any] | WorldGenerationConfig,
+    output_dir: str | Path,
+    *,
+    production_approval: dict[str, Any] | None = None,
+    expected_commit_sha: str | None = None,
+    snapshot=None,
+    module0_data_dir: str | Path | None = None,
+    module0_archive_path: str | Path | None = None,
+    grid_override: tuple[int, int] | None = None,
+    _nudge_history=None,
+    _nudge_attempt: int = 0,
+) -> dict[str, Any]:
+    """Generate one complete planetary world behind the signed EV-02 gate."""
+    return _generate_world_impl(
+        config, output_dir,
+        production_approval=production_approval,
+        expected_commit_sha=expected_commit_sha,
+        snapshot=snapshot,
+        module0_data_dir=module0_data_dir,
+        module0_archive_path=module0_archive_path,
+        grid_override=grid_override,
+        _nudge_history=_nudge_history,
+        _nudge_attempt=_nudge_attempt,
+    )
+
+
+def _promote_staged_output(stage: str | Path, output: str | Path) -> None:
+    """Promote a validated staging directory without losing the previous output."""
+    stage_path, output_path = Path(stage), Path(output)
+    backup = output_path.with_name(output_path.name + ".previous")
+    if backup.exists():
+        if output_path.exists():
+            shutil.rmtree(backup)
+        else:
+            backup.rename(output_path)
+    had_output = output_path.exists()
+    if had_output:
+        output_path.rename(backup)
+    try:
+        stage_path.rename(output_path)
+    except Exception as promotion_error:
+        if had_output and backup.exists():
+            try:
+                if output_path.exists():
+                    shutil.rmtree(output_path)
+                backup.rename(output_path)
+            except Exception as restore_error:
+                raise RuntimeError(
+                    f"Output promotion failed and backup restoration also failed; "
+                    f"previous output remains at {backup}"
+                ) from restore_error
+        if stage_path.exists():
+            shutil.rmtree(stage_path, ignore_errors=True)
+        raise promotion_error
+    if backup.exists():
+        shutil.rmtree(backup)
+
 
 def validate_world_output(path: str | Path) -> dict[str,Any]:
     root=Path(path)
@@ -127,8 +204,29 @@ def validate_world_output(path: str | Path) -> dict[str,Any]:
     missing=[name for name in required if not (root/name).is_file()]
     if missing:
         raise ValueError(f'Output package missing files: {missing}')
+    package_manifest=_read_json(root/'module1_manifest.json')
+    declared_files=package_manifest.get("files", [])
+    declared_names=set()
+    for item in declared_files:
+        name=str(item.get("path", ""))
+        relative=Path(name)
+        if not name or relative.is_absolute() or relative.name != name or name in {".", ".."}:
+            raise ValueError(f"Unsafe output artifact path in manifest: {name!r}")
+        if name in declared_names:
+            raise ValueError(f"Duplicate output artifact declaration: {name}")
+        declared_names.add(name)
+        artifact=root/name
+        if not artifact.is_file():
+            raise ValueError(f"Declared output artifact is missing: {name}")
+        if _hash_file(artifact) != str(item.get("sha256", "")):
+            raise ValueError(f"Output artifact SHA-256 mismatch: {name}")
+        if artifact.stat().st_size != int(item.get("bytes", -1)):
+            raise ValueError(f"Output artifact byte count mismatch: {name}")
+    expected_declared=set(required)-{"module1_manifest.json"}
+    if not expected_declared.issubset(declared_names):
+        raise ValueError(f"Output manifest omits required artifacts: {sorted(expected_declared-declared_names)}")
     ws=_read_json(root/'world_state.json')
-    if ws.get('schema_version')!='3.0' or ws.get('module0_fallback_active') is not False:
+    if ws.get('schema_version')!='3.2' or ws.get('module0_fallback_active') is not False:
         raise ValueError('Invalid world_state schema/provenance flags')
     if ws.get('world_viability') not in ('VIABLE_LIFE','STERILE_WORLD','NUDGED_VIABLE'):
         raise ValueError('Invalid world_viability')
@@ -179,7 +277,13 @@ def validate_world_output(path: str | Path) -> dict[str,Any]:
     if seen!=surface_ids:
         raise ValueError('Surface biome-adjacency graph is disconnected')
 
-    with np.load(root/'world_geography_grid.npz') as z:
+    grid_manifest=_read_json(root/'grid_manifest.json')
+    if grid_manifest.get("file") != "world_geography_grid.npz":
+        raise ValueError("Grid manifest references an unexpected archive")
+    array_manifest=grid_manifest.get("array_manifest", {})
+    if not isinstance(array_manifest, dict) or not array_manifest:
+        raise ValueError("Grid array manifest is missing or empty")
+    with np.load(root/'world_geography_grid.npz', allow_pickle=False) as z:
         required_arrays={
           'cell_id','lat_deg','lon_deg','cell_area_km2','elevation_m','plate_id_map','boundary_type_map',
           'biome_index_map','atmosphere_biome_index_map','subsurface_biome_index_map','solvent_mask',
@@ -189,6 +293,17 @@ def validate_world_output(path: str | Path) -> dict[str,Any]:
         }
         if required_arrays-set(z.files):
             raise ValueError(f'Grid arrays missing: {sorted(required_arrays-set(z.files))}')
+        if set(array_manifest) != set(z.files):
+            raise ValueError("Grid archive arrays do not match grid_manifest array declarations")
+        for array_name, metadata in array_manifest.items():
+            if array_name not in z.files:
+                raise ValueError(f"Grid manifest references missing array: {array_name}")
+            array=z[array_name]
+            if list(array.shape) != list(metadata.get("shape", [])) or str(array.dtype) != str(metadata.get("dtype")):
+                raise ValueError(f"Grid array shape/dtype mismatch: {array_name}")
+            digest=hashlib.sha256(np.ascontiguousarray(array).tobytes()).hexdigest()
+            if digest != str(metadata.get("sha256", "")):
+                raise ValueError(f"Grid array SHA-256 mismatch: {array_name}")
         shape=z['cell_id'].shape
         for name in required_arrays:
             if z[name].shape!=shape:
@@ -224,25 +339,52 @@ def validate_world_output(path: str | Path) -> dict[str,Any]:
     with (root/'world_geologic_timescale.csv').open(encoding='utf-8',newline='') as f:
         time_rows=list(csv.DictReader(f))
     eons=[r for r in time_rows if r['level']=='EON']; eras=[r for r in time_rows if r['level']=='ERA']; periods=[r for r in time_rows if r['level']=='PERIOD']
-    if len(eons) not in (3,4):
-        raise ValueError('Geologic Eon count must be 3 or 4')
+    if len(eons) not in (1,3,4):
+        raise ValueError('Geologic Eon count must be 1 age-limited interval or 3-4 legacy intervals')
     by_id={r['node_id']:r for r in time_rows}
-    for er in eras:
-        if not 80-1e-6<=float(er['duration_myr'])<=700+1e-6:
-            raise ValueError('Era duration out of live spec')
-        children=[r for r in periods if r['parent_id']==er['node_id']]
-        if not children or abs(sum(float(x['duration_myr']) for x in children)-float(er['duration_myr']))>1e-5:
-            raise ValueError(f'Period durations do not sum to Era {er["node_id"]}')
-    for pr in periods:
-        if not 20-1e-6<=float(pr['duration_myr'])<=300+1e-6:
-            raise ValueError('Period duration out of live spec')
-    for eon in eons:
-        children=[r for r in eras if r['parent_id']==eon['node_id']]
-        if children and abs(sum(float(x['duration_myr']) for x in children)-float(eon['duration_myr']))>1e-5:
-            raise ValueError(f'Era durations do not sum to Eon {eon["node_id"]}')
+    timeline_role=ws.get('timescale_summary',{}).get('legacy_structural_timeline_role')
+    planet_age=float(ws['planetary_globals'].get('planet_age_myr',
+                         ws['planetary_globals']['host_star_age_myr']))
+    if timeline_role == 'single_present_day_abiotic_envelope_not_a_causal_chronology':
+        # The current compatibility timeline is deliberately one age-spanning
+        # abiotic envelope, not the old bounded Eon/Era/Period chronology.
+        if (len(eons),len(eras),len(periods)) != (1,1,1) or len(time_rows) != 3:
+            raise ValueError('Present-day abiotic envelope must contain exactly one Eon, Era and Period')
+        eon,era,period=eons[0],eras[0],periods[0]
+        if era['parent_id'] != eon['node_id'] or period['parent_id'] != era['node_id']:
+            raise ValueError('Present-day abiotic envelope hierarchy is invalid')
+        if ws.get('timescale_summary',{}).get('current_period_id') != period['node_id']:
+            raise ValueError('Present-day abiotic envelope current period does not match the state summary')
+        for row in (eon,era,period):
+            if (
+                abs(float(row['start_myr_bp'])-planet_age)>1e-6
+                or abs(float(row['end_myr_bp']))>1e-6
+                or abs(float(row['duration_myr'])-planet_age)>1e-6
+            ):
+                raise ValueError('Present-day abiotic envelope does not span the configured planetary age')
+            if str(row['biotic_allowed']).lower() != 'false' or str(row['biotic_realized']).lower() != 'false':
+                raise ValueError('Present-day abiotic envelope must not assert biotic permission or realization')
+        if str(eon['is_current']).lower() == 'true' or str(era['is_current']).lower() == 'true' or str(period['is_current']).lower() != 'true':
+            raise ValueError('Present-day abiotic envelope current-node flags are invalid')
+    else:
+        # Preserve validation for legacy multi-Eon products while applying its
+        # bounded slot durations only to that legacy representation.
+        for er in eras:
+            if not 80-1e-6<=float(er['duration_myr'])<=700+1e-6:
+                raise ValueError('Era duration out of live spec')
+            children=[r for r in periods if r['parent_id']==er['node_id']]
+            if not children or abs(sum(float(x['duration_myr']) for x in children)-float(er['duration_myr']))>1e-5:
+                raise ValueError(f'Period durations do not sum to Era {er["node_id"]}')
+        for pr in periods:
+            if not 20-1e-6<=float(pr['duration_myr'])<=300+1e-6:
+                raise ValueError('Period duration out of live spec')
+        for eon in eons:
+            children=[r for r in eras if r['parent_id']==eon['node_id']]
+            if children and abs(sum(float(x['duration_myr']) for x in children)-float(eon['duration_myr']))>1e-5:
+                raise ValueError(f'Era durations do not sum to Eon {eon["node_id"]}')
     total=sum(float(r['duration_myr']) for r in eons)
-    if total>float(ws['planetary_globals']['host_star_age_myr'])+1e-6:
-        raise ValueError('Geologic timeline exceeds host-star age')
+    if total>planet_age+1e-6:
+        raise ValueError('Geologic timeline exceeds planet age')
     sterile=ws['world_viability']=='STERILE_WORLD'
     if sterile and any(r['biotic_realized'].lower()=='true' for r in time_rows):
         raise ValueError('Sterile world contains biotic_realized=true')
@@ -308,14 +450,45 @@ def validate_world_output(path: str | Path) -> dict[str,Any]:
       'pocket_count':len(pocket_rows),'current_period_id':current_id
     }
 
-def generate_many(configs: Iterable[dict[str,Any]], output_root: str | Path, *, module0_data_dir: str | Path, module0_archive_path: str | Path | None=None, grid_override: tuple[int,int] | None=None) -> list[dict[str,Any]]:
+def generate_many(
+    configs: Iterable[dict[str,Any]],
+    output_root: str | Path,
+    *,
+    module0_data_dir: str | Path,
+    module0_archive_path: str | Path | None = None,
+    grid_override: tuple[int,int] | None = None,
+    production_approval: dict[str, Any] | None = None,
+    expected_commit_sha: str | None = None,
+) -> list[dict[str,Any]]:
+    """Generate multiple complete worlds only with exact signed EV-02 approval."""
+    from genosx_core.executor import verify_production_readiness_approval
     from module0_registry import Module0Registry
-    snapshot=Module0Registry.require_live_snapshot(module0_data_dir)
-    results=[]; root=Path(output_root); root.mkdir(parents=True,exist_ok=True)
-    # Each world has independent deterministic streams; generation order cannot affect world content.
+
+    verify_production_readiness_approval(
+        production_approval, expected_commit_sha
+    )
+    snapshot = Module0Registry.require_live_snapshot(module0_data_dir)
+    results = []
+    root = resolve_external_artifact_path(
+        output_root, Path(__file__).resolve().parents[4]
+    )
+    root.mkdir(parents=True, exist_ok=True)
+    # The approval is verified before output creation; the internal kernel is
+    # called only after this boundary so no world can bypass the public gate.
     for raw in configs:
-      cfg=WorldGenerationConfig.from_dict(raw, {"grid_rows":grid_override[0],"grid_cols":grid_override[1]} if grid_override else None)
-      results.append(generate_world(cfg,root/cfg.world_id,snapshot=snapshot,module0_data_dir=module0_data_dir,module0_archive_path=module0_archive_path))
+        cfg = WorldGenerationConfig.from_dict(
+            raw,
+            {"grid_rows": grid_override[0], "grid_cols": grid_override[1]}
+            if grid_override else None,
+        )
+        results.append(_generate_world_impl(
+            cfg, root / cfg.world_id,
+            production_approval=production_approval,
+            expected_commit_sha=expected_commit_sha,
+            snapshot=snapshot,
+            module0_data_dir=module0_data_dir,
+            module0_archive_path=module0_archive_path,
+        ))
     return results
 
 

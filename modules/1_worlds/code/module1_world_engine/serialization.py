@@ -2,6 +2,7 @@
 from __future__ import annotations
 from ._shared import *
 from .geology import _period_tables
+from .world_biases import assess_final_iteration_landscapes
 
 def _serialize_bundle(out: Path, cfg, physics, grid, climate, hydro, biomes, surface_map, adjacency, plates, timescale, pockets, pocket_history, budget, provenance, seeds, assumptions, viability, nudges_applied=None):
     out.mkdir(parents=True,exist_ok=True)
@@ -27,10 +28,25 @@ def _serialize_bundle(out: Path, cfg, physics, grid, climate, hydro, biomes, sur
       "grid_shape":[cfg.grid_rows,cfg.grid_cols],"area_total_km2":float(grid['cell_area_km2'].sum())}
     timeline_summary={"eon_count":sum(n['level']=="EON" for n in timescale['nodes']),"era_count":sum(n['level']=="ERA" for n in timescale['nodes']),
       "period_count":sum(n['level']=="PERIOD" for n in timescale['nodes']),"duration_myr":sum(n['duration_myr'] for n in timescale['nodes'] if n['level']=="EON"),
-      "abiotic_to_biotic_gate":timescale['abiotic_to_biotic_gate'],"gate_metrics":timescale['gate_metrics'],"current_period_id":""}
+      "abiotic_to_biotic_gate":timescale['abiotic_to_biotic_gate'],"gate_metrics":timescale['gate_metrics'],
+      "gate_semantics":"environmental_potential_only_not_evidence_of_life",
+      "legacy_structural_timeline":True,
+      "legacy_structural_timeline_role":"single_present_day_abiotic_envelope_not_a_causal_chronology",
+      "causal_history_artifact":"planetary_evolution.json",
+      "causal_history_time_convention":"Myr before present, oldest to youngest",
+      "causal_history_source":"thermal states, impact records and evidence-derived geological boundaries",
+      "current_period_id":""}
     # Fix current period expression separately, maintaining no temporal data leakage.
-    timeline_summary['current_period_id']=next((n['node_id'] for n in timescale['nodes'] if n['level']=="PERIOD" and n['is_current']),"")
-    world_state={"schema_version":"3.0","world_id":cfg.world_id,"seed":cfg.seed,"world_viability":("NUDGED_VIABLE" if timescale['abiotic_to_biotic_gate'] and nudges_applied else ("VIABLE_LIFE" if timescale['abiotic_to_biotic_gate'] else "STERILE_WORLD")),
+    timeline_summary['current_period_id']=next((n['node_id'] for n in timescale['nodes'] if n['level']=="PERIOD" and n['is_current']),
+  next((n['node_id'] for n in timescale['nodes'] if n['level']=="EON" and n['is_current']),""))
+    world_viability = ("NUDGED_VIABLE" if timescale['abiotic_to_biotic_gate'] and nudges_applied else ("VIABLE_LIFE" if timescale['abiotic_to_biotic_gate'] else "STERILE_WORLD"))
+    final_landscapes = assess_final_iteration_landscapes(biomes, world_viability)
+    world_state={"schema_version":"3.2","world_id":cfg.world_id,"seed":cfg.seed,
+      "world_viability":world_viability,
+      "environmental_eligibility":("ELIGIBLE" if timescale['abiotic_to_biotic_gate'] else "NOT_ESTABLISHED"),
+      "final_iteration_landscape_assessment":final_landscapes,
+      "world_viability_semantics":"environmental_eligibility_only",
+      "life_presence":"NOT_ASSERTED",
       "module0_fallback_active":False,"planetary_globals":globals_out,"biomes":state_biomes,"emergent_params":{"biome_count":len(biomes),"surface_biome_count":sum(b['vertical_layer']=="SURFACE" for b in biomes),
         "nudge_iterations":len([n for n in (nudges_applied or []) if n.get('status')=='APPLIED']),"history_gate_passed":timescale['abiotic_to_biotic_gate']},"module0_provenance":provenance,"seed_provenance":seeds,
       "world_shape_spec":shape,"timescale_summary":timeline_summary,"world_cycle_drivers":global_cycles,"contract_warnings":[]}
@@ -104,6 +120,20 @@ def _serialize_bundle(out: Path, cfg, physics, grid, climate, hydro, biomes, sur
       "sha256":hashlib.sha256(np.ascontiguousarray(v).tobytes()).hexdigest()} for k,v in arrays.items()}
     grid_manifest={"schema_version":"1.0","file":"world_geography_grid.npz","grid_shape":[cfg.grid_rows,cfg.grid_cols],"indexing":"[latitude_row, longitude_column]","latitude_order":"south_to_north","longitude_order":"west_to_east; periodic wrap","neighbor_rule":"4-neighbor; longitude wraps; latitude does not wrap; polar cells use adjacent latitude-row cells","pole_handling":"cell-centered finite latitude bands; no singular pole vertex","boundary_type_legend":{"0":"NONE","1":"CONVERGENT","2":"DIVERGENT","3":"TRANSFORM"},"array_manifest":arr_meta}
     _atomic_json(out/"grid_manifest.json",grid_manifest); _atomic_json(out/"biome_index_legend.json",blegend)
+    # Versioned static-world handoff for Module 2. References are package-relative;
+    # downstream modules must not infer life from environmental eligibility.
+    module2_contract={
+      "schema_version":"1.0","contract_type":"module1_to_module2_static_world",
+      "world_id":cfg.world_id,"life_presence":"NOT_ASSERTED",
+      "world_viability_semantics":"environmental_eligibility_only",
+      "artifact_refs":{
+        "world_state":"world_state.json","biomes_summary":"biomes_summary.csv",
+        "biome_adjacency":"biome_adjacency.csv","unique_pockets":"unique_pockets.csv",
+        "world_geography_grid":"world_geography_grid.npz","grid_manifest":"grid_manifest.json",
+        "module1_manifest":"module1_manifest.json"},
+      "module1_provenance":{"release":str(cfg.raw.get("module1_version","3.1.0-final-hybrid")),
+        "module0":provenance}}
+    _atomic_json(out/"module1_to_module2_input.json",module2_contract)
     # Assumption/provenance labels and output digests, excluding self-referential manifest.
     files=[]
     for fp in sorted(out.iterdir()):
@@ -113,13 +143,14 @@ def _serialize_bundle(out: Path, cfg, physics, grid, climate, hydro, biomes, sur
           with fp.open(encoding='utf-8',newline='') as f: rows=max(0,sum(1 for _ in f)-1)
         files.append({"path":fp.name,"bytes":fp.stat().st_size,"sha256":_hash_file(fp),"row_count":rows})
     manifest={"schema_version":"3.0","module":"module1_world_engine","world_id":cfg.world_id,"seed":cfg.seed,
-      "versions":{"module1":"3.0","python":platform.python_version(),"numpy":np.__version__},"config":cfg.raw,
+      "versions":{"module1":"3.1.0-remediation","python":platform.python_version(),"numpy":np.__version__},"config":cfg.raw,
       "config_value_status":{"provided_world_parameters":"SUPPLIED","grid_rows":"ASSUMED_DEFAULT_OR_OVERRIDE","grid_cols":"ASSUMED_DEFAULT_OR_OVERRIDE",
         "host_star_age_myr":"ASSUMED" if 'host_star_age_myr' not in cfg.raw else "SUPPLIED","albedo":"ASSUMED" if 'albedo' not in cfg.raw else "SUPPLIED",
         "atmosphere_molar_mass_kg_mol":"ASSUMED" if 'atmosphere_molar_mass_kg_mol' not in cfg.raw else "SUPPLIED","atmosphere_cp_j_kg_k":"ASSUMED" if 'atmosphere_cp_j_kg_k' not in cfg.raw else "SUPPLIED"},
       "seed_tree":seeds,"module0_provenance":provenance,"module0_fallback_active":False,"files":files,
       "contract_conflicts_and_resolutions":[{"conflict":"ACCRETION_ABIOTIC archetype lists eras while Eon slot forbids eras","resolution":"slot.era_bearing=false wins; accretion Eon is a single timeslice"},
-        {"conflict":"COMPLEX_BIOSPHERE required although sterile worlds must not be alive","resolution":"slot is structural; biotic_realized derives from environmental gate and viability; sterile worlds remain false"},
+        {"conflict":"Legacy COMPLEX_BIOSPHERE slot could be misread as proof of life","resolution":"biotic_realized is always false; Module 1 exports environmental eligibility only and Module 3A owns life emergence"},
+        {"conflict":"Legacy slot-based geological timescale could be mistaken for causal history","resolution":"Retained as compatibility-only structural output; planetary_evolution.json and module1_environment_handoff.json are the authoritative age-based environmental records"},
         {"conflict":"Two prompts name some output files differently","resolution":"PROMPT_Module1_v3_FINAL.md is authoritative: world_geography_grid.npz and grid_manifest.json"}],
       "assumptions":assumptions,"pocket_budget":budget,"nudges_applied":list(nudges_applied or []),"runtime_environment":{"platform":platform.platform()}}
     _atomic_json(out/"module1_manifest.json",manifest)

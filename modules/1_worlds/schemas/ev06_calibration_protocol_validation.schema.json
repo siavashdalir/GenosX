@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GenosX EV-06 calibration protocol validation result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "protocol_id", "status", "calibration_run_performed",
+    "calibrated_parameter_count", "fit_dataset_count",
+    "validation_dataset_count", "blind_holdout_dataset_count",
+    "fit_independent_group_count", "validation_independent_group_count",
+    "blind_holdout_independent_group_count", "independent_group_leakage",
+    "blind_holdout_manifest_frozen_before_calibration",
+    "blind_holdout_not_used_in_fit_likelihood", "likelihood_count",
+    "parameter_prior_count", "nuisance_prior_count", "limitations"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "protocol_id": { "type": "string", "minLength": 1 },
+    "status": { "const": "protocol_validated_not_calibrated" },
+    "calibration_run_performed": { "const": false },
+    "calibrated_parameter_count": { "const": 0 },
+    "fit_dataset_count": { "type": "integer", "minimum": 1 },
+    "validation_dataset_count": { "type": "integer", "minimum": 1 },
+    "blind_holdout_dataset_count": { "type": "integer", "minimum": 1 },
+    "fit_independent_group_count": { "type": "integer", "minimum": 1 },
+    "validation_independent_group_count": { "type": "integer", "minimum": 1 },
+    "blind_holdout_independent_group_count": { "type": "integer", "minimum": 1 },
+    "independent_group_leakage": { "const": false },
+    "blind_holdout_manifest_frozen_before_calibration": { "const": true },
+    "blind_holdout_not_used_in_fit_likelihood": { "const": true },
+    "likelihood_count": { "type": "integer", "minimum": 1 },
+    "parameter_prior_count": { "type": "integer", "minimum": 1 },
+    "nuisance_prior_count": { "type": "integer", "minimum": 0 },
+    "limitations": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+  }
+}

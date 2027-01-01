@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GenosX EV-03 ensemble summary",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schema_version",
+    "milestone",
+    "status",
+    "generator_version",
+    "root_seed",
+    "bootstrap_seed",
+    "bootstrap_replicates",
+    "configuration_sha256",
+    "sample_size_interpretation",
+    "statistical_methods",
+    "system_count",
+    "planet_count",
+    "zero_planet_systems",
+    "zero_planet_fraction",
+    "zero_planet_fraction_wilson_95",
+    "multiplicity_distribution_system_weighted",
+    "system_weighted",
+    "planet_weighted",
+    "stratified_system_summaries",
+    "quality",
+    "limitations",
+    "sample_accounting",
+    "zero_planet_fraction_sample_count",
+    "zero_planet_fraction_missing_count",
+    "zero_planet_fraction_excluded_count",
+    "multiplicity_probability_distribution_system_weighted",
+    "system_level_correlations",
+    "system_level_correlations_pearson"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.1"
+    },
+    "milestone": {
+      "const": "EV-03"
+    },
+    "status": {
+      "type": "string"
+    },
+    "generator_version": {
+      "type": "string"
+    },
+    "root_seed": {
+      "type": "integer"
+    },
+    "bootstrap_seed": {
+      "type": "integer"
+    },
+    "bootstrap_replicates": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "configuration_sha256": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sample_size_interpretation": {
+      "enum": [
+        "exploratory_small_sample",
+        "descriptive_synthetic_sample"
+      ]
+    },
+    "statistical_methods": {
+      "type": "object",
+      "required": [
+        "quantiles",
+        "histograms",
+        "zero_planet_fraction_interval",
+        "bootstrap_interval",
+        "bootstrap_unit",
+        "correlation",
+        "stratification"
+      ]
+    },
+    "system_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "planet_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "zero_planet_systems": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "zero_planet_fraction": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "zero_planet_fraction_wilson_95": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "multiplicity_distribution_system_weighted": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "system_weighted": {
+      "type": "object"
+    },
+    "planet_weighted": {
+      "type": "object"
+    },
+    "system_level_correlations_pearson": {
+      "type": "object"
+    },
+    "stratified_system_summaries": {
+      "type": "object"
+    },
+    "quality": {
+      "type": "object",
+      "required": [
+        "audited_system_count",
+        "audit_passed_count",
+        "audit_failed_count",
+        "audit_incomplete_count",
+        "audit_invalid_result_count",
+        "audit_failure_or_incomplete_count",
+        "audit_not_run_count",
+        "excluded_system_count",
+        "statistics_population",
+        "statistics_are_not_conditioned_on_audit_success"
+      ]
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "sample_accounting": {
+      "type": "object",
+      "required": [
+        "systems",
+        "planets"
+      ],
+      "properties": {
+        "systems": {
+          "type": "object",
+          "required": [
+            "input_count",
+            "included_count",
+            "missing_count",
+            "excluded_count"
+          ]
+        },
+        "planets": {
+          "type": "object",
+          "required": [
+            "input_count",
+            "included_count",
+            "missing_count",
+            "excluded_count"
+          ]
+        }
+      }
+    },
+    "zero_planet_fraction_sample_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "zero_planet_fraction_missing_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "zero_planet_fraction_excluded_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "multiplicity_probability_distribution_system_weighted": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      }
+    },
+    "system_level_correlations": {
+      "type": "object"
+    }
+  }
+}

@@ -1,0 +1,501 @@
+{
+  "contract_version": "1.0",
+  "module_id": "1_worlds",
+  "name": "Module 1 Planetary and World Generation",
+  "version": "3.2.0",
+  "status": "active",
+  "description": "Deterministic reduced-order stellar-system and abiotic planetary-world generation; Module 1 owns its science and schemas.",
+  "owns": [
+    "stellar/disk population model",
+    "planetary world and history",
+    "environment handoff",
+    "EV-01",
+    "EV-02",
+    "EV-03",
+    "EV-04",
+    "EV-05",
+    "EV-06",
+    "EV-07"
+  ],
+  "dependencies": [
+    {
+      "target": "0_registry",
+      "required": true
+    }
+  ],
+  "source_contracts": [
+    {
+      "ref": "../schemas/generated_planet_config.schema.json",
+      "kind": "json_schema"
+    },
+    {
+      "ref": "../schemas/module1_environment_handoff.schema.json",
+      "kind": "json_schema"
+    },
+    {
+      "ref": "../schemas/generation_manifest.schema.json",
+      "kind": "json_schema"
+    },
+    {
+      "ref": "../schemas/lupus_continuum_observation.schema.json",
+      "kind": "json_schema"
+    },
+    {
+      "ref": "../schemas/kepler_dr25_observation.schema.json",
+      "kind": "json_schema"
+    }
+  ],
+  "capabilities": [
+    {
+      "capability_id": "module1.systems.generate",
+      "version": "1.0.0",
+      "kind": "generator",
+      "owner": "1_worlds",
+      "status": "active",
+      "description": "Generate seeded planetary systems and canonical worlds using the live Module 0 snapshot.",
+      "inputs": [
+        {
+          "name": "generation_request",
+          "description": "Seeded Module 1 settings and formation parameters.",
+          "contract": {
+            "ref": "../../../contracts/schemas/module1_generation_request.schema.json"
+          }
+        },
+        {
+          "name": "module0_snapshot",
+          "description": "Strict immutable Module 0 snapshot.",
+          "contract": {
+            "ref": "../../0_registry/contracts/module0_contract.json#/snapshot_contract",
+            "kind": "domain_contract"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "generation_manifest",
+          "description": "Versioned generated-system manifest.",
+          "contract": {
+            "ref": "../schemas/generation_manifest.schema.json"
+          }
+        }
+      ],
+      "dependencies": [
+        {
+          "target": "module0.snapshot.load_live",
+          "required": true
+        }
+      ],
+      "implementation": "module1_world_engine.capability_adapters:generate_systems",
+      "validation": [
+        "Production generation requires a cryptographically verified Claude production_ready attestation for the actual clean checkout HEAD.",
+        "Bounded formation-only preview is available separately through genosx preview-systems and does not create planetary worlds."
+      ],
+      "tags": [
+        "module1",
+        "generation"
+      ],
+      "execution_gate": "external_production_review"
+    },
+    {
+      "capability_id": "module1.system.generate_single",
+      "version": "1.0.0",
+      "kind": "generator",
+      "owner": "1_worlds",
+      "description": "Generate one deterministic reduced-order planetary system.",
+      "inputs": [
+        {
+          "name": "request",
+          "description": "Root seed, system index and formation settings.",
+          "contract": {
+            "ref": "../../../contracts/schemas/single_system_generation_request.schema.json"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "planetary_system",
+          "description": "Planetary system and formation event ledger.",
+          "contract": {
+            "ref": "../../../contracts/schemas/planetary_system_formation.schema.json"
+          }
+        }
+      ],
+      "implementation": "module1_world_engine.capability_adapters:generate_single_system",
+      "tags": [
+        "module1",
+        "formation"
+      ],
+      "execution_gate": "external_production_review",
+      "validation": [
+        "This registered single-system production formation capability requires a signed production-readiness attestation for the actual clean repository HEAD.",
+        "Use the separately bounded population-only preview profile for test-scale formation experiments."
+      ]
+    },
+    {
+      "capability_id": "module1.ev01.catalogue_sizing",
+      "version": "1.0.0",
+      "kind": "calculator",
+      "owner": "1_worlds",
+      "description": "EV-01 canonical-world and lightweight sky-catalogue sizing.",
+      "inputs": [
+        {
+          "name": "sizing_request",
+          "description": "Canonical-world count and presentation constraints.",
+          "contract": {
+            "ref": "../../../contracts/schemas/ev01_sizing_request.schema.json"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "sizing_result",
+          "description": "Sizing estimate with assumptions and caveats.",
+          "contract": {
+            "ref": "../../../contracts/schemas/ev01_sizing_result.schema.json"
+          }
+        }
+      ],
+      "implementation": "module1_world_engine.capability_adapters:calculate_catalogue_sizing",
+      "tags": [
+        "EV-01",
+        "ensemble-validation"
+      ]
+    },
+    {
+      "capability_id": "module1.ev02.formation_audit",
+      "version": "1.0.0",
+      "kind": "analyzer",
+      "owner": "1_worlds",
+      "description": "EV-02 per-annulus mass conservation, merger retention and physical invariant audit.",
+      "inputs": [
+        {
+          "name": "planetary_system",
+          "description": "Generated system and mass ledger.",
+          "contract": {
+            "ref": "../../../contracts/schemas/planetary_system_formation.schema.json"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "audit_result",
+          "description": "Formation audit report.",
+          "contract": {
+            "ref": "../../../contracts/schemas/ev02_audit_result.schema.json"
+          }
+        }
+      ],
+      "implementation": "module1_world_engine.capability_adapters:audit_formation",
+      "tags": [
+        "EV-02",
+        "ensemble-validation"
+      ],
+      "execution_gate": "external_production_review",
+      "validation": [
+        "Execution requires an explicit Claude production_ready attestation tied to the exact reviewed commit SHA."
+      ]
+    },
+    {
+      "capability_id": "module1.ev03.ensemble_statistics",
+      "version": "1.0.0",
+      "kind": "analyzer",
+      "owner": "1_worlds",
+      "description": "EV-03 reproducible descriptive diagnostics for synthetic system ensembles.",
+      "inputs": [
+        {
+          "name": "ensemble_request",
+          "description": "Systems, root seed, configuration hash and optional audit/bootstrap settings.",
+          "contract": {
+            "ref": "../../../contracts/schemas/ev03_ensemble_request.schema.json"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "ensemble_summary",
+          "description": "Ensemble statistical summary.",
+          "contract": {
+            "ref": "../schemas/ensemble_summary.schema.json"
+          }
+        }
+      ],
+      "implementation": "module1_world_engine.capability_adapters:summarize_ensemble",
+      "tags": [
+        "EV-03",
+        "ensemble-validation"
+      ]
+    },
+    {
+      "capability_id": "module1.ev05.lupus_continuum_observation",
+      "version": "1.1.0",
+      "kind": "analyzer",
+      "owner": "1_worlds",
+      "status": "active",
+      "description": "Forward-map latent synthetic dust masses into noisy Lupus-like 890 μm continuum observations; model integrated-flux noise using a supplied effective independent-beam count and retain observed, nondetected and not-observed target states separately.",
+      "inputs": [
+        {
+          "name": "observation_request",
+          "description": "Deterministic seed, latent synthetic target properties, survey noise and continuum nuisance parameters.",
+          "contract": {
+            "ref": "../../../contracts/schemas/ev05_lupus_continuum_request.schema.json"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "observation_result",
+          "description": "Versioned synthetic survey-space measurements, censoring states and explicit model limitations.",
+          "contract": {
+            "ref": "../schemas/lupus_continuum_observation.schema.json"
+          }
+        }
+      ],
+      "implementation": "module1_world_engine.capability_adapters:observe_lupus_continuum",
+      "validation": [
+        "This capability creates synthetic survey-space data only; it does not ingest, fit or claim reproduction of the real Lupus catalog.",
+        "The first-order relation assumes optically thin isothermal dust; integrated noise scales with the square root of effective independent beams. Correlated noise, beam-count estimation, disk morphology, spatial filtering, free-free emission and target selection remain unmodeled."
+      ],
+      "tags": [
+        "EV-05",
+        "observation-operator",
+        "synthetic-survey"
+      ]
+    },
+    {
+      "capability_id": "module1.ev05.kepler_dr25_assets.acquire",
+      "version": "1.0.0",
+      "kind": "analyzer",
+      "owner": "1_worlds",
+      "status": "active",
+      "description": "Selectively acquire one target's Q1-Q17 DR25 window/one-sigma-depth FITS and the pinned shared KeplerPORTs model files without executing the 670 GB bulk download script.",
+      "inputs": [
+        {
+          "name": "acquisition_request",
+          "description": "KIC target, external destination and bounded timeout/script-size policy.",
+          "contract": {
+            "ref": "../../../contracts/schemas/ev05_kepler_dr25_asset_acquisition_request.schema.json"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "acquisition_result",
+          "description": "External target asset bundle and byte/hash manifest with the bulk script marked as not executed.",
+          "contract": {
+            "ref": "../schemas/ev05_kepler_dr25_asset_acquisition_result.schema.json"
+          }
+        }
+      ],
+      "implementation": "module1_world_engine.capability_adapters:acquire_kepler_dr25_source_assets",
+      "validation": [
+        "The official PDM wget script is fetched as UTF-8 text and never executed; exactly two URLs matching the requested KIC are selected.",
+        "Only the target window FITS, target one-sigma-depth FITS, three shared detection-efficiency assets and pinned KeplerPORTs.py are downloaded.",
+        "Shared model assets and the source script must match the Git blob hashes from the pinned NASA repository commit.",
+        "All files are downloaded to a staging directory and atomically promoted; existing destinations are never overwritten.",
+        "All network requests require HTTPS and every file receives a byte count and SHA-256 digest."
+      ],
+      "tags": [
+        "EV-05",
+        "Kepler-DR25",
+        "selective-data-acquisition",
+        "source-provenance"
+      ]
+    },
+    {
+      "capability_id": "module1.ev05.kepler_dr25_contour.generate",
+      "version": "1.0.0",
+      "kind": "analyzer",
+      "owner": "1_worlds",
+      "status": "active",
+      "description": "Generate a target-specific Q1-Q17 DR25 pipeline-completeness contour by executing the exact pinned NASA KeplerPORTs source against hash-manifested target FITS and shared detection-efficiency assets.",
+      "inputs": [
+        {
+          "name": "contour_request",
+          "description": "KIC target, target stellar/noise parameters, external verified asset bundle, contour axes and deterministic Monte Carlo seed.",
+          "contract": {
+            "ref": "../../../contracts/schemas/ev05_kepler_dr25_contour_build_request.schema.json"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "completeness_product",
+          "description": "Per-target DR25 recovery contour, exact source asset hashes, pinned upstream code fingerprint and deterministic generation metadata.",
+          "contract": {
+            "ref": "../schemas/kepler_dr25_completeness_product.schema.json"
+          }
+        }
+      ],
+      "implementation": "module1_world_engine.capability_adapters:build_kepler_dr25_contour",
+      "validation": [
+        "The builder verifies the Git blob SHA of KeplerPORTs.py against the pinned NASA commit before executing the upstream function.",
+        "All five DR25 source assets are byte-counted and SHA-256 hashed; both target FITS assets must provide a common, sorted, finite period domain.",
+        "Requested period coordinates outside the common target FITS domain are rejected before invoking the upstream routine's internal clamping behavior.",
+        "NumPy random state is seeded for the published MES-smearing step and restored after execution; the product records the seed and numerical dependency versions.",
+        "The capability does not download the 397,418-target PDM archive and does not claim that missing target FITS or shared assets were acquired."
+      ],
+      "tags": [
+        "EV-05",
+        "Kepler-DR25",
+        "pinned-upstream-code",
+        "completeness-contour"
+      ]
+    },
+    {
+      "capability_id": "module1.ev05.kepler_dr25_transit_observation",
+      "version": "2.0.0",
+      "kind": "analyzer",
+      "owner": "1_worlds",
+      "status": "active",
+      "description": "Forward-model synthetic transiting planets using circular-orbit geometric transit probability and a hash-verified, per-target NASA KeplerPORTs DR25 completeness contour interpolated at each planet's radius and orbital period; preserve any separately sourced candidate-reliability weight.",
+      "inputs": [
+        {
+          "name": "observation_request",
+          "description": "Synthetic planets linked to per-target completeness products with verified target FITS and shared pipeline-detection-efficiency assets, pinned KeplerPORTs source, product manifest and recovery contour.",
+          "contract": {
+            "ref": "../../../contracts/schemas/ev05_kepler_dr25_request.schema.json"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "observation_result",
+          "description": "Versioned deterministic transit detections, geometric and pipeline-completeness probabilities, source provenance, and optional separate candidate-reliability weights.",
+          "contract": {
+            "ref": "../schemas/kepler_dr25_observation.schema.json"
+          }
+        }
+      ],
+      "implementation": "module1_world_engine.capability_adapters:observe_kepler_dr25",
+      "validation": [
+        "The per-target contour product must hash-verify the official Q1-Q17 DR25 window-function FITS and one-sigma-depth FITS for the target plus the three shared KeplerPORTs detection-efficiency model assets.",
+        "Software provenance is pinned to the NASA KeplerPORTs source repository, immutable commit and KeplerPORTs.py Git blob.",
+        "The derived contour is pipeline detection efficiency multiplied by the target window function; it excludes geometric transit probability and candidate reliability.",
+        "GenosX interpolates in log period and log planet radius, and rejects extrapolation outside the verified contour grid.",
+        "Candidate reliability remains an independent, source-declared weight; it is never multiplied into pipeline completeness or geometric transit probability.",
+        "The contour-builder capability executes the pinned NASA KeplerPORTs function from verified local files; the observation adapter consumes the resulting manifest and does not claim empirical occurrence-rate calibration."
+      ],
+      "tags": [
+        "EV-05",
+        "Kepler-DR25",
+        "observation-operator",
+        "synthetic-survey"
+      ]
+    },
+    {
+      "capability_id": "module1.ev06.calibration_protocol.validate",
+      "version": "1.0.0",
+      "kind": "validator",
+      "owner": "1_worlds",
+      "status": "active",
+      "description": "Validate a frozen multi-survey calibration protocol, split provenance, likelihood bindings and blind-holdout leakage constraints without fitting parameters.",
+      "inputs": [
+        {
+          "name": "protocol_request",
+          "description": "Versioned preregistered EV-06 calibration protocol.",
+          "contract": {
+            "ref": "../../../contracts/schemas/ev06_calibration_protocol_request.schema.json"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "validation_result",
+          "description": "Protocol validation result; explicitly not a calibration result.",
+          "contract": {
+            "ref": "../schemas/ev06_calibration_protocol_validation.schema.json"
+          }
+        }
+      ],
+      "implementation": "module1_world_engine.capability_adapters:validate_calibration_protocol",
+      "validation": [
+        "Validation covers only pre-registration structure and manifest/group separation; it does not load, fit or unblind observational data.",
+        "Every fit dataset must have exactly one version-matched likelihood; validation and blind-holdout datasets are prohibited from the fitting likelihood.",
+        "A source manifest hash cannot be shared between fit, validation and blind-holdout roles.",
+        "The blind-holdout custodian must be independent of the calibration owner; identity/custody must be established outside this validator."
+      ],
+      "tags": [
+        "EV-06",
+        "calibration-protocol",
+        "blind-validation"
+      ]
+    },
+    {
+      "capability_id": "module1.ev07.formation_mesh_sensitivity",
+      "version": "1.0.0",
+      "kind": "analyzer",
+      "owner": "1_worlds",
+      "status": "active",
+      "description": "Compare bounded synthetic formation populations across physical embryo-formation mesh refinements while holding reporting-grid resolution fixed; report sensitivity without claiming scientific convergence.",
+      "inputs": [
+        {
+          "name": "sensitivity_request",
+          "description": "Root seed, bounded system count, formation settings, mesh schedule and diagnostic tolerances.",
+          "contract": {
+            "ref": "../../../contracts/schemas/ev07_formation_mesh_sensitivity_request.schema.json"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "formation_mesh_sensitivity",
+          "description": "Versioned mesh-sensitivity report with per-run multiplicity, mass/orbit distributions, audit status and explicit non-certification.",
+          "contract": {
+            "ref": "../schemas/formation_mesh_sensitivity.schema.json"
+          }
+        }
+      ],
+      "implementation": "module1_world_engine.capability_adapters:analyze_formation_mesh_sensitivity",
+      "validation": [
+        "This capability is a bounded diagnostic of a numerical model parameter and is limited to 2..50 synthetic systems.",
+        "The reporting/accounting ledger grid is held fixed while the physical embryo-formation mesh is varied.",
+        "The result always sets scientific_convergence_certified=false; it does not use N-body or hydrodynamic ground truth and cannot satisfy EV-07 blind-validation exit conditions."
+      ],
+      "tags": [
+        "EV-07",
+        "formation-mesh",
+        "numerical-sensitivity",
+        "bounded-diagnostic"
+      ]
+    },
+    {
+      "capability_id": "module1.ev04.lupus_catalog.ingest",
+      "version": "1.0.0",
+      "kind": "analyzer",
+      "owner": "1_worlds",
+      "status": "active",
+      "description": "Opt-in download of the original CDS/VizieR Lupus 2016 ReadMe and three raw tables, immutable SHA-256 manifest creation and published row/detection-count verification.",
+      "inputs": [
+        {
+          "name": "ingestion_request",
+          "description": "Optional external destination directory and bounded network timeout.",
+          "contract": {
+            "ref": "../../../contracts/schemas/ev04_lupus_ingestion_request.schema.json"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "ingestion_result",
+          "description": "Source manifest and independent catalog-integrity verification result; no model fitting is performed.",
+          "contract": {
+            "ref": "../schemas/ev04_lupus_ingestion_result.schema.json"
+          }
+        }
+      ],
+      "implementation": "module1_world_engine.capability_adapters:ingest_lupus_2016_catalog",
+      "validation": [
+        "Raw ReadMe/table1/table2/table3 files are preserved unchanged; each is byte-counted and SHA-256 hashed.",
+        "The importer verifies published table row counts and continuum/CO detection totals before declaring the source dataset verified.",
+        "The destination must be outside the GenosX source checkout; existing verified datasets are not overwritten.",
+        "This capability is opt-in and performs network acquisition only when explicitly executed; it does not fit model priors or calibrate formation parameters."
+      ],
+      "tags": [
+        "EV-04",
+        "observational-data",
+        "provenance",
+        "lupus-2016"
+      ]
+    }
+  ]
+}
