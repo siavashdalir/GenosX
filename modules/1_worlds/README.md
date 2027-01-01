@@ -11,7 +11,7 @@ This is the selected and reconciled Module 1 release for GenosX. It preserves th
 Module 0 is a required sibling module. It is not copied, mocked, or patched by Module 1. In the GenosX repository, install with the repository paths:
 
 ```bash
-python -m pip install -e ".[test]"
+python -m pip install -e ".[dev]"
 PYTHONPATH=../0_registry/code:code MODULE0_DATA_DIR=../0_registry/data pytest -q
 ```
 
@@ -36,6 +36,19 @@ The reference outputs attached to this release were produced at 64×128 for the 
 ```bash
 module1-world-engine validate --world-dir outputs/module1/earth_prime
 ```
+
+## Observational calibration foundation (opt-in)
+
+The active source tree now includes isolated, versioned calibration utilities for:
+- importing and provenance-checking the published Lupus ALMA Survey I tables;
+- acquiring target-specific Kepler Q1–Q17 DR25 source assets without executing the archive bulk-download script;
+- building/verifying Kepler DR25 completeness products and applying geometric-transit and pipeline-recovery observation operators;
+- forward-simulating Lupus-like 890 μm continuum observations with explicit nuisance parameters and censoring;
+- evaluating an Earth-reference long-lived radiogenic-heating benchmark.
+
+These utilities are opt-in scientific tooling. They do not run during ordinary world generation, do not alter canonical world outputs, and do not constitute an empirical calibration or production-readiness claim. Source-data downloads must be explicitly requested and are stored outside the repository checkout. The Kepler builder requires the optional dependencies in `.[kepler-dr25]`; JSON Schema validation is provided by the base project dependency.
+
+Focused tests live beside the Module 1 tests. They have been ported but have not yet been executed in this environment; see the validation record before relying on them.
 
 ## Layout
 
