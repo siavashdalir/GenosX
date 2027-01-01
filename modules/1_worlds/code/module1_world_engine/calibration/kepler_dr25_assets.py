@@ -54,15 +54,39 @@ class KeplerDR25AcquisitionError(RuntimeError):
     """Raised when a complete, source-verifiable DR25 target bundle cannot be acquired."""
 
 
+def _same_https_origin(original_url: str, candidate_url: str) -> bool:
+    """Return whether two URLs stay on the same credential-free HTTPS origin.
+
+    The acquisition policy intentionally permits only the default HTTPS port.
+    Comparing hostnames alone would allow redirects to alternate ports or
+    credential-bearing URLs on the same host.
+    """
+    try:
+        original = urlsplit(original_url)
+        candidate = urlsplit(candidate_url)
+        return (
+            original.scheme == "https"
+            and candidate.scheme == "https"
+            and bool(original.hostname)
+            and original.hostname.casefold() == candidate.hostname.casefold()
+            and original.port in (None, 443)
+            and candidate.port in (None, 443)
+            and original.username is None
+            and original.password is None
+            and candidate.username is None
+            and candidate.password is None
+        )
+    except ValueError:
+        return False
+
+
 class _HTTPSOnlySameHostRedirectHandler(urllib.request.HTTPRedirectHandler):
-    """Reject transport downgrades and cross-host redirects for NASA assets."""
+    """Reject transport downgrades, origin changes and credential URLs."""
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        original = urlsplit(req.full_url)
-        redirected = urlsplit(newurl)
-        if redirected.scheme != "https" or redirected.hostname != original.hostname:
+        if not _same_https_origin(req.full_url, newurl):
             raise KeplerDR25AcquisitionError(
-                f"Kepler DR25 source redirect changed HTTPS scheme or host: {newurl}"
+                f"Kepler DR25 source redirect changed or used an unsafe HTTPS origin: {newurl}"
             )
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
@@ -82,9 +106,13 @@ def _download_to_file(
 ) -> dict[str, Any]:
     requested = urlsplit(url)
     allowed_hosts = {ARCHIVE_HOST, "raw.githubusercontent.com"}
-    if requested.scheme != "https" or requested.hostname not in allowed_hosts:
+    if (
+        requested.hostname not in allowed_hosts
+        or not _same_https_origin(url, url)
+    ):
         raise KeplerDR25AcquisitionError(
-            f"Kepler DR25 source URL must use HTTPS on an approved source host: {url}"
+            f"Kepler DR25 source URL must use credential-free HTTPS on an approved "
+            f"host and default port: {url}"
         )
     request = urllib.request.Request(
         url,
@@ -101,9 +129,9 @@ def _download_to_file(
             )
         final_url = response.geturl()
         final = urlsplit(final_url)
-        if final.scheme != "https" or final.hostname != requested.hostname:
+        if not _same_https_origin(url, final_url):
             raise KeplerDR25AcquisitionError(
-                f"Kepler DR25 source download changed scheme or host: {final_url}"
+                f"Kepler DR25 source download changed or used an unsafe HTTPS origin: {final_url}"
             )
         content_length = response.headers.get("Content-Length")
         if content_length and int(content_length) > max_bytes:
