@@ -80,6 +80,7 @@ jobs:
           python - <<'PY'
           import hashlib
           import json
+          import math
           import os
           import shutil
           from pathlib import Path
@@ -120,21 +121,45 @@ jobs:
 
           readme = """GenosX bounded diagnostic product package
 
-          This package contains reproducible, small diagnostic outputs only. It is not a
+          This package contains reproducible, bounded diagnostic outputs only. It is not a
           production generation batch, a renderer acceptance result, observational
           calibration, a scientific convergence certificate, or a release approval.
-          Full planetary-world generation was not run. The EV-01 catalogue contains
-          three lightweight entries. EV-03 uses three synthetic systems. EV-07 tests
-          four systems at three formation-mesh settings. The EV-04 raw dataset, when
-          acquisition succeeds, is preserved unchanged with its source manifest.
+          Full planetary-world generation was not run. EV-01 contains 138 lightweight
+          entries. EV-03 uses three synthetic systems. EV-07 tests 50 systems at four
+          physical formation-mesh settings. The EV-04 raw dataset, when acquisition
+          succeeds, is preserved unchanged with its source manifest.
           """
           (output / "README.txt").write_text(readme, encoding="utf-8")
 
-          # EV-01: three lightweight sky entries; no full planetary worlds.
+          # EV-01: the full bounded 138-entry lightweight catalogue; no full worlds.
+          sky_settings = json.loads(json.dumps(settings))
+          sky_settings.setdefault("limits", {})["max_systems"] = 138
           sky = build_sky_catalogue(
-              count=3, root_seed=seed, formation_settings=settings
+              count=138, root_seed=seed, formation_settings=sky_settings
           )
-          write_json("ev01/lightweight_sky_sample.json", sky)
+          if (
+              sky["system_count"] != 138
+              or sky["full_world_generation_count"] != 0
+              or len({row["system_id"] for row in sky["systems"]}) != 138
+              or any(row["full_world_generated"] is not False for row in sky["systems"])
+          ):
+              raise RuntimeError("EV-01 138-entry lightweight catalogue invariant failed")
+          for row in sky["systems"]:
+              observables = row["sky_observables"]
+              numeric = [
+                  observables["distance_pc"], observables["parallax_mas"],
+                  observables["effective_temperature_K_proxy"],
+                  observables["absolute_magnitude_v_proxy"],
+                  observables["apparent_magnitude_v_proxy"],
+                  observables["color_index_bv_proxy"],
+                  observables["visual_extinction_mag_proxy"],
+                  observables["sky_position_pc"]["x"],
+                  observables["sky_position_pc"]["y"],
+                  observables["sky_position_pc"]["z"],
+              ]
+              if not all(math.isfinite(float(value)) for value in numeric):
+                  raise RuntimeError(f"EV-01 non-finite sky observables for {row['system_id']}")
+          write_json("ev01/lightweight_sky_catalogue_138.json", sky)
 
           # EV-02: one direct accounting audit without trusted replay context.
           # It must remain explicitly unverified and ineligible for production.
@@ -208,12 +233,12 @@ jobs:
 
           # EV-07: bounded physical formation-mesh sensitivity, never a convergence certificate.
           mesh_settings = json.loads(json.dumps(settings))
-          mesh_settings.setdefault("limits", {})["max_systems"] = 4
+          mesh_settings.setdefault("limits", {})["max_systems"] = 50
           mesh = analyze_formation_mesh_sensitivity(
-              root_seed=20270101,
-              count=4,
+              root_seed=7,
+              count=50,
               settings=mesh_settings,
-              formation_resolution_log_values=(0.28, 0.14, 0.07),
+              formation_resolution_log_values=(0.28, 0.14, 0.07, 0.035),
           )
           mesh_schema = json.loads(
               (repository / "modules/1_worlds/schemas/formation_mesh_sensitivity.schema.json").read_text()
@@ -234,12 +259,13 @@ jobs:
                   "fixture": "fixtures/ensemble/ev03_smoke_formation.json",
                   "sha256": settings_sha,
                   "root_seed_ev01_ev03_ev02": seed,
+                  "ev01_lightweight_catalogue_count": 138,
                   "ev03_system_count": 3,
                   "ev03_bootstrap_seed": 9,
                   "ev03_bootstrap_replicates": 20,
-                  "ev07_root_seed": 20270101,
-                  "ev07_system_count_per_mesh": 4,
-                  "ev07_formation_resolution_log": [0.28, 0.14, 0.07],
+                  "ev07_root_seed": 7,
+                  "ev07_system_count_per_mesh": 50,
+                  "ev07_formation_resolution_log": [0.28, 0.14, 0.07, 0.035],
               },
               "ev01": {
                   "status": "diagnostic_sample_generated_renderer_acceptance_open",
