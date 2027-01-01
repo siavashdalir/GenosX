@@ -279,6 +279,7 @@ def analyze_formation_mesh_sensitivity(
             orbit_values.extend(planet_orbits)
             system_mass = sum(planet_masses)
             total_planet_mass += system_mass
+            audit: dict[str, Any] = {}
             try:
                 audit = audit_system(
                     system,
@@ -303,12 +304,22 @@ def analyze_formation_mesh_sensitivity(
                 audit_failed += 1
                 audit_status = "failed"
                 audit_error = f"{type(exc).__name__}: {exc}"
+            formation_bin_count = int(system.disk["formation_bin_count"])
+            inner_edge = float(system.disk["inner_edge_au"])
+            outer_edge = float(system.disk["outer_edge_au"])
+            log_span = math.log(outer_edge / inner_edge)
+            requested_bin_count = math.ceil(log_span / resolution)
+            mesh_cap_reached = requested_bin_count > 256
+            effective_resolution = log_span / formation_bin_count
             record = {
                 "system_id": str(system.system_id),
                 "seed": int(system.seed),
                 "planet_count": len(planets),
                 "surviving_planet_mass_earth": system_mass,
-                "formation_bin_count": int(system.disk["formation_bin_count"]),
+                "formation_bin_count": formation_bin_count,
+                "requested_formation_resolution_log": resolution,
+                "effective_formation_resolution_log": effective_resolution,
+                "formation_mesh_resolution_cap_reached": mesh_cap_reached,
                 "embryo_count": int(system.disk["embryo_count"]),
                 "audit_status": audit_status,
                 "production_replay_verified": bool(audit.get("production_eligible", False)),
@@ -340,6 +351,9 @@ def analyze_formation_mesh_sensitivity(
             "audit_failed_system_count": audit_failed,
             "audit_unverified_system_count": audit_unverified,
             "resolution_capped_system_count": capped_count,
+            "formation_mesh_resolution_cap_reached_system_count": sum(
+                bool(record["formation_mesh_resolution_cap_reached"]) for record in records
+            ),
             "systems": records,
         }
         runs.append(run)
@@ -398,6 +412,9 @@ def analyze_formation_mesh_sensitivity(
             tolerance_key = metric.replace("_to_finest", "")
             tolerance = tolerances.get(tolerance_key, tolerances["planet_mass_ks_distance"])
             checks.append(value is not None and value <= tolerance)
+        checks.append(
+            row["formation_mesh_resolution_cap_reached_system_count"] == 0
+        )
         row["comparison_to_finest_mesh"] = comparison
         row["within_declared_diagnostic_tolerances"] = all(checks)
         row["is_finest_reference_mesh"] = (
@@ -444,6 +461,7 @@ def analyze_formation_mesh_sensitivity(
         "limitations": [
             "The physical embryo-formation mesh changes the numerical formation calculation; this experiment reports sensitivity and is not a proof of physical convergence.",
             "The finest tested mesh is not treated as ground truth; all comparisons are relative to the selected finest mesh in this finite test set.",
+            "A requested formation resolution that exceeds the 256-bin implementation cap is reported as capped and cannot pass the diagnostic tolerance gate.",
             "Formation outcomes still use reduced-order growth, migration and mutual-Hill merger screening, not hydrodynamic disk evolution or direct N-body integration.",
             "A scientific convergence claim requires independent physical benchmarks, uncertainty propagation and external review.",
         ],
