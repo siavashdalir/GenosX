@@ -342,22 +342,47 @@ def validate_world_output(path: str | Path) -> dict[str,Any]:
     if len(eons) not in (1,3,4):
         raise ValueError('Geologic Eon count must be 1 age-limited interval or 3-4 legacy intervals')
     by_id={r['node_id']:r for r in time_rows}
-    for er in eras:
-        if not 80-1e-6<=float(er['duration_myr'])<=700+1e-6:
-            raise ValueError('Era duration out of live spec')
-        children=[r for r in periods if r['parent_id']==er['node_id']]
-        if not children or abs(sum(float(x['duration_myr']) for x in children)-float(er['duration_myr']))>1e-5:
-            raise ValueError(f'Period durations do not sum to Era {er["node_id"]}')
-    for pr in periods:
-        if not 20-1e-6<=float(pr['duration_myr'])<=300+1e-6:
-            raise ValueError('Period duration out of live spec')
-    for eon in eons:
-        children=[r for r in eras if r['parent_id']==eon['node_id']]
-        if children and abs(sum(float(x['duration_myr']) for x in children)-float(eon['duration_myr']))>1e-5:
-            raise ValueError(f'Era durations do not sum to Eon {eon["node_id"]}')
-    total=sum(float(r['duration_myr']) for r in eons)
+    timeline_role=ws.get('timescale_summary',{}).get('legacy_structural_timeline_role')
     planet_age=float(ws['planetary_globals'].get('planet_age_myr',
                          ws['planetary_globals']['host_star_age_myr']))
+    if timeline_role == 'single_present_day_abiotic_envelope_not_a_causal_chronology':
+        # The current compatibility timeline is deliberately one age-spanning
+        # abiotic envelope, not the old bounded Eon/Era/Period chronology.
+        if (len(eons),len(eras),len(periods)) != (1,1,1) or len(time_rows) != 3:
+            raise ValueError('Present-day abiotic envelope must contain exactly one Eon, Era and Period')
+        eon,era,period=eons[0],eras[0],periods[0]
+        if era['parent_id'] != eon['node_id'] or period['parent_id'] != era['node_id']:
+            raise ValueError('Present-day abiotic envelope hierarchy is invalid')
+        if ws.get('timescale_summary',{}).get('current_period_id') != period['node_id']:
+            raise ValueError('Present-day abiotic envelope current period does not match the state summary')
+        for row in (eon,era,period):
+            if (
+                abs(float(row['start_myr_bp'])-planet_age)>1e-6
+                or abs(float(row['end_myr_bp']))>1e-6
+                or abs(float(row['duration_myr'])-planet_age)>1e-6
+            ):
+                raise ValueError('Present-day abiotic envelope does not span the configured planetary age')
+            if str(row['biotic_allowed']).lower() != 'false' or str(row['biotic_realized']).lower() != 'false':
+                raise ValueError('Present-day abiotic envelope must not assert biotic permission or realization')
+        if str(eon['is_current']).lower() == 'true' or str(era['is_current']).lower() == 'true' or str(period['is_current']).lower() != 'true':
+            raise ValueError('Present-day abiotic envelope current-node flags are invalid')
+    else:
+        # Preserve validation for legacy multi-Eon products while applying its
+        # bounded slot durations only to that legacy representation.
+        for er in eras:
+            if not 80-1e-6<=float(er['duration_myr'])<=700+1e-6:
+                raise ValueError('Era duration out of live spec')
+            children=[r for r in periods if r['parent_id']==er['node_id']]
+            if not children or abs(sum(float(x['duration_myr']) for x in children)-float(er['duration_myr']))>1e-5:
+                raise ValueError(f'Period durations do not sum to Era {er["node_id"]}')
+        for pr in periods:
+            if not 20-1e-6<=float(pr['duration_myr'])<=300+1e-6:
+                raise ValueError('Period duration out of live spec')
+        for eon in eons:
+            children=[r for r in eras if r['parent_id']==eon['node_id']]
+            if children and abs(sum(float(x['duration_myr']) for x in children)-float(eon['duration_myr']))>1e-5:
+                raise ValueError(f'Era durations do not sum to Eon {eon["node_id"]}')
+    total=sum(float(r['duration_myr']) for r in eons)
     if total>planet_age+1e-6:
         raise ValueError('Geologic timeline exceeds planet age')
     sterile=ws['world_viability']=='STERILE_WORLD'
