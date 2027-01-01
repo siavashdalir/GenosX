@@ -24,6 +24,8 @@ def test_sfmr_loads_module_owned_models_with_exact_versions(tmp_path):
         ("module1.thermal.two_reservoir_heat_budget", "1.1.0"),
         ("module1.calibration.earth_reference_long_lived_radiogenic_power", "1.0.0"),
         ("module1.calibration.al26_reference_radiogenic_power", "1.0.0"),
+        ("module1.observation.lupus_2016_890um_continuum", "1.0.0"),
+        ("module1.observation.kepler_q1_q17_dr25_transit", "1.0.0"),
     }
     reference = registry.resolve(
         "module1.calibration.earth_reference_long_lived_radiogenic_power", "1.0.0"
