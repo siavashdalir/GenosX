@@ -10,8 +10,6 @@ from module1_world_engine.calibration import fetch_lupus_2016
 
 def _catalog(root):
     import hashlib
-    from pathlib import Path
-
     source_hashes = {
         name: hashlib.sha256((Path(root) / name).read_bytes()).hexdigest()
         for name in ("table1.dat", "table2.dat", "table3.dat")
