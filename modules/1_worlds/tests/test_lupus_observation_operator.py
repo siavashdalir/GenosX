@@ -218,3 +218,43 @@ def test_lupus_forward_operator_recovers_declared_gaussian_detection_probability
     assert result["sample_accounting"]["nondetected_target_count"] + (
         result["sample_accounting"]["detected_target_count"]
     ) == count
+
+
+def test_integrated_flux_noise_scales_with_effective_independent_beam_count():
+    common = {
+        "target_id": "resolved-target",
+        "dust_mass_earth": 1.0,
+        "distance_pc": 150.0,
+        "rms_mjy_per_beam": 0.1,
+    }
+    one_beam = simulate_lupus_continuum_observations(
+        [{**common, "effective_noise_beam_count": 1.0}],
+        seed=17,
+        calibration_standard_normal=0.0,
+    )["targets"][0]
+    four_beams = simulate_lupus_continuum_observations(
+        [{**common, "effective_noise_beam_count": 4.0}],
+        seed=17,
+        calibration_standard_normal=0.0,
+    )["targets"][0]
+    assert four_beams["statistical_noise_sigma_mjy"] == pytest.approx(
+        2.0 * one_beam["statistical_noise_sigma_mjy"]
+    )
+    assert four_beams["detection_threshold_mjy"] == pytest.approx(
+        2.0 * one_beam["detection_threshold_mjy"]
+    )
+    assert four_beams["effective_noise_beam_count"] == 4.0
+
+
+def test_integrated_noise_beam_count_must_be_at_least_one():
+    with pytest.raises(ValueError, match="must be at least one"):
+        simulate_lupus_continuum_observations(
+            [{
+                "target_id": "bad-beams",
+                "dust_mass_earth": 1.0,
+                "distance_pc": 150.0,
+                "rms_mjy_per_beam": 0.1,
+                "effective_noise_beam_count": 0.5,
+            }],
+            seed=1,
+        )
