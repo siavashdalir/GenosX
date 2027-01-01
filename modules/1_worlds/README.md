@@ -52,6 +52,12 @@ These utilities are opt-in scientific tooling. They do not run during ordinary w
 
 Focused tests live beside the Module 1 tests. They have been ported but have not yet been executed in this environment; see the validation record before relying on them.
 
+## Integrated stellar-system and EV extension
+
+The integrated extension adds deterministic reduced-order disk/planet formation, bounded population previews, a sky catalogue, per-system formation audits, resolution sensitivity analysis, planetary thermal/impact/geological histories, Earth-analogue selection and compact Module 3A environment handoffs. It is not an N-body or hydrodynamic disk solver, and its population priors require empirical validation.
+
+The root `genosx` command runs the shared contract/capability pipeline. Full-world generation requires a signed production-readiness attestation bound to the exact reviewed Git commit; ordinary generation commands without that approval fail closed. Keep review outputs, source data and runtime state outside the checkout.
+
 ## Layout
 
 - `code/module1_world_engine/`: engine, geophysics, surface grid, climate, hydrology, geochemistry, biome, geology, pocket, serialization and validation subsystems.
@@ -59,6 +65,6 @@ Focused tests live beside the Module 1 tests. They have been ported but have not
 - `fixtures/six_worlds/`: canonical reference configurations.
 - `docs/`: independent review brief, complete operating guide, schema/API, assumptions, implementation rationale, validation and cross-module evidence.
 
-The active v3.1.0 release is on `main`. The EV-01/EV-02 stellar-system ensemble extension is separate on `feat/module1-ensemble-validation`; it is not part of this release, and its full production output batch has not yet been generated. See the [Independent Technical Review Brief](docs/INDEPENDENT_REVIEW_BRIEF.md) for the exact distinction and current evidence boundary.
+The v3.1.0 world-generation baseline and the reduced-order stellar-system/EV extension now coexist on `main`. The extension adds system formation, system-level orchestration, population statistics, formation audits, mesh-sensitivity diagnostics, observation operators, calibration protocols and downstream environment handoffs. These are implementation foundations, not a scientific release certificate. Production generation remains protected by signed exact-commit approval and must not be run during an initial sandbox review. See the [EV remediation specification](docs/EV_REMEDIATION_AND_EV03_SPEC.md) and the repository-level [sandbox review handout](../../docs/reviews/GENOSX_MAIN_INTEGRATION_SANDBOX_REVIEW.md) for the evidence boundary.
 
 See [Comparative Review](docs/COMPARATIVE_REVIEW.md) for candidate-by-candidate analysis and merge rationale.
