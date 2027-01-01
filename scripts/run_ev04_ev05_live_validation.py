@@ -230,6 +230,10 @@ def verify_bundle_manifest(output_root: Path) -> dict[str, Any]:
         raise ValueError("EV live-validation bundle manifest files must be an array")
     listed: set[str] = set()
     byte_count = 0
+    for candidate in root.rglob("*"):
+        if candidate.is_symlink():
+            raise ValueError(f"symlinks are not permitted in the verified EV bundle: {candidate}")
+
     for row in rows:
         if not isinstance(row, dict):
             raise ValueError("EV live-validation bundle file entries must be objects")
@@ -242,8 +246,11 @@ def verify_bundle_manifest(output_root: Path) -> dict[str, Any]:
         if relative in listed or relative == "bundle_manifest.json":
             raise ValueError(f"duplicate or reserved EV live-validation bundle path: {relative!r}")
         listed.add(relative)
-        path = (root / relative_path).resolve(strict=True)
-        if not path.is_relative_to(root) or path.is_symlink() or not path.is_file():
+        candidate = root / relative_path
+        if candidate.is_symlink():
+            raise ValueError(f"EV live-validation bundle path is a symlink: {relative}")
+        path = candidate.resolve(strict=True)
+        if not path.is_relative_to(root) or not path.is_file():
             raise ValueError(f"EV live-validation bundle file is missing or unsafe: {relative}")
         payload = path.read_bytes()
         if len(payload) != row.get("size_bytes"):
@@ -442,9 +449,12 @@ def run(output_dir: Path) -> dict[str, Any]:
     )
     _write_json(output / "bundle_manifest.json", bundle_manifest)
     bundle_verification = verify_bundle_manifest(output)
-    summary["bundle_provenance"] = bundle_verification
+    summary["bundle_provenance"] = {
+        key: value for key, value in bundle_verification.items()
+        if key != "manifest_sha256"
+    }
     _write_json(output / "ev_live_validation_summary.json", summary)
-    # Refresh the manifest to cover the final summary bytes, then verify again.
+    # The final manifest hashes the final summary and every immutable source/result file.
     bundle_manifest = build_bundle_manifest(
         output,
         source_commit_sha=source_commit_sha,
