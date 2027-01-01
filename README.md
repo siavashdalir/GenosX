@@ -1,47 +1,74 @@
 # GenosX
 
-GenosX is organized around its scientific modules. Each module has a short `module.mf` that records its role, interfaces, artifacts and validation command. Module-owned adapters remain in the module that owns the boundary; `integrations/module_flow.mf` is the cross-module map.
+GenosX is a modular scientific generation and evolution pipeline. Each module owns its scientific implementation and machine-readable contracts; shared execution and artifact infrastructure lives in `core/genosx_core`. Cross-module ownership and data flow are documented in `integrations/`.
 
 ## Repository layout
 
 ```text
 GenosX/
+├── contracts/            # Root contract registry and request/result schemas
+├── core/genosx_core/     # Capability execution, PEE, signed artifact registry and validation
 ├── modules/
-│   ├── 0_registry/       # Current Module 0 V3 implementation
-│   ├── 1_worlds/         # Active Module 1 v3.1.0 Final Hybrid
-│   ├── 2_chemistry/      # Build pending; three-model candidate comparison
-│   ├── 3a_evolution/     # Build pending; three-model candidate comparison
-│   └── 3b_lore/          # Normalized single-file Gemini/Drive runner
-├── integrations/         # Cross-module flow and contract tests
-├── tests/                # Tests grouped by module and integration boundary
-└── archive/v0/           # Historical code and small output snapshots only
+│   ├── 0_registry/       # Immutable scientific registry and planetary priors
+│   ├── 1_worlds/         # World generation, system formation and EV-01–EV-07 tooling
+│   ├── 2_chemistry/      # Chemistry and realm generation; implementation remains pending
+│   ├── 3a_evolution/     # Life/evolution simulation; implementation remains pending
+│   └── 3b_lore/          # Lore/content layer
+├── integrations/         # Cross-module contracts and flow map
+├── fixtures/             # Bounded generation and validation inputs
+├── scripts/              # Explicit validation runners
+├── tests/                # Shared execution/contract tests
+└── archive/v0/           # Historical code and reference snapshots
 ```
 
-Module 1 is active on `main` as release `v3.1.0-final-hybrid`. Begin with the [Module 1 Independent Technical Review Brief](modules/1_worlds/docs/INDEPENDENT_REVIEW_BRIEF.md) for a structured overview suitable for an independent LLM review. The [Complete Technical and Operating Guide](modules/1_worlds/docs/MODULE1_COMPLETE_GUIDE.md) provides the detailed scientific procedure, interfaces, artifacts, validation steps, known limitations and downstream compatibility evidence.
+## Current integration state
 
-Module 2 derives biome chemistry, viable chemical backbones, realm layers and unique solvent registries from Module 1 world/biome outputs. Its new three-model implementation is still pending.
+The EV-01 through EV-07 development work has been integrated into `main` while preserving the existing Module 1 v3.1.0 generation baseline and its canonical reference outputs. The integration adds:
 
-Module 3A consumes Module 1 world context and Module 2 chemistry/realm outputs to simulate life, lineages, ecology, abilities and evolution. Its new three-model implementation is still pending. Historical evidence shows the Module 3A input loader accepted all six reference worlds, but the full evolutionary simulation remains blocked by downstream adapter/evaluator defects; input compatibility must not be mistaken for a completed life simulation.
+- a reduced-order stellar-disk and planetary-system formation engine, system runner, sky catalogue, population statistics and formation audit/resolution diagnostics;
+- planetary thermal, impact and geological-history utilities, Earth-analogue selection and downstream environment handoffs;
+- Lupus 2016 and Kepler DR25 observation/acquisition tooling, calibration protocol validation and scientific request/result schemas;
+- a shared capability registry/executor, progressive enrichment engine, signed artifact registry and module-owned capability adapters;
+- bounded fixtures, tests, validation scripts and engineering documentation.
 
-The separate EV-01/EV-02 stellar-system ensemble extension is being developed on its own branch and is not silently included in the v3.1.0 release. Its code and tests exist on `feat/module1-ensemble-validation`, but full production generation and the batch EV-02 audit report remain pending. The review brief documents the extension architecture and evidence boundary.
+**Integration is not scientific release certification.** The source and tests are present, but this integration has not yet been independently reviewed or executed in a local sandbox. EV-01 renderer acceptance, EV-02 physical convergence/production audit, EV-04 live source reconciliation, EV-05 real-survey validation, EV-06 empirical calibration and EV-07 blind validation remain evidence gates. No production generation or scientific convergence certificate is implied.
 
-## Setup and tests
+Start with the [GenosX sandbox review handout](docs/reviews/GENOSX_MAIN_INTEGRATION_SANDBOX_REVIEW.md), then consult the [EV remediation specification](modules/1_worlds/docs/EV_REMEDIATION_AND_EV03_SPEC.md), [Module 1 operating guide](modules/1_worlds/docs/MODULE1_COMPLETE_GUIDE.md), and [shared contract architecture](docs/MACHINE_READABLE_CONTRACTS_AND_REGISTRIES.md).
+
+## Setup
+
+Python 3.11 or newer is required.
 
 ```bash
 python -m venv .venv
 . .venv/bin/activate
-pip install -e '.[dev]'
-pytest -q
+python -m pip install --upgrade pip
+python -m pip install -e ".[dev,kepler-dr25]"
 ```
 
-To enable Module 3B Gemini and Google Drive support:
+The `kepler-dr25` extra installs the scientific/FITS stack used by the Kepler completeness-product tooling. The core package includes NumPy, JSON Schema validation and cryptographic support.
+
+## Safe validation
+
+From the repository root:
 
 ```bash
-pip install -e '.[gemini]'
-export GEMINI_API_KEY='...'
-export GDRIVE_FOLDER_ID='...'
-export GDRIVE_TOKEN_PATH='/secure/path/to/authorized-user-token.json'
+export PYTHONPATH="core:modules/0_registry/code:modules/1_worlds/code"
+export MODULE0_DATA_DIR="modules/0_registry/data"
+python -m compileall -q core modules/0_registry/code modules/1_worlds/code
+python -m pytest -q tests/contracts tests/0_registry tests/test_genosx_pipeline.py modules/1_worlds/tests
+```
+
+Use the review handout for the staged test sequence and bounded EV smoke commands. Do not run production system/world generation, bulk catalogue generation, or live survey acquisition as part of an initial sandbox review.
+
+## Module 3B Gemini and Google Drive support
+
+```bash
+python -m pip install -e ".[gemini]"
+export GEMINI_API_KEY="..."
+export GDRIVE_FOLDER_ID="..."
+export GDRIVE_TOKEN_PATH="/secure/path/to/authorized-user-token.json"
 python modules/3b_lore/code/module3b.py --input-roots /path/to/module3a/outputs --work-dir runs/3b_lore
 ```
 
-Module 3B keeps a local SQLite checkpoint and can pull/push it to Drive when Drive configuration is supplied. Keep API keys, OAuth token JSON, credentials and run-time state outside this repository.
+Keep API keys, OAuth token JSON, credentials and runtime state outside the repository.
