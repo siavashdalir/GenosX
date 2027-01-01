@@ -1,12 +1,21 @@
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
+import sys
 
 import pytest
 
-from scripts import run_ev04_ev05_live_validation as live
+
+_REPOSITORY = Path(__file__).resolve().parents[3]
+_SCRIPT_PATH = _REPOSITORY / "scripts" / "run_ev04_ev05_live_validation.py"
+_SPEC = importlib.util.spec_from_file_location("genosx_ev_live_validation", _SCRIPT_PATH)
+assert _SPEC is not None and _SPEC.loader is not None
+live = importlib.util.module_from_spec(_SPEC)
+sys.modules[_SPEC.name] = live
+_SPEC.loader.exec_module(live)
 
 
 def _manifest(tmp_path: Path, monkeypatch) -> tuple[Path, dict]:
