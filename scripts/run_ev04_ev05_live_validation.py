@@ -9,9 +9,16 @@ world generation or a population-scale survey simulation.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
+import os
+import platform
 import random
+import re
+import subprocess
+from datetime import datetime, timezone
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from typing import Any
 
@@ -114,7 +121,160 @@ def _supported_period_grid(
     return [float(value) for value in periods]
 
 
+def _source_revision() -> tuple[str, bool]:
+    repository = Path(__file__).resolve().parents[1]
+    head = subprocess.run(
+        ["git", "-C", str(repository), "rev-parse", "HEAD"],
+        check=True, capture_output=True, text=True,
+    ).stdout.strip()
+    if not re.fullmatch(r"[0-9a-f]{40}", head):
+        raise RuntimeError("Unable to resolve an exact 40-character Git commit SHA")
+    requested = os.environ.get("GENOSX_SOURCE_SHA")
+    if requested is not None and requested != head:
+        raise RuntimeError(
+            f"GENOSX_SOURCE_SHA {requested!r} does not match checked-out HEAD {head!r}"
+        )
+    dirty = subprocess.run(
+        ["git", "-C", str(repository), "status", "--porcelain", "--untracked-files=all"],
+        check=True, capture_output=True, text=True,
+    ).stdout.strip()
+    return head, not bool(dirty)
+
+
+def _runtime_versions() -> dict[str, str]:
+    versions = {"python": platform.python_version()}
+    for distribution in ("numpy", "scipy", "astropy", "h5py"):
+        try:
+            versions[distribution] = version(distribution)
+        except PackageNotFoundError as exc:
+            raise RuntimeError(
+                f"Required EV-04/05 runtime distribution is missing: {distribution}"
+            ) from exc
+    return versions
+
+
+def build_bundle_manifest(
+    output_root: Path,
+    *,
+    source_commit_sha: str,
+    working_tree_clean: bool,
+    completed_at_utc: str,
+) -> dict[str, Any]:
+    root = Path(output_root).expanduser().resolve(strict=True)
+    if not root.is_dir():
+        raise ValueError("bundle output root must be a directory")
+    if not re.fullmatch(r"[0-9a-f]{40}", source_commit_sha):
+        raise ValueError("source_commit_sha must be a full lowercase Git SHA")
+    if not isinstance(working_tree_clean, bool):
+        raise ValueError("working_tree_clean must be a boolean")
+    timestamp = datetime.fromisoformat(completed_at_utc.replace("Z", "+00:00"))
+    if timestamp.tzinfo is None:
+        raise ValueError("completed_at_utc must include a timezone")
+
+    files: list[dict[str, Any]] = []
+    total_bytes = 0
+    for path in sorted(root.rglob("*")):
+        if path.is_symlink():
+            raise ValueError(f"symlinks are not permitted in the EV evidence bundle: {path}")
+        if not path.is_file() or path.name == "bundle_manifest.json":
+            continue
+        resolved = path.resolve(strict=True)
+        if not resolved.is_relative_to(root):
+            raise ValueError(f"bundle file escapes output root: {path}")
+        payload = path.read_bytes()
+        files.append({
+            "path": path.relative_to(root).as_posix(),
+            "size_bytes": len(payload),
+            "sha256": hashlib.sha256(payload).hexdigest(),
+        })
+        total_bytes += len(payload)
+
+    manifest: dict[str, Any] = {
+        "schema_version": "1.0",
+        "suite": "bounded_live_survey_reference_validation",
+        "source_commit_sha": source_commit_sha,
+        "working_tree_clean": working_tree_clean,
+        "completed_at_utc": timestamp.astimezone(timezone.utc).isoformat(),
+        "production_generation": False,
+        "full_population_generation": False,
+        "runtime_versions": _runtime_versions(),
+        "file_count": len(files),
+        "total_bytes": total_bytes,
+        "files": files,
+    }
+    canonical = json.dumps(
+        manifest, sort_keys=True, separators=(",", ":"), allow_nan=False
+    ).encode("utf-8")
+    manifest["manifest_sha256"] = hashlib.sha256(canonical).hexdigest()
+    return manifest
+
+
+def verify_bundle_manifest(output_root: Path) -> dict[str, Any]:
+    root = Path(output_root).expanduser().resolve(strict=True)
+    manifest_path = root / "bundle_manifest.json"
+    if not manifest_path.is_file() or manifest_path.is_symlink():
+        raise FileNotFoundError("EV live-validation bundle_manifest.json is missing")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    recorded_hash = manifest.get("manifest_sha256")
+    unsigned = {key: value for key, value in manifest.items() if key != "manifest_sha256"}
+    expected_hash = hashlib.sha256(
+        json.dumps(
+            unsigned, sort_keys=True, separators=(",", ":"), allow_nan=False
+        ).encode("utf-8")
+    ).hexdigest()
+    if recorded_hash != expected_hash:
+        raise ValueError("EV live-validation bundle manifest self-hash mismatch")
+
+    rows = manifest.get("files")
+    if not isinstance(rows, list):
+        raise ValueError("EV live-validation bundle manifest files must be an array")
+    listed: set[str] = set()
+    byte_count = 0
+    for row in rows:
+        if not isinstance(row, dict):
+            raise ValueError("EV live-validation bundle file entries must be objects")
+        relative = row.get("path")
+        if not isinstance(relative, str) or not relative:
+            raise ValueError("EV live-validation bundle file path must be non-empty")
+        relative_path = Path(relative)
+        if relative_path.is_absolute() or any(part in {"", ".", ".."} for part in relative_path.parts):
+            raise ValueError(f"unsafe EV live-validation bundle path: {relative!r}")
+        if relative in listed or relative == "bundle_manifest.json":
+            raise ValueError(f"duplicate or reserved EV live-validation bundle path: {relative!r}")
+        listed.add(relative)
+        path = (root / relative_path).resolve(strict=True)
+        if not path.is_relative_to(root) or path.is_symlink() or not path.is_file():
+            raise ValueError(f"EV live-validation bundle file is missing or unsafe: {relative}")
+        payload = path.read_bytes()
+        if len(payload) != row.get("size_bytes"):
+            raise ValueError(f"EV live-validation bundle byte-size mismatch: {relative}")
+        if hashlib.sha256(payload).hexdigest() != row.get("sha256"):
+            raise ValueError(f"EV live-validation bundle SHA-256 mismatch: {relative}")
+        byte_count += len(payload)
+
+    actual = {
+        path.relative_to(root).as_posix()
+        for path in root.rglob("*")
+        if path.is_file() and not path.is_symlink() and path.name != "bundle_manifest.json"
+    }
+    if listed != actual:
+        raise ValueError(
+            "EV live-validation bundle file set changed after manifest creation: "
+            f"missing={sorted(actual - listed)}, unexpected={sorted(listed - actual)}"
+        )
+    if manifest.get("file_count") != len(rows) or manifest.get("total_bytes") != byte_count:
+        raise ValueError("EV live-validation bundle aggregate accounting mismatch")
+    return {
+        "status": "verified",
+        "manifest_sha256": recorded_hash,
+        "file_count": len(rows),
+        "total_bytes": byte_count,
+        "source_commit_sha": manifest["source_commit_sha"],
+    }
+
+
 def run(output_dir: Path) -> dict[str, Any]:
+    source_commit_sha, working_tree_clean = _source_revision()
     output = _external_output_root(output_dir)
 
     # EV-04: acquire the exact published ReadMe + three raw CDS tables and
@@ -274,6 +434,25 @@ def run(output_dir: Path) -> dict[str, Any]:
         ],
     }
     _write_json(output / "ev_live_validation_summary.json", summary)
+    bundle_manifest = build_bundle_manifest(
+        output,
+        source_commit_sha=source_commit_sha,
+        working_tree_clean=working_tree_clean,
+        completed_at_utc=datetime.now(timezone.utc).isoformat(),
+    )
+    _write_json(output / "bundle_manifest.json", bundle_manifest)
+    bundle_verification = verify_bundle_manifest(output)
+    summary["bundle_provenance"] = bundle_verification
+    _write_json(output / "ev_live_validation_summary.json", summary)
+    # Refresh the manifest to cover the final summary bytes, then verify again.
+    bundle_manifest = build_bundle_manifest(
+        output,
+        source_commit_sha=source_commit_sha,
+        working_tree_clean=working_tree_clean,
+        completed_at_utc=bundle_manifest["completed_at_utc"],
+    )
+    _write_json(output / "bundle_manifest.json", bundle_manifest)
+    verify_bundle_manifest(output)
     return summary
 
 
