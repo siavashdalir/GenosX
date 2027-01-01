@@ -106,10 +106,12 @@ validation = validate_world_output("outputs/module1/earth_prime")
 
 `generate_many(configs, output_root, *, module0_data_dir, module0_archive_path=None, grid_override=None)` loads the strict Module 0 snapshot once and gives each world independent deterministic substreams. `generate_world(config, output_dir, *, snapshot=None, module0_data_dir=None, module0_archive_path=None, grid_override=None)` requires a live data directory in the production path; `snapshot` is retained for internal/test reuse and must already be the valid live snapshot. `validate_world_output(path)` checks the serialized cross-file contract and geometric/history invariants.
 
+**Production gate:** the public `generate_world(...)` and `generate_many(...)` entry points require `production_approval` and `expected_commit_sha` arguments containing an independently issued signed attestation bound to the exact reviewed commit. Calls without valid approval fail closed. The CLI exposes this boundary as `--approval-file` and `--expected-commit-sha`. Output paths must be outside the repository checkout. The minimal example above documents the data API shape only; it is not an executable production invocation without those approval arguments.
+
 ## CLI
 
 ```bash
-python -m pip install -e ".[test]"
+python -m pip install -e ".[dev,kepler-dr25]"
 export PYTHONPATH=/path/to/module0_release:$PYTHONPATH
 module1-world-engine generate --config fixtures/six_worlds/earth_prime.json --output outputs/module1/earth_prime --module0-data-dir /path/to/module0_release/data --module0-archive /path/to/module0_v3_final_hybrid.zip
 module1-world-engine generate-many --configs fixtures/six_worlds --output-root outputs/module1 --module0-data-dir /path/to/module0_release/data --module0-archive /path/to/module0_v3_final_hybrid.zip
