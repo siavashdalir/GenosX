@@ -14,7 +14,7 @@ import math
 from typing import Any, Iterable
 
 from .ensemble_audit import audit_system
-from .system_generation import generate_planetary_system
+from .system_generation import MAX_FORMATION_BINS, generate_planetary_system
 
 
 DEFAULT_MASS_RELATIVE_TOLERANCE = 0.01
@@ -309,7 +309,7 @@ def analyze_formation_mesh_sensitivity(
             outer_edge = float(system.disk["outer_edge_au"])
             log_span = math.log(outer_edge / inner_edge)
             requested_bin_count = math.ceil(log_span / resolution)
-            mesh_cap_reached = requested_bin_count > 256
+            mesh_cap_reached = requested_bin_count > MAX_FORMATION_BINS
             effective_resolution = log_span / formation_bin_count
             record = {
                 "system_id": str(system.system_id),
