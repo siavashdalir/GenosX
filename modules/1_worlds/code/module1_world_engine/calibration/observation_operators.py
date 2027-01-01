@@ -242,7 +242,7 @@ def simulate_lupus_continuum_observations(
             "paper_doi": "10.3847/0004-637X/828/1/46",
             "observing_wavelength_um": cfg.wavelength_um,
             "continuum_detection_definition": (
-                f"measured integrated flux > {cfg.detection_sigma:g} x per-target rms"
+                f"measured integrated flux > {cfg.detection_sigma:g} x integrated statistical noise sigma"
             ),
         },
         "root_seed": seed,
