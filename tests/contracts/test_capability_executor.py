@@ -273,6 +273,8 @@ def _valid_kepler_dr25_product(tmp_path):
             "astropy_version": "6.1.0",
             "h5py_version": "3.11.0",
             "software_source_blob_sha": KEPLERPORTS_SCRIPT_BLOB_SHA,
+            "period_domain_days": [1.0, 10.0],
+            "transit_duration_hours_range": [1.5, 14.99],
             "generated_at_utc": "2026-12-28T13:00:00Z",
         },
         "contour": contour,
