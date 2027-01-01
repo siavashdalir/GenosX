@@ -103,3 +103,84 @@ def test_ev01_lightweight_catalogue_has_a_fixed_138_entry_ceiling(monkeypatch):
             formation_settings={"limits": {"max_systems": 1000}},
         )
     assert called == []
+
+
+def test_ev01_field_of_view_filters_by_angle_and_limiting_magnitude():
+    from module1_world_engine.sky_catalogue import query_sky_field
+
+    catalogue = {
+        "catalogue_sha256": "a" * 64,
+        "systems": [
+            {
+                "system_id": "sky_near_bright",
+                "sky_observables": {
+                    "sky_position_pc": {"x": 10.0, "y": 0.0, "z": 0.0},
+                    "apparent_magnitude_v_proxy": 4.0,
+                },
+            },
+            {
+                "system_id": "sky_outside",
+                "sky_observables": {
+                    "sky_position_pc": {"x": 0.0, "y": 10.0, "z": 0.0},
+                    "apparent_magnitude_v_proxy": 1.0,
+                },
+            },
+            {
+                "system_id": "sky_near_faint",
+                "sky_observables": {
+                    "sky_position_pc": {"x": 10.0, "y": 0.2, "z": 0.0},
+                    "apparent_magnitude_v_proxy": 9.0,
+                },
+            },
+        ],
+    }
+    result = query_sky_field(
+        catalogue,
+        center_direction=(1.0, 0.0, 0.0),
+        angular_radius_deg=5.0,
+        limiting_magnitude_v=6.0,
+    )
+    assert result["visible_system_count"] == 1
+    assert [row["system_id"] for row in result["visible_systems"]] == [
+        "sky_near_bright"
+    ]
+    assert result["catalogue_system_count"] == 3
+    assert result["field_area_deg2"] > 0.0
+    assert result["visible_system_density_per_deg2"] == (
+        result["visible_system_count"] / result["field_area_deg2"]
+    )
+    assert result["calibration_status"] == "uncalibrated_presentation_proxy"
+
+
+def test_ev01_field_of_view_rejects_invalid_geometry_and_duplicate_ids():
+    import pytest
+    from module1_world_engine.sky_catalogue import query_sky_field
+
+    with pytest.raises(ValueError, match="center_direction must be non-zero"):
+        query_sky_field(
+            {"systems": []},
+            center_direction=(0.0, 0.0, 0.0),
+            angular_radius_deg=5.0,
+            limiting_magnitude_v=10.0,
+        )
+    with pytest.raises(ValueError, match="angular_radius_deg must be in"):
+        query_sky_field(
+            {"systems": []},
+            center_direction=(1.0, 0.0, 0.0),
+            angular_radius_deg=181.0,
+            limiting_magnitude_v=10.0,
+        )
+    row = {
+        "system_id": "same",
+        "sky_observables": {
+            "sky_position_pc": {"x": 1.0, "y": 0.0, "z": 0.0},
+            "apparent_magnitude_v_proxy": 1.0,
+        },
+    }
+    with pytest.raises(ValueError, match="duplicate sky catalogue system_id"):
+        query_sky_field(
+            {"systems": [row, row]},
+            center_direction=(1.0, 0.0, 0.0),
+            angular_radius_deg=5.0,
+            limiting_magnitude_v=10.0,
+        )
