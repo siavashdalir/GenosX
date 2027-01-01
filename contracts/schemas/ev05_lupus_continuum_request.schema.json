@@ -46,7 +46,11 @@
               "observed_by_alma": { "const": true },
               "dust_mass_earth": { "type": "number", "minimum": 0 },
               "distance_pc": { "type": "number", "exclusiveMinimum": 0 },
-              "rms_mjy_per_beam": { "type": "number", "exclusiveMinimum": 0 }
+              "rms_mjy_per_beam": { "type": "number", "exclusiveMinimum": 0 },
+              "effective_noise_beam_count": {
+                "type": "number", "minimum": 1,
+                "description": "Optional effective count of independent synthesized beams contributing to the integrated flux uncertainty; defaults to 1."
+              }
             }
           }
         ]
