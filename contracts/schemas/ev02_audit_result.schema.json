@@ -84,7 +84,8 @@
       "type": "string",
       "enum": [
         "passed",
-        "incomplete"
+        "incomplete",
+        "unverified"
       ]
     },
     "passed": {
