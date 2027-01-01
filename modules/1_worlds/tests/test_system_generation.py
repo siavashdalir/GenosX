@@ -1253,3 +1253,58 @@ def test_ev02_trusted_replay_rejects_coordinated_system_tampering():
                 forged_system,
                 trusted_generation_context=trusted,
             )
+
+
+def test_formation_mesh_diagnostic_marks_capped_resolution_and_failed_audit(monkeypatch):
+    from types import SimpleNamespace
+    from module1_world_engine import resolution_analysis, system_generation
+
+    systems = [
+        SimpleNamespace(
+            system_id=f"system_{index:04d}",
+            seed=index,
+            planets=(),
+            disk={
+                "formation_bin_count": 256,
+                "embryo_count": 0,
+                "inner_edge_au": 1.0,
+                "outer_edge_au": 100.0,
+            },
+        )
+        for index in (1, 2)
+    ]
+    monkeypatch.setattr(
+        system_generation,
+        "generate_system_population",
+        lambda **kwargs: systems,
+    )
+    calls = {"count": 0}
+
+    def audit(system, **kwargs):
+        calls["count"] += 1
+        if calls["count"] == 1:
+            raise RuntimeError("injected audit failure")
+        return {
+            "production_eligible": True,
+            "embryo_mass_ledger_complete": True,
+            "resolution_cap_reported": False,
+        }
+
+    monkeypatch.setattr(resolution_analysis, "audit_system", audit)
+    result = resolution_analysis.analyze_formation_mesh_sensitivity(
+        root_seed=7,
+        count=2,
+        settings=settings(),
+        formation_resolution_log_values=(0.28, 0.14),
+    )
+    for run in result["runs"]:
+        assert run["systems"][0]["audit_status"] == "failed"
+        assert run["systems"][0]["production_replay_verified"] is False
+        assert run["systems"][1]["audit_status"] == "passed"
+        assert run["systems"][1]["production_replay_verified"] is True
+        assert run["formation_mesh_resolution_cap_reached_system_count"] == 2
+        assert all(
+            record["formation_mesh_resolution_cap_reached"]
+            for record in run["systems"]
+        )
+        assert run["within_declared_diagnostic_tolerances"] is False
