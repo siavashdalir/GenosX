@@ -49,9 +49,16 @@ class _HTTPSOnlySameHostRedirectHandler(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         original = urlsplit(req.full_url)
         redirected = urlsplit(newurl)
-        if redirected.scheme != "https" or redirected.hostname != original.hostname:
+        if (
+            redirected.scheme != "https"
+            or redirected.hostname != original.hostname
+            or redirected.port not in (None, 443)
+            or original.port not in (None, 443)
+            or redirected.username is not None
+            or redirected.password is not None
+        ):
             raise LupusDatasetIntegrityError(
-                f"CDS source redirect changed HTTPS scheme or archive host: {newurl}"
+                f"CDS source redirect changed HTTPS origin or archive host: {newurl}"
             )
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
@@ -83,9 +90,16 @@ def _download_file(url: str, destination: Path, *, timeout: float) -> None:
         with opener.open(request, timeout=timeout) as response:
             status = getattr(response, "status", 200)
             final_url = urlsplit(response.geturl())
-            if final_url.scheme != "https" or final_url.hostname != parsed_url.hostname:
+            if (
+                final_url.scheme != "https"
+                or final_url.hostname != parsed_url.hostname
+                or final_url.port not in (None, 443)
+                or parsed_url.port not in (None, 443)
+                or final_url.username is not None
+                or final_url.password is not None
+            ):
                 raise LupusDatasetIntegrityError(
-                    f"CDS source download changed HTTPS scheme or archive host: {response.geturl()}"
+                    f"CDS source download changed HTTPS origin or archive host: {response.geturl()}"
                 )
             if status != 200:
                 raise LupusDatasetIntegrityError(
@@ -114,6 +128,8 @@ def verify_lupus_2016_dataset(directory: str | Path) -> dict[str, Any]:
     """Verify source-file hashes and the published Lupus catalog invariants."""
     root = Path(directory).expanduser().resolve()
     manifest_path = root / "source_manifest.json"
+    if manifest_path.is_symlink():
+        raise LupusDatasetIntegrityError("Lupus source manifest must not be a symlink.")
     if not manifest_path.is_file():
         raise FileNotFoundError(f"Missing Lupus source manifest: {manifest_path}")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -163,6 +179,8 @@ def verify_lupus_2016_dataset(directory: str | Path) -> dict[str, Any]:
         )
     for name in SOURCE_FILES:
         path = root / name
+        if path.is_symlink():
+            raise LupusDatasetIntegrityError(f"Lupus source file must not be a symlink: {name}")
         if not path.is_file():
             raise LupusDatasetIntegrityError(f"Lupus source file is missing: {name}")
         actual = _file_metadata(path)
