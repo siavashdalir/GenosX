@@ -34,7 +34,7 @@ gemini = [
 genosx-module3b = "module3b:main"
 
 [tool.setuptools]
-packages = ["module0_registry", "module1_world_engine"]
+packages = ["module0_registry", "module1_world_engine", "module1_world_engine.calibration"]
 py-modules = ["module3b"]
 
 [tool.setuptools.package-dir]
