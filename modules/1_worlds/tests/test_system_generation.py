@@ -1034,11 +1034,54 @@ def test_physical_formation_mesh_sensitivity_is_deterministic_and_not_certified(
     assert all(
         row["audit_passed_system_count"]
         + row["audit_incomplete_system_count"]
-        + row["audit_failed_system_count"] == 8
+        + row["audit_failed_system_count"]
+        + row["audit_unverified_system_count"] == 8
         for row in first["runs"]
     )
     assert first["runs"][-1]["is_finest_reference_mesh"] is True
     assert first["runs"][0]["is_finest_reference_mesh"] is False
+
+
+def test_formation_mesh_sensitivity_reports_unverified_audits_separately(monkeypatch):
+    import json
+    import jsonschema
+    from pathlib import Path
+    import module1_world_engine.resolution_analysis as analysis_module
+
+    original_audit = analysis_module.audit_system
+
+    def unverified_audit(system, *, trusted_generation_context):
+        result = original_audit(
+            system, trusted_generation_context=trusted_generation_context
+        )
+        result["production_eligible"] = False
+        result["passed"] = False
+        return result
+
+    monkeypatch.setattr(analysis_module, "audit_system", unverified_audit)
+    config = settings()
+    config["limits"]["max_systems"] = 2
+    result = analysis_module.analyze_formation_mesh_sensitivity(
+        root_seed=781,
+        count=2,
+        settings=config,
+        formation_resolution_log_values=(0.28, 0.07),
+    )
+
+    assert result["scientific_convergence_certified"] is False
+    for run in result["runs"]:
+        assert run["audit_unverified_system_count"] == 2
+        assert run["audit_failed_system_count"] == 0
+        assert all(system["audit_status"] == "unverified" for system in run["systems"])
+
+    schema_path = (
+        Path(__file__).resolve().parents[1]
+        / "schemas" / "formation_mesh_sensitivity.schema.json"
+    )
+    jsonschema.validate(
+        result,
+        json.loads(schema_path.read_text(encoding="utf-8")),
+    )
 
 
 def test_physical_formation_mesh_sensitivity_rejects_unbounded_or_invalid_requests():
