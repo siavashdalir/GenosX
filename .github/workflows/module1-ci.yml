@@ -54,3 +54,243 @@ jobs:
           PYTHONPATH: core:modules/0_registry/code:modules/1_worlds/code
           MODULE0_DATA_DIR: modules/0_registry/data
         run: python -m pytest -q tests/contracts tests/0_registry tests/test_genosx_pipeline.py modules/1_worlds/tests
+
+  bounded-diagnostic-products:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feat/module1-ev03-remediation'
+    needs: module1-tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install bounded diagnostic dependencies
+        run: python -m pip install --upgrade pip numpy jsonschema pydantic cryptography
+      - name: Generate bounded EV-01 through EV-07 diagnostic package
+        env:
+          PYTHONPATH: core:modules/0_registry/code:modules/1_worlds/code
+          MODULE0_DATA_DIR: modules/0_registry/data
+          OUTPUT_ROOT: ${{ runner.temp }}/genosx-ev-product-output
+          GENOSX_SOURCE_SHA: ${{ github.sha }}
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          import shutil
+          from pathlib import Path
+
+          import jsonschema
+
+          from module1_world_engine.ensemble_audit import audit_system
+          from module1_world_engine.ensemble_statistics import run_ensemble_experiment
+          from module1_world_engine.resolution_analysis import analyze_formation_mesh_sensitivity
+          from module1_world_engine.sky_catalogue import build_sky_catalogue
+          from module1_world_engine.system_generation import generate_planetary_system
+          from module1_world_engine.calibration.fetch_lupus_2016 import (
+              download_lupus_2016_catalog,
+              verify_lupus_2016_dataset,
+          )
+
+          repository = Path.cwd()
+          output = Path(os.environ["OUTPUT_ROOT"]).resolve()
+          if output.exists():
+              shutil.rmtree(output)
+          output.mkdir(parents=True)
+
+          def write_json(relative_path, value):
+              path = output / relative_path
+              path.parent.mkdir(parents=True, exist_ok=True)
+              path.write_text(
+                  json.dumps(value, indent=2, sort_keys=True, allow_nan=False) + "\\n",
+                  encoding="utf-8",
+              )
+              return path
+
+          settings_path = repository / "fixtures/ensemble/ev03_smoke_formation.json"
+          settings = json.loads(settings_path.read_text(encoding="utf-8"))
+          settings_sha = hashlib.sha256(
+              json.dumps(settings, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+          ).hexdigest()
+          seed = 222
+
+          readme = """GenosX bounded diagnostic product package
+
+          This package contains reproducible, small diagnostic outputs only. It is not a
+          production generation batch, a renderer acceptance result, observational
+          calibration, a scientific convergence certificate, or a release approval.
+          Full planetary-world generation was not run. The EV-01 catalogue contains
+          three lightweight entries. EV-03 uses three synthetic systems. EV-07 tests
+          four systems at three formation-mesh settings. The EV-04 raw dataset, when
+          acquisition succeeds, is preserved unchanged with its source manifest.
+          """
+          (output / "README.txt").write_text(readme, encoding="utf-8")
+
+          # EV-01: three lightweight sky entries; no full planetary worlds.
+          sky = build_sky_catalogue(
+              count=3, root_seed=seed, formation_settings=settings
+          )
+          write_json("ev01/lightweight_sky_sample.json", sky)
+
+          # EV-02: one direct accounting audit without trusted replay context.
+          # It must remain explicitly unverified and ineligible for production.
+          system = generate_planetary_system(
+              root_seed=seed, system_index=0, settings=settings
+          )
+          audit = audit_system(system)
+          audit_schema = json.loads(
+              (repository / "contracts/schemas/ev02_audit_result.schema.json").read_text()
+          )
+          jsonschema.validate(audit, audit_schema)
+          if audit["status"] != "unverified" or audit["production_eligible"] is not False:
+              raise RuntimeError("EV-02 diagnostic audit did not remain unverified/fail-closed")
+          write_json("ev02/formation_audit_unverified.json", audit)
+
+          # EV-03: repository-owned bounded diagnostic runner and manifest.
+          ev03_manifest = run_ensemble_experiment(
+              count=3,
+              root_seed=seed,
+              formation_settings=settings,
+              output_dir=output / "ev03",
+              bootstrap_seed=9,
+              bootstrap_replicates=20,
+          )
+          if ev03_manifest["production_generation"] is not False:
+              raise RuntimeError("EV-03 diagnostic output unexpectedly claims production generation")
+
+          # EV-04: acquire the official catalog as immutable external raw files.
+          # Any source failure is recorded explicitly; no fixture or mirror is silently substituted.
+          ev04 = {"status": "not_run"}
+          try:
+              raw_root = output / "ev04/lupus_2016_raw"
+              source_manifest = download_lupus_2016_catalog(
+                  raw_root, timeout_seconds=30.0
+              )
+              verification = verify_lupus_2016_dataset(raw_root)
+              ev04 = {
+                  "status": verification["status"],
+                  "catalog_id": verification["catalog_id"],
+                  "paper_doi": verification["paper_doi"],
+                  "parent_sample_count": verification["parent_sample_count"],
+                  "observed_target_count": verification["observed_target_count"],
+                  "source_table_row_counts": verification["source_table_row_counts"],
+                  "detection_counts": verification["detection_counts"],
+                  "source_manifest": "ev04/lupus_2016_raw/source_manifest.json",
+              }
+          except Exception as exc:
+              ev04 = {
+                  "status": "blocked",
+                  "error_type": type(exc).__name__,
+                  "error": str(exc),
+                  "note": "No substitute data were generated or treated as official source data.",
+              }
+          write_json("ev04/acquisition_status.json", ev04)
+
+          # EV-05/06: keep unsupported empirical claims explicit.
+          write_json("ev05/readiness.json", {
+              "status": "in_progress",
+              "lupus_operator": "synthetic_forward_model_only_until_real_operator_recovery_is_verified",
+              "kepler_dr25": "target_specific_real_assets_not_run",
+              "target_selection": "not supplied by this task; no arbitrary KIC target selected",
+              "observational_validation": False,
+              "calibration_claim_permitted": False,
+          })
+          write_json("ev06/readiness.json", {
+              "status": "blocked",
+              "protocol_state": "protocol_validation_only",
+              "empirical_calibration_completed": False,
+              "reason": "EV-04/EV-05 real-data and observation-operator prerequisites are not complete.",
+          })
+
+          # EV-07: bounded physical formation-mesh sensitivity, never a convergence certificate.
+          mesh_settings = json.loads(json.dumps(settings))
+          mesh_settings.setdefault("limits", {})["max_systems"] = 4
+          mesh = analyze_formation_mesh_sensitivity(
+              root_seed=20270101,
+              count=4,
+              settings=mesh_settings,
+              formation_resolution_log_values=(0.28, 0.14, 0.07),
+          )
+          mesh_schema = json.loads(
+              (repository / "modules/1_worlds/schemas/formation_mesh_sensitivity.schema.json").read_text()
+          )
+          jsonschema.validate(mesh, mesh_schema)
+          if mesh["scientific_convergence_certified"] is not False:
+              raise RuntimeError("EV-07 diagnostic must not claim scientific convergence certification")
+          write_json("ev07/formation_mesh_sensitivity.json", mesh)
+
+          readiness = {
+              "schema_version": "1.0",
+              "source_commit_sha": os.environ["GENOSX_SOURCE_SHA"],
+              "branch": "feat/module1-ev03-remediation",
+              "execution_profile": "bounded_diagnostic_preview",
+              "production_generation": False,
+              "full_world_generation_count": 0,
+              "settings": {
+                  "fixture": "fixtures/ensemble/ev03_smoke_formation.json",
+                  "sha256": settings_sha,
+                  "root_seed_ev01_ev03_ev02": seed,
+                  "ev03_system_count": 3,
+                  "ev03_bootstrap_seed": 9,
+                  "ev03_bootstrap_replicates": 20,
+                  "ev07_root_seed": 20270101,
+                  "ev07_system_count_per_mesh": 4,
+                  "ev07_formation_resolution_log": [0.28, 0.14, 0.07],
+              },
+              "ev01": {
+                  "status": "diagnostic_sample_generated_renderer_acceptance_open",
+                  "system_count": sky["system_count"],
+                  "full_world_generation_count": sky["full_world_generation_count"],
+              },
+              "ev02": {
+                  "status": audit["status"],
+                  "production_eligible": audit["production_eligible"],
+                  "trusted_replay": audit["deterministic_replay"]["status"],
+              },
+              "ev03": {
+                  "status": ev03_manifest["status"],
+                  "system_count": ev03_manifest["system_count"],
+                  "artifact_verification": ev03_manifest["artifact_verification"],
+              },
+              "ev04": ev04,
+              "ev05": "real source/operator validation remains incomplete",
+              "ev06": "protocol only; not calibrated",
+              "ev07": {
+                  "diagnostic_status": mesh["diagnostic_status"],
+                  "scientific_convergence_certified": mesh["scientific_convergence_certified"],
+                  "certification_scope": mesh["certification_scope"],
+              },
+          }
+          write_json("ev_readiness.json", readiness)
+
+          # Hash every generated output (including raw source files) into a package-level manifest.
+          files = []
+          for path in sorted(output.rglob("*")):
+              if path.is_file() and path.name != "bundle_manifest.json":
+                  payload = path.read_bytes()
+                  files.append({
+                      "path": path.relative_to(output).as_posix(),
+                      "size_bytes": len(payload),
+                      "sha256": hashlib.sha256(payload).hexdigest(),
+                  })
+          write_json("bundle_manifest.json", {
+              "schema_version": "1.0",
+              "source_commit_sha": os.environ["GENOSX_SOURCE_SHA"],
+              "execution_profile": "bounded_diagnostic_preview",
+              "production_generation": False,
+              "files": files,
+          })
+          print(json.dumps({
+              "output_root": str(output),
+              "file_count": len(files),
+              "ev04_status": ev04["status"],
+              "ev07_status": mesh["diagnostic_status"],
+          }, indent=2))
+          PY
+      - name: Upload bounded diagnostic product package
+        uses: actions/upload-artifact@v4
+        with:
+          name: genosx-bounded-ev-diagnostic-products
+          path: ${{ runner.temp }}/genosx-ev-product-output
+          if-no-files-found: error
+          retention-days: 30
