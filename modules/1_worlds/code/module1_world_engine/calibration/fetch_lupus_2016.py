@@ -26,15 +26,12 @@ from .lupus_2016 import (
 
 CATALOG_ID = "J/ApJ/828/46"
 PAPER_DOI = "10.3847/0004-637X/828/1/46"
-BASE_URL = "https://cdsarc.cds.unistra.fr/ftp/J/ApJ/828/46"
-# VizieR documents these two mirrors as alternative access points while the
-# primary CDS archive is unavailable. A whole catalog attempt uses one mirror
-# consistently so the four immutable source files are not mixed across hosts.
-MIRROR_BASE_URLS = (
-    BASE_URL,
-    "https://vizier.cfa.harvard.edu/ftp/J/ApJ/828/46",
-    "https://vizier.idia.ac.za/ftp/J/ApJ/828/46",
-)
+# CDS moved its archive files below /ftp/cats/. The previous /ftp/ path
+# returned 404, while the legacy VizieR mirror hostnames redirect or loop.
+# Use the current canonical CDS archive endpoint until a separately verified
+# raw-file mirror is available; never treat the HTML ReadMe view as raw data.
+BASE_URL = "https://cdsarc.cds.unistra.fr/ftp/cats/J/ApJ/828/46"
+MIRROR_BASE_URLS = (BASE_URL,)
 SOURCE_FILES = ("ReadMe", "table1.dat", "table2.dat", "table3.dat")
 DEFAULT_DATA_DIRECTORY = (
     Path.home() / ".local" / "share" / "genosx" / "reference-data" / "lupus_2016"
