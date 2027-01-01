@@ -122,6 +122,7 @@
           "audit_passed_system_count",
           "audit_incomplete_system_count",
           "audit_failed_system_count",
+          "audit_unverified_system_count",
           "resolution_capped_system_count",
           "systems",
           "comparison_to_finest_mesh",
@@ -275,6 +276,10 @@
             "type": "integer",
             "minimum": 0
           },
+          "audit_unverified_system_count": {
+            "type": "integer",
+            "minimum": 0
+          },
           "resolution_capped_system_count": {
             "type": "integer",
             "minimum": 0
@@ -313,7 +318,8 @@
                   "enum": [
                     "passed",
                     "incomplete",
-                    "failed"
+                    "failed",
+                    "unverified"
                   ]
                 },
                 "audit_error": {
