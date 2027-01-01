@@ -58,6 +58,16 @@ def test_lupus_source_redirects_must_remain_https_and_on_the_same_archive_host()
     assert handler.redirect_request(
         request, None, 302, "Found", {}, "https://cdsarc.cds.unistra.fr/new/ReadMe"
     ).full_url == "https://cdsarc.cds.unistra.fr/new/ReadMe"
+    with pytest.raises(fetch_lupus_2016.LupusDatasetIntegrityError, match="HTTPS origin"):
+        handler.redirect_request(
+            request, None, 302, "Found", {},
+            "https://cdsarc.cds.unistra.fr:8443/source/ReadMe",
+        )
+    with pytest.raises(fetch_lupus_2016.LupusDatasetIntegrityError, match="HTTPS origin"):
+        handler.redirect_request(
+            request, None, 302, "Found", {},
+            "https://user@cdsarc.cds.unistra.fr/source/ReadMe",
+        )
 
 
 def test_lupus_downloader_records_raw_source_hashes_and_is_idempotent(tmp_path, monkeypatch):
@@ -253,4 +263,30 @@ def test_lupus_verifier_rejects_duplicate_source_file_manifest_rows(tmp_path, mo
         fetch_lupus_2016.LupusDatasetIntegrityError,
         match="exactly one metadata record",
     ):
+        fetch_lupus_2016.verify_lupus_2016_dataset(destination)
+
+
+def test_lupus_verifier_rejects_symlinked_source_files_and_manifest(tmp_path, monkeypatch):
+    from pathlib import Path
+
+    monkeypatch.setattr(fetch_lupus_2016, "_download_file", _mock_download)
+    monkeypatch.setattr(fetch_lupus_2016, "load_lupus_2016", lambda root: _catalog(root))
+    destination = tmp_path / "lupus-symlink-source"
+    fetch_lupus_2016.download_lupus_2016_catalog(destination)
+
+    external = tmp_path / "external-table.dat"
+    external.write_bytes((destination / "table1.dat").read_bytes())
+    (destination / "table1.dat").unlink()
+    (destination / "table1.dat").symlink_to(external)
+    with pytest.raises(fetch_lupus_2016.LupusDatasetIntegrityError, match="must not be a symlink"):
+        fetch_lupus_2016.verify_lupus_2016_dataset(destination)
+
+    (destination / "table1.dat").unlink()
+    (destination / "table1.dat").write_bytes(external.read_bytes())
+    manifest = destination / "source_manifest.json"
+    external_manifest = tmp_path / "external-manifest.json"
+    external_manifest.write_bytes(manifest.read_bytes())
+    manifest.unlink()
+    manifest.symlink_to(external_manifest)
+    with pytest.raises(fetch_lupus_2016.LupusDatasetIntegrityError, match="manifest must not be a symlink"):
         fetch_lupus_2016.verify_lupus_2016_dataset(destination)
