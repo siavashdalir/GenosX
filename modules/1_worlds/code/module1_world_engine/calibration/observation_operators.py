@@ -234,7 +234,7 @@ def simulate_lupus_continuum_observations(
     detections = sum(row["detection_status"] == "detected" for row in observed_rows)
     canonical_settings = asdict(cfg)
     payload = {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "operator_id": LUPUS_2016_CONTINUUM_OPERATOR,
         "operator_version": LUPUS_2016_CONTINUUM_OPERATOR_VERSION,
         "survey_reference": {
