@@ -514,17 +514,38 @@ def run_ensemble_experiment(
 
     if not isinstance(count, int) or isinstance(count, bool) or count < 1:
         raise ValueError("EV-03 count must be a positive integer")
+    if isinstance(root_seed, bool) or not isinstance(root_seed, int) or root_seed < 0:
+        raise ValueError("EV-03 root_seed must be a non-negative integer")
+    if not isinstance(formation_settings, dict):
+        raise ValueError("EV-03 formation_settings must be an object")
     if count > MAX_BOUNDED_ENSEMBLE_PREVIEW_SYSTEMS:
         raise ValueError(
             f"EV-03 CLI/diagnostic runs are limited to {MAX_BOUNDED_ENSEMBLE_PREVIEW_SYSTEMS} systems; "
             "larger populations require the signed production system runner."
         )
     limits = formation_settings.get("limits", {})
+    if not isinstance(limits, dict):
+        raise ValueError("EV-03 formation_settings.limits must be an object")
     maximum = limits.get("max_systems")
-    if maximum is not None and count > int(maximum):
-        raise ValueError(f"requested system count {count} exceeds formation limit {maximum}")
+    if maximum is not None:
+        if isinstance(maximum, bool) or not isinstance(maximum, int) or maximum < 1:
+            raise ValueError("EV-03 formation_settings.limits.max_systems must be a positive integer")
+        if count > maximum:
+            raise ValueError(f"requested system count {count} exceeds formation limit {maximum}")
+    if bootstrap_seed is not None and (
+        isinstance(bootstrap_seed, bool) or not isinstance(bootstrap_seed, int)
+        or bootstrap_seed < 0
+    ):
+        raise ValueError("EV-03 bootstrap_seed must be a non-negative integer")
     if not isinstance(bootstrap_replicates, int) or isinstance(bootstrap_replicates, bool) or bootstrap_replicates < 1:
         raise ValueError("bootstrap_replicates must be a positive integer")
+    try:
+        canonical_settings = json.dumps(
+            formation_settings, sort_keys=True, separators=(",", ":"),
+            allow_nan=False,
+        )
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"EV-03 formation_settings must be finite JSON data: {exc}") from exc
     from .pipeline import resolve_external_output_path
     output_root = resolve_external_output_path(
         Path(__file__).resolve().parents[4], output_dir
@@ -542,7 +563,7 @@ def run_ensemble_experiment(
             "failed_generation_count": count,
             "root_seed": int(root_seed),
             "configuration_sha256": hashlib.sha256(
-                json.dumps(formation_settings, sort_keys=True, separators=(",", ":")).encode()
+                canonical_settings.encode("utf-8")
             ).hexdigest(),
             "error_type": type(exc).__name__,
             "error": str(exc),
@@ -592,9 +613,7 @@ def run_ensemble_experiment(
         status = "completed_with_audit_warnings"
     else:
         status = "completed"
-    config_hash = hashlib.sha256(
-        json.dumps(formation_settings, sort_keys=True, separators=(",", ":")).encode()
-    ).hexdigest()
+    config_hash = hashlib.sha256(canonical_settings.encode("utf-8")).hexdigest()
     summary = summarize_ensemble(
         systems, root_seed=root_seed, configuration_sha256=config_hash,
         bootstrap_seed=bootstrap_seed, bootstrap_replicates=bootstrap_replicates,
