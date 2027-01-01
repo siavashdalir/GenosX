@@ -20,9 +20,9 @@
     "observation_sha256"
   ],
   "properties": {
-    "schema_version": { "const": "1.0" },
+    "schema_version": { "const": "1.1" },
     "operator_id": { "const": "lupus_2016_890um_continuum" },
-    "operator_version": { "const": "1.0.0" },
+    "operator_version": { "const": "1.1.0" },
     "survey_reference": {
       "type": "object",
       "additionalProperties": false,
