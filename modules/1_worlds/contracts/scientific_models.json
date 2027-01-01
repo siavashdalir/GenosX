@@ -755,7 +755,8 @@
         "modules/1_worlds/tests/test_lupus_observation_operator.py::test_forward_observation_result_validates_versioned_schema",
         "modules/1_worlds/tests/test_lupus_observation_operator.py::test_lupus_forward_operator_recovers_declared_gaussian_detection_probability",
         "modules/1_worlds/tests/test_lupus_observation_operator.py::test_integrated_flux_noise_scales_with_effective_independent_beam_count",
-        "modules/1_worlds/tests/test_lupus_observation_operator.py::test_integrated_noise_beam_count_must_be_at_least_one"
+        "modules/1_worlds/tests/test_lupus_observation_operator.py::test_integrated_noise_beam_count_must_be_at_least_one",
+        "modules/1_worlds/tests/test_lupus_observation_operator.py::test_lupus_request_schema_accepts_and_bounds_effective_noise_beams"
       ],
       "validation_status": "pending",
       "executable_authority": false,
