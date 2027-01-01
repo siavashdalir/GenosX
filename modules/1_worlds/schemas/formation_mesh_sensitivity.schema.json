@@ -124,6 +124,7 @@
           "audit_failed_system_count",
           "audit_unverified_system_count",
           "resolution_capped_system_count",
+          "formation_mesh_resolution_cap_reached_system_count",
           "systems",
           "comparison_to_finest_mesh",
           "within_declared_diagnostic_tolerances",
@@ -284,6 +285,10 @@
             "type": "integer",
             "minimum": 0
           },
+          "formation_mesh_resolution_cap_reached_system_count": {
+            "type": "integer",
+            "minimum": 0
+          },
           "systems": {
             "type": "array",
             "items": {
@@ -296,6 +301,9 @@
                 "surviving_planet_mass_earth",
                 "audit_status",
                 "formation_bin_count",
+                "requested_formation_resolution_log",
+                "effective_formation_resolution_log",
+                "formation_mesh_resolution_cap_reached",
                 "embryo_count"
               ],
               "properties": {
@@ -328,6 +336,17 @@
                 "formation_bin_count": {
                   "type": "integer",
                   "minimum": 1
+                },
+                "requested_formation_resolution_log": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "effective_formation_resolution_log": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "formation_mesh_resolution_cap_reached": {
+                  "type": "boolean"
                 },
                 "embryo_count": {
                   "type": "integer",
