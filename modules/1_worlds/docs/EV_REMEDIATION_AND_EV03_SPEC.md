@@ -5,11 +5,11 @@
 **Original implementation base:** `feat/module1-ensemble-validation` at `124e50ea5ec95893ab82ebfdc9638d131ffce2eb`
 **Working branch:** `feat/module1-ev03-remediation`
 **Current candidate:** the live HEAD of `feat/module1-ev03-remediation`; resolve and record the exact SHA immediately before review. The latest inspected code candidate contains targeted remediations for the 2026-12-31 review findings; it has not yet been independently reviewed.
-**Validation:** the supplied sandbox review assessed EV-01 and EV-02 only, using archived source snapshots for `feat/module1-ensemble-validation` at `124e50ea5ec95893ab82ebfdc9638d131ffce2eb`; it was not a checkout of the live branch. This working branch, `feat/module1-ev03-remediation`, is a separate candidate and has not been covered by that review. The master plan defines 15 engineering domains but no complete numbered EV register. Accordingly, EV-01 and EV-02 are the only EV labels treated as established in this review record. Any EV-03 through EV-07 labels elsewhere in this historical working document are provisional work-package labels, not authoritative EV identifiers, and must not be used to claim an EV is complete or reviewed. Subsequent source changes on this branch include additional unassessed engineering work; their new/updated tests have not been executed in a local sandbox in this work session. Actual renderer integration, official Lupus/Kepler data acquisition, empirical calibration and physical formation convergence remain unverified; no scientific or production readiness is claimed.
+**Validation:** the supplied sandbox review assessed EV-01 and EV-02 only, using archived source snapshots for `feat/module1-ensemble-validation` at `124e50ea5ec95893ab82ebfdc9638d131ffce2eb`; it was not a checkout of the live branch. This working branch, `feat/module1-ev03-remediation`, is a separate candidate and has not been covered by that review. The master plan defines both 15 engineering domains and an explicit EV-01 through EV-07 workstream. Those seven workstreams are the authoritative EV sequence for this project. The earlier sandbox review assessed only EV-01 and EV-02, and it did so against an archived snapshot on a different branch; it did not assess this working branch. EV-03 through EV-07 therefore remain unverified until each receives its own implementation evidence and independent review. Historical review coverage must never be confused with current-branch verification. Subsequent source changes on this branch include additional unassessed engineering work; their new/updated tests have not been executed in a local sandbox in this work session. Actual renderer integration, official Lupus/Kepler data acquisition, empirical calibration and physical formation convergence remain unverified; no scientific or production readiness is claimed.
 
 ## 1. Scope and non-goals
 
-This work tracks the verified EV-01 and EV-02 review findings and records additional engineering work separately. The master plan's 15 engineering domains must not be interpreted as a numbered EV register. The provisional EV-03 population-statistics section below is a historical proposal in this working document, not a confirmed EV assignment or an assessed/completed EV.
+This work tracks the complete EV-01 through EV-07 sequence defined in the master plan, while preserving the exact review provenance for each workstream. The 15 engineering domains are cross-cutting architecture requirements, not replacements for the seven EV workstreams. An EV is not complete merely because source code, schemas or tests exist; completion requires execution evidence and the scientific or integration acceptance evidence specified for that EV.
 
 Allowed:
 - inspect and change Module 1 and EV extension source, tests, schemas, fixtures, validation runners and canonical documentation;
@@ -303,7 +303,7 @@ profiles, write planetary histories or create environmental handoffs. It is a
 formation diagnostic, not a canonical mapping exercise, not the EV-02
 production batch and not observational calibration.
 
-## 8. Follow-on work-package notes (provisional labels; not an authoritative EV register)
+## 8. EV-03 through EV-07 progression notes (authoritative scope; completion remains evidence-gated)
 
 The EV workstream is an evidence sequence, not seven interchangeable test labels. Completion of a software milestone does not imply empirical calibration, production-world success or scientific validation.
 
@@ -425,3 +425,12 @@ The EV workstream is an evidence sequence, not seven interchangeable test labels
 - EV-06 must complete before describing model parameters as observationally calibrated.
 - EV-07 is the final independent predictive-validation and release gate. A passing software test suite alone never completes EV-07.
 - **Bounded generation authorization:** run any bounded synthetic generation, fixture creation, diagnostic ensemble, reduced-size simulation or regeneration needed to test, debug, reproduce or validate Module 1 and EV-01–EV-07. Prefer deterministic seeds, explicit size/time/resource ceilings, external output directories and recorded provenance. This authorization includes generation used to diagnose scientific behavior (including mesh/time-step sensitivity); it does not authorize an unbounded/full production population, does not convert synthetic evidence into empirical validation, and does not waive EV-02's exact-SHA approval gate or the owner's separate production authorization.
+
+
+## Latest exact-commit sandbox review status
+
+The sandbox review dated 2027-01-01 confirmed that the remote branch and PR #3 both resolved to `1df9224262bad4eeafd02d8fbb69e81ddec8751e`, but the sandbox could not obtain a Git checkout because DNS resolution for `github.com` failed. It inspected selected documents and source through read-only GitHub API access. It did not run dependency installation, tests, compilation, schema validation, the EV-03 smoke command, live source acquisition, or runtime security probes. No production generation was run. Its verdict was **Review blocked / incomplete**; this is not a pass or approval of the candidate.
+
+That review assessed the seven EV workstreams at a preliminary documentation/source level and all 15 engineering domains, but it did not verify runtime behavior. It identified critical open blockers in physical formation-mesh convergence, coupled environmental history and active downstream Module 2/3A implementation. The report is an evidence record for what was inspected and what was not run; it must not be upgraded to a successful validation result.
+
+After that review, the Kepler DR25 asset downloader was hardened to reject redirects and final download URLs that change HTTPS origin, use non-default ports or contain URL credentials. Focused regression tests were added for these cases. These changes are source-level work only: they have not yet been executed in a local checkout or independently reviewed. The next review must pin the new branch HEAD and run the relevant focused tests as well as the broader validation sequence.
