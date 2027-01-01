@@ -186,6 +186,113 @@ def build_sky_catalogue(
     return payload
 
 
+
+def query_sky_field(
+    catalogue: dict[str, Any],
+    *,
+    center_direction: tuple[float, float, float],
+    angular_radius_deg: float,
+    limiting_magnitude_v: float,
+) -> dict[str, Any]:
+    """Select catalogue stars inside a circular field and report visible density.
+
+    center_direction is a direction vector in the catalogue's Cartesian sky
+    frame, not a position in parsecs. The field is a spherical cap; its solid
+    angle is exact for the requested angular radius. Magnitudes are apparent-V
+    proxies, so this is a presentation estimate, not a calibrated survey model.
+    """
+    if not isinstance(catalogue, dict) or not isinstance(catalogue.get("systems"), list):
+        raise ValueError("catalogue must contain a systems array")
+    if not isinstance(center_direction, (tuple, list)) or len(center_direction) != 3:
+        raise ValueError("center_direction must contain three finite components")
+    direction = [
+        _finite_number(value, f"center_direction[{index}]")
+        for index, value in enumerate(center_direction)
+    ]
+    norm = math.sqrt(sum(value * value for value in direction))
+    if norm <= 0.0:
+        raise ValueError("center_direction must be non-zero")
+    direction = [value / norm for value in direction]
+
+    radius = _positive_finite(angular_radius_deg, "angular_radius_deg", allow_zero=True)
+    if radius <= 0.0 or radius > 180.0:
+        raise ValueError("angular_radius_deg must be in (0, 180]")
+    limiting_magnitude = _finite_number(limiting_magnitude_v, "limiting_magnitude_v")
+
+    cosine_limit = math.cos(math.radians(radius))
+    selected: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+    for index, row in enumerate(catalogue["systems"]):
+        if not isinstance(row, dict):
+            raise ValueError(f"catalogue systems[{index}] must be an object")
+        system_id = row.get("system_id")
+        if not isinstance(system_id, str) or not system_id:
+            raise ValueError(f"catalogue systems[{index}].system_id must be non-empty")
+        if system_id in seen_ids:
+            raise ValueError(f"duplicate sky catalogue system_id: {system_id}")
+        seen_ids.add(system_id)
+        observables = row.get("sky_observables")
+        if not isinstance(observables, dict):
+            raise ValueError(f"catalogue system {system_id} lacks sky_observables")
+        position = observables.get("sky_position_pc")
+        if not isinstance(position, dict):
+            raise ValueError(f"catalogue system {system_id} lacks sky_position_pc")
+        vector = [
+            _finite_number(position.get(axis), f"{system_id}.sky_position_pc.{axis}")
+            for axis in ("x", "y", "z")
+        ]
+        vector_norm = math.sqrt(sum(value * value for value in vector))
+        if vector_norm <= 0.0:
+            raise ValueError(f"catalogue system {system_id} has zero sky position")
+        apparent_magnitude = _finite_number(
+            observables.get("apparent_magnitude_v_proxy"),
+            f"{system_id}.apparent_magnitude_v_proxy",
+        )
+        cosine_separation = sum(
+            left * right / vector_norm for left, right in zip(direction, vector)
+        )
+        if cosine_separation >= cosine_limit - 1e-12 and apparent_magnitude <= limiting_magnitude:
+            selected.append(row)
+
+    selected.sort(
+        key=lambda row: (
+            float(row["sky_observables"]["apparent_magnitude_v_proxy"]),
+            row["system_id"],
+        )
+    )
+    solid_angle_sr = 2.0 * math.pi * (1.0 - math.cos(math.radians(radius)))
+    area_deg2 = solid_angle_sr * (180.0 / math.pi) ** 2
+    return {
+        "schema_version": "1.0",
+        "query_type": "circular_sky_field",
+        "source_catalogue_sha256": catalogue.get("catalogue_sha256"),
+        "center_direction_unit_vector": direction,
+        "angular_radius_deg": radius,
+        "limiting_magnitude_v_proxy": limiting_magnitude,
+        "field_solid_angle_sr": solid_angle_sr,
+        "field_area_deg2": area_deg2,
+        "catalogue_system_count": len(catalogue["systems"]),
+        "visible_system_count": len(selected),
+        "visible_system_density_per_deg2": len(selected) / area_deg2,
+        "visible_systems": selected,
+        "calibration_status": "uncalibrated_presentation_proxy",
+        "limitations": [
+            "The catalogue positions are synthetic isotropic draws, not a Galactic structure model.",
+            "Apparent magnitudes are approximate V-band proxies and do not model instrument response, crowding or completeness.",
+            "The density is for this finite catalogue sample and is not an estimate of real-sky stellar density.",
+        ],
+    }
+
+
+def _finite_number(value: Any, field: str) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError(f"{field} must be numeric")
+    number = float(value)
+    if not math.isfinite(number):
+        raise ValueError(f"{field} must be finite")
+    return number
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--count", type=int, required=True)
