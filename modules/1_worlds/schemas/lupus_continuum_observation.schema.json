@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GenosX EV-05 Lupus-like continuum observation realization",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "operator_id",
+    "operator_version",
+    "survey_reference",
+    "root_seed",
+    "calibration_draw_standard_normal",
+    "calibration_factor",
+    "settings",
+    "sample_accounting",
+    "targets",
+    "assumptions",
+    "unmodeled_selection_effects",
+    "not_calibration",
+    "observation_sha256"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.1" },
+    "operator_id": { "const": "lupus_2016_890um_continuum" },
+    "operator_version": { "const": "1.1.0" },
+    "survey_reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["catalog_id", "paper_doi", "observing_wavelength_um", "continuum_detection_definition"],
+      "properties": {
+        "catalog_id": { "const": "J/ApJ/828/46" },
+        "paper_doi": { "const": "10.3847/0004-637X/828/1/46" },
+        "observing_wavelength_um": { "type": "number", "exclusiveMinimum": 0 },
+        "continuum_detection_definition": { "type": "string", "minLength": 1 }
+      }
+    },
+    "root_seed": { "type": "integer" },
+    "calibration_draw_standard_normal": { "type": "number" },
+    "calibration_factor": { "type": "number", "exclusiveMinimum": 0 },
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wavelength_um",
+        "dust_temperature_K",
+        "opacity_cm2_per_g",
+        "absolute_calibration_fraction",
+        "detection_sigma"
+      ],
+      "properties": {
+        "wavelength_um": { "type": "number", "exclusiveMinimum": 0 },
+        "dust_temperature_K": { "type": "number", "exclusiveMinimum": 0 },
+        "opacity_cm2_per_g": { "type": "number", "exclusiveMinimum": 0 },
+        "absolute_calibration_fraction": { "type": "number", "minimum": 0, "exclusiveMaximum": 1 },
+        "detection_sigma": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "sample_accounting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "parent_target_count",
+        "observed_target_count",
+        "not_observed_target_count",
+        "detected_target_count",
+        "nondetected_target_count"
+      ],
+      "properties": {
+        "parent_target_count": { "type": "integer", "minimum": 0 },
+        "observed_target_count": { "type": "integer", "minimum": 0 },
+        "not_observed_target_count": { "type": "integer", "minimum": 0 },
+        "detected_target_count": { "type": "integer", "minimum": 0 },
+        "nondetected_target_count": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "target_id",
+              "sample_status",
+              "latent_dust_mass_earth",
+              "predicted_flux_mjy",
+              "calibrated_flux_mjy",
+              "measured_flux_mjy",
+              "statistical_noise_sigma_mjy",
+              "effective_noise_beam_count",
+              "detection_threshold_mjy",
+              "detection_status",
+              "upper_limit_mjy"
+            ],
+            "properties": {
+              "target_id": { "type": "string", "minLength": 1 },
+              "sample_status": { "const": "not_observed" },
+              "latent_dust_mass_earth": { "type": "null" },
+              "predicted_flux_mjy": { "type": "null" },
+              "calibrated_flux_mjy": { "type": "null" },
+              "measured_flux_mjy": { "type": "null" },
+              "statistical_noise_sigma_mjy": { "type": "null" },
+              "effective_noise_beam_count": { "type": "null" },
+              "detection_threshold_mjy": { "type": "null" },
+              "detection_status": { "const": "not_observed" },
+              "upper_limit_mjy": { "type": "null" }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "target_id",
+              "sample_status",
+              "latent_dust_mass_earth",
+              "distance_pc",
+              "predicted_flux_mjy",
+              "calibrated_flux_mjy",
+              "measured_flux_mjy",
+              "statistical_noise_sigma_mjy",
+              "detection_threshold_mjy",
+              "detection_status",
+              "upper_limit_mjy"
+            ],
+            "properties": {
+              "target_id": { "type": "string", "minLength": 1 },
+              "sample_status": { "const": "observed" },
+              "latent_dust_mass_earth": { "type": "number", "minimum": 0 },
+              "distance_pc": { "type": "number", "exclusiveMinimum": 0 },
+              "predicted_flux_mjy": { "type": "number" },
+              "calibrated_flux_mjy": { "type": "number" },
+              "measured_flux_mjy": { "type": "number" },
+              "statistical_noise_sigma_mjy": { "type": "number", "exclusiveMinimum": 0 },
+              "effective_noise_beam_count": { "type": "number", "minimum": 1 },
+              "detection_threshold_mjy": { "type": "number", "exclusiveMinimum": 0 },
+              "detection_status": { "enum": ["detected", "not_detected"] },
+              "upper_limit_mjy": { "type": ["number", "null"], "minimum": 0 }
+            }
+          }
+        ]
+      }
+    },
+    "assumptions": { "type": "array", "items": { "type": "string" } },
+    "unmodeled_selection_effects": { "type": "array", "items": { "type": "string" } },
+    "not_calibration": { "type": "string", "minLength": 1 },
+    "observation_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+  }
+}
