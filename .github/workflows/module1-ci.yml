@@ -342,6 +342,7 @@ jobs:
       - name: Acquire and verify Lupus 2016 and one Kepler DR25 target
         env:
           PYTHONPATH: core:modules/0_registry/code:modules/1_worlds/code
+          GENOSX_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           python scripts/run_ev04_ev05_live_validation.py \
             --output-dir "${{ runner.temp }}/genosx-ev04-ev05-live"
