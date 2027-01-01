@@ -628,3 +628,39 @@ def test_kepler_source_downloader_rejects_non_https_before_network_access(monkey
             max_bytes=1024,
         )
     assert called == []
+
+
+def test_dr25_operator_recovers_declared_detection_probability(tmp_path):
+    product = _product(tmp_path)
+    count = 3000
+    planets = [
+        _planet(
+            product,
+            planet_id=f"recovery-planet-{index:04d}",
+            candidate_reliability_probability=0.01 + (index % 97) / 100.0,
+        )
+        for index in range(count)
+    ]
+    result = simulate_kepler_dr25_observations(
+        planets,
+        completeness_products=[product],
+        seed=20270101,
+    )
+    rows = result["targets_and_planets"]
+    expected_probability = rows[0]["detection_probability"]
+    assert all(
+        row["detection_probability"] == pytest.approx(expected_probability)
+        for row in rows
+    )
+    observed_fraction = result["detected_candidate_count"] / count
+    tolerance = 5.0 * (
+        expected_probability * (1.0 - expected_probability) / count
+    ) ** 0.5 + 0.005
+    assert observed_fraction == pytest.approx(
+        expected_probability, abs=tolerance
+    )
+    # Candidate reliability is deliberately not part of the detection draw.
+    assert len({
+        row["detection_probability"] for row in rows
+    }) == 1
+    assert result["undetected_planet_count"] + result["detected_candidate_count"] == count
