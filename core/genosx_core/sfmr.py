@@ -133,7 +133,7 @@ class ScientificModelDefinition(BaseModel):
         Literal[
             "direct_recalculation", "derived_field_recomputation",
             "constraint_reevaluation", "coupled_solve", "simulation_rerun",
-            "stale_mark", "scientific_review",
+            "stale_mark", "scientific_review", "recalculate_observables",
         ], ...
     ] = ()
 
