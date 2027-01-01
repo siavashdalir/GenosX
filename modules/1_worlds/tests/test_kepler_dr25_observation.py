@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 from pathlib import Path
 
 import jsonschema
@@ -248,7 +249,7 @@ def test_dr25_operator_rejects_mismatched_target_and_non_circular_product(tmp_pa
     non_circular = _product(tmp_path / "non-circular")
     non_circular["target_parameters"]["eccentricity"] = 0.2
     non_circular["product_manifest_sha256"] = compute_kepler_dr25_product_manifest_sha256(non_circular)
-    with pytest.raises(ValueError, match="only supports circular-orbit contours"):
+    with pytest.raises(ValueError, match="supports only circular-orbit contours"):
         verify_kepler_dr25_completeness_product(non_circular)
 
 
