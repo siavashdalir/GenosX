@@ -172,3 +172,49 @@ def test_forward_observation_result_validates_versioned_schema():
         jsonschema.validate(
             corrupted, json.loads(schema_path.read_text(encoding="utf-8"))
         )
+
+
+def test_lupus_forward_operator_recovers_declared_gaussian_detection_probability():
+    count = 3000
+    mass = 1.0
+    distance = 150.0
+    rms = 0.8
+    settings = ContinuumObservationSettings(detection_sigma=3.0)
+    predicted = predict_optically_thin_dust_flux_mjy(
+        dust_mass_earth=mass,
+        distance_pc=distance,
+        settings=settings,
+    )
+    threshold = settings.detection_sigma * rms
+    expected_detection_fraction = 0.5 * math.erfc(
+        (threshold - predicted) / (math.sqrt(2.0) * rms)
+    )
+    targets = [
+        {
+            "target_id": f"recovery-{index:04d}",
+            "dust_mass_earth": mass,
+            "distance_pc": distance,
+            "rms_mjy_per_beam": rms,
+        }
+        for index in range(count)
+    ]
+    result = simulate_lupus_continuum_observations(
+        targets,
+        seed=20270101,
+        settings=settings,
+        calibration_standard_normal=0.0,
+    )
+    observed_fraction = (
+        result["sample_accounting"]["detected_target_count"] / count
+    )
+    # Five binomial standard errors plus a small floor for finite-sample noise.
+    tolerance = 5.0 * math.sqrt(
+        expected_detection_fraction * (1.0 - expected_detection_fraction) / count
+    ) + 0.005
+    assert observed_fraction == pytest.approx(
+        expected_detection_fraction, abs=tolerance
+    )
+    assert result["sample_accounting"]["not_observed_target_count"] == 0
+    assert result["sample_accounting"]["nondetected_target_count"] + (
+        result["sample_accounting"]["detected_target_count"]
+    ) == count
