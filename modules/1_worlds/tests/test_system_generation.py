@@ -1308,3 +1308,28 @@ def test_formation_mesh_diagnostic_marks_capped_resolution_and_failed_audit(monk
             for record in run["systems"]
         )
         assert run["within_declared_diagnostic_tolerances"] is False
+
+
+def test_formation_mesh_sweep_reports_requested_and_effective_resolution():
+    import math
+    from module1_world_engine.resolution_analysis import analyze_formation_mesh_sensitivity
+
+    result = analyze_formation_mesh_sensitivity(
+        root_seed=701,
+        count=2,
+        settings=settings(),
+        formation_resolution_log_values=(0.28, 0.14, 0.07, 0.035, 0.0175),
+    )
+    assert result["tested_formation_resolution_log_values"] == [
+        0.28, 0.14, 0.07, 0.035, 0.0175
+    ]
+    for run in result["runs"]:
+        assert run["formation_mesh_resolution_cap_reached_system_count"] >= 0
+        for system in run["systems"]:
+            expected_effective = math.log(100.0 / 0.03) / system["formation_bin_count"]
+            assert system["effective_formation_resolution_log"] == pytest.approx(
+                expected_effective
+            )
+            assert system["requested_formation_resolution_log"] == run[
+                "formation_resolution_log"
+            ]
