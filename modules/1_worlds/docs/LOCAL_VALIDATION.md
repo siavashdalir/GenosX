@@ -28,3 +28,11 @@ The 14 skips are environment-dependent integration tests, not passing claims. Th
 | sulfur_chain | VIABLE_LIFE | 16 | 360 | Abiotic-to-biotic gate passed |
 
 Earth Prime's sterile result is intentional under the supplied fixture. A human-habitable label is not inferred from the familiar name; the scenario must provide the chemistry and catalyst inventory needed by the Module 0 contract.
+
+## Observational calibration foundation — port status
+
+The main branch now contains an isolated, opt-in calibration package covering Lupus 2016 source-table ingestion and verification, selective Kepler Q1–Q17 DR25 asset acquisition, Kepler completeness/observation operators, Lupus-like 890 μm continuum forward observations, and an Earth-reference long-lived radiogenic-heating benchmark. The port includes six focused test modules and three JSON Schemas. The calibration subpackage is explicitly included in the setuptools package list; jsonschema is a base dependency and the numerical/FITS stack is isolated in the kepler-dr25 extra.
+
+The ported implementation was reconciled against the corresponding files on feat/module1-ev03-remediation; the Lupus downloader test received a missing pathlib.Path import correction during that reconciliation. The existing v3.1.0 generation engine and its reference outputs were not replaced or modified by this port.
+
+**Execution status:** the six calibration test modules have not been executed in this environment. No live CDS/VizieR or NASA Exoplanet Archive acquisition was performed, no Kepler completeness product was built from live assets, and no empirical fit/posterior calibration or scientific acceptance review is claimed. Run the focused tests from the repository root with the Module 1 source path enabled, then run the full Module 1 suite with the live Module 0 data configured. Install .[dev] for pytest; install .[kepler-dr25] before exercising the FITS/HDF5-backed Kepler product builder.
