@@ -153,6 +153,18 @@ def _runtime_versions() -> dict[str, str]:
     return versions
 
 
+def _validate_bundle_schema(manifest: dict[str, Any]) -> None:
+    import jsonschema
+
+    schema_path = (
+        Path(__file__).resolve().parents[1]
+        / "modules" / "1_worlds" / "schemas"
+        / "ev04_ev05_live_validation_bundle_manifest.schema.json"
+    )
+    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+    jsonschema.Draft202012Validator(schema).validate(manifest)
+
+
 def build_bundle_manifest(
     output_root: Path,
     *,
@@ -206,6 +218,7 @@ def build_bundle_manifest(
         manifest, sort_keys=True, separators=(",", ":"), allow_nan=False
     ).encode("utf-8")
     manifest["manifest_sha256"] = hashlib.sha256(canonical).hexdigest()
+    _validate_bundle_schema(manifest)
     return manifest
 
 
@@ -215,6 +228,7 @@ def verify_bundle_manifest(output_root: Path) -> dict[str, Any]:
     if not manifest_path.is_file() or manifest_path.is_symlink():
         raise FileNotFoundError("EV live-validation bundle_manifest.json is missing")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    _validate_bundle_schema(manifest)
     recorded_hash = manifest.get("manifest_sha256")
     unsigned = {key: value for key, value in manifest.items() if key != "manifest_sha256"}
     expected_hash = hashlib.sha256(
