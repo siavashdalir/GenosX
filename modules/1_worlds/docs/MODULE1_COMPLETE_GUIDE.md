@@ -257,9 +257,8 @@ Run commands from the repository root unless noted otherwise.
 ### 7.1 Install and configure
 
 ```bash
-python -m pip install -e '.[dev]'
-python -m pip install -e './modules/1_worlds[test]'
-export PYTHONPATH="modules/0_registry/code:modules/1_worlds/code"
+python -m pip install -e '.[dev,kepler-dr25]'
+export PYTHONPATH="core:modules/0_registry/code:modules/1_worlds/code"
 export MODULE0_DATA_DIR="modules/0_registry/data"
 ```
 
@@ -275,27 +274,21 @@ python -m pytest -q modules/1_worlds/tests
 
 The strict live Module 0 integration tests must execute, not be silently skipped. If the Module 0 data directory is unavailable, record that as an environment limitation rather than claiming a full validation pass.
 
-### 7.3 Generate the canonical six worlds
+### 7.3 Production generation gate
 
-From `modules/1_worlds/`:
+Full-world generation is now fail-closed behind a signed production-readiness attestation bound to the exact reviewed Git commit. The CLI requires both `--approval-file` and `--expected-commit-sha`; the approval file must be stored outside the source checkout. Output paths must also resolve outside the checkout.
 
-```bash
-module1-world-engine generate-many \
-  --configs fixtures/six_worlds \
-  --output-root outputs/module1 \
-  --module0-data-dir ../0_registry/data \
-  --module0-archive ../0_registry/module0_v3_final_hybrid.zip
-```
+Do not run canonical six-world or full-system generation during an initial sandbox review. Review the bounded diagnostics and tests first. Production generation requires a separate explicit authorization after the EV-02 physical convergence blocker, exact-SHA independent review and deployment trust-root requirements are resolved.
 
-If invoking the installed CLI is not available, install the Module 1 package from its directory and use its documented CLI entry point. Keep generated run artifacts in an output/run directory; do not commit large generated worlds by default.
+For an authorized production run, use an external output root, for example `${XDG_STATE_HOME:-$HOME/.local/state}/genosx/outputs/module1`, and pass the externally provisioned approval file and exact reviewed commit SHA. Do not create or self-sign an approval as part of review.
 
 ### 7.4 Validate a generated bundle
 
 ```bash
-module1-world-engine validate --world-dir outputs/module1/earth_prime
+module1-world-engine validate --world-dir /path/outside/checkout/earth_prime
 ```
 
-Validate every world in the batch, not only one sample. Check the per-world manifest and the root batch manifest. Preserve checksums and exact source/config versions for any reference run.
+Validate every world in an authorized batch, not only one sample. Check the per-world manifest and root batch manifest. Preserve checksums and exact source/config versions for any reference run.
 
 ### 7.5 What the validator checks
 
