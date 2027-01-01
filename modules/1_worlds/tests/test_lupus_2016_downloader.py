@@ -202,26 +202,25 @@ def test_lupus_downloader_reports_all_mirror_failures_without_publishing_partial
 
 
 
-def test_lupus_verifier_rejects_manifest_mixing_official_mirrors(tmp_path, monkeypatch):
+def test_lupus_verifier_rejects_unapproved_source_archive_url(tmp_path, monkeypatch):
     monkeypatch.setattr(fetch_lupus_2016, "_download_file", _mock_download)
     monkeypatch.setattr(fetch_lupus_2016, "load_lupus_2016", lambda root: _catalog(root))
-    destination = tmp_path / "lupus-mixed-mirrors"
+    destination = tmp_path / "lupus-unapproved-archive"
     manifest = fetch_lupus_2016.download_lupus_2016_catalog(destination)
-    alternate = next(
-        base for base in fetch_lupus_2016.MIRROR_BASE_URLS
-        if base != manifest["retrieval_base_url"]
+    manifest["retrieval_base_url"] = "https://unapproved.invalid/J/ApJ/828/46"
+    manifest["retrieval_mirror_policy"]["selected_base_url"] = manifest["retrieval_base_url"]
+    manifest["source_urls"]["table1.dat"] = (
+        manifest["retrieval_base_url"] + "/table1.dat"
     )
-    manifest["source_urls"]["table1.dat"] = f"{alternate}/table1.dat"
     (destination / "source_manifest.json").write_text(
         json.dumps(manifest, indent=2), encoding="utf-8"
     )
 
     with pytest.raises(
         fetch_lupus_2016.LupusDatasetIntegrityError,
-        match="same approved archive",
+        match="unapproved retrieval archive",
     ):
         fetch_lupus_2016.verify_lupus_2016_dataset(destination)
-
 
 def test_lupus_verifier_rejects_tampered_derived_manifest_summaries(tmp_path, monkeypatch):
     monkeypatch.setattr(fetch_lupus_2016, "_download_file", _mock_download)
