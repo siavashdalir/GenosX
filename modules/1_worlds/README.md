@@ -11,25 +11,29 @@ This is the selected and reconciled Module 1 release for GenosX. It preserves th
 Module 0 is a required sibling module. It is not copied, mocked, or patched by Module 1. In the GenosX repository, install with the repository paths:
 
 ```bash
-python -m pip install -e ".[dev]"
+python -m pip install -e ".[dev,kepler-dr25]"
 PYTHONPATH=../0_registry/code:code MODULE0_DATA_DIR=../0_registry/data pytest -q
 ```
 
 The runtime requires `Module0Registry.require_live_snapshot()` to report `ready_immutable`, `any_fallback == False`, and no cross-reference warnings. Missing elements remain zero; world nudging never fabricates a starter chemistry inventory.
 
-## Generate six canonical worlds
+## Generate six canonical worlds (production-gated)
 
 Run from `modules/1_worlds/`:
 
 ```bash
 module1-world-engine generate-many \
   --configs fixtures/six_worlds \
-  --output-root outputs/module1 \
+  --output-root "${XDG_STATE_HOME:-$HOME/.local/state}/genosx/outputs/module1" \
   --module0-data-dir ../0_registry/data \
-  --module0-archive ../0_registry/module0_v3_final_hybrid.zip
+  --module0-archive ../0_registry/module0_v3_final_hybrid.zip \
+  --approval-file /secure/path/production-approval.json \
+  --expected-commit-sha "$GENOSX_REVIEWED_COMMIT_SHA"
 ```
 
 The reference outputs attached to this release were produced at 64×128 for the six-world batch. Earth Prime also has a separate 96×192 high-resolution validation run. The generator default remains 96×192.
+
+The generation command above is production-only and requires an independently issued signed attestation for the exact reviewed commit. Do not use it during a sandbox review. Keep the output path outside the source checkout.
 
 ## Validate an output bundle
 
