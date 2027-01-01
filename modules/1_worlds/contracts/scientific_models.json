@@ -746,7 +746,7 @@
         "docs/SCIENTIFIC_SOURCES_AND_PRIORS.md"
       ],
       "implementation_ref": "module1_world_engine.calibration.observation_operators:simulate_lupus_continuum_observations",
-      "implementation_blob_sha": "325adfcb011898751e944589ca886e49e6b30089",
+      "implementation_blob_sha": "e1e12c53fd1ed63bea66c3ad64af0021ea22b179",
       "validation_tests": [
         "modules/1_worlds/tests/test_lupus_observation_operator.py::test_optically_thin_flux_scales_linearly_with_dust_mass_and_opacity",
         "modules/1_worlds/tests/test_lupus_observation_operator.py::test_optically_thin_flux_obeys_inverse_square_distance",
