@@ -88,6 +88,7 @@
               "calibrated_flux_mjy",
               "measured_flux_mjy",
               "statistical_noise_sigma_mjy",
+              "effective_noise_beam_count",
               "detection_threshold_mjy",
               "detection_status",
               "upper_limit_mjy"
@@ -100,6 +101,7 @@
               "calibrated_flux_mjy": { "type": "null" },
               "measured_flux_mjy": { "type": "null" },
               "statistical_noise_sigma_mjy": { "type": "null" },
+              "effective_noise_beam_count": { "type": "null" },
               "detection_threshold_mjy": { "type": "null" },
               "detection_status": { "const": "not_observed" },
               "upper_limit_mjy": { "type": "null" }
@@ -130,6 +132,7 @@
               "calibrated_flux_mjy": { "type": "number" },
               "measured_flux_mjy": { "type": "number" },
               "statistical_noise_sigma_mjy": { "type": "number", "exclusiveMinimum": 0 },
+              "effective_noise_beam_count": { "type": "number", "minimum": 1 },
               "detection_threshold_mjy": { "type": "number", "exclusiveMinimum": 0 },
               "detection_status": { "enum": ["detected", "not_detected"] },
               "upper_limit_mjy": { "type": ["number", "null"], "minimum": 0 }
