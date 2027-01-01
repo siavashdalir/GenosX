@@ -36,3 +36,21 @@ The main branch now contains an isolated, opt-in calibration package covering Lu
 The ported implementation was reconciled against the corresponding files on feat/module1-ev03-remediation; the Lupus downloader test received a missing pathlib.Path import correction during that reconciliation. The planetary-evolution test module retains the nine tests that exercise the standalone impact/thermal/geological/history components; its final test, which requires the feature branch's not-yet-ported planet_config_builder integration, was deliberately excluded. The existing v3.1.0 generation engine and its reference outputs were not replaced or modified by this port.
 
 **Execution status:** the six calibration test modules have not been executed in this environment. No live CDS/VizieR or NASA Exoplanet Archive acquisition was performed, no Kepler completeness product was built from live assets, and no empirical fit/posterior calibration or scientific acceptance review is claimed. Run the focused tests from the repository root with the Module 1 source path enabled, then run the full Module 1 suite with the live Module 0 data configured. Install .[dev] for pytest; install .[kepler-dr25] before exercising the FITS/HDF5-backed Kepler product builder.
+
+Suggested local validation commands (not executed as part of this port):
+
+```bash
+python -m pip install -e ".[dev,kepler-dr25]"
+export PYTHONPATH="modules/0_registry/code:modules/1_worlds/code${PYTHONPATH:+:$PYTHONPATH}"
+export MODULE0_DATA_DIR="modules/0_registry/data"
+python -m pytest -q \
+  modules/1_worlds/tests/test_gravity.py \
+  modules/1_worlds/tests/test_kepler_dr25_assets.py \
+  modules/1_worlds/tests/test_kepler_dr25_observation.py \
+  modules/1_worlds/tests/test_lupus_2016_downloader.py \
+  modules/1_worlds/tests/test_lupus_2016_importer.py \
+  modules/1_worlds/tests/test_lupus_observation_operator.py \
+  modules/1_worlds/tests/test_planetary_evolution.py \
+  modules/1_worlds/tests/test_radiogenic_reference.py
+python -m pytest -q modules/1_worlds/tests
+```
