@@ -1295,7 +1295,7 @@ def test_formation_mesh_diagnostic_marks_capped_resolution_and_failed_audit(monk
         root_seed=7,
         count=2,
         settings=settings(),
-        formation_resolution_log_values=(0.28, 0.14),
+        formation_resolution_log_values=(0.01, 0.005),
     )
     for run in result["runs"]:
         assert run["systems"][0]["audit_status"] == "failed"
