@@ -1,23 +1,23 @@
 # GenosX — Main Integration Sandbox Review Handout
 
-**Purpose:** independent technical and scientific review of the integrated GenosX \`main\` branch. This is a review handout, not an implementation report or release approval.
+**Purpose:** independent technical and scientific review of the integrated GenosX `main` branch. This is a review handout, not an implementation report or release approval.
 
 ## 1. Repository and exact source state
 
-- Repository: \`https://github.com/siavashdalir/GenosX\`
-- Review branch: \`main\`
-- Integration merge commit: \`9d60d889f548ddbf70add69c8eb9ba42b187f376\`
-- Feature-branch head integrated as the second merge parent: \`41182f4ba5262a3ce392f141128a6002fb6db936\`
-- Previous main parent: \`a2fdf52c91894afd6226e5be0499844d751dd235\`
-- Original review PR: [#3](https://github.com/siavashdalir/GenosX/pull/3) — retargeted to \`main\` and reported by GitHub as closed/merged with the integration commit above.
+- Repository: `https://github.com/siavashdalir/GenosX`
+- Review branch: `main`
+- Integration merge commit: `9d60d889f548ddbf70add69c8eb9ba42b187f376`
+- Feature-branch head integrated as the second merge parent: `41182f4ba5262a3ce392f141128a6002fb6db936`
+- Previous main parent: `a2fdf52c91894afd6226e5be0499844d751dd235`
+- Original review PR: [#3](https://github.com/siavashdalir/GenosX/pull/3) — retargeted to `main` and reported by GitHub as closed/merged with the integration commit above.
 
-The integration is a two-parent merge commit. Its tree was manually reconciled rather than force-replacing \`main\` with the feature branch. Relative to the pre-merge main parent, the integration commit changes 135 paths: 112 new paths, 22 selected feature-side versions of existing files, and the merged project configuration. GitHub reports 18,205 additions and 223 deletions for that tree delta.
+The integration is a two-parent merge commit. Its tree was manually reconciled rather than force-replacing `main` with the feature branch. Relative to the pre-merge main parent, the integration commit changes 135 paths: 112 new paths, 22 selected feature-side versions of existing files, and the merged project configuration. GitHub reports 18,205 additions and 223 deletions for that tree delta.
 
-Subsequent commits on \`main\` update canonical documentation and add this handout; they do not change the integration source baseline identified above. To review the exact integration tree, check out the integration commit. To review the current repository state, stay on \`main\` and record its actual HEAD.
+Subsequent commits on `main` update canonical documentation and add this handout; they do not change the integration source baseline identified above. To review the exact integration tree, check out the integration commit. To review the current repository state, stay on `main` and record its actual HEAD.
 
 ## 2. Clone and verify before doing anything else
 
-\`\`\`bash
+```bash
 git clone --single-branch --branch main https://github.com/siavashdalir/GenosX.git
 cd GenosX
 
@@ -29,7 +29,7 @@ git merge-base --is-ancestor 9d60d889f548ddbf70add69c8eb9ba42b187f376 HEAD
 # Optional: inspect the exact merge parents and the merge summary.
 git show --no-patch --pretty=raw 9d60d889f548ddbf70add69c8eb9ba42b187f376
 git diff --stat 9d60d889f548ddbf70add69c8eb9ba42b187f376^1 9d60d889f548ddbf70add69c8eb9ba42b187f376
-\`\`\`
+```
 
 If the checkout or ancestry check fails, stop and report the exact failure. Do not substitute an older extracted tree or a different branch. Keep the checkout clean and record the exact SHA used for every test result.
 
@@ -37,17 +37,17 @@ If the checkout or ancestry check fails, stop and report the exact failure. Do n
 
 ### Shared execution and contracts
 
-- \`core/genosx_core/\`: capability registry/executor, progressive enrichment engine, signed artifact registry (SAR), SCPE, SDDG and SFMR components.
-- \`contracts/\`: root capability registry and versioned request/result schemas.
-- Module-owned adapters under \`modules/0_registry/code/module0_registry/\` and \`modules/1_worlds/code/module1_world_engine/\`.
-- \`pyproject.toml\`: packages the shared core and Module 1, adds the \`genosx\` and \`module1-world-engine\` entry points, and declares NumPy, JSON Schema and cryptographic dependencies.
+- `core/genosx_core/`: capability registry/executor, progressive enrichment engine, signed artifact registry (SAR), SCPE, SDDG and SFMR components.
+- `contracts/`: root capability registry and versioned request/result schemas.
+- Module-owned adapters under `modules/0_registry/code/module0_registry/` and `modules/1_worlds/code/module1_world_engine/`.
+- `pyproject.toml`: packages the shared core and Module 1, adds the `genosx` and `module1-world-engine` entry points, and declares NumPy, JSON Schema and cryptographic dependencies.
 
 ### Module 1 and EV workstreams
 
-- Reduced-order stellar/disk/planet formation and system orchestration: \`system_generation.py\`, \`system_runner.py\`, \`planet_config_builder.py\`.
-- EV-01 sky catalogue and viewing-field query: \`sky_catalogue.py\`.
-- EV-02 formation accounting/replay audit: \`ensemble_audit.py\`.
-- EV-03 deterministic population statistics and bounded smoke runner: \`ensemble_statistics.py\` and \`fixtures/ensemble/ev03_smoke_formation.json\`.
+- Reduced-order stellar/disk/planet formation and system orchestration: `system_generation.py`, `system_runner.py`, `planet_config_builder.py`.
+- EV-01 sky catalogue and viewing-field query: `sky_catalogue.py`.
+- EV-02 formation accounting/replay audit: `ensemble_audit.py`.
+- EV-03 deterministic population statistics and bounded smoke runner: `ensemble_statistics.py` and `fixtures/ensemble/ev03_smoke_formation.json`.
 - EV-04 Lupus 2016 ingestion, source provenance and integrity verification.
 - EV-05 Lupus continuum and Kepler DR25 acquisition/completeness/observation operators.
 - EV-06 calibration protocol validation and leakage controls.
@@ -69,7 +69,7 @@ The existing Module 1 v3.1.0 baseline and canonical six-world reference material
 
 Use Python 3.11 or newer. Do not rely on GitHub Actions as acceptance evidence; the existing Module 1 workflow uses a self-hosted runner and this review should be reproducible locally.
 
-\`\`\`bash
+```bash
 python -m venv .venv
 . .venv/bin/activate
 python -m pip install --upgrade pip
@@ -100,13 +100,13 @@ python -m module1_world_engine.ensemble_statistics \
   --bootstrap-replicates 20 \
   --formation-json fixtures/ensemble/ev03_smoke_formation.json \
   --output "$SMOKE_ROOT/ev03"
-\`\`\`
+```
 
 Record exact commands, exit codes, test counts, skips, warnings, generated manifest paths and hashes. Inspect the bounded smoke manifest and generated artifacts; command completion alone is not acceptance evidence. If dependencies or Module 0 data are missing, report the blocker and do not silently mock production registry behavior.
 
 ## 6. Review scope and open scientific gates
 
-Assess EV-01 through EV-07 separately and assess the 15 cross-cutting engineering domains in \`docs/PLANETARY_EVOLUTION_MASTER_PLAN.md\` and \`modules/1_worlds/docs/EV_REMEDIATION_AND_EV03_SPEC.md\`.
+Assess EV-01 through EV-07 separately and assess the 15 cross-cutting engineering domains in `docs/PLANETARY_EVOLUTION_MASTER_PLAN.md` and `modules/1_worlds/docs/EV_REMEDIATION_AND_EV03_SPEC.md`.
 
 At minimum, investigate:
 
@@ -125,7 +125,7 @@ Do not run the full EV-02 production batch, the full 138-entry EV-01 catalogue, 
 ## 7. Current known limitations and risks
 
 - No compile, pytest, schema, smoke or runtime validation has yet been executed against the merged tree in this session.
-- An attempted sandbox clone failed because the available environment could not resolve \`github.com\`; GitHub API inspection verified repository metadata/tree/PR state but is not runtime evidence.
+- An attempted sandbox clone failed because the available environment could not resolve `github.com`; GitHub API inspection verified repository metadata/tree/PR state but is not runtime evidence.
 - Physical formation-mesh convergence remains unresolved and blocks EV-02 production readiness.
 - The formation and planetary models are reduced-order approximations; they are not N-body, hydrodynamic-disk or fully coupled geophysical simulations.
 - Live Lupus and Kepler acquisition/reconciliation, empirical observation validation, posterior calibration and blind holdout validation remain outstanding.
@@ -145,4 +145,4 @@ Return a review pinned to the exact SHA actually tested. Include:
 7. Security findings, downstream compatibility, scientific assumptions and known model limitations.
 8. A clear verdict: review complete/approved, changes required, or blocked/incomplete. Never infer a pass from source presence or authored tests.
 
-**Release boundary:** this merge makes the integrated source available on \`main\` for independent sandbox review. It is not production approval, scientific certification, or authorization to run the full generation workload.
+**Release boundary:** this merge makes the integrated source available on `main` for independent sandbox review. It is not production approval, scientific certification, or authorization to run the full generation workload.
