@@ -227,11 +227,11 @@
     },
     {
       "capability_id": "module1.ev05.lupus_continuum_observation",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "kind": "analyzer",
       "owner": "1_worlds",
       "status": "active",
-      "description": "Forward-map latent synthetic dust masses into noisy Lupus-like 890 μm continuum observations; retain observed, nondetected and not-observed target states separately.",
+      "description": "Forward-map latent synthetic dust masses into noisy Lupus-like 890 μm continuum observations; model integrated-flux noise using a supplied effective independent-beam count and retain observed, nondetected and not-observed target states separately.",
       "inputs": [
         {
           "name": "observation_request",
@@ -253,7 +253,7 @@
       "implementation": "module1_world_engine.capability_adapters:observe_lupus_continuum",
       "validation": [
         "This capability creates synthetic survey-space data only; it does not ingest, fit or claim reproduction of the real Lupus catalog.",
-        "The first-order relation assumes optically thin isothermal dust and leaves disk morphology, spatial filtering, free-free emission and target selection unmodeled."
+        "The first-order relation assumes optically thin isothermal dust; integrated noise scales with the square root of effective independent beams. Correlated noise, beam-count estimation, disk morphology, spatial filtering, free-free emission and target selection remain unmodeled."
       ],
       "tags": [
         "EV-05",
