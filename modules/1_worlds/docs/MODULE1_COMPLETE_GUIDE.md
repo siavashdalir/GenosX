@@ -72,13 +72,13 @@ The six canonical world identifiers are:
 
 The selected reference batch is 64×128 cells for each world. Earth Prime also has a separate 96×192 validation run. The generator's default grid resolution is 96×192.
 
-### Scope boundary: stellar-system extension and observational calibration
+### Integrated stellar-system and EV extension
 
-The broader EV-01–EV-07 stellar-system and environmental-validation extension remains separate from the v3.1.0 generation engine. The active `main` branch now includes a deliberately isolated observational-calibration foundation: Lupus 2016 source-table ingestion and verification, Kepler Q1–Q17 DR25 asset acquisition and observation/completeness operators, a Lupus-like 890 μm continuum forward operator, and an Earth-reference radiogenic-heating benchmark.
+The active `main` branch retains the v3.1.0 world-generation baseline and now also includes the reduced-order stellar-system/EV extension. New components cover disk/planet formation, system-level orchestration, sky-catalogue observables, population statistics, formation accounting audits, mesh-sensitivity diagnostics, impact and thermal evolution, evidence-derived geological history, Earth-analogue selection, observation operators, calibration protocol validation and compact downstream environment handoffs.
 
-These calibration utilities are opt-in and are not called by ordinary world generation. They do not imply that the wider stellar-system extension has been ported, that source data has been acquired live, that empirical fitting or posterior calibration has been performed, or that scientific acceptance criteria have been met. The EV-01/EV-02 population, sizing, impact/thermal chronology and downstream-handoff work still requires separate architecture reconciliation against this release. A provisional sky-catalogue sizing target must not be treated as an astrophysical abundance claim, and the six canonical v3.1.0 worlds are not evidence that any stellar-system population batch has been generated.
+The system-formation model is explicitly reduced-order: it is not an N-body integrator, hydrodynamic disk solver, stellar-atmosphere model or fully coupled geophysical solver. Population priors and observation operators remain subject to empirical and scientific validation. The Lupus/Kepler acquisition tools are opt-in; no live source-data acquisition or empirical posterior fitting is implied by their presence. The EV remediation specification records the authoritative EV-01 through EV-07 workstreams, their acceptance evidence and the unresolved scientific gates.
 
-This boundary preserves the verified v3.1.0 world-generation path while making the independently usable calibration foundation available without silently importing the divergent development branch.
+Full-world generation is fail-closed behind a signed production-readiness attestation bound to the exact reviewed commit. An initial sandbox review must use bounded diagnostics and tests only; it must not run production system/world generation or treat source presence as validation.
 
 ## 3. Inputs and hard invariants
 
