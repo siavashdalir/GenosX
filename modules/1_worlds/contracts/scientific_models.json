@@ -654,11 +654,11 @@
     },
     {
       "model_id": "module1.observation.lupus_2016_890um_continuum",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "name": "Lupus-like 890 micron continuum observation operator",
       "domain": "protoplanetary_disk_observation",
       "kind": "observation_operator",
-      "description": "Forward maps latent synthetic dust mass to integrated 890 micron continuum flux for an observed-target sample, adding per-target Gaussian statistical noise and one shared survey absolute-calibration draw. It retains unobserved parent targets separately from nondetections.",
+      "description": "Forward maps latent synthetic dust mass to integrated 890 micron continuum flux for an observed-target sample, adding per-target Gaussian integrated-flux noise scaled by the square root of an optional effective independent-beam count and one shared survey absolute-calibration draw. It retains unobserved parent targets separately from nondetections.",
       "inputs": [
         {
           "name": "dust_mass_earth",
@@ -679,6 +679,11 @@
           "name": "observed_by_alma",
           "type": "boolean",
           "unit": "1"
+        },
+        {
+          "name": "effective_noise_beam_count",
+          "type": "number (optional; default 1)",
+          "unit": "independent synthesized beams contributing to integrated-flux uncertainty"
         }
       ],
       "outputs": [
@@ -701,6 +706,11 @@
           "name": "upper_limit_mjy",
           "type": "number|null",
           "unit": "mJy"
+        },
+        {
+          "name": "effective_noise_beam_count",
+          "type": "number|null",
+          "unit": "independent synthesized beams"
         }
       ],
       "units": {
@@ -716,13 +726,14 @@
         "Dust continuum is optically thin and isothermal.",
         "The default 890 micron opacity is 3.37 cm2/g of dust and default dust temperature is 20 K, consistent with the commonly used Lupus conversion.",
         "The model input is latent dust mass only; it does not multiply by gas-to-dust ratio or reinterpret total disk mass.",
-        "One calibration draw is shared across a survey realization; statistical noise is independent per observed target.",
+        "One calibration draw is shared across a survey realization; integrated statistical noise is independent per observed target and scales with the square root of the effective independent beam count.",
         "Targets outside the observed ALMA subset are explicitly not_observed, not nondetections."
       ],
       "validity_domain": {
         "dust_mass_earth": "finite non-negative",
         "distance_pc": "finite positive",
         "rms_mjy_per_beam": "finite positive",
+        "effective_noise_beam_count": "finite and >= 1; defaults to 1",
         "dust_temperature_K": "finite positive",
         "opacity_cm2_per_g": "finite positive",
         "calibration_factor": "positive"
@@ -735,13 +746,16 @@
         "docs/SCIENTIFIC_SOURCES_AND_PRIORS.md"
       ],
       "implementation_ref": "module1_world_engine.calibration.observation_operators:simulate_lupus_continuum_observations",
-      "implementation_blob_sha": "26eba13854f125edee0c2526b14ec5f9a59315ed",
+      "implementation_blob_sha": "325adfcb011898751e944589ca886e49e6b30089",
       "validation_tests": [
         "modules/1_worlds/tests/test_lupus_observation_operator.py::test_optically_thin_flux_scales_linearly_with_dust_mass_and_opacity",
         "modules/1_worlds/tests/test_lupus_observation_operator.py::test_optically_thin_flux_obeys_inverse_square_distance",
         "modules/1_worlds/tests/test_lupus_observation_operator.py::test_forward_operator_is_seed_deterministic_and_retains_censoring",
         "modules/1_worlds/tests/test_lupus_observation_operator.py::test_shared_absolute_calibration_changes_targets_coherently",
-        "modules/1_worlds/tests/test_lupus_observation_operator.py::test_forward_observation_result_validates_versioned_schema"
+        "modules/1_worlds/tests/test_lupus_observation_operator.py::test_forward_observation_result_validates_versioned_schema",
+        "modules/1_worlds/tests/test_lupus_observation_operator.py::test_lupus_forward_operator_recovers_declared_gaussian_detection_probability",
+        "modules/1_worlds/tests/test_lupus_observation_operator.py::test_integrated_flux_noise_scales_with_effective_independent_beam_count",
+        "modules/1_worlds/tests/test_lupus_observation_operator.py::test_integrated_noise_beam_count_must_be_at_least_one"
       ],
       "validation_status": "pending",
       "executable_authority": false,
