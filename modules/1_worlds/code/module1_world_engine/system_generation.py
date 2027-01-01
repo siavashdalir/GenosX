@@ -18,6 +18,7 @@ from typing import Any
 SOLAR_TO_EARTH_MASS = 332946.0
 EARTH_PER_AU2_TO_G_CM2 = 0.0267
 MAX_BOUNDED_POPULATION_PREVIEW_SYSTEMS = 50
+MAX_FORMATION_BINS = 256
 
 
 @dataclass(frozen=True)
@@ -173,7 +174,7 @@ def generate_planetary_system(
         raise ValueError("disk.formation_resolution_log must be finite and positive")
     log_span = math.log(outer / inner)
     annulus_count = max(12, min(256, math.ceil(log_span / resolution)))
-    formation_count = max(12, min(256, math.ceil(log_span / formation_resolution)))
+    formation_count = max(12, min(MAX_FORMATION_BINS, math.ceil(log_span / formation_resolution)))
     inventory_quadrature_log_step = 0.002
     micro_count = max(4096, math.ceil(log_span / inventory_quadrature_log_step))
     if micro_count > 20000:
